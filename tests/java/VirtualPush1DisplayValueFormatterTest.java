@@ -63,7 +63,123 @@ public final class VirtualPush1DisplayValueFormatterTest
         check (Push1DisplayValueFormatter.formatModulatedValue (127, 127, 0, EMPTY, HALF, FULL, LEFT_HALF),
             "--------", "zero maximum modulation must be safe");
 
+        testAllSevenBitValueRanges ();
+        testAllSevenBitPanRanges ();
+        testAllSevenBitModulationPositions ();
+
         System.out.println ("Virtual Push 1 display value formatter passed: bounded values, modulation, symmetric pan and integer extremes.");
+    }
+
+
+    /**
+     * Verify every finite seven-bit value against an integer-only nearest-half-cell oracle.
+     * round(16 * value / max) is computed as floor((32 * value + max) / (2 * max)),
+     * avoiding floating-point reuse of the production implementation.
+     */
+    private static void testAllSevenBitValueRanges ()
+    {
+        for (int max = 1; max <= 127; max++)
+            for (int value = 0; value <= max; value++)
+            {
+                final int halfSteps = (int) ((32L * value + max) / (2L * max));
+                final StringBuilder expected = new StringBuilder (8);
+                for (int cell = 0; cell < 8; cell++)
+                {
+                    final int remaining = halfSteps - 2 * cell;
+                    expected.append (remaining >= 2 ? FULL : remaining == 1 ? HALF : EMPTY);
+                }
+                check (Push1DisplayValueFormatter.formatValue (value, max, EMPTY, HALF, FULL),
+                    expected.toString (), "seven-bit value quantization " + value + "/" + max);
+            }
+    }
+
+
+    /**
+     * Check fixed width, center, outward monotonicity and left/right reflection
+     * for every pan value in every positive seven-bit maximum range.
+     */
+    private static void testAllSevenBitPanRanges ()
+    {
+        for (int max = 1; max <= 127; max++)
+        {
+            final int centerLow = max / 2;
+            final int centerHigh = (max + 1) / 2;
+            for (int pan = 0; pan <= max; pan++)
+            {
+                final String actual = Push1DisplayValueFormatter.formatPan (
+                    pan, max, EMPTY, HALF, FULL, LEFT_HALF);
+                checkLength (actual, 8, "seven-bit pan width " + pan + "/" + max);
+
+                // Swap the half-cell direction on the mirrored side, then reverse
+                // the string. The result must exactly match the original side.
+                final String mirrored = Push1DisplayValueFormatter.formatPan (
+                    max - pan, max, EMPTY, LEFT_HALF, FULL, HALF);
+                check (actual, new StringBuilder (mirrored).reverse ().toString (),
+                    "seven-bit pan reflection " + pan + "/" + max);
+            }
+
+            for (int pan = 0; pan < centerLow; pan++)
+            {
+                final int current = filledHalfSteps (Push1DisplayValueFormatter.formatPan (
+                    pan, max, EMPTY, HALF, FULL, LEFT_HALF));
+                final int next = filledHalfSteps (Push1DisplayValueFormatter.formatPan (
+                    pan + 1, max, EMPTY, HALF, FULL, LEFT_HALF));
+                if (current < next)
+                    throw new AssertionError ("Pan fill must not increase toward center: "
+                        + pan + "/" + max);
+            }
+
+            for (int pan = centerHigh; pan < max; pan++)
+            {
+                final int current = filledHalfSteps (Push1DisplayValueFormatter.formatPan (
+                    pan, max, EMPTY, HALF, FULL, LEFT_HALF));
+                final int next = filledHalfSteps (Push1DisplayValueFormatter.formatPan (
+                    pan + 1, max, EMPTY, HALF, FULL, LEFT_HALF));
+                if (current > next)
+                    throw new AssertionError ("Pan fill must not decrease away from center: "
+                        + pan + "/" + max);
+            }
+
+            if (max % 2 == 0)
+                check (Push1DisplayValueFormatter.formatPan (
+                    centerLow, max, EMPTY, HALF, FULL, LEFT_HALF),
+                    "--------", "even pan range center " + max);
+            else
+            {
+                check (Push1DisplayValueFormatter.formatPan (
+                    centerLow, max, EMPTY, HALF, FULL, LEFT_HALF),
+                    "--------", "odd pan lower center " + max);
+                check (Push1DisplayValueFormatter.formatPan (
+                    centerHigh, max, EMPTY, HALF, FULL, LEFT_HALF),
+                    "--------", "odd pan upper center " + max);
+            }
+        }
+    }
+
+
+    /** Verify all 16,384 base/modulated pairs in the Push 1 seven-bit domain. */
+    private static void testAllSevenBitModulationPositions ()
+    {
+        for (int value = 0; value <= 127; value++)
+            for (int modulated = 0; modulated <= 127; modulated++)
+                checkLength (Push1DisplayValueFormatter.formatModulatedValue (
+                    modulated, value, 127, EMPTY, HALF, FULL, LEFT_HALF),
+                    8, "seven-bit modulation " + modulated + " over " + value);
+    }
+
+
+    private static int filledHalfSteps (final String bar)
+    {
+        int result = 0;
+        for (int index = 0; index < bar.length (); index++)
+        {
+            final char cell = bar.charAt (index);
+            if (cell == FULL.charAt (0))
+                result += 2;
+            else if (cell == HALF.charAt (0) || cell == LEFT_HALF.charAt (0))
+                result++;
+        }
+        return result;
     }
 
 
