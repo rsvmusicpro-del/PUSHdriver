@@ -2513,29 +2513,6 @@ replace_once(browser_mode,
     "Push 1 Browser previous-item tracks visible column slot")
 
 replace_once(browser_mode,
-    "                final IBrowserColumn [] items = browser.getFilterColumn (this.filterColumn).getItems ();",
-    "                final Optional<IBrowserColumn> selectedColumn = this.getFilterColumn (this.filterColumn);\n"
-    "                final IBrowserColumn [] items = selectedColumn.isPresent () ? selectedColumn.get ().getItems () : new IBrowserColumnItem [0];",
-    "Push 1 Browser selected visible filter column is bounds checked")
-
-replace_once(browser_mode,
-    "                final IBrowserColumnItem [] item = browser.getFilterColumn (this.filterColumn).getItems ();",
-    "                final Optional<IBrowserColumn> selectedColumn = this.getFilterColumn (this.filterColumn);\n"
-    "                final IBrowserColumnItem [] item = selectedColumn.isPresent () ? selectedColumn.get ().getItems () : new IBrowserColumnItem [0];",
-    "Push 1 Browser graphic selected visible filter column is bounds checked")
-
-replace_once(browser_mode,
-    "            if (modeManager.isActive (Modes.BROWSER) && activeMode != null)\n                return activeMode.hasNextItemPage ();",
-    "            if (modeManager.isActive (Modes.BROWSER) && activeMode instanceof final DeviceBrowserMode browserMode)\n"
-    "                return browserMode.hasNextFilterColumn ();",
-    "Push 1 Browser IN LED follows horizontal column availability")
-replace_once(browser_mode,
-    "            if (modeManager.isActive (Modes.BROWSER) && activeMode != null)\n                return activeMode.hasPreviousItemPage ();",
-    "            if (modeManager.isActive (Modes.BROWSER) && activeMode instanceof final DeviceBrowserMode browserMode)\n"
-    "                return browserMode.hasPreviousFilterColumn ();",
-    "Push 1 Browser OUT LED follows horizontal column availability")
-
-replace_once(browser_mode,
     "                selectedResult = selectedResult == null || selectedResult.isBlank () ? \"None\" : StringUtils.shortenAndFixASCII (selectedResult, 18);",
     "                selectedResult = selectedResult == null || selectedResult.isBlank () ? \"None\" : de.mossgrabers.controller.ableton.push.controller.Push1DisplayText.fitAscii (selectedResult, 18);",
     "Push 1 browser selected result uses display fitter")
