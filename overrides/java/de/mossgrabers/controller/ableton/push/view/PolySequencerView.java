@@ -40,6 +40,14 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     public void onDeactivate ()
     {
         this.engine.deactivate ();
+        // API 17 has no observer-unregister operation for the inherited
+        // Poly view. Its observer is routed only while this view is active,
+        // so discard any note state whose matching note-off may arrive while
+        // another view owns the surface.
+        this.keyManager.clearPressedKeys ();
+        this.noteMemory.clear ();
+        this.copyStep = -1;
+        this.lastPressedNoteTime = 0;
         super.onDeactivate ();
     }
 
