@@ -1210,6 +1210,30 @@ public final class VirtualPush1RuntimeTest
         require ("COLOR_STEP_SELECTED".equals (polySelectedColor),
             "Poly Sequencer playhead hid the selected long-note continuation color");
 
+        // The API-17 note observer is routed only while Poly Sequencer is
+        // active. A note-off delivered after leaving this view must not leave
+        // stale pressed-key or chord-memory state behind on re-entry.
+        midi.device ().pressPad (0, 0, 100);
+        require (polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
+            "Poly Sequencer did not register the held note before deactivation");
+        final NotePosition clearReentryStep = new NotePosition (0, 1, 0);
+        for (int note = 0; note < 128; note++)
+        {
+            clearReentryStep.setNote (note);
+            if (musicalModel.noteClip ().getStep (clearReentryStep).getState () != StepState.OFF)
+                musicalModel.noteClip ().clearStep (clearReentryStep);
+        }
+        viewManager.setActive (Views.SEQUENCER);
+        midi.device ().releasePad (0, 0);
+        viewManager.setActive (Views.POLY_SEQUENCER);
+        require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
+            "Poly Sequencer retained a pressed key after note-off arrived while inactive");
+        midi.device ().pressPad (7, 1, 100);
+        midi.device ().releasePad (7, 1);
+        for (int note = 0; note < 128; note++)
+            require (musicalModel.noteClip ().getStep (new NotePosition (0, 1, note)).getState () == StepState.OFF,
+                "Poly Sequencer reused stale chord memory after view re-entry for note " + note);
+
         // Changing the active Scale changes the keyboard mapping, not notes
         // already committed to the clip (including pitches outside the Scale).
         scaleModel[0].setChromatic (false);
