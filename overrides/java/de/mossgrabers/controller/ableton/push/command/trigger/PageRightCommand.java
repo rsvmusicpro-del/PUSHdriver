@@ -6,6 +6,7 @@ package de.mossgrabers.controller.ableton.push.command.trigger;
 import de.mossgrabers.controller.ableton.push.PushConfiguration;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceParamsMode;
+import de.mossgrabers.controller.ableton.push.mode.device.DeviceBrowserMode;
 import de.mossgrabers.framework.command.core.AbstractTriggerCommand;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.featuregroup.IMode;
@@ -35,8 +36,8 @@ public class PageRightCommand extends AbstractTriggerCommand<PushControlSurface,
 
         if (modeManager.isActive (Modes.BROWSER))
         {
-            if (event == ButtonEvent.DOWN && activeMode != null)
-                activeMode.selectPreviousItemPage ();
+            if (event == ButtonEvent.DOWN && activeMode instanceof final DeviceBrowserMode browserMode)
+                browserMode.scrollFilterColumns (false);
             return;
         }
 
