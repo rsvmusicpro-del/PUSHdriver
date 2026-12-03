@@ -2414,6 +2414,127 @@ replace_once(marker_mode,
     "Push 1 marker menu names use display fitter")
 
 browser_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java"
+
+# Ableton Push 1 Browser IN/OUT scrolls the visible filter-column window,
+# not the content-type selector. The LCD exposes seven filter columns beside
+# the content-type/result controls; retain the selected column as a visible
+# slot so row buttons and encoders continue to address the same displayed item.
+replace_once(browser_mode,
+    "    private int              filterColumn;\n",
+    "    private int              filterColumn;\n"
+    "    private int              filterColumnOffset;\n",
+    "Push 1 Browser horizontal column-window state")
+
+replace_java_method(browser_mode,
+    "    public void resetFilterColumn ()",
+    """    public void resetFilterColumn ()
+    {
+        this.filterColumn = -1;
+        this.filterColumnOffset = 0;
+    }""",
+    "Push 1 Browser reset column-window state")
+
+replace_java_method(browser_mode,
+    "    private Optional<IBrowserColumn> getFilterColumn (final int index)",
+    """    private Optional<IBrowserColumn> getFilterColumn (final int index)
+    {
+        if (index < 0)
+            return Optional.empty ();
+
+        final IBrowser browser = this.model.getBrowser ();
+        final boolean [] browserDisplayFilter = this.surface.getConfiguration ().getBrowserDisplayFilter ();
+        final int target = this.filterColumnOffset + index;
+        int visibleColumn = -1;
+        for (int i = 0; i < browser.getFilterColumnCount () && i < browserDisplayFilter.length; i++)
+        {
+            if (!browserDisplayFilter[i])
+                continue;
+            visibleColumn++;
+            if (visibleColumn == target)
+                return Optional.of (browser.getFilterColumn (i));
+        }
+        return Optional.empty ();
+    }
+
+
+    private int getVisibleFilterColumnCount ()
+    {
+        final IBrowser browser = this.model.getBrowser ();
+        final boolean [] browserDisplayFilter = this.surface.getConfiguration ().getBrowserDisplayFilter ();
+        int count = 0;
+        for (int i = 0; i < browser.getFilterColumnCount () && i < browserDisplayFilter.length; i++)
+        {
+            if (browserDisplayFilter[i])
+                count++;
+        }
+        return count;
+    }
+
+
+    /** Shift the visible Browser filter columns one position horizontally. */
+    public void scrollFilterColumns (final boolean moveIn)
+    {
+        final int maxOffset = Math.max (0, this.getVisibleFilterColumnCount () - 7);
+        final int nextOffset = moveIn ? Math.min (maxOffset, this.filterColumnOffset + 1)
+            : Math.max (0, this.filterColumnOffset - 1);
+        if (nextOffset != this.filterColumnOffset)
+        {
+            this.filterColumnOffset = nextOffset;
+            this.filterColumn = -1;
+        }
+    }
+
+
+    /** @return True if IN can reveal another filter column to the right. */
+    public boolean hasNextFilterColumn ()
+    {
+        return this.filterColumnOffset < Math.max (0, this.getVisibleFilterColumnCount () - 7);
+    }
+
+
+    /** @return True if OUT can reveal another filter column to the left. */
+    public boolean hasPreviousFilterColumn ()
+    {
+        return this.filterColumnOffset > 0;
+    }""",
+    "Push 1 Browser horizontal filter-column window")
+
+replace_once(browser_mode,
+    "                this.filterColumn = fc.get ().getIndex ();",
+    "                this.filterColumn = index;",
+    "Push 1 Browser encoder tracks visible column slot")
+replace_once(browser_mode,
+    "                this.filterColumn = fi;",
+    "                this.filterColumn = index;",
+    "Push 1 Browser next-item tracks visible column slot")
+replace_once(browser_mode,
+    "                this.filterColumn = fi;",
+    "                this.filterColumn = index;",
+    "Push 1 Browser previous-item tracks visible column slot")
+
+replace_once(browser_mode,
+    "                final IBrowserColumn [] items = browser.getFilterColumn (this.filterColumn).getItems ();",
+    "                final Optional<IBrowserColumn> selectedColumn = this.getFilterColumn (this.filterColumn);\n"
+    "                final IBrowserColumn [] items = selectedColumn.isPresent () ? selectedColumn.get ().getItems () : new IBrowserColumnItem [0];",
+    "Push 1 Browser selected visible filter column is bounds checked")
+
+replace_once(browser_mode,
+    "                final IBrowserColumnItem [] item = browser.getFilterColumn (this.filterColumn).getItems ();",
+    "                final Optional<IBrowserColumn> selectedColumn = this.getFilterColumn (this.filterColumn);\n"
+    "                final IBrowserColumnItem [] item = selectedColumn.isPresent () ? selectedColumn.get ().getItems () : new IBrowserColumnItem [0];",
+    "Push 1 Browser graphic selected visible filter column is bounds checked")
+
+replace_once(browser_mode,
+    "            if (modeManager.isActive (Modes.BROWSER) && activeMode != null)\n                return activeMode.hasNextItemPage ();",
+    "            if (modeManager.isActive (Modes.BROWSER) && activeMode instanceof final DeviceBrowserMode browserMode)\n"
+    "                return browserMode.hasNextFilterColumn ();",
+    "Push 1 Browser IN LED follows horizontal column availability")
+replace_once(browser_mode,
+    "            if (modeManager.isActive (Modes.BROWSER) && activeMode != null)\n                return activeMode.hasPreviousItemPage ();",
+    "            if (modeManager.isActive (Modes.BROWSER) && activeMode instanceof final DeviceBrowserMode browserMode)\n"
+    "                return browserMode.hasPreviousFilterColumn ();",
+    "Push 1 Browser OUT LED follows horizontal column availability")
+
 replace_once(browser_mode,
     "                selectedResult = selectedResult == null || selectedResult.isBlank () ? \"None\" : StringUtils.shortenAndFixASCII (selectedResult, 18);",
     "                selectedResult = selectedResult == null || selectedResult.isBlank () ? \"None\" : de.mossgrabers.controller.ableton.push.controller.Push1DisplayText.fitAscii (selectedResult, 18);",
