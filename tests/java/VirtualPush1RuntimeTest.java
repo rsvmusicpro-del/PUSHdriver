@@ -1350,6 +1350,21 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.editPage () == 3,
             "Sequencer did not resume auto-follow after selecting the playhead page");
 
+        // Leaving the Classic Sequencer must reset its page-follow policy.
+        // Lock a different page, switch views, then re-enter while the playhead
+        // is on page three. The activation hook must restore automatic follow.
+        sequencerView.onRight (ButtonEvent.DOWN);
+        require (musicalModel.editPage () == 4,
+            "Manual paging did not lock the Classic Sequencer before view transition");
+        viewManager.setActive (Views.DRUM);
+        viewManager.setActive (Views.SEQUENCER);
+        musicalModel.setEditPage (0);
+        sequencerView.drawGrid ();
+        setup.flush ();
+        drainScheduled (state, 6);
+        require (musicalModel.editPage () == 3,
+            "Re-entering the Classic Sequencer did not reset page-follow state");
+
         final int togglesBeforeDrum = musicalModel.toggleCount ();
         viewManager.setActive (Views.DRUM);
         final DrumView drumView = (DrumView) viewManager.get (Views.DRUM);
