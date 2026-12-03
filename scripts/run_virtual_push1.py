@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run(command: list[str]) -> None:
-    print("\\n$", " ".join(command), flush=True)
+    print("\n$", " ".join(command), flush=True)
     subprocess.run(command, cwd=ROOT, check=True)
 
 
@@ -49,10 +49,10 @@ def main() -> int:
         ["java", "-version"], cwd=ROOT, capture_output=True, text=True, check=True
     )
     java_version = java.stderr + java.stdout
-    match = re.search(r'version "(\\d+)', java_version)
+    match = re.search(r'version "(\d+)', java_version)
     if match is None or int(match.group(1)) != 17:
         raise SystemExit(
-            "This bench is validated with Java 17. Detected Java output:\\n" + java_version
+            "This bench is validated with Java 17. Detected Java output:\n" + java_version
         )
 
     # Keep the one-command local entry point aligned with the repository's
@@ -78,7 +78,7 @@ def main() -> int:
         test_command.append(f"--fuzz-seeds={args.fuzz_seeds}")
     run(test_command)
 
-    print("\\nAbleton Push 1 virtual test bench completed successfully.", flush=True)
+    print("\nAbleton Push 1 virtual test bench completed successfully.", flush=True)
     return 0
 
 
