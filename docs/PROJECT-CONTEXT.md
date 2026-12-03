@@ -174,10 +174,13 @@ USB-MIDI discovery, analog pressure calibration, firmware timing or LCD glass
 appearance.
 
 The GitHub Actions workflow's Linux build, Intel macOS validation and
-`quality-gate` must all pass on the final `custom` head. The branch metadata
-currently reports `protected: false`; the repository owner still needs to
-configure `quality-gate` as a required branch-protection status check for
-server-enforced merge protection.
+`quality-gate` must all pass on the final `custom` head. The repository's
+branch metadata currently reports `protected: true` and an active protection
+ruleset is present. The connected GitHub integration cannot read the detailed
+branch-protection endpoint (HTTP 403), so it cannot independently verify that
+`quality-gate` is required or that administrator bypass is disabled. See
+`docs/DEVELOPMENT-QUALITY-GATE.md`; do not claim those detailed enforcement
+settings are verified until a repository administrator confirms them.
 
 
 ## Extended virtual hardware and DAW model (2026-11-13)
@@ -214,10 +217,12 @@ job is the aggregate result and requires both Linux build/virtual simulation and
 Intel macOS build/virtual simulation to succeed. The local equivalent is
 `python3 scripts/run_virtual_push1.py`. See
 `docs/DEVELOPMENT-QUALITY-GATE.md` for the required repository settings and
-verification procedure. Important: GitHub still reports `custom` as unprotected;
-the connected integration cannot modify branch protection (HTTP 403). A
-repository administrator must require `quality-gate` and PRs in GitHub Settings
-before the server enforces the rule against bypasses or direct pushes.
+verification procedure. GitHub currently reports `custom` as protected and an
+active protection ruleset exists. The connected integration cannot read the
+detailed branch-protection configuration (HTTP 403), so the exact required
+status checks, pull-request requirement and bypass settings remain unverified
+by this audit. A repository administrator should confirm those details in
+GitHub Settings.
 
 
 ## Device mode source-of-truth reset (2026-11-14)
