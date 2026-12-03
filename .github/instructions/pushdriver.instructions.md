@@ -56,6 +56,15 @@ These instructions apply to all current and future code, scripts, tests, docs, b
 - Changes to secrets, repository settings, branch protection, environment approvals, security permissions or release/deployment policy require owner approval.
 - Validate YAML/Actions structure, run available local checks and verify with fresh CI. State clearly if unverified. PRs changing workflows must include a Workflow repair report.
 
+## Idea-to-delivery and independent finalization
+- Treat an informal user idea as authorization to shape and execute a scoped mission, not as a request to return only advice. Create observable acceptance criteria, make safe assumptions explicit, and ask only for a materially blocking decision.
+- Own implementation, regression tests, virtual-bench coverage updates and proportionate validation through a reviewable PR.
+- Use `docs/AI-AGENT-WORKFLOW.md` as the mandatory mission lifecycle and test-selection contract.
+- The Builder must hand the original request, acceptance criteria, exact final commit, diff, test evidence and known risks to the separate `PUSHdriver Finalizer` profile.
+- The Finalizer independently inspects the actual diff and reruns relevant tests; it may correct confirmed in-scope defects and add regressions on the task branch.
+- Do not self-certify. If the platform cannot invoke/delegate to the Finalizer, mark the task as awaiting independent finalization and request that profile as the next step.
+- A mission is complete only after a fresh Finalizer PASS on the final commit, proportionate checks pass, and the PR is ready for human review. Merge, release, secrets, repository security and physical/live-host qualification remain owner-controlled.
+
 ## Supervised delivery
 - Work only on short-lived `agent/pushdriver-*` branches and open PRs targeting `custom`; never commit directly to `custom`.
 - Agents may plan, implement, test, audit and prepare packages. They may not merge PRs, publish releases, change repository security settings or install/test on physical hardware without separate explicit authorization.
