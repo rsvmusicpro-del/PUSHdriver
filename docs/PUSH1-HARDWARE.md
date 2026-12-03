@@ -161,6 +161,9 @@ A successful build proves compilation, packaging, and the deterministic protocol
 
 ## In/Out controls and Browser navigation
 
+
+**Browser compatibility note:** this section records the current PUSHdriver-to-Bitwig mapping. Ableton's Push 1 Live manual describes In/Out as shifting the Browser display horizontally through deeper folder levels; PUSHdriver currently maps these controls to Bitwig Browser content-type paging. This is a known behavioral divergence, not hardware-verified parity. Whether to change it requires an explicit product decision and a Bitwig API feasibility check.
+
 The physical In and Out buttons are CC 62 and CC 63 respectively. In Device
 mode, In (CC 62) selects the next device and Out (CC 63) selects the previous
 device. When the parameter-page selector is active, the same controls select
@@ -168,7 +171,7 @@ the next and previous parameter pages respectively. These mappings are
 covered by the production `DeviceParamsMode` runtime scenario.
 
 Browser navigation uses a different set of Push 1 controls in the pinned
-DrivenByMoss implementation; In/Out do not move Browser filter columns:
+DrivenByMoss implementation; In/Out page Browser content types (In = next, Out = previous) and do not move filter-column cursors:
 
 - Left/Right arrows page to the previous/next Browser content type when Shift
   is held.
