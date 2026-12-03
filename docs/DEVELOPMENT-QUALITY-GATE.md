@@ -44,9 +44,15 @@ After saving, verify that GitHub reports the `custom` branch as protected and th
 
 ## Current enforcement status
 
-The workflow itself is configured correctly and runs on every push and pull request to `custom`. The repository's branch metadata now reports `protected: true`. However, the connected GitHub integration cannot read the detailed branch-protection endpoint (GitHub returns HTTP 403), so it cannot independently verify that `quality-gate` is required or that administrators and other roles are prevented from bypassing the rule.
+The workflow runs on every push and pull request to `custom`. The branch metadata reports `protected: true`, and the active repository ruleset `protection` (ID `27227660`) applies to the default branch. Its retrieved configuration confirms:
 
-A repository administrator should confirm those two settings in GitHub. Until then, describe the workflow as an active CI gate and the branch as protected, but do not claim that every possible merge path is guaranteed to require `quality-gate`.
+- Pull requests are required before merging.
+- `quality-gate` is a required status check with strict up-to-date enforcement.
+- Branch deletion and non-fast-forward updates are blocked.
+- No bypass actors are configured, and the connected account reports `current_user_can_bypass: never`.
+- Merge, squash and rebase are the allowed merge methods.
+
+The detailed branch-protection endpoint returns HTTP 403 to the connected integration, but the repository ruleset endpoint is readable and provides the enforcement configuration above. The ruleset does not require an approving review (`required_approving_review_count: 0)); it enforces PR-based changes and the `quality-gate` check, not an additional human-approval count.
 
 
 ## Why this gate is necessary
