@@ -50,10 +50,8 @@ def main() -> int:
             if before_map.get(path) != after_map.get(path)
         )
         print(
-            "Push 1 source assembly is not reproducible. Changed paths:
-"
-            + "
-".join(changed),
+            "Push 1 source assembly is not reproducible. Changed paths:\\n"
+            + "\\n".join(changed),
             file=sys.stderr,
         )
         return 1
