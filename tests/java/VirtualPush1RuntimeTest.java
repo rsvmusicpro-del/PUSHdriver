@@ -423,8 +423,8 @@ public final class VirtualPush1RuntimeTest
         require (state.metronomeTicks && !state.metronome,
             "Shift+Metronome did not toggle metronome ticks independently of the metronome");
 
-        // Push 1 footswitch 2 is a configurable control; its default setting
-        // is Sustain Pedal and must emit CC64 on both press and release.
+        // Footswitch 2 (CC69) is a configurable command; its default setting
+        // is Sustain Pedal and emits a separate CC64 press/release pair.
         final int rawEventsBeforeFootswitch = midi.rawInputOutput ().size ();
         midi.device ().pressButton (VirtualPush1Device.FOOTSWITCH2);
         midi.device ().releaseButton (VirtualPush1Device.FOOTSWITCH2);
@@ -436,11 +436,26 @@ public final class VirtualPush1RuntimeTest
                 && rawFootswitchEvents.get (rawEventsBeforeFootswitch + 1)[0] == 0xB0
                 && rawFootswitchEvents.get (rawEventsBeforeFootswitch + 1)[1] == 64
                 && rawFootswitchEvents.get (rawEventsBeforeFootswitch + 1)[2] == 0,
-            "Footswitch 2 did not emit the Sustain Pedal CC64 press/release pair");
+            "Footswitch 2 did not emit the configured Sustain Pedal CC64 press/release pair");
+
+        // Footswitch 1 (CC64) is a raw MIDI sustain input accepted by the
+        // production PushControllerSetup B040?? input filter. It must not be
+        // duplicated by the separate configurable Footswitch 2 command.
         final int rawEventsBeforeFootswitch1 = midi.rawInputOutput ().size ();
-        midi.device ().tapButton (VirtualPush1Device.FOOTSWITCH1);
+        final int deviceInputsBeforeFootswitch1 = midi.capturedDeviceInput ().size ();
+        midi.device ().pressButton (VirtualPush1Device.FOOTSWITCH1);
+        midi.device ().releaseButton (VirtualPush1Device.FOOTSWITCH1);
+        final List<int []> rawFootswitch1Input = midi.capturedDeviceInput ();
+        require (rawFootswitch1Input.size () == deviceInputsBeforeFootswitch1 + 2
+                && rawFootswitch1Input.get (deviceInputsBeforeFootswitch1)[0] == 0xB0
+                && rawFootswitch1Input.get (deviceInputsBeforeFootswitch1)[1] == 64
+                && rawFootswitch1Input.get (deviceInputsBeforeFootswitch1)[2] == 127
+                && rawFootswitch1Input.get (deviceInputsBeforeFootswitch1 + 1)[0] == 0xB0
+                && rawFootswitch1Input.get (deviceInputsBeforeFootswitch1 + 1)[1] == 64
+                && rawFootswitch1Input.get (deviceInputsBeforeFootswitch1 + 1)[2] == 0,
+            "Footswitch 1 raw MIDI sustain CC64 press/release was not delivered");
         require (midi.rawInputOutput ().size () == rawEventsBeforeFootswitch1,
-            "Unassigned Footswitch 1 CC64 unexpectedly triggered Footswitch 2's action");
+            "Footswitch 1 raw CC64 was duplicated by the Footswitch 2 command output");
 
         midi.device ().tapButton (VirtualPush1Device.PLAY);
         require (state.playing, "Play CC did not update the Bitwig transport model");
