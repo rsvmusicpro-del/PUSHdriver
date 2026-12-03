@@ -28,8 +28,8 @@ excluded from the packaged extension.
 
 ## Working rules
 
-- Work only on the Git branch `custom`; inspect its history before making
-  changes.
+- Treat `custom` as the integration/base branch; inspect its history before making changes.
+- Implement work on short-lived `agent/pushdriver-*` branches and submit pull requests targeting `custom`; never commit directly to `custom`.
 - Preserve the upstream source pin and API 17 compatibility.
 - Keep production behavior changes separate from test infrastructure.
 - Prefer small, regression-backed changes to production commands and modes.
@@ -242,3 +242,22 @@ Do not recreate a second DeviceParamsMode or DeviceChainsMode under
 explicit source-assembly patch with a corresponding MIDI-level regression
 test. The candidate implementation and CI status are tracked in PR #38;
 a live Bitwig 4.3.10 + physical Push 1 qualification is still required.
+
+
+## Supervised autonomous agent policy
+
+The repository-wide agent profile and instructions are in
+`.github/agents/pushdriver-builder.agent.md` and
+`.github/instructions/pushdriver.instructions.md`. Agents must use this
+project context, ownership/quality-gate documents, Bitwig API 17 contracts and
+the immutable DrivenByMoss source pin as their source of truth. They may
+implement, test, audit bugs, repair workflow-file conflicts and open PRs from
+short-lived task branches targeting `custom`. They may not merge, publish,
+change repository security settings or perform physical hardware actions
+without separate owner approval.
+
+Every task includes targeted bug detection. Workflow repairs must preserve
+Linux and Intel macOS validation, static guards, regression/fuzz suites,
+package verification, artifacts and the aggregate `quality-gate`. Agents
+must report exact validation evidence and distinguish virtual tests from
+live Bitwig/physical Push 1 qualification.

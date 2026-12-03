@@ -1,0 +1,34 @@
+name: PUSHdriver feature or bug request
+description: Describe a Push 1 / Bitwig feature, defect or engineering task for supervised agent work.
+title: "[PUSHdriver] "
+labels: ["agent-request"]
+body:
+  - type: textarea
+    id: request
+    attributes:
+      label: Request
+      description: Explain the desired behavior or observed defect in plain language.
+      placeholder: What should happen? What happens instead?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior and acceptance criteria
+      description: Include concrete examples, MIDI behavior, UI feedback or testable outcomes.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Relevant context
+      description: Include reproduction steps, logs, screenshots, Bitwig version, Push 1 firmware or related references when available.
+    validations:
+      required: false
+  - type: checkboxes
+    id: authorization
+    attributes:
+      label: Agent authorization
+      options:
+        - label: I authorize the supervised agent to inspect the repository, plan and implement this request, add/run tests, fix in-scope defects, commit to a dedicated task branch and open/update a PR targeting custom. PR merge, release, repository security/settings changes and physical hardware actions still require separate approval.
+          required: true
