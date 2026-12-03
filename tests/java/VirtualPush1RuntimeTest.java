@@ -438,9 +438,10 @@ public final class VirtualPush1RuntimeTest
                 && rawFootswitchEvents.get (rawEventsBeforeFootswitch + 1)[2] == 0,
             "Footswitch 2 did not emit the configured Sustain Pedal CC64 press/release pair");
 
-        // Footswitch 1 (CC64) is a raw MIDI sustain input accepted by the
-        // production PushControllerSetup B040?? input filter. It must not be
-        // duplicated by the separate configurable Footswitch 2 command.
+        // The pinned PushControllerSetup declares B040?? as the raw sustain
+        // input filter. This bench records device ingress (it does not emulate
+        // Bitwig's filter consumption); the CC64 event must not be duplicated
+        // by the separate configurable Footswitch 2 command.
         final int rawEventsBeforeFootswitch1 = midi.rawInputOutput ().size ();
         final int deviceInputsBeforeFootswitch1 = midi.capturedDeviceInput ().size ();
         midi.device ().pressButton (VirtualPush1Device.FOOTSWITCH1);
