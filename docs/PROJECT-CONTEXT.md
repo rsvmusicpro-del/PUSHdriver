@@ -174,13 +174,15 @@ USB-MIDI discovery, analog pressure calibration, firmware timing or LCD glass
 appearance.
 
 The GitHub Actions workflow's Linux build, Intel macOS validation and
-`quality-gate` must all pass on the final `custom` head. The repository's
-branch metadata currently reports `protected: true` and an active protection
-ruleset is present. The connected GitHub integration cannot read the detailed
-branch-protection endpoint (HTTP 403), so it cannot independently verify that
-`quality-gate` is required or that administrator bypass is disabled. See
-`docs/DEVELOPMENT-QUALITY-GATE.md`; do not claim those detailed enforcement
-settings are verified until a repository administrator confirms them.
+`quality-gate` must all pass on the final `custom` head. The repository's branch metadata reports `protected: true`. The active
+repository ruleset `protection` (ID `27227660`) applies to the default branch
+and confirms: pull requests are required; `quality-gate` is a strict required
+status check; branch deletion and non-fast-forward updates are blocked; and no
+bypass actors are configured (`current_user_can_bypass: never`). The ruleset
+allows merge, squash and rebase methods. The detailed branch-protection
+endpoint itself returns HTTP 403 to the connected integration, but the
+readable ruleset endpoint provides the enforcement configuration. See
+`docs/DEVELOPMENT-QUALITY-GATE.md`.
 
 
 ## Extended virtual hardware and DAW model (2026-11-13)
@@ -218,11 +220,11 @@ Intel macOS build/virtual simulation to succeed. The local equivalent is
 `python3 scripts/run_virtual_push1.py`. See
 `docs/DEVELOPMENT-QUALITY-GATE.md` for the required repository settings and
 verification procedure. GitHub currently reports `custom` as protected and an
-active protection ruleset exists. The connected integration cannot read the
-detailed branch-protection configuration (HTTP 403), so the exact required
-status checks, pull-request requirement and bypass settings remain unverified
-by this audit. A repository administrator should confirm those details in
-GitHub Settings.
+active protection ruleset exists. The active repository ruleset `protection` (ID `27227660`) verifies the
+exact enforcement: pull requests are required; `quality-gate` is a strict
+required status check; branch deletion and non-fast-forward updates are
+blocked; no bypass actors are configured; and the connected account cannot
+bypass the ruleset.
 
 
 ## Device mode source-of-truth reset (2026-11-14)
