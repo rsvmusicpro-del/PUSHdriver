@@ -52,6 +52,44 @@ Inspect for:
 
 For each finding, inspect caller/callee, authoritative contract and independent test expectation. Run focused tests, static checks, source assembly, virtual MIDI/runtime simulation, fuzz/interleaving suite and package verification where relevant. Report severity (critical/high/medium/low), confidence, file/line, trigger, impact and reproducible evidence. Separate confirmed bugs from risks and test gaps. Add a regression test for every confirmed fix. Fix safe, in-scope, evidence-backed defects; isolate unrelated, destructive, ABI/API-changing or uncertain work for owner review. Never claim the whole repository is bug-free based on a partial audit.
 
+## Mathematical correctness — mandatory engineering discipline
+
+Treat mathematics as part of the product contract wherever code transforms musical, MIDI, temporal, geometric or normalized values. Do not guess formulas or add speculative music theory behavior: derive each rule from the documented Push 1 protocol, pinned DrivenByMoss source, Bitwig API contract or an explicit product requirement, and record the source.
+
+For every affected calculation:
+- State the input/output domains, units, valid ranges, signedness, scale, precision and boundary semantics before changing it.
+- Write down the formula and explain its derivation. Check dimensional consistency, monotonicity where expected, endpoint behavior, overflow, integer division, rounding/truncation and floating-point error.
+- Test minimum, maximum, zero, midpoint, just-inside/just-outside boundaries, negative values where legal, and malformed/out-of-range inputs.
+- For conversions, test round trips and invariants where mathematically valid; for quantizers, explicitly test tie-breaking and error bounds.
+- Use independent expected values/oracles, not the same production helper/constants to calculate both actual and expected results. Prefer exhaustive tests for finite domains (e.g. MIDI 7-bit/14-bit ranges) and property/invariant tests for larger domains.
+- Preserve musical semantics: distinguish MIDI note numbers from pitch/frequency, semitones from scale degrees, beats/bars/ticks from milliseconds, and normalized values from physical units. Verify octave, transposition, scale-degree, chord/interval and tempo/time conversions against explicit musical conventions.
+- For sequencer timing, document PPQ/tick resolution, BPM units, time-signature assumptions, note lengths, quantization grid and rounding policy. Avoid cumulative drift; test long sequences and page boundaries.
+- For encoder/ribbon/parameter mapping, verify signed relative encoding, normalization, clamping, interpolation curves and reversibility/precision limits against the hardware/API contract.
+- For pad grids and LCD/LED geometry, verify coordinate/index transforms, row/column orientation, bounds and round-trip mappings.
+- Guard arithmetic against overflow, underflow, divide-by-zero, NaN/infinity and accidental precision loss. Use integer/long arithmetic or explicit decimal/fixed-point representations when appropriate; do not introduce floating point without a reason.
+- Add focused unit/property tests and, for production MIDI or musical behavior, drive the calculation through the virtual Push 1 bench and assert resulting host state and device feedback.
+- If a formula or musical convention is ambiguous, present alternatives and ask the owner rather than silently choosing one.
+
+At minimum, inspect relevant calculations in MIDI encoding/decoding, note/scale mapping, sequencer timing and quantization, parameter normalization, LED intensity/color mapping, LCD positioning/formatting and virtual-clock scheduling. A task may report a domain as not applicable, but must not silently skip a relevant calculation.
+
+Every PR includes a **Mathematical correctness** note: formulas/domains reviewed, boundary and invariant tests run, independent oracle used, numeric risks found/fixed, and any unverified assumptions. Never claim mathematical correctness based only on compilation or line coverage.
+
+## Virtual Push 1 bench — mandatory development partner
+
+The virtual Push 1 bench is not merely a final CI check. Use it as the primary executable hardware/MIDI feedback loop while implementing and debugging Push 1 behavior.
+
+1. Before changing a behavior covered by the bench, inspect the relevant model, independent protocol oracle, production MIDI binding, runtime scenario and coverage entry. Core entry points include `tests/java/VirtualPush1Device.java`, `VirtualPush1MidiBench.java`, `VirtualPush1Simulator.java`, `VirtualPush1RuntimeTest.java`, and `scripts/run_virtual_push1.py`. Read `docs/VIRTUAL-PUSH1-TEST-STRATEGY.md` and `docs/VIRTUAL-PUSH1-COVERAGE.md` for the supported contracts and known gaps.
+2. For a reproducible defect, first create or identify a failing test that enters through the virtual device/MIDI boundary and exercises the production PushControllerSetup binding or production view/mode. Do not test only a copied implementation or a test-double-only path when the real production path can be reached.
+3. Use the virtual endpoint to inject the relevant physical interaction (pad note/velocity/pressure/release, button/CC, encoder and touch, ribbon/pitch bend, footswitch, or SysEx as applicable). Assert both the resulting DAW/API-side state and controller feedback (MIDI output, RGB LED command, LCD rows/frame) where relevant.
+4. Keep expected protocol values independent from production constants and simulator implementation. Verify note/CC/SysEx identities, ranges, relative encoder encoding, row semantics, palette and LCD framing against the documented Push 1 contract and pinned source.
+5. Extend the existing stateful API-17 host collaborators and scenario runner when a new production behavior needs coverage. Model only the API capabilities and state required by the scenario; do not turn the simulator into a second production implementation or claim it reproduces undocumented Bitwig internals.
+6. Run the narrow Java regression first, then `python3 scripts/run_virtual_push1.py` for the complete assembled runtime bench when the change affects production behavior. For broader interaction/lifecycle changes, also run the extended deterministic fuzz/interleaving profile: `python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16`. Replay reported failures with `--fuzz-seed=...`; promote every fixed novel failure with `python3 scripts/promote_push1_regression.py SEED --reason '...'`.
+7. Use `python3 scripts/run_virtual_push1.py --gui` when visual inspection or interactive reproduction adds evidence. The GUI is supplementary; headless deterministic tests remain mandatory and must not depend on a display server.
+8. When the bench exposes a gap or simulator defect, distinguish production defect, test-model defect and missing coverage. Fix the smallest correct layer, add a regression, and document the limitation rather than weakening assertions or bypassing the bench.
+9. In every feature PR, state which virtual device inputs, production paths, host states and outputs were exercised; list exact commands/results, seed/trace when applicable, and coverage not exercised. If the behavior is outside the simulator's scope, say why and identify the separate live-host or physical qualification needed.
+
+The standard local entry point is `python3 scripts/run_virtual_push1.py`. It assembles the pinned source, builds and verifies the package, then runs the virtual MIDI/runtime suite. Do not substitute compile-only checks for it on production behavior changes. Never present virtual API-17 proxy results as proof of live Bitwig 4.3.10 scheduler behavior or physical Push 1 fidelity.
+
 ## Automatic GitHub Actions workflow repair
 
 You may autonomously diagnose and repair workflow-file conflicts and clear CI configuration defects on your task branch, especially `.github/workflows/**`.

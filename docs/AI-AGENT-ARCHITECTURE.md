@@ -27,6 +27,28 @@ No agent may invent Bitwig APIs, undocumented host behavior, Push MIDI identitie
 7. Agent opens/updates a PR to `custom`, reports source references, tests, artifacts, bug review and limitations.
 8. Human reviews and merges. Live Bitwig/physical Push 1 qualification and release are separate owner-controlled steps.
 
+## Mathematical correctness discipline
+
+Mathematical transformations are part of the controller's observable behavior. The agent must derive formulas from documented Push 1 MIDI contracts, pinned DrivenByMoss source, Bitwig API declarations or explicit owner requirements; it must not invent undocumented conventions.
+
+For affected calculations, the agent records input/output domains and units, valid ranges, signedness, precision, boundary behavior and rounding policy. It checks dimensional consistency, endpoint/midpoint behavior, overflow, integer division, floating-point precision, divide-by-zero and invalid numeric values. Conversion code receives round-trip/invariant tests where valid; quantizers receive explicit tie-breaking/error-bound tests. Expected results come from independent protocol or mathematical oracles, not the implementation under test. Exhaustive checks are preferred for finite MIDI domains; property/invariant checks cover larger spaces.
+
+Relevant domains include MIDI 7/14-bit encoding, signed relative encoders, pitch bend, note/scale/interval/chord/transposition mapping, tempo and sequencer tick/time conversion, quantization and long-run drift, parameter normalization/interpolation, pad coordinate transforms, LED mappings and LCD layout. Musical units must remain distinct (notes/frequency, semitones/scale degrees, beats/ticks/milliseconds, normalized/physical values). Use integer/long or fixed-point arithmetic when appropriate and justify floating-point use. Ambiguous formulas or musical conventions require owner clarification rather than silent assumptions.
+
+Every PR includes a **Mathematical correctness** report: formulas/domains inspected, independent oracle, boundary/invariant tests and results, numeric defects fixed, and unresolved assumptions. Mathematical review should be exercised through the virtual Push 1 production path when it affects MIDI input/output, musical state or hardware feedback.
+
+## Virtual Push 1 bench as an engineering loop
+
+The virtual bench is a development instrument, not just a CI checkbox. For production behavior changes, the agent should use it to drive virtual hardware inputs through the real assembled Push controller bindings and inspect the resulting API-17 host state and controller feedback.
+
+- Read the test strategy and coverage matrix before extending or relying on a simulated behavior.
+- Prefer regression scenarios that inject actual virtual pad/button/encoder/ribbon/footswitch/SysEx events through the production MIDI path.
+- Assert both sides of the interaction: resulting host/model state and relevant MIDI output, RGB LED feedback and four-row LCD output.
+- Keep the protocol oracle independent of production constants; expand stateful API-17 host collaborators only for the contract under test.
+- Separate a production defect from an inaccurate virtual model or a coverage gap. Fix the responsible layer and retain a regression test.
+- Run focused tests and then `python3 scripts/run_virtual_push1.py` for affected production behavior. Use the extended fuzz profile for interaction/lifecycle changes, replay and promote fixed failure seeds, and use `--gui` when interactive visual inspection is useful.
+- PR reports identify exact virtual inputs, production paths, host states, outputs, commands/results and untested boundaries. Virtual results never imply live Bitwig or physical hardware qualification.
+
 ## Supervised permissions
 
 Allowed: read repository sources, analyze requests, plan, implement, add tests, run builds/simulators, detect/fix in-scope bugs, repair workflow-file conflicts, commit to task branches, open/update PRs.
