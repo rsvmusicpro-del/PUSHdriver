@@ -2463,6 +2463,15 @@ if source.count (old_filter_slot) != 2:
 browser_mode.write_text (source.replace (old_filter_slot, "                this.filterColumn = index;"))
 
 replace_once(browser_mode,
+    "                browser.selectNextFilterItem (this.filterColumn);",
+    "                browser.selectNextFilterItem (fi);",
+    "Push 1 Browser next-item uses underlying API column index")
+replace_once(browser_mode,
+    "                browser.selectPreviousFilterItem (this.filterColumn);",
+    "                browser.selectPreviousFilterItem (fi);",
+    "Push 1 Browser previous-item uses underlying API column index")
+
+replace_once(browser_mode,
     "                selectedResult = selectedResult == null || selectedResult.isBlank () ? \"None\" : StringUtils.shortenAndFixASCII (selectedResult, 18);",
     "                selectedResult = selectedResult == null || selectedResult.isBlank () ? \"None\" : de.mossgrabers.controller.ableton.push.controller.Push1DisplayText.fitAscii (selectedResult, 18);",
     "Push 1 browser selected result uses display fitter")
