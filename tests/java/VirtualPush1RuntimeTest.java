@@ -896,6 +896,7 @@ public final class VirtualPush1RuntimeTest
         browserDisplayText.clear ();
         browserMode.updateDisplay1 (browserDisplay);
         browserMode.updateDisplay2 (browserGraphicDisplay);
+        browserModel.setFilterItemCount (16);
         require (!PageLeftCommand.hasPreviousBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()),
             "Browser OUT should return to the leftmost filter column");
         browserMode.resetFilterColumn ();
