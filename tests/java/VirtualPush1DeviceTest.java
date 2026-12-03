@@ -168,6 +168,7 @@ public final class VirtualPush1DeviceTest
         expectInvalid (() -> device.moveRibbon (16384));
         expectInvalid (() -> VirtualPush1Device.padNote (8, 0));
         expectInvalid (() -> device.receiveSysex ("F0 01 F7"));
+        expectInvalid (() -> device.injectSysex ("F0 47 7F 15 04 00 08 00 80 00 00 00 00 00 F7"));
 
         System.out.println ("Virtual Push 1 device passed: 64 pads, buttons/Shift, "
             + "11 encoders, touch/ribbon, 4x68 LCD, LED feedback and MIDI transport.");
