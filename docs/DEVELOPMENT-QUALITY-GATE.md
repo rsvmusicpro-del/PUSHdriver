@@ -52,7 +52,7 @@ The workflow runs on every push and pull request to `custom`. The branch metadat
 - No bypass actors are configured, and the connected account reports `current_user_can_bypass: never`.
 - Merge, squash and rebase are the allowed merge methods.
 
-The detailed branch-protection endpoint returns HTTP 403 to the connected integration, but the repository ruleset endpoint is readable and provides the enforcement configuration above. The ruleset does not require an approving review (`required_approving_review_count: 0)); it enforces PR-based changes and the `quality-gate` check, not an additional human-approval count.
+The detailed branch-protection endpoint returns HTTP 403 to the connected integration, but the repository ruleset endpoint is readable and provides the enforcement configuration above. The ruleset does not require an approving review (`required_approving_review_count: 0`); it enforces PR-based changes and the `quality-gate` check, not an additional human-approval count.
 
 
 ## Why this gate is necessary
