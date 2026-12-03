@@ -19,6 +19,12 @@ References:
 - [Ableton — Push minimum requirements](https://help.ableton.com/hc/fr-fr/articles/115000036770-Configuration-minimale-requise-pour-Push)
 - [Push 1 hardware overview and published specifications](https://www.guitarcenter.com/Ableton/Push-Software-Controller-Instrument-1355760441050.gc)
 
+## Footswitch routing in the current Bitwig profile
+
+The pinned PushControllerSetup creates the Push MIDI input with the filters `80????` (Note Off), `90????` (Note On), and `B040??` (Sustain pedal). Footswitch 1 therefore arrives as raw CC64 sustain input. It is not routed through the configurable FootswitchCommand and must not be duplicated by an extension output.
+
+Footswitch 2 is CC69 and is registered as the configurable FootswitchCommand (configuration index 0). Its tested default action is Sustain Pedal, which emits CC64 value 127 on press and 0 on release. Consequently, both footswitches can produce sustain by default through different paths. The Footswitch 2 action is configurable in Bitwig; this default differs from the Live manual's Record / double-tap New behavior and is not claimed as exact Live parity.
+
 ## LCD: exact logical dimensions and known limits
 
 The extension and the reverse-engineered Push 1 display protocol agree on these exact logical dimensions:
