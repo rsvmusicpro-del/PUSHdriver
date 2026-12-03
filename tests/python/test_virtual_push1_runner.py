@@ -31,6 +31,7 @@ class VirtualPush1RunnerTest(unittest.TestCase):
             [sys.executable, "scripts/check_source_ownership.py"],
             [sys.executable, "scripts/check_engine_architecture.py"],
             [sys.executable, "scripts/check_push1_menu_row_contract.py"],
+            [sys.executable, "scripts/verify_push1_assembly_reproducible.py"],
             ["mvn", "--batch-mode", "--no-transfer-progress", "clean", "package"],
             [sys.executable, "scripts/verify_push1.py"],
         ]
