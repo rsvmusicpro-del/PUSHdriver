@@ -74,7 +74,7 @@ Les LED des flèches indiquent si le déplacement demandé est disponible. Avec 
 - **In** : progression vers l’élément, la colonne ou la page suivante.
 - **Out** : retour vers l’élément, la colonne ou la page précédente.
 - En **Device**, In/Out sélectionne l’appareil précédent/suivant lorsque la liste d’appareils est affichée, et change de page de paramètres lorsque les paramètres sont affichés.
-- En **Browser**, In/Out parcourt les colonnes de filtres.
+- En **Browser**, In (CC 62) passe au type de contenu suivant et Out (CC 63) au précédent. Les boutons de rangée et les encodeurs sélectionnent les colonnes et parcourent leurs éléments.
 - En **Device Chains**, In/Out reste inactif : l’API 17 ne fournit pas de curseur de chaîne sélectionnée suffisamment fiable pour une navigation précédente/suivante sûre.
 - En **Session**, les commandes de pages de banque de pistes conservent leur comportement établi.
 - Dans les vues **Sequencer**, les commandes sont transmises à la navigation de page de la vue.
