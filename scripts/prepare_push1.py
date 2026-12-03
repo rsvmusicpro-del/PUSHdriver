@@ -1368,8 +1368,8 @@ replace_once(setup,
     """PushControlSurface.PUSH_BUTTON_DEVICE_LEFT, () -> {
 
             final IMode activeMode = modeManager.getActive ();
-            if (modeManager.isActive (Modes.BROWSER) && activeMode != null)
-                return activeMode.hasNextItemPage ();
+            if (modeManager.isActive (Modes.BROWSER) && activeMode instanceof final DeviceBrowserMode browserMode)
+                return browserMode.hasNextFilterColumn ();
             if (modeManager.isActive (Modes.DEVICE_CHAINS))
                 return false;
             if (modeManager.isActive (Modes.DEVICE_PARAMS) && activeMode instanceof final DeviceParamsMode deviceParamsMode)
@@ -1385,8 +1385,8 @@ replace_once(setup,
     """PushControlSurface.PUSH_BUTTON_DEVICE_RIGHT, () -> {
 
             final IMode activeMode = modeManager.getActive ();
-            if (modeManager.isActive (Modes.BROWSER) && activeMode != null)
-                return activeMode.hasPreviousItemPage ();
+            if (modeManager.isActive (Modes.BROWSER) && activeMode instanceof final DeviceBrowserMode browserMode)
+                return browserMode.hasPreviousFilterColumn ();
             if (modeManager.isActive (Modes.DEVICE_CHAINS))
                 return false;
             if (modeManager.isActive (Modes.DEVICE_PARAMS) && activeMode instanceof final DeviceParamsMode deviceParamsMode)
