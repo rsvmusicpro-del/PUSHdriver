@@ -763,6 +763,19 @@ public final class VirtualPush1RuntimeTest
                 browserMode.getButtonColorID (ButtonID.ROW2_1)),
             "Browser bottom row must use the Push 1 RGB row color contract");
 
+        // Verify both row directions independently for every one of the
+        // seven visible filter columns, not only the leftmost column.
+        for (int column = 0; column < 7; column++)
+        {
+            browserModel.setFilterCursor (column, 8);
+            requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + column, "Browser previous item column " + column);
+            require (browserModel.filterCursor (column) == 7,
+                "Browser top row did not move to the previous item in column " + column);
+            requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + column, "Browser next item column " + column);
+            require (browserModel.filterCursor (column) == 8,
+                "Browser bottom row did not move to the next item in column " + column);
+        }
+
         final int filterBefore = browserModel.filterCursor (0);
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST, "Browser previous filter item");
         require (browserModel.filterCursor (0) == filterBefore - 1,
@@ -779,6 +792,43 @@ public final class VirtualPush1RuntimeTest
         midi.device ().touchEncoder (0, false);
         require (browserModel.filterCursor (0) > filterBefore,
             "Touched Browser encoder did not change the selected filter item");
+
+        // Exercise every filter encoder in both signed relative directions.
+        for (int column = 0; column < 7; column++)
+        {
+            browserModel.setFilterCursor (column, 4);
+            midi.device ().touchEncoder (column, true);
+            for (int i = 0; i < 8; i++)
+                midi.device ().turnEncoderBy (column, 1);
+            final int positiveCursor = browserModel.filterCursor (column);
+            require (positiveCursor > 4,
+                "Positive relative turns did not advance Browser encoder " + column);
+            for (int i = 0; i < 8; i++)
+                midi.device ().turnEncoderBy (column, -1);
+            require (browserModel.filterCursor (column) < positiveCursor,
+                "Negative relative turns did not reverse Browser encoder " + column);
+            midi.device ().touchEncoder (column, false);
+        }
+
+        // Delete+touch resets the touched filter only; Shift multiplies the
+        // signed encoder movement through the production Browser mode.
+        browserModel.setFilterCursor (3, 5);
+        midi.device ().pressButton (VirtualPush1Device.DELETE);
+        midi.device ().touchEncoder (3, true);
+        require (browserModel.filterCursor (3) == 0,
+            "Delete+touch did not reset the touched Browser filter column");
+        midi.device ().releaseButton (VirtualPush1Device.DELETE);
+        midi.device ().touchEncoder (3, false);
+        browserModel.setFilterCursor (4, 4);
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().touchEncoder (4, true);
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (4, 1);
+        midi.device ().touchEncoder (4, false);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (browserModel.filterCursor (4) > 4,
+            "Shift-modified Browser encoder movement did not advance the filter");
+
         final List<String> browserDisplayText = new java.util.ArrayList<> ();
         final ITextDisplay browserDisplay = (ITextDisplay) Proxy.newProxyInstance (
             ITextDisplay.class.getClassLoader (), new Class<?> [] { ITextDisplay.class },
