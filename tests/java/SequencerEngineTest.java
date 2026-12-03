@@ -42,8 +42,8 @@ public final class SequencerEngineTest
         require (Push1PadGrid.indexForNote (-1) == -1, "negative MIDI note rejected");
         require (Push1PadGrid.noteForIndex (-1) == -1, "negative pad index rejected");
         require (Push1PadGrid.noteForIndex (64) == -1, "pad index 64 rejected");
-        require (Push1PadGrid.indexForCoordinate (0, 0) == 0, "top-left coordinate maps to first pad");
-        require (Push1PadGrid.indexForCoordinate (7, 7) == 63, "bottom-right coordinate maps to last pad");
+        require (Push1PadGrid.indexForCoordinate (0, 0) == 0, "bottom-left coordinate maps to first pad");
+        require (Push1PadGrid.indexForCoordinate (7, 7) == 63, "top-right coordinate maps to last pad");
         require (Push1PadGrid.indexForCoordinate (8, 0) == -1, "out-of-range column rejected");
         require (Push1PadGrid.indexForCoordinate (0, 8) == -1, "out-of-range row rejected");
         for (int index = 0; index < Push1PadGrid.PAD_COUNT; index++)
@@ -90,8 +90,8 @@ public final class SequencerEngineTest
         require (engine.isHardwarePadIndex (0), "first pad index accepted");
         require (engine.isHardwarePadIndex (63), "last pad index accepted");
         require (!engine.isHardwarePadIndex (64), "out-of-range pad rejected");
-        require (engine.stepForPad (0, 0, 8, 4) == 24, "top-left maps to final matrix row");
-        require (engine.stepForPad (7, 3, 8, 4) == 7, "bottom-right maps to step seven");
+        require (engine.stepForPad (0, 0, 8, 4) == 24, "bottom-left pad maps to final matrix row");
+        require (engine.stepForPad (7, 3, 8, 4) == 7, "top-right pad maps to step seven");
         require (engine.stepForPad (8, 0, 8, 4) == -1, "invalid column rejected");
         require (engine.stepForPad (0, 4, 8, 4) == -1, "invalid row rejected");
         require (engine.isScaleFundamental (62, 2), "scale fundamental recognized");
