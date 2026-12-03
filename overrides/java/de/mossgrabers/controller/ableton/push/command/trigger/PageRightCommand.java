@@ -36,7 +36,7 @@ public class PageRightCommand extends AbstractTriggerCommand<PushControlSurface,
         if (modeManager.isActive (Modes.BROWSER))
         {
             if (event == ButtonEvent.DOWN)
-                PageLeftCommand.moveBrowserColumn (this.model, this.surface, false);
+                PageLeftCommand.moveBrowserColumn (this.model.getBrowser (), this.surface.getConfiguration ().getBrowserDisplayFilter (), false);
             return;
         }
 
