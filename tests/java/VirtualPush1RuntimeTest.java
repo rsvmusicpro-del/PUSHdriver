@@ -869,6 +869,7 @@ public final class VirtualPush1RuntimeTest
             "Browser OUT did not restore the leftmost filter-column viewport anchor");
         require (!PageLeftCommand.hasPreviousBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()),
             "Browser OUT should return to the leftmost filter column");
+        browserMode.resetFilterColumn ();
         browserDisplayText.clear ();
         browserMode.updateDisplay1 (browserDisplay);
         require (browserDisplayText.contains ("Filter 0") && browserDisplayText.contains ("Filter 6")
