@@ -10,6 +10,22 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def bounded_int(minimum: int, maximum: int):
+    """Build an argparse converter that rejects unsupported fuzz ranges early."""
+    def parse(value: str) -> int:
+        try:
+            parsed = int(value)
+        except ValueError as error:
+            raise argparse.ArgumentTypeError("must be an integer") from error
+        if not minimum <= parsed <= maximum:
+            raise argparse.ArgumentTypeError(
+                f"must be between {minimum} and {maximum}"
+            )
+        return parsed
+
+    return parse
+
+
 def run(command: list[str]) -> None:
     print("\n$", " ".join(command), flush=True)
     subprocess.run(command, cwd=ROOT, check=True)
@@ -26,13 +42,13 @@ def main() -> int:
     )
     parser.add_argument(
         "--fuzz-actions",
-        type=int,
-        help="Number of generated actions per view/seed scenario (default: 256).",
+        type=bounded_int(64, 100000),
+        help="Number of generated actions per view/seed scenario (64..100000; default: 256).",
     )
     parser.add_argument(
         "--fuzz-seeds",
-        type=int,
-        help="Number of rotating deterministic seeds (default: 16, plus regression corpus).",
+        type=bounded_int(4, 1024),
+        help="Number of rotating deterministic seeds (4..1024; default: 16, plus regression corpus).",
     )
     parser.add_argument(
         "--fuzz-seed",
