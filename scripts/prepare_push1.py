@@ -2503,14 +2503,11 @@ replace_once(browser_mode,
     "                this.filterColumn = fc.get ().getIndex ();",
     "                this.filterColumn = index;",
     "Push 1 Browser encoder tracks visible column slot")
-replace_once(browser_mode,
-    "                this.filterColumn = fi;",
-    "                this.filterColumn = index;",
-    "Push 1 Browser next-item tracks visible column slot")
-replace_once(browser_mode,
-    "                this.filterColumn = fi;",
-    "                this.filterColumn = index;",
-    "Push 1 Browser previous-item tracks visible column slot")
+source = browser_mode.read_text ()
+old_filter_slot = "                this.filterColumn = fi;"
+if source.count (old_filter_slot) != 2:
+    raise SystemExit ("Push 1 Browser item navigation: expected two visible-slot assignments")
+browser_mode.write_text (source.replace (old_filter_slot, "                this.filterColumn = index;"))
 
 replace_once(browser_mode,
     "                selectedResult = selectedResult == null || selectedResult.isBlank () ? \"None\" : StringUtils.shortenAndFixASCII (selectedResult, 18);",
