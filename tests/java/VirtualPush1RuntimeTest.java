@@ -1216,7 +1216,7 @@ public final class VirtualPush1RuntimeTest
         midi.device ().pressPad (0, 0, 100);
         require (polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
             "Poly Sequencer did not register the held note before deactivation");
-        final NotePosition clearReentryStep = new NotePosition (0, 1, 0);
+        final NotePosition clearReentryStep = new NotePosition (0, 8, 0);
         for (int note = 0; note < 128; note++)
         {
             clearReentryStep.setNote (note);
@@ -1228,10 +1228,10 @@ public final class VirtualPush1RuntimeTest
         viewManager.setActive (Views.POLY_SEQUENCER);
         require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
             "Poly Sequencer retained a pressed key after note-off arrived while inactive");
-        midi.device ().pressPad (7, 1, 100);
-        midi.device ().releasePad (7, 1);
+        midi.device ().pressPad (6, 0, 100);
+        midi.device ().releasePad (6, 0);
         for (int note = 0; note < 128; note++)
-            require (musicalModel.noteClip ().getStep (new NotePosition (0, 1, note)).getState () == StepState.OFF,
+            require (musicalModel.noteClip ().getStep (new NotePosition (0, 8, note)).getState () == StepState.OFF,
                 "Poly Sequencer reused stale chord memory after view re-entry for note " + note);
 
         // Changing the active Scale changes the keyboard mapping, not notes
