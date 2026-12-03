@@ -1,10 +1,35 @@
 #!/usr/bin/env python3
 """Run the complete Push 1 extension suite through the virtual hardware bench."""
 from pathlib import Path
+import argparse
 import os
 import subprocess
 import sys
 import tempfile
+
+
+def bounded_int(minimum: int, maximum: int):
+    """Validate the Java fuzz properties before compiling or launching tests."""
+    def parse(value: str) -> int:
+        try:
+            parsed = int(value)
+        except ValueError as error:
+            raise argparse.ArgumentTypeError("must be an integer") from error
+        if not minimum <= parsed <= maximum:
+            raise argparse.ArgumentTypeError(
+                f"must be between {minimum} and {maximum}"
+            )
+        return parsed
+
+    return parse
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--gui", action="store_true", help="Open the virtual Push 1 desktop.")
+parser.add_argument("--fuzz-seed", help="Replay one decimal or 0x-prefixed hexadecimal seed.")
+parser.add_argument("--fuzz-actions", type=bounded_int(64, 100000))
+parser.add_argument("--fuzz-seeds", type=bounded_int(4, 1024))
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parents[1]
 extension = root / "target/PUSHdriver-19.2.2.jar"
@@ -44,23 +69,15 @@ with tempfile.TemporaryDirectory(prefix="pushdriver-virtual-bench-") as output:
     )
     runtime_classpath = os.pathsep.join((classpath, output))
     command = ["java"]
-    fuzz_seed = next(
-        (argument.split("=", 1)[1] for argument in sys.argv[1:] if argument.startswith("--fuzz-seed=")),
-        None,
-    )
-    if fuzz_seed is not None:
-        command.append(f"-Dpush1.fuzz.seed={fuzz_seed}")
-    for option, property_name in (("--fuzz-actions=", "push1.fuzz.actions"),
-                                  ("--fuzz-seeds=", "push1.fuzz.seeds")):
-        value = next((argument.split("=", 1)[1] for argument in sys.argv[1:]
-                      if argument.startswith(option)), None)
-        if value is not None:
-            if not value.isdigit():
-                raise SystemExit(f"{option[:-1]} must be a positive integer")
-            command.append(f"-D{property_name}={value}")
+    if args.fuzz_seed is not None:
+        command.append(f"-Dpush1.fuzz.seed={args.fuzz_seed}")
+    if args.fuzz_actions is not None:
+        command.append(f"-Dpush1.fuzz.actions={args.fuzz_actions}")
+    if args.fuzz_seeds is not None:
+        command.append(f"-Dpush1.fuzz.seeds={args.fuzz_seeds}")
     subprocess.run(["java", "-cp", runtime_classpath, "VirtualPush1MidiConcurrencyTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "SequencerEngineTest"], cwd=root, check=True)
     command.extend(["-cp", runtime_classpath, "VirtualPush1RuntimeTest"])
-    if "--gui" in sys.argv:
+    if args.gui:
         command.append("--gui")
     subprocess.run(command, cwd=root, check=True)

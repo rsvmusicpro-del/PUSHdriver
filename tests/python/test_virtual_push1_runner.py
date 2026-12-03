@@ -41,6 +41,23 @@ class VirtualPush1RunnerTest(unittest.TestCase):
             commands[len(expected)],
         )
 
+    def test_rejects_fuzz_values_outside_the_java_runtime_contract_before_build(self):
+        for option, value in (
+            ("--fuzz-actions", "63"),
+            ("--fuzz-actions", "100001"),
+            ("--fuzz-seeds", "3"),
+            ("--fuzz-seeds", "1025"),
+        ):
+            with self.subTest(option=option, value=value):
+                with (
+                    patch.object(sys, "argv", ["run_virtual_push1.py", option, value]),
+                    patch.object(run_virtual_push1.shutil, "which") as which,
+                ):
+                    with self.assertRaises(SystemExit) as error:
+                        run_virtual_push1.main()
+                    self.assertEqual(2, error.exception.code)
+                    which.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
