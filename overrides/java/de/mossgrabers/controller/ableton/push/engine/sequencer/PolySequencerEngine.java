@@ -22,7 +22,7 @@ public final class PolySequencerEngine extends AbstractSequencerEngine
         return Push1PadGrid.isValidIndex (index);
     }
 
-    /** Convert a top-down hardware row to the bottom-up Poly clip step. */
+    /** Convert a bottom-up physical pad row to the top-down Poly clip step index. */
     public int stepForPad (final int x, final int y, final int columns, final int rows)
     {
         if (columns <= 0 || rows <= 0 || x < 0 || x >= columns || y < 0 || y >= rows)
