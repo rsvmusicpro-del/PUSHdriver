@@ -27,6 +27,18 @@ No agent may invent Bitwig APIs, undocumented host behavior, Push MIDI identitie
 7. Agent opens/updates a PR to `custom`, reports source references, tests, artifacts, bug review and limitations.
 8. Human reviews and merges. Live Bitwig/physical Push 1 qualification and release are separate owner-controlled steps.
 
+## Virtual Push 1 bench as an engineering loop
+
+The virtual bench is a development instrument, not just a CI checkbox. For production behavior changes, the agent should use it to drive virtual hardware inputs through the real assembled Push controller bindings and inspect the resulting API-17 host state and controller feedback.
+
+- Read the test strategy and coverage matrix before extending or relying on a simulated behavior.
+- Prefer regression scenarios that inject actual virtual pad/button/encoder/ribbon/footswitch/SysEx events through the production MIDI path.
+- Assert both sides of the interaction: resulting host/model state and relevant MIDI output, RGB LED feedback and four-row LCD output.
+- Keep the protocol oracle independent of production constants; expand stateful API-17 host collaborators only for the contract under test.
+- Separate a production defect from an inaccurate virtual model or a coverage gap. Fix the responsible layer and retain a regression test.
+- Run focused tests and then `python3 scripts/run_virtual_push1.py` for affected production behavior. Use the extended fuzz profile for interaction/lifecycle changes, replay and promote fixed failure seeds, and use `--gui` when interactive visual inspection is useful.
+- PR reports identify exact virtual inputs, production paths, host states, outputs, commands/results and untested boundaries. Virtual results never imply live Bitwig or physical hardware qualification.
+
 ## Supervised permissions
 
 Allowed: read repository sources, analyze requests, plan, implement, add tests, run builds/simulators, detect/fix in-scope bugs, repair workflow-file conflicts, commit to task branches, open/update PRs.
