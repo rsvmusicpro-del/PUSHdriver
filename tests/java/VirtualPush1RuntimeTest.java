@@ -763,6 +763,19 @@ public final class VirtualPush1RuntimeTest
                 browserMode.getButtonColorID (ButtonID.ROW2_1)),
             "Browser bottom row must use the Push 1 RGB row color contract");
 
+        // Verify both row directions independently for every one of the
+        // seven visible filter columns, not only the leftmost column.
+        for (int column = 0; column < 7; column++)
+        {
+            browserModel.setFilterCursor (column, 8);
+            requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + column, "Browser previous item column " + column);
+            require (browserModel.filterCursor (column) == 7,
+                "Browser top row did not move to the previous item in column " + column);
+            requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + column, "Browser next item column " + column);
+            require (browserModel.filterCursor (column) == 8,
+                "Browser bottom row did not move to the next item in column " + column);
+        }
+
         final int filterBefore = browserModel.filterCursor (0);
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST, "Browser previous filter item");
         require (browserModel.filterCursor (0) == filterBefore - 1,
@@ -779,6 +792,43 @@ public final class VirtualPush1RuntimeTest
         midi.device ().touchEncoder (0, false);
         require (browserModel.filterCursor (0) > filterBefore,
             "Touched Browser encoder did not change the selected filter item");
+
+        // Exercise every filter encoder in both signed relative directions.
+        for (int column = 0; column < 7; column++)
+        {
+            browserModel.setFilterCursor (column, 4);
+            midi.device ().touchEncoder (column, true);
+            for (int i = 0; i < 8; i++)
+                midi.device ().turnEncoderBy (column, 1);
+            final int positiveCursor = browserModel.filterCursor (column);
+            require (positiveCursor > 4,
+                "Positive relative turns did not advance Browser encoder " + column);
+            for (int i = 0; i < 8; i++)
+                midi.device ().turnEncoderBy (column, -1);
+            require (browserModel.filterCursor (column) < positiveCursor,
+                "Negative relative turns did not reverse Browser encoder " + column);
+            midi.device ().touchEncoder (column, false);
+        }
+
+        // Delete+touch resets the touched filter only; Shift multiplies the
+        // signed encoder movement through the production Browser mode.
+        browserModel.setFilterCursor (3, 5);
+        midi.device ().pressButton (VirtualPush1Device.DELETE);
+        midi.device ().touchEncoder (3, true);
+        require (browserModel.filterCursor (3) == 0,
+            "Delete+touch did not reset the touched Browser filter column");
+        midi.device ().releaseButton (VirtualPush1Device.DELETE);
+        midi.device ().touchEncoder (3, false);
+        browserModel.setFilterCursor (4, 4);
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().touchEncoder (4, true);
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (4, 1);
+        midi.device ().touchEncoder (4, false);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (browserModel.filterCursor (4) > 4,
+            "Shift-modified Browser encoder movement did not advance the filter");
+
         final List<String> browserDisplayText = new java.util.ArrayList<> ();
         final ITextDisplay browserDisplay = (ITextDisplay) Proxy.newProxyInstance (
             ITextDisplay.class.getClassLoader (), new Class<?> [] { ITextDisplay.class },
@@ -858,15 +908,45 @@ public final class VirtualPush1RuntimeTest
         require (browserDisplayText.contains ("Filter 1") && browserDisplayText.contains ("Filter 7")
                 && !browserDisplayText.contains ("Filter 0"),
             "Repeated Browser IN moved beyond the rightmost filter-column window: " + browserDisplayText);
-        browserModel.setFilterCursor (1, 5);
-        requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST, "Browser visible column after IN");
-        require (browserModel.filterCursor (1) == 4,
-            "Browser row buttons must operate on the first visible column after IN");
+        // The virtual host must model independent item-bank sizes. Exercise a
+        // short bank through the real row-button binding, and retain an empty
+        // bank for the subsequent left-edge interaction.
+        browserModel.setFilterItemCount (1, 2);
+        browserModel.setFilterCursor (1, 1);
+        require (browserModel.browser ().getFilterColumn (1).getItems ().length == 2,
+            "Browser model did not expose the configured short per-column bank");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST, "Browser short-bank upper boundary");
+        require (browserModel.filterCursor (1) == 0,
+            "Browser row navigation did not clamp to the first item in a short bank");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Browser short-bank lower boundary");
+        require (browserModel.filterCursor (1) == 1,
+            "Browser row navigation escaped the last item in a short bank");
+        midi.device ().touchEncoder (1, true);
+        browserMode.updateDisplay1 (browserDisplay);
+        browserMode.updateDisplay2 (browserGraphicDisplay);
+        midi.device ().touchEncoder (1, false);
+        browserModel.setFilterItemCount (2, 9);
+        require (browserModel.browser ().getFilterColumn (2).getItems ().length == 9,
+            "Browser model did not expose an independently configured long per-column bank");
+        browserModel.setFilterItemCount (0, 0);
+        require (browserModel.browser ().getFilterColumn (0).getItems ().length == 0,
+            "Browser model did not expose an empty per-column bank");
         requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Browser Out shifts columns left");
         require (browserModel.contentTypeIndex () == inOutContentBefore,
             "Browser OUT must not change the selected content type");
         require (browserModel.selectedColumnIndex () == inOutColumnBefore,
             "Browser OUT did not restore the leftmost filter-column viewport anchor");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Browser empty-bank row boundary");
+        require (browserModel.filterCursor (0) == 0,
+            "Browser row navigation must remain at zero for an empty filter bank");
+        midi.device ().touchEncoder (0, true);
+        browserMode.updateDisplay1 (browserDisplay);
+        browserMode.updateDisplay2 (browserGraphicDisplay);
+        midi.device ().touchEncoder (0, false);
+        browserDisplayText.clear ();
+        browserMode.updateDisplay1 (browserDisplay);
+        browserMode.updateDisplay2 (browserGraphicDisplay);
+        browserModel.setFilterItemCount (16);
         require (!PageLeftCommand.hasPreviousBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()),
             "Browser OUT should return to the leftmost filter column");
         browserMode.resetFilterColumn ();
@@ -2123,7 +2203,7 @@ public final class VirtualPush1RuntimeTest
     {
         private static final String [] CONTENT_TYPES = { "Devices", "Presets", "Samples" };
         private final int [] filterCursors = { 2, 1, 3, 4, 5, 6, 7, 8 };
-        private final int [] filterItemCount = { 16 };
+        private final int [] filterItemCount = { 16, 16, 16, 16, 16, 16, 16, 16 };
         private final int [] resultItemCount = { 16 };
         private final IBrowserColumn [] columns = new IBrowserColumn [8];
         private final int [] resultCursor = { 2 };
@@ -2150,25 +2230,25 @@ public final class VirtualPush1RuntimeTest
                             case "getWildcard": return "All";
                             case "getCursorName": return "Category " + this.filterCursors[column];
                             case "getItems":
-                                final IBrowserColumnItem [] items = new IBrowserColumnItem [this.filterItemCount[0]];
+                                final IBrowserColumnItem [] items = new IBrowserColumnItem [this.filterItemCount[column]];
                                 for (int item = 0; item < items.length; item++)
                                     items[item] = this.filterItem (column, item);
                                 return items;
                             case "getCursorIndex": return this.filterCursors[column];
                             case "setCursorIndex":
-                                this.filterCursors[column] = Math.max (0, Math.min (15, (int) args[0]));
+                                this.filterCursors[column] = this.clampFilterCursor (column, (int) args[0]);
                                 return null;
                             case "selectPreviousItem":
-                                this.filterCursors[column] = Math.max (0, this.filterCursors[column] - 1);
+                                this.filterCursors[column] = this.clampFilterCursor (column, this.filterCursors[column] - 1);
                                 return null;
                             case "selectNextItem":
-                                this.filterCursors[column] = Math.min (15, this.filterCursors[column] + 1);
+                                this.filterCursors[column] = this.clampFilterCursor (column, this.filterCursors[column] + 1);
                                 return null;
                             case "scrollItemPageUp":
                                 this.filterCursors[column] = Math.max (0, this.filterCursors[column] - 8);
                                 return null;
                             case "scrollItemPageDown":
-                                this.filterCursors[column] = Math.min (15, this.filterCursors[column] + 8);
+                                this.filterCursors[column] = this.clampFilterCursor (column, this.filterCursors[column] + 8);
                                 return null;
                             case "resetFilter": this.filterCursors[column] = 0; return null;
                             default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
@@ -2206,13 +2286,13 @@ public final class VirtualPush1RuntimeTest
                         case "selectNextFilterColumn":
                             this.selectedColumn[0] = Math.min (this.columns.length - 1, this.selectedColumn[0] + 1); return null;
                         case "selectPreviousFilterItem":
-                            this.filterCursors[(int) args[0]] = Math.max (0, this.filterCursors[(int) args[0]] - 1); return null;
+                            this.filterCursors[(int) args[0]] = this.clampFilterCursor ((int) args[0], this.filterCursors[(int) args[0]] - 1); return null;
                         case "selectNextFilterItem":
-                            this.filterCursors[(int) args[0]] = Math.min (15, this.filterCursors[(int) args[0]] + 1); return null;
+                            this.filterCursors[(int) args[0]] = this.clampFilterCursor ((int) args[0], this.filterCursors[(int) args[0]] + 1); return null;
                         case "previousFilterItemPage":
                             this.filterCursors[(int) args[0]] = Math.max (0, this.filterCursors[(int) args[0]] - 8); return null;
                         case "nextFilterItemPage":
-                            this.filterCursors[(int) args[0]] = Math.min (15, this.filterCursors[(int) args[0]] + 8); return null;
+                            this.filterCursors[(int) args[0]] = this.clampFilterCursor ((int) args[0], this.filterCursors[(int) args[0]] + 8); return null;
                         case "getSelectedFilterItemIndex": return this.filterCursors[(int) args[0]];
                         case "resetFilterColumn": this.filterCursors[(int) args[0]] = 0; return null;
                         case "getResultColumnItems":
@@ -2237,9 +2317,20 @@ public final class VirtualPush1RuntimeTest
         int resultCursor () { return this.resultCursor[0]; }
         int contentTypeIndex () { return this.contentType[0]; }
         int selectedColumnIndex () { return this.selectedColumn[0]; }
-        void setFilterCursor (final int column, final int value) { this.filterCursors[column] = Math.max (0, Math.min (15, value)); }
+        void setFilterCursor (final int column, final int value) { this.filterCursors[column] = this.clampFilterCursor (column, value); }
         void setResultCursor (final int value) { this.resultCursor[0] = Math.max (0, Math.min (15, value)); }
-        void setFilterItemCount (final int value) { this.filterItemCount[0] = Math.max (0, value); }
+        void setFilterItemCount (final int value) { for (int column = 0; column < this.filterItemCount.length; column++) this.setFilterItemCount (column, value); }
+        void setFilterItemCount (final int column, final int value)
+        {
+            this.filterItemCount[column] = Math.max (0, value);
+            this.filterCursors[column] = this.clampFilterCursor (column, this.filterCursors[column]);
+        }
+
+
+        private int clampFilterCursor (final int column, final int value)
+        {
+            return Math.max (0, Math.min (Math.max (0, this.filterItemCount[column] - 1), value));
+        }
         void setResultItemCount (final int value) { this.resultItemCount[0] = Math.max (0, value); }
         void setInfoText (final String value) { this.infoText[0] = value; }
 
