@@ -107,3 +107,10 @@ A repository administrator must independently:
 - Keep secrets, environment approvals and release credentials unavailable to autonomous feature branches unless explicitly justified and approved.
 
 The project context currently records `custom` as unprotected. Agent instructions do not enforce server-side branch protection; only repository settings can do that.
+
+
+## Idea-to-delivery workflow and independent finalization
+
+The detailed operating contract is maintained in `docs/AI-AGENT-WORKFLOW.md`. The Builder owns intake, scope, implementation, test selection, regression coverage, virtual-bench expansion and PR preparation. The separate `PUSHdriver Finalizer` profile independently reconstructs acceptance criteria from the original user request, inspects the actual diff and production paths, reruns relevant tests, fixes confirmed in-scope defects where authorized, and returns PASS / REVISE / BLOCKED.
+
+The Builder cannot self-certify. If the agent host cannot delegate directly, the handoff remains explicitly pending until the Finalizer profile is invoked. Completion means a Finalizer PASS against the final commit and a PR ready for human review; merge, release, security settings and physical/live-host qualification remain owner-controlled.
