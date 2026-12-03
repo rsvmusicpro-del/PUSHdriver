@@ -61,7 +61,7 @@ Do not create engines for individual buttons, encoders, LCD cells, menu rows or 
 - Hardware pad notes: 36–99 inclusive.
 - Hardware pad indices: 0–63 inclusive.
 - Grid: 8 columns × 8 rows.
-- Index order: left-to-right, top-to-bottom.
+- Physical pad index order: left-to-right, bottom-to-top (row 0 is the bottom row; note 36 is bottom-left and note 99 is top-right).
 - Invalid notes, indices and coordinates map to `-1` or fail closed; never pass them to ButtonID.get or a hardware API.
 
 ## Safe change procedure

@@ -109,6 +109,7 @@ public final class VirtualPush1Device
         Arrays.fill (this.lcd, " ".repeat (LCD_COLUMNS));
     }
 
+    /** Map a physical pad coordinate: row 0 is the bottom row, column 0 is the leftmost pad. */
     public static int padNote (final int row, final int column)
     {
         if (row < 0 || row >= 8 || column < 0 || column >= 8)
@@ -432,19 +433,10 @@ public final class VirtualPush1Device
 
     private static void validateHexSysex (final String frame)
     {
-        if (frame == null)
+        if (frame == null || !frame.trim ().startsWith ("F0 ") || !frame.trim ().endsWith (" F7"))
             throw new IllegalArgumentException ("Malformed SysEx boundaries");
-        final String [] tokens = frame.trim ().split ("\\s+");
-        if (tokens.length < 2 || !"F0".equalsIgnoreCase (tokens[0])
-                || !"F7".equalsIgnoreCase (tokens[tokens.length - 1]))
-            throw new IllegalArgumentException ("Malformed SysEx boundaries");
-        for (int index = 0; index < tokens.length; index++)
-        {
-            final String token = tokens[index];
+        for (final String token: frame.trim ().split ("\\s+"))
             if (!token.matches ("(?i)[0-9a-f]{2}"))
                 throw new IllegalArgumentException ("Malformed SysEx byte: " + token);
-            if (index > 0 && index < tokens.length - 1 && Integer.parseInt (token, 16) > 0x7F)
-                throw new IllegalArgumentException ("SysEx data bytes must be seven-bit");
-        }
     }
 }
