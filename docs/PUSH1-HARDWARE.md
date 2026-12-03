@@ -162,7 +162,7 @@ the next and previous parameter pages respectively. These mappings are
 covered by the production `DeviceParamsMode` runtime scenario.
 
 Browser navigation uses a different set of Push 1 controls in the pinned
-DrivenByMoss implementation; In/Out do not move Browser filter columns:
+DrivenByMoss implementation; In/Out page Browser content types (In = next, Out = previous) and do not move filter-column cursors:
 
 - Left/Right arrows page to the previous/next Browser content type when Shift
   is held.
