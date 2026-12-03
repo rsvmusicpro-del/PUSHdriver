@@ -55,8 +55,17 @@ def main() -> int:
             "This bench is validated with Java 17. Detected Java output:\n" + java_version
         )
 
+    # Keep the one-command local entry point aligned with the repository's
+    # required CI checks. A successful runtime bench must not silently skip
+    # Python regressions or the independent architecture/protocol guards.
     run([sys.executable, "scripts/check_push1_led_safety.py"])
+    run([sys.executable, "-m", "unittest", "discover", "-s", "tests/python", "-v"])
     run([sys.executable, "scripts/prepare_push1.py"])
+    run([sys.executable, "scripts/check_push1_color_palette.py"])
+    run([sys.executable, "scripts/check_source_ownership.py"])
+    run([sys.executable, "scripts/check_engine_architecture.py"])
+    run([sys.executable, "scripts/check_push1_menu_row_contract.py"])
+    run([sys.executable, "scripts/verify_push1_assembly_reproducible.py"])
     run(["mvn", "--batch-mode", "--no-transfer-progress", "clean", "package"])
     run([sys.executable, "scripts/verify_push1.py"])
     test_command = [sys.executable, "scripts/test_push1_extension.py"]
