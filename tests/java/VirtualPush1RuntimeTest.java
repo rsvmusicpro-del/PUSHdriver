@@ -2261,9 +2261,17 @@ public final class VirtualPush1RuntimeTest
         void setFilterCursor (final int column, final int value) { this.filterCursors[column] = this.clampFilterCursor (column, value); }
         void setResultCursor (final int value) { this.resultCursor[0] = Math.max (0, Math.min (15, value)); }
         void setFilterItemCount (final int value) { for (int column = 0; column < this.filterItemCount.length; column++) this.setFilterItemCount (column, value); }
-        void setFilterItemCount (final int column, final int value) { this.filterItemCount[column] = Math.max (0, value); this.filterCursors[column] = this.clampFilterCursor (column, this.filterCursors[column]); }
-        int filterItemCount (final int column) { return this.filterItemCount[column]; }
-        private int clampFilterCursor (final int column, final int value) { return Math.max (0, Math.min (Math.max (0, this.filterItemCount[column] - 1), value)); }
+        void setFilterItemCount (final int column, final int value)
+        {
+            this.filterItemCount[column] = Math.max (0, value);
+            this.filterCursors[column] = this.clampFilterCursor (column, this.filterCursors[column]);
+        }
+
+
+        private int clampFilterCursor (final int column, final int value)
+        {
+            return Math.max (0, Math.min (Math.max (0, this.filterItemCount[column] - 1), value));
+        }
         void setResultItemCount (final int value) { this.resultItemCount[0] = Math.max (0, value); }
         void setInfoText (final String value) { this.infoText[0] = value; }
 
