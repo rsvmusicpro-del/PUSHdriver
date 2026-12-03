@@ -25,6 +25,19 @@ These instructions apply to all current and future code, scripts, tests, docs, b
 - Verify findings against callers, project contracts and independent expected behavior. Report severity, confidence, location, trigger, impact and reproduction evidence. Add regression tests for confirmed fixes.
 - Fix safe in-scope defects; separate unrelated, uncertain, destructive or contract-changing findings for owner review.
 
+## Mathematical correctness
+- Treat calculations as product behavior, not incidental implementation details. Derive formulas from Push 1 protocol documentation, pinned source, Bitwig API contracts or explicit requirements; do not guess undocumented musical/hardware semantics.
+- For each affected formula, document input/output domains, units, ranges, signedness, precision, boundary behavior and rounding/truncation policy.
+- Check dimensional consistency, endpoint and midpoint behavior, monotonicity where expected, overflow/underflow, divide-by-zero, NaN/infinity, integer division and floating-point precision.
+- Test zero/min/max, midpoint, boundary-adjacent and invalid values. Test round trips/invariants when valid; explicitly test quantizer tie-breaking and error bounds.
+- Use independent expected-value oracles. Exhaust finite MIDI domains (7-bit/14-bit) where practical; add property/invariant tests for broader spaces.
+- Preserve musical units and conventions: MIDI note vs frequency, semitone vs scale degree, beats/bars/ticks vs milliseconds, normalized values vs physical units. Verify scales, intervals, chords, transposition, tempo, time signatures, note lengths and quantization against explicit requirements.
+- For sequencer timing, state PPQ/tick resolution, BPM, time-signature assumptions and rounding policy; test long-run drift and page boundaries.
+- Verify encoder/ribbon/parameter mappings, clamping/interpolation, coordinate transforms and LCD/LED geometry at boundaries and round trips.
+- Prefer integer/long or explicit fixed-point/decimal arithmetic where appropriate; justify floating point and protect conversions from precision loss.
+- Exercise production calculations through the virtual Push 1 bench when they affect MIDI, musical behavior, host state or device feedback.
+- If a formula or musical convention is ambiguous, explain alternatives and ask the owner. Every PR records formulas/domains, independent oracle, boundary/invariant tests, numeric risks and unresolved assumptions.
+
 ## Virtual Push 1 bench is part of implementation
 - Treat the virtual Push 1 device/MIDI bench/runtime simulator as the primary executable feedback loop for Push 1 production behavior, not only as a final CI gate.
 - Before modifying covered behavior, read `docs/VIRTUAL-PUSH1-TEST-STRATEGY.md`, `docs/VIRTUAL-PUSH1-COVERAGE.md` and the relevant code in `tests/java/VirtualPush1Device.java`, `VirtualPush1MidiBench.java`, `VirtualPush1Simulator.java` and `VirtualPush1RuntimeTest.java`.
