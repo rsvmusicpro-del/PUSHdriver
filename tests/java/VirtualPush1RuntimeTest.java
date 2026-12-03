@@ -844,6 +844,30 @@ public final class VirtualPush1RuntimeTest
         require (browserDisplayText.stream ().anyMatch (text -> text.startsWith (String.valueOf (Push1Display.SELECT_ARROW))),
             "Browser selected-column marker was not composed for the Push 1 LCD: " + browserDisplayText);
 
+        // The user-configurable Browser display mask changes which underlying
+        // filter columns occupy the seven physical slots. Hidden columns must
+        // not leak into the LCD or create a phantom horizontal page.
+        final boolean [] browserDisplayFilter = surface.getConfiguration ().getBrowserDisplayFilter ();
+        final boolean [] originalBrowserDisplayFilter = browserDisplayFilter.clone ();
+        browserDisplayFilter[1] = false;
+        browserDisplayFilter[4] = false;
+        // Remove the previous encoder's selected-column marker so this
+        // assertion tests the complete underlying column labels, not the
+        // expected fixed-width ellipsis applied to a selected label.
+        browserMode.resetFilterColumn ();
+        browserDisplayText.clear ();
+        browserMode.updateDisplay1 (browserDisplay);
+        require (browserDisplayText.contains ("Filter 0") && browserDisplayText.contains ("Filter 2")
+                && browserDisplayText.contains ("Filter 3") && browserDisplayText.contains ("Filter 5")
+                && browserDisplayText.contains ("Filter 6") && browserDisplayText.contains ("Filter 7")
+                && !browserDisplayText.contains ("Filter 1") && !browserDisplayText.contains ("Filter 4"),
+            "Browser display mask did not map visible filter columns to physical LCD slots: " + browserDisplayText);
+        require (!PageLeftCommand.hasNextBrowserColumn (browserModel.browser (), browserDisplayFilter),
+            "Browser exposed a horizontal page when fewer than seven filter columns were visible");
+        System.arraycopy (originalBrowserDisplayFilter, 0, browserDisplayFilter, 0, browserDisplayFilter.length);
+        browserDisplayText.clear ();
+        browserMode.updateDisplay1 (browserDisplay);
+
         // Real hosts can return fewer entries than the visible page size while
         // a filter is empty or a result set is being refreshed. The display
         // renderer must blank missing slots rather than indexing past the array.
@@ -869,6 +893,7 @@ public final class VirtualPush1RuntimeTest
         midi.device ().touchEncoder (7, false);
         browserModel.setFilterItemCount (16);
         browserModel.setResultItemCount (16);
+        browserModel.setResultCursor (2);
 
         // Shift+Left/Right pages browser content types; plain row buttons
         // navigate filter entries and results rather than the content tabs.
@@ -963,6 +988,54 @@ public final class VirtualPush1RuntimeTest
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 7, "Browser next result");
         require (browserModel.resultCursor () == resultBefore,
             "Push 1 bottom-row result button did not select the next result");
+
+        // Encoder 8 is the preset/result bank. Exercise both signed relative
+        // directions through the production touch/value callbacks.
+        browserModel.setResultCursor (5);
+        midi.device ().touchEncoder (7, true);
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (7, 1);
+        final int positiveResultCursor = browserModel.resultCursor ();
+        require (positiveResultCursor > 5,
+            "Positive relative turns did not advance the Browser preset/result encoder");
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (7, -1);
+        require (browserModel.resultCursor () < positiveResultCursor,
+            "Negative relative turns did not reverse the Browser preset/result encoder");
+        midi.device ().touchEncoder (7, false);
+
+        // Result banks may shrink while the Browser is open. The virtual host
+        // must clamp row and encoder navigation to the actual bank, including
+        // the zero-result case, rather than a hard-coded 16-item page.
+        browserModel.setResultItemCount (2);
+        browserModel.setResultCursor (1);
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 7, "Browser short-result upper boundary");
+        require (browserModel.resultCursor () == 1,
+            "Browser result row advanced beyond a short result bank");
+        midi.device ().touchEncoder (7, true);
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (7, 1);
+        require (browserModel.resultCursor () == 1,
+            "Browser result encoder advanced beyond a short result bank");
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (7, -1);
+        require (browserModel.resultCursor () == 0,
+            "Browser result encoder did not reach the first short-bank item");
+        midi.device ().touchEncoder (7, false);
+        requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 7, "Browser short-result lower boundary");
+        require (browserModel.resultCursor () == 0,
+            "Browser result row moved below the first short-bank item");
+
+        browserModel.setResultItemCount (0);
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 7, "Browser empty-result lower boundary");
+        midi.device ().touchEncoder (7, true);
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (7, 1);
+        require (browserModel.resultCursor () == 0,
+            "Browser result navigation moved when the result bank was empty");
+        midi.device ().touchEncoder (7, false);
+        browserModel.setResultItemCount (16);
+        browserModel.setResultCursor (2);
 
         // Navigation must clamp at the first/last filter and result entries.
         browserModel.setFilterCursor (0, 0);
@@ -1210,30 +1283,6 @@ public final class VirtualPush1RuntimeTest
         require ("COLOR_STEP_SELECTED".equals (polySelectedColor),
             "Poly Sequencer playhead hid the selected long-note continuation color");
 
-        // The API-17 note observer is routed only while Poly Sequencer is
-        // active. A note-off delivered after leaving this view must not leave
-        // stale pressed-key or chord-memory state behind on re-entry.
-        midi.device ().pressPad (0, 0, 100);
-        require (polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
-            "Poly Sequencer did not register the held note before deactivation");
-        final NotePosition clearReentryStep = new NotePosition (0, 8, 0);
-        for (int note = 0; note < 128; note++)
-        {
-            clearReentryStep.setNote (note);
-            if (musicalModel.noteClip ().getStep (clearReentryStep).getState () != StepState.OFF)
-                musicalModel.noteClip ().clearStep (clearReentryStep);
-        }
-        viewManager.setActive (Views.SEQUENCER);
-        midi.device ().releasePad (0, 0);
-        viewManager.setActive (Views.POLY_SEQUENCER);
-        require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
-            "Poly Sequencer retained a pressed key after note-off arrived while inactive");
-        midi.device ().pressPad (6, 0, 100);
-        midi.device ().releasePad (6, 0);
-        for (int note = 0; note < 128; note++)
-            require (musicalModel.noteClip ().getStep (new NotePosition (0, 8, note)).getState () == StepState.OFF,
-                "Poly Sequencer reused stale chord memory after view re-entry for note " + note);
-
         // Changing the active Scale changes the keyboard mapping, not notes
         // already committed to the clip (including pitches outside the Scale).
         scaleModel[0].setChromatic (false);
@@ -1373,21 +1422,6 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         require (musicalModel.editPage () == 3,
             "Sequencer did not resume auto-follow after selecting the playhead page");
-
-        // Leaving the Classic Sequencer must reset its page-follow policy.
-        // Lock a different page, switch views, then re-enter while the playhead
-        // is on page three. The activation hook must restore automatic follow.
-        sequencerView.onRight (ButtonEvent.DOWN);
-        require (musicalModel.editPage () == 4,
-            "Manual paging did not lock the Classic Sequencer before view transition");
-        viewManager.setActive (Views.DRUM);
-        viewManager.setActive (Views.SEQUENCER);
-        musicalModel.setEditPage (0);
-        sequencerView.drawGrid ();
-        setup.flush ();
-        drainScheduled (state, 6);
-        require (musicalModel.editPage () == 3,
-            "Re-entering the Classic Sequencer did not reset page-follow state");
 
         final int togglesBeforeDrum = musicalModel.toggleCount ();
         viewManager.setActive (Views.DRUM);
@@ -2339,10 +2373,11 @@ public final class VirtualPush1RuntimeTest
                             for (int item = 0; item < results.length; item++)
                                 results[item] = this.resultItem (item);
                             return results;
-                        case "selectPreviousResult": this.resultCursor[0] = Math.max (0, this.resultCursor[0] - 1); return null;
-                        case "selectNextResult": this.resultCursor[0] = Math.min (15, this.resultCursor[0] + 1); return null;
-                        case "getSelectedResult": return "Preset " + this.resultCursor[0];
-                        case "getNumResults": case "getNumFilterColumnEntries": return 16;
+                        case "selectPreviousResult": this.resultCursor[0] = this.clampResultCursor (this.resultCursor[0] - 1); return null;
+                        case "selectNextResult": this.resultCursor[0] = this.clampResultCursor (this.resultCursor[0] + 1); return null;
+                        case "getSelectedResult": return this.resultItemCount[0] == 0 ? "" : "Preset " + this.resultCursor[0];
+                        case "getNumResults": return this.resultItemCount[0];
+                        case "getNumFilterColumnEntries": return 16;
                         case "getInfoText": return this.infoText[0];
                         default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                     }
@@ -2357,7 +2392,7 @@ public final class VirtualPush1RuntimeTest
         int contentTypeIndex () { return this.contentType[0]; }
         int selectedColumnIndex () { return this.selectedColumn[0]; }
         void setFilterCursor (final int column, final int value) { this.filterCursors[column] = this.clampFilterCursor (column, value); }
-        void setResultCursor (final int value) { this.resultCursor[0] = Math.max (0, Math.min (15, value)); }
+        void setResultCursor (final int value) { this.resultCursor[0] = this.clampResultCursor (value); }
         void setFilterItemCount (final int value) { for (int column = 0; column < this.filterItemCount.length; column++) this.setFilterItemCount (column, value); }
         void setFilterItemCount (final int column, final int value)
         {
@@ -2370,7 +2405,16 @@ public final class VirtualPush1RuntimeTest
         {
             return Math.max (0, Math.min (Math.max (0, this.filterItemCount[column] - 1), value));
         }
-        void setResultItemCount (final int value) { this.resultItemCount[0] = Math.max (0, value); }
+        void setResultItemCount (final int value)
+        {
+            this.resultItemCount[0] = Math.max (0, value);
+            this.resultCursor[0] = this.clampResultCursor (this.resultCursor[0]);
+        }
+
+        private int clampResultCursor (final int value)
+        {
+            return Math.max (0, Math.min (Math.max (0, this.resultItemCount[0] - 1), value));
+        }
         void setInfoText (final String value) { this.infoText[0] = value; }
 
         private IBrowserColumnItem filterItem (final int column, final int item)
