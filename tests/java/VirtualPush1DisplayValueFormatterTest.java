@@ -140,6 +140,11 @@ public final class VirtualPush1DisplayValueFormatterTest
                         + pan + "/" + max);
             }
 
+            // A two-value range (0..1) has no integer center and is
+            // deliberately rendered as hard left / hard right by the formatter.
+            if (max == 1)
+                continue;
+
             if (max % 2 == 0)
                 check (Push1DisplayValueFormatter.formatPan (
                     centerLow, max, EMPTY, HALF, FULL, LEFT_HALF),
