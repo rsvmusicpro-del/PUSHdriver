@@ -19,6 +19,14 @@ References:
 - [Ableton — Push minimum requirements](https://help.ableton.com/hc/fr-fr/articles/115000036770-Configuration-minimale-requise-pour-Push)
 - [Push 1 hardware overview and published specifications](https://www.guitarcenter.com/Ableton/Push-Software-Controller-Instrument-1355760441050.gc)
 
+## Pad coordinates and MIDI note orientation
+
+The Push 1 MIDI reference identifies the **bottom-left** pad as note 36 and the **top-right** pad as note 99. PUSHdriver's physical pad coordinates use a bottom-left origin: column 0 is the left edge, row 0 is the bottom edge, and row indexes increase toward the top. Thus note 36 is `(column 0, row 0)` and note 99 is `(column 7, row 7)`.
+
+The virtual desktop simulator renders rows in normal screen order (top to bottom), so it deliberately reverses the physical row index when placing buttons in its Swing grid. Its top-left visual pad is note 92; its bottom-left visual pad is note 36. This is a presentation transform only: MIDI note identities and production pad mappings are unchanged.
+
+Reference: [Ableton Push MIDI Programming Reference — Pads](https://chor.ist/push/midi.html).
+
 ## LCD: exact logical dimensions and known limits
 
 The extension and the reverse-engineered Push 1 display protocol agree on these exact logical dimensions:
