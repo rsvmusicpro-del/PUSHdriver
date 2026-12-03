@@ -65,6 +65,7 @@ def main() -> int:
     run([sys.executable, "scripts/check_source_ownership.py"])
     run([sys.executable, "scripts/check_engine_architecture.py"])
     run([sys.executable, "scripts/check_push1_menu_row_contract.py"])
+    run([sys.executable, "scripts/verify_push1_assembly_reproducible.py"])
     run(["mvn", "--batch-mode", "--no-transfer-progress", "clean", "package"])
     run([sys.executable, "scripts/verify_push1.py"])
     test_command = [sys.executable, "scripts/test_push1_extension.py"]
