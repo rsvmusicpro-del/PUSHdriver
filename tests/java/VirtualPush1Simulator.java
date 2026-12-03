@@ -203,7 +203,7 @@ public final class VirtualPush1Simulator
                                 && device.isPadPressed (selectedRow, selectedColumn))
                             device.releasePad (selectedRow, selectedColumn);
                         selectedRow = r; selectedColumn = c;
-                        selectedPad.setText ("Pad " + (r + 1) + ", " + (c + 1)
+                        selectedPad.setText ("Pad row " + (r + 1) + " from bottom, column " + (c + 1)
                             + " — MIDI note " + VirtualPush1Device.padNote (r, c));
                         pressure.setValue (0);
                         if (!device.isPadPressed (r, c)) device.pressPad (r, c, velocity.getValue ());
