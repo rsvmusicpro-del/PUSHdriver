@@ -1,5 +1,6 @@
 import de.mossgrabers.controller.ableton.push.PushControllerSetup;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
+import de.mossgrabers.controller.ableton.push.command.trigger.PageLeftCommand;
 import de.mossgrabers.controller.ableton.push.controller.Push1DisplayLayout;
 import de.mossgrabers.framework.configuration.ISettingsUI;
 import de.mossgrabers.framework.controller.ButtonID;
@@ -834,8 +835,9 @@ public final class VirtualPush1RuntimeTest
         // Ableton Push 1 Browser IN/OUT shifts the seven-column display window
         // horizontally; it does not change the selected content type.
         final int inOutContentBefore = browserModel.contentTypeIndex ();
-        require (browserMode.hasNextFilterColumn (), "Browser IN should be available with eight filter columns");
-        require (!browserMode.hasPreviousFilterColumn (), "Browser OUT should start at the leftmost filter column");
+        final int inOutColumnBefore = browserModel.selectedColumnIndex ();
+        require (PageLeftCommand.hasNextBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()), "Browser IN should be available with eight filter columns");
+        require (!PageLeftCommand.hasPreviousBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()), "Browser OUT should start at the leftmost filter column");
         requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Browser In shifts columns right");
         require (browserModel.contentTypeIndex () == inOutContentBefore,
             "Browser IN must not change the selected content type");
@@ -2227,6 +2229,7 @@ public final class VirtualPush1RuntimeTest
         int filterCursor (final int column) { return this.filterCursors[column]; }
         int resultCursor () { return this.resultCursor[0]; }
         int contentTypeIndex () { return this.contentType[0]; }
+        int selectedColumnIndex () { return this.selectedColumn[0]; }
         void setFilterCursor (final int column, final int value) { this.filterCursors[column] = Math.max (0, Math.min (15, value)); }
         void setResultCursor (final int value) { this.resultCursor[0] = Math.max (0, Math.min (15, value)); }
         void setFilterItemCount (final int value) { this.filterItemCount[0] = Math.max (0, value); }
