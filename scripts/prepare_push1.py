@@ -1369,7 +1369,7 @@ replace_once(setup,
 
             final IMode activeMode = modeManager.getActive ();
             if (modeManager.isActive (Modes.BROWSER))
-                return PageLeftCommand.hasNextBrowserColumn (this.model, surface);
+                return PageLeftCommand.hasNextBrowserColumn (this.model.getBrowser (), surface.getConfiguration ().getBrowserDisplayFilter ());
             if (modeManager.isActive (Modes.DEVICE_CHAINS))
                 return false;
             if (modeManager.isActive (Modes.DEVICE_PARAMS) && activeMode instanceof final DeviceParamsMode deviceParamsMode)
@@ -1386,7 +1386,7 @@ replace_once(setup,
 
             final IMode activeMode = modeManager.getActive ();
             if (modeManager.isActive (Modes.BROWSER))
-                return PageLeftCommand.hasPreviousBrowserColumn (this.model, surface);
+                return PageLeftCommand.hasPreviousBrowserColumn (this.model.getBrowser (), surface.getConfiguration ().getBrowserDisplayFilter ());
             if (modeManager.isActive (Modes.DEVICE_CHAINS))
                 return false;
             if (modeManager.isActive (Modes.DEVICE_PARAMS) && activeMode instanceof final DeviceParamsMode deviceParamsMode)
