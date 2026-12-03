@@ -871,6 +871,10 @@ public final class VirtualPush1RuntimeTest
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Browser short-bank lower boundary");
         require (browserModel.filterCursor (1) == 1,
             "Browser row navigation escaped the last item in a short bank");
+        midi.device ().touchEncoder (1, true);
+        browserMode.updateDisplay1 (browserDisplay);
+        browserMode.updateDisplay2 (browserGraphicDisplay);
+        midi.device ().touchEncoder (1, false);
         browserModel.setFilterItemCount (2, 9);
         require (browserModel.browser ().getFilterColumn (2).getItems ().length == 9,
             "Browser model did not expose an independently configured long per-column bank");
@@ -885,6 +889,10 @@ public final class VirtualPush1RuntimeTest
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Browser empty-bank row boundary");
         require (browserModel.filterCursor (0) == 0,
             "Browser row navigation must remain at zero for an empty filter bank");
+        midi.device ().touchEncoder (0, true);
+        browserMode.updateDisplay1 (browserDisplay);
+        browserMode.updateDisplay2 (browserGraphicDisplay);
+        midi.device ().touchEncoder (0, false);
         browserDisplayText.clear ();
         browserMode.updateDisplay1 (browserDisplay);
         browserMode.updateDisplay2 (browserGraphicDisplay);
