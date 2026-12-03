@@ -87,17 +87,22 @@ public final class VirtualPush1Simulator
                 final VirtualPush1Simulator simulator = new VirtualPush1Simulator (bench, null);
                 final JPanel root = new JPanel (new BorderLayout (8, 8));
                 root.add (simulator.createDisplay (), BorderLayout.NORTH);
-                root.add (simulator.createPads (), BorderLayout.CENTER);
+                final JPanel padPanel = simulator.createPads ();
+                root.add (padPanel, BorderLayout.CENTER);
                 root.add (simulator.createMonitor (), BorderLayout.SOUTH);
                 root.add (simulator.createControls (), BorderLayout.EAST);
                 root.setSize (1500, 1000);
                 root.doLayout ();
                 root.validate ();
                 simulator.refreshFeedback ();
+                final JPanel padGrid = (JPanel) ((BorderLayout) padPanel.getLayout ())
+                    .getLayoutComponent (BorderLayout.CENTER);
                 if (simulator.controlButtons.size () < CCS.length
                         || simulator.lcd[3][3] == null || simulator.pads[7][7] == null
-                        || simulator.bottom[7] == null)
-                    throw new AssertionError ("Swing simulator component tree is incomplete");
+                        || simulator.bottom[7] == null || padGrid == null
+                        || !"92".equals (((JButton) padGrid.getComponent (0)).getText ())
+                        || !"36".equals (((JButton) padGrid.getComponent (56)).getText ()))
+                    throw new AssertionError ("Swing simulator component tree or physical pad orientation is incorrect");
                 final BufferedImage image = new BufferedImage (1500, 1000, BufferedImage.TYPE_INT_ARGB);
                 final Graphics2D graphics = image.createGraphics ();
                 try { root.paint (graphics); }
@@ -178,17 +183,19 @@ public final class VirtualPush1Simulator
 
         final JPanel grid = panel ();
         grid.setLayout (new GridLayout (8, 8, 4, 4));
-        grid.setBorder (BorderFactory.createTitledBorder ("64 pads — mouse press = note-on, release = note-off"));
-        for (int row = 0; row < 8; row++)
+        grid.setBorder (BorderFactory.createTitledBorder ("64 pads — top row = notes 92–99, bottom row = notes 36–43"));
+        // Swing lays out components from top to bottom; Push 1 note numbers
+        // increase from the physical bottom row to the top row.
+        for (int visualRow = 0; visualRow < 8; visualRow++)
             for (int column = 0; column < 8; column++)
             {
-                final int r = row, c = column;
-                final JButton pad = new JButton (Integer.toString (VirtualPush1Device.padNote (row, column)));
+                final int r = 7 - visualRow, c = column;
+                final JButton pad = new JButton (Integer.toString (VirtualPush1Device.padNote (r, c)));
                 pad.setOpaque (true);
                 pad.setForeground (Color.WHITE);
                 pad.setBackground (new Color (55, 58, 62));
                 pad.setPreferredSize (new Dimension (54, 43));
-                pad.setToolTipText ("Pad " + (row + 1) + "/" + (column + 1));
+                pad.setToolTipText ("Physical pad row " + (r + 1) + " from bottom, column " + (c + 1));
                 pad.addMouseListener (new MouseAdapter () {
                     @Override public void mousePressed (final MouseEvent event)
                     {
@@ -204,7 +211,7 @@ public final class VirtualPush1Simulator
                     @Override public void mouseReleased (final MouseEvent event)
                     { if (!holdPad.isSelected ()) device.releasePad (r, c); }
                 });
-                pads[row][column] = pad;
+                pads[r][column] = pad;
                 grid.add (pad);
             }
         root.add (grid, BorderLayout.CENTER);
