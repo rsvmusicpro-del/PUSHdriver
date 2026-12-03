@@ -1368,8 +1368,8 @@ replace_once(setup,
     """PushControlSurface.PUSH_BUTTON_DEVICE_LEFT, () -> {
 
             final IMode activeMode = modeManager.getActive ();
-            if (modeManager.isActive (Modes.BROWSER) && activeMode instanceof final DeviceBrowserMode browserMode)
-                return browserMode.hasNextFilterColumn ();
+            if (modeManager.isActive (Modes.BROWSER))
+                return PageLeftCommand.hasNextBrowserColumn (this.model, surface);
             if (modeManager.isActive (Modes.DEVICE_CHAINS))
                 return false;
             if (modeManager.isActive (Modes.DEVICE_PARAMS) && activeMode instanceof final DeviceParamsMode deviceParamsMode)
@@ -1385,8 +1385,8 @@ replace_once(setup,
     """PushControlSurface.PUSH_BUTTON_DEVICE_RIGHT, () -> {
 
             final IMode activeMode = modeManager.getActive ();
-            if (modeManager.isActive (Modes.BROWSER) && activeMode instanceof final DeviceBrowserMode browserMode)
-                return browserMode.hasPreviousFilterColumn ();
+            if (modeManager.isActive (Modes.BROWSER))
+                return PageLeftCommand.hasPreviousBrowserColumn (this.model, surface);
             if (modeManager.isActive (Modes.DEVICE_CHAINS))
                 return false;
             if (modeManager.isActive (Modes.DEVICE_PARAMS) && activeMode instanceof final DeviceParamsMode deviceParamsMode)
@@ -2415,25 +2415,10 @@ replace_once(marker_mode,
 
 browser_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java"
 
-# Ableton Push 1 Browser IN/OUT scrolls the visible filter-column window,
-# not the content-type selector. The LCD exposes seven filter columns beside
-# the content-type/result controls; retain the selected column as a visible
-# slot so row buttons and encoders continue to address the same displayed item.
-replace_once(browser_mode,
-    "    private int              filterColumn;\n",
-    "    private int              filterColumn;\n"
-    "    private int              filterColumnOffset;\n",
-    "Push 1 Browser horizontal column-window state")
-
-replace_java_method(browser_mode,
-    "    public void resetFilterColumn ()",
-    """    public void resetFilterColumn ()
-    {
-        this.filterColumn = -1;
-        this.filterColumnOffset = 0;
-    }""",
-    "Push 1 Browser reset column-window state")
-
+# Ableton Push 1 Browser IN/OUT shifts the visible filter-column window.
+# Reuse IBrowser's selected-filter-column cursor as the viewport anchor so
+# DeviceBrowserMode keeps its upstream method inventory and Shift+arrows retain
+# their separate content-type paging behavior.
 replace_java_method(browser_mode,
     "    private Optional<IBrowserColumn> getFilterColumn (final int index)",
     """    private Optional<IBrowserColumn> getFilterColumn (final int index)
@@ -2443,7 +2428,16 @@ replace_java_method(browser_mode,
 
         final IBrowser browser = this.model.getBrowser ();
         final boolean [] browserDisplayFilter = this.surface.getConfiguration ().getBrowserDisplayFilter ();
-        final int target = this.filterColumnOffset + index;
+        final IBrowserColumn selectedColumn = browser.getSelectedFilterColumn ();
+        final int selectedIndex = selectedColumn == null ? 0 : selectedColumn.getIndex ();
+        int offset = 0;
+        for (int i = 0; i < selectedIndex && i < browser.getFilterColumnCount () && i < browserDisplayFilter.length; i++)
+        {
+            if (browserDisplayFilter[i])
+                offset++;
+        }
+
+        final int target = offset + index;
         int visibleColumn = -1;
         for (int i = 0; i < browser.getFilterColumnCount () && i < browserDisplayFilter.length; i++)
         {
@@ -2454,55 +2448,14 @@ replace_java_method(browser_mode,
                 return Optional.of (browser.getFilterColumn (i));
         }
         return Optional.empty ();
-    }
-
-
-    private int getVisibleFilterColumnCount ()
-    {
-        final IBrowser browser = this.model.getBrowser ();
-        final boolean [] browserDisplayFilter = this.surface.getConfiguration ().getBrowserDisplayFilter ();
-        int count = 0;
-        for (int i = 0; i < browser.getFilterColumnCount () && i < browserDisplayFilter.length; i++)
-        {
-            if (browserDisplayFilter[i])
-                count++;
-        }
-        return count;
-    }
-
-
-    /** Shift the visible Browser filter columns one position horizontally. */
-    public void scrollFilterColumns (final boolean moveIn)
-    {
-        final int maxOffset = Math.max (0, this.getVisibleFilterColumnCount () - 7);
-        final int nextOffset = moveIn ? Math.min (maxOffset, this.filterColumnOffset + 1)
-            : Math.max (0, this.filterColumnOffset - 1);
-        if (nextOffset != this.filterColumnOffset)
-        {
-            this.filterColumnOffset = nextOffset;
-            this.filterColumn = -1;
-        }
-    }
-
-
-    /** @return True if IN can reveal another filter column to the right. */
-    public boolean hasNextFilterColumn ()
-    {
-        return this.filterColumnOffset < Math.max (0, this.getVisibleFilterColumnCount () - 7);
-    }
-
-
-    /** @return True if OUT can reveal another filter column to the left. */
-    public boolean hasPreviousFilterColumn ()
-    {
-        return this.filterColumnOffset > 0;
     }""",
-    "Push 1 Browser horizontal filter-column window")
+    "Push 1 Browser horizontal filter-column viewport")
 
 replace_once(browser_mode,
     "                this.filterColumn = fc.get ().getIndex ();",
     "                this.filterColumn = index;",
     "Push 1 Browser encoder tracks visible column slot")
+
 source = browser_mode.read_text ()
 old_filter_slot = "                this.filterColumn = fi;"
 if source.count (old_filter_slot) != 2:
