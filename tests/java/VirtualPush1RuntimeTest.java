@@ -895,6 +895,19 @@ public final class VirtualPush1RuntimeTest
         browserModel.setResultItemCount (16);
         browserModel.setResultCursor (2);
 
+        // Browser banks can transiently contain null or non-existing entries
+        // during host refresh. Both text and graphic renderers must blank them.
+        browserModel.setFilterItemNull (0, 0);
+        browserModel.setFilterItemMissing (0, 1);
+        midi.device ().touchEncoder (0, true);
+        browserDisplayText.clear ();
+        browserMode.updateDisplay1 (browserDisplay);
+        browserMode.updateDisplay2 (browserGraphicDisplay);
+        midi.device ().touchEncoder (0, false);
+        require (!browserDisplayText.contains ("Category 0") && !browserDisplayText.contains ("Category 1"),
+            "Browser renderer exposed null or non-existing filter entries: " + browserDisplayText);
+        browserModel.clearFilterItemOverrides (0);
+
         // Shift+Left/Right pages browser content types; plain row buttons
         // navigate filter entries and results rather than the content tabs.
         final int contentBefore = browserModel.contentTypeIndex ();
@@ -2316,6 +2329,8 @@ public final class VirtualPush1RuntimeTest
         private static final String [] CONTENT_TYPES = { "Devices", "Presets", "Samples" };
         private final int [] filterCursors = { 2, 1, 3, 4, 5, 6, 7, 8 };
         private final int [] filterItemCount = { 16, 16, 16, 16, 16, 16, 16, 16 };
+        private final int [] nullFilterItemIndex = { -1, -1, -1, -1, -1, -1, -1, -1 };
+        private final int [] missingFilterItemIndex = { -1, -1, -1, -1, -1, -1, -1, -1 };
         private final int [] resultItemCount = { 16 };
         private final IBrowserColumn [] columns = new IBrowserColumn [8];
         private final int [] resultCursor = { 2 };
@@ -2344,7 +2359,7 @@ public final class VirtualPush1RuntimeTest
                             case "getItems":
                                 final IBrowserColumnItem [] items = new IBrowserColumnItem [this.filterItemCount[column]];
                                 for (int item = 0; item < items.length; item++)
-                                    items[item] = this.filterItem (column, item);
+                                    items[item] = item == this.nullFilterItemIndex[column] ? null : this.filterItem (column, item);
                                 return items;
                             case "getCursorIndex": return this.filterCursors[column];
                             case "setCursorIndex":
@@ -2439,6 +2454,14 @@ public final class VirtualPush1RuntimeTest
             this.filterCursors[column] = this.clampFilterCursor (column, this.filterCursors[column]);
         }
 
+        void setFilterItemNull (final int column, final int item) { this.nullFilterItemIndex[column] = item; }
+        void setFilterItemMissing (final int column, final int item) { this.missingFilterItemIndex[column] = item; }
+        void clearFilterItemOverrides (final int column)
+        {
+            this.nullFilterItemIndex[column] = -1;
+            this.missingFilterItemIndex[column] = -1;
+        }
+
 
         private int clampFilterCursor (final int column, final int value)
         {
@@ -2458,7 +2481,8 @@ public final class VirtualPush1RuntimeTest
 
         private IBrowserColumnItem filterItem (final int column, final int item)
         {
-            return this.item (item, "Category " + item, () -> this.filterCursors[column] == item);
+            return this.item (item, "Category " + item, () -> this.filterCursors[column] == item,
+                item != this.missingFilterItemIndex[column]);
         }
 
         private IBrowserColumnItem resultItem (final int item)
@@ -2468,12 +2492,18 @@ public final class VirtualPush1RuntimeTest
 
         private IBrowserColumnItem item (final int index, final String name, final Supplier<Boolean> selected)
         {
+            return this.item (index, name, selected, true);
+        }
+
+
+        private IBrowserColumnItem item (final int index, final String name, final Supplier<Boolean> selected, final boolean exists)
+        {
             return (IBrowserColumnItem) Proxy.newProxyInstance (
                 IBrowserColumnItem.class.getClassLoader (), new Class<?> [] { IBrowserColumnItem.class },
                 (proxy, method, args) -> {
                     switch (method.getName ())
                     {
-                        case "doesExist": return true;
+                        case "doesExist": return exists;
                         case "getIndex": case "getPosition": return index;
                         case "getName": return args != null && args.length > 0
                             ? name.substring (0, Math.min (name.length (), (int) args[0])) : name;
