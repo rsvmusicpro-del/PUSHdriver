@@ -142,7 +142,7 @@ public final class VirtualPush1DeviceTest
         // representation boundary; lower-case F0/F7 must not be rejected.
         device.receiveSysex ("f0 47 7f 15 04 00 08 01 0a 0b 0c 0d 0e 0f f7");
         final int [] lowerCaseRgb = device.getPadRgb (0, 1);
-        if (lowerCaseRgb[0] != 170 || lowerCaseRgb[1] != 204 || lowerCaseRgb[2] != 238)
+        if (lowerCaseRgb[0] != 171 || lowerCaseRgb[1] != 205 || lowerCaseRgb[2] != 239)
             throw new AssertionError ("Lower-case RGB SysEx frame was not decoded");
 
         final String lowerCaseLcd = Push1DisplayProtocol.encodeLine (1, "L".repeat (68)).toLowerCase (Locale.ROOT);
