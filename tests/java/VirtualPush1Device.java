@@ -432,10 +432,19 @@ public final class VirtualPush1Device
 
     private static void validateHexSysex (final String frame)
     {
-        if (frame == null || !frame.trim ().startsWith ("F0 ") || !frame.trim ().endsWith (" F7"))
+        if (frame == null)
             throw new IllegalArgumentException ("Malformed SysEx boundaries");
-        for (final String token: frame.trim ().split ("\\s+"))
+        final String [] tokens = frame.trim ().split ("\\s+");
+        if (tokens.length < 2 || !"F0".equalsIgnoreCase (tokens[0])
+                || !"F7".equalsIgnoreCase (tokens[tokens.length - 1]))
+            throw new IllegalArgumentException ("Malformed SysEx boundaries");
+        for (int index = 0; index < tokens.length; index++)
+        {
+            final String token = tokens[index];
             if (!token.matches ("(?i)[0-9a-f]{2}"))
                 throw new IllegalArgumentException ("Malformed SysEx byte: " + token);
+            if (index > 0 && index < tokens.length - 1 && Integer.parseInt (token, 16) > 0x7F)
+                throw new IllegalArgumentException ("SysEx data bytes must be seven-bit");
+        }
     }
 }

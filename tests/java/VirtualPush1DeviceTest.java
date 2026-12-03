@@ -2,6 +2,7 @@ import de.mossgrabers.controller.ableton.push.controller.Push1DisplayProtocol;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Deterministic hardware-surface tests; no Push, MIDI driver or DAW required. */
 public final class VirtualPush1DeviceTest
@@ -136,6 +137,23 @@ public final class VirtualPush1DeviceTest
         final int [] lowerButtonRgb = device.getBottomRowRgb (0);
         if (lowerButtonRgb[0] != 18 || lowerButtonRgb[1] != 52 || lowerButtonRgb[2] != 86)
             throw new AssertionError ("Bottom-row RGB SysEx decoding failed");
+
+        // MIDI SysEx hexadecimal text is case-insensitive at the wire-byte
+        // representation boundary; lower-case F0/F7 must not be rejected.
+        device.receiveSysex ("f0 47 7f 15 04 00 08 01 0a 0b 0c 0d 0e 0f f7");
+        final int [] lowerCaseRgb = device.getPadRgb (0, 1);
+        if (lowerCaseRgb[0] != 171 || lowerCaseRgb[1] != 205 || lowerCaseRgb[2] != 239)
+            throw new AssertionError ("Lower-case RGB SysEx frame was not decoded");
+
+        final String lowerCaseLcd = Push1DisplayProtocol.encodeLine (1, "L".repeat (68)).toLowerCase (Locale.ROOT);
+        device.receiveSysex (lowerCaseLcd);
+        if (!"L".repeat (68).equals (device.getLcdRow (1)))
+            throw new AssertionError ("Lower-case LCD SysEx frame was not decoded");
+
+        final String lowerCaseInput = "f0 47 7f 15 04 00 08 02 01 02 03 04 05 06 f7";
+        device.injectSysex (lowerCaseInput);
+        if (!lowerCaseInput.equals (sysexInput.get (sysexInput.size () - 1)))
+            throw new AssertionError ("Lower-case injected SysEx was not forwarded unchanged");
         expectInvalid (() -> device.receiveSysex ("F0 47 7F 15 04 00 08 00 10 00 08 00 04 00 F7"));
         expectInvalid (() -> device.receiveSysex ("F0 47 7F 15 5C 00 01 00 F7"));
 
@@ -150,6 +168,7 @@ public final class VirtualPush1DeviceTest
         expectInvalid (() -> device.moveRibbon (16384));
         expectInvalid (() -> VirtualPush1Device.padNote (8, 0));
         expectInvalid (() -> device.receiveSysex ("F0 01 F7"));
+        expectInvalid (() -> device.injectSysex ("F0 47 7F 15 04 00 08 00 80 00 00 00 00 00 F7"));
 
         System.out.println ("Virtual Push 1 device passed: 64 pads, buttons/Shift, "
             + "11 encoders, touch/ribbon, 4x68 LCD, LED feedback and MIDI transport.");
