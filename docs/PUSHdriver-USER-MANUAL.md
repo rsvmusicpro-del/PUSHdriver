@@ -122,8 +122,9 @@ Les commandes héritées du Push pilotent lecture/arrêt et enregistrement selon
 Le comportement précis dépend de l’état du transport et des fonctions exposées par Bitwig.
 
 ### Pédales
-- Footswitch 2 (CC 69) est associé par défaut à Sustain Pedal et transmet l’appui/le relâchement correspondants.
-- Footswitch 1 (CC 64) reste distinct et n’est pas lié à cette action par défaut dans la configuration testée.
+- Footswitch 1 (CC 64) est accepté comme entrée MIDI brute de sustain par le filtre B040?? de l’entrée Push; il n’est pas routé via la commande Footswitch configurable.
+- Footswitch 2 (CC 69) est relié à la commande Footswitch configurable; son réglage par défaut est Sustain Pedal et émet CC64 à l’appui et au relâchement.
+- Ainsi, les deux entrées peuvent déclencher Sustain par défaut, mais par deux chemins distincts.
 - Les affectations peuvent dépendre de la configuration Bitwig et du profil de contrôleur chargé.
 
 ---
