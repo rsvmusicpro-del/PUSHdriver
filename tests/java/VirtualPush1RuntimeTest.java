@@ -846,8 +846,17 @@ public final class VirtualPush1RuntimeTest
                 && !browserDisplayText.contains ("Filter 0"),
             "Browser IN did not shift the visible filter-column window right: " + browserDisplayText);
         requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Browser In right boundary");
-        require (browserDisplayText.contains ("Filter 1") || browserMode.hasPreviousFilterColumn (),
+        require (!browserMode.hasNextFilterColumn (),
             "Repeated Browser IN must remain bounded at the final visible window");
+        browserDisplayText.clear ();
+        browserMode.updateDisplay1 (browserDisplay);
+        require (browserDisplayText.contains ("Filter 1") && browserDisplayText.contains ("Filter 7")
+                && !browserDisplayText.contains ("Filter 0"),
+            "Repeated Browser IN moved beyond the rightmost filter-column window: " + browserDisplayText);
+        browserModel.setFilterCursor (1, 5);
+        requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST, "Browser visible column after IN");
+        require (browserModel.filterCursor (1) == 4,
+            "Browser row buttons must operate on the first visible column after IN");
         requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Browser Out shifts columns left");
         require (browserModel.contentTypeIndex () == inOutContentBefore,
             "Browser OUT must not change the selected content type");
