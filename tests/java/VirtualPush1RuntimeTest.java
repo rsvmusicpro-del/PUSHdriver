@@ -841,14 +841,17 @@ public final class VirtualPush1RuntimeTest
         requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Browser In shifts columns right");
         require (browserModel.contentTypeIndex () == inOutContentBefore,
             "Browser IN must not change the selected content type");
-        require (browserMode.hasPreviousFilterColumn (), "Browser OUT should become available after shifting right");
+        require (browserModel.selectedColumnIndex () == inOutColumnBefore + 1,
+            "Browser IN did not advance the selected filter-column viewport anchor");
+        require (PageLeftCommand.hasPreviousBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()),
+            "Browser OUT should become available after shifting right");
         browserDisplayText.clear ();
         browserMode.updateDisplay1 (browserDisplay);
         require (browserDisplayText.contains ("Filter 1") && browserDisplayText.contains ("Filter 7")
                 && !browserDisplayText.contains ("Filter 0"),
             "Browser IN did not shift the visible filter-column window right: " + browserDisplayText);
         requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Browser In right boundary");
-        require (!browserMode.hasNextFilterColumn (),
+        require (!PageLeftCommand.hasNextBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()),
             "Repeated Browser IN must remain bounded at the final visible window");
         browserDisplayText.clear ();
         browserMode.updateDisplay1 (browserDisplay);
@@ -862,7 +865,10 @@ public final class VirtualPush1RuntimeTest
         requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Browser Out shifts columns left");
         require (browserModel.contentTypeIndex () == inOutContentBefore,
             "Browser OUT must not change the selected content type");
-        require (!browserMode.hasPreviousFilterColumn (), "Browser OUT should return to the leftmost filter column");
+        require (browserModel.selectedColumnIndex () == inOutColumnBefore,
+            "Browser OUT did not restore the leftmost filter-column viewport anchor");
+        require (!PageLeftCommand.hasPreviousBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()),
+            "Browser OUT should return to the leftmost filter column");
         browserDisplayText.clear ();
         browserMode.updateDisplay1 (browserDisplay);
         require (browserDisplayText.contains ("Filter 0") && browserDisplayText.contains ("Filter 6")
