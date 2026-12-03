@@ -29,6 +29,20 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     /** The feature-local Push 1 Poly Sequencer engine. */
     private final PolySequencerEngine engine = new PolySequencerEngine ();
 
+    @Override
+    public void onActivate ()
+    {
+        super.onActivate ();
+        this.engine.activate ();
+    }
+
+    @Override
+    public void onDeactivate ()
+    {
+        this.engine.deactivate ();
+        super.onDeactivate ();
+    }
+
     private void synchronizeEngineLifecycle ()
     {
         if (this.isActive ())
