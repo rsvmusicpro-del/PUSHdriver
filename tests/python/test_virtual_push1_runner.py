@@ -17,7 +17,7 @@ class VirtualPush1RunnerTest(unittest.TestCase):
             patch.object(
                 run_virtual_push1.subprocess,
                 "run",
-                return_value=SimpleNamespace(stderr='openjdk version "17.0.13"\\n', stdout=""),
+                return_value=SimpleNamespace(stderr='openjdk version "17.0.13"\n', stdout=""),
             ),
             patch.object(run_virtual_push1, "run", side_effect=commands.append),
         ):
