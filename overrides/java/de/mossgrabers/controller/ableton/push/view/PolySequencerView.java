@@ -29,6 +29,28 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     /** The feature-local Push 1 Poly Sequencer engine. */
     private final PolySequencerEngine engine = new PolySequencerEngine ();
 
+    @Override
+    public void onActivate ()
+    {
+        super.onActivate ();
+        this.engine.activate ();
+    }
+
+    @Override
+    public void onDeactivate ()
+    {
+        this.engine.deactivate ();
+        // API 17 has no observer-unregister operation for the inherited
+        // Poly view. Its observer is routed only while this view is active,
+        // so discard any note state whose matching note-off may arrive while
+        // another view owns the surface.
+        this.keyManager.clearPressedKeys ();
+        this.noteMemory.clear ();
+        this.copyStep = -1;
+        this.lastPressedNoteTime = 0;
+        super.onDeactivate ();
+    }
+
     private void synchronizeEngineLifecycle ()
     {
         if (this.isActive ())

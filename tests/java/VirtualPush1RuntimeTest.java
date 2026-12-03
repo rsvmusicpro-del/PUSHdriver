@@ -1210,6 +1210,30 @@ public final class VirtualPush1RuntimeTest
         require ("COLOR_STEP_SELECTED".equals (polySelectedColor),
             "Poly Sequencer playhead hid the selected long-note continuation color");
 
+        // The API-17 note observer is routed only while Poly Sequencer is
+        // active. A note-off delivered after leaving this view must not leave
+        // stale pressed-key or chord-memory state behind on re-entry.
+        midi.device ().pressPad (0, 0, 100);
+        require (polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
+            "Poly Sequencer did not register the held note before deactivation");
+        final NotePosition clearReentryStep = new NotePosition (0, 8, 0);
+        for (int note = 0; note < 128; note++)
+        {
+            clearReentryStep.setNote (note);
+            if (musicalModel.noteClip ().getStep (clearReentryStep).getState () != StepState.OFF)
+                musicalModel.noteClip ().clearStep (clearReentryStep);
+        }
+        viewManager.setActive (Views.SEQUENCER);
+        midi.device ().releasePad (0, 0);
+        viewManager.setActive (Views.POLY_SEQUENCER);
+        require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
+            "Poly Sequencer retained a pressed key after note-off arrived while inactive");
+        midi.device ().pressPad (6, 0, 100);
+        midi.device ().releasePad (6, 0);
+        for (int note = 0; note < 128; note++)
+            require (musicalModel.noteClip ().getStep (new NotePosition (0, 8, note)).getState () == StepState.OFF,
+                "Poly Sequencer reused stale chord memory after view re-entry for note " + note);
+
         // Changing the active Scale changes the keyboard mapping, not notes
         // already committed to the clip (including pitches outside the Scale).
         scaleModel[0].setChromatic (false);
@@ -1349,6 +1373,21 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         require (musicalModel.editPage () == 3,
             "Sequencer did not resume auto-follow after selecting the playhead page");
+
+        // Leaving the Classic Sequencer must reset its page-follow policy.
+        // Lock a different page, switch views, then re-enter while the playhead
+        // is on page three. The activation hook must restore automatic follow.
+        sequencerView.onRight (ButtonEvent.DOWN);
+        require (musicalModel.editPage () == 4,
+            "Manual paging did not lock the Classic Sequencer before view transition");
+        viewManager.setActive (Views.DRUM);
+        viewManager.setActive (Views.SEQUENCER);
+        musicalModel.setEditPage (0);
+        sequencerView.drawGrid ();
+        setup.flush ();
+        drainScheduled (state, 6);
+        require (musicalModel.editPage () == 3,
+            "Re-entering the Classic Sequencer did not reset page-follow state");
 
         final int togglesBeforeDrum = musicalModel.toggleCount ();
         viewManager.setActive (Views.DRUM);

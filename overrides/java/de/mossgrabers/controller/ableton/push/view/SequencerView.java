@@ -36,7 +36,25 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
     private final ClassicSequencerEngine engine = new ClassicSequencerEngine ();
 
 
-    /** Synchronize engine ownership with DrivenByMoss' active-view lifecycle. */
+    /** Keep feature-local state aligned with the actual view-manager lifecycle. */
+    @Override
+    public void onActivate ()
+    {
+        super.onActivate ();
+        this.engine.activate ();
+    }
+
+
+    /** Invalidate feature-local state as soon as the view is left. */
+    @Override
+    public void onDeactivate ()
+    {
+        this.engine.deactivate ();
+        super.onDeactivate ();
+    }
+
+
+    /** Synchronize defensively before view work in case the host changes activation. */
     private void synchronizeEngineLifecycle ()
     {
         if (this.isActive ())
