@@ -104,7 +104,7 @@ class SourceOwnershipTests(unittest.TestCase):
             "PUSH_BUTTON_DEVICE_LEFT = 62; PUSH_BUTTON_DEVICE_RIGHT = 63;",
             "public static final int IN = 62; public static final int OUT = 63;",
             "In (CC 62) selects the next device; Out (CC 63) selects the previous device",
-            'requireAction ("device.selectNextItem", "In (CC 62)"); requireAction ("device.selectPreviousItem", "Out (CC 63)"); parameterBank.selectNextPage parameterBank.selectPreviousPage contentTypeIndex () == inOutContentBefore + 1 contentTypeIndex () == inOutContentBefore',
+            'requireAction ("device.selectNextItem", "In (CC 62)"); requireAction ("device.selectPreviousItem", "Out (CC 63)"); parameterBank.selectNextPage parameterBank.selectPreviousPage selectedColumnIndex () == inOutColumnBefore + 1 selectedColumnIndex () == inOutColumnBefore contentTypeIndex () == inOutContentBefore',
         )
         self.assertEqual(errors, [])
 

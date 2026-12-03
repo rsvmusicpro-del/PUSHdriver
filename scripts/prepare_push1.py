@@ -1368,8 +1368,8 @@ replace_once(setup,
     """PushControlSurface.PUSH_BUTTON_DEVICE_LEFT, () -> {
 
             final IMode activeMode = modeManager.getActive ();
-            if (modeManager.isActive (Modes.BROWSER) && activeMode != null)
-                return activeMode.hasNextItemPage ();
+            if (modeManager.isActive (Modes.BROWSER))
+                return PageLeftCommand.hasNextBrowserColumn (this.model.getBrowser (), surface.getConfiguration ().getBrowserDisplayFilter ());
             if (modeManager.isActive (Modes.DEVICE_CHAINS))
                 return false;
             if (modeManager.isActive (Modes.DEVICE_PARAMS) && activeMode instanceof final DeviceParamsMode deviceParamsMode)
@@ -1385,8 +1385,8 @@ replace_once(setup,
     """PushControlSurface.PUSH_BUTTON_DEVICE_RIGHT, () -> {
 
             final IMode activeMode = modeManager.getActive ();
-            if (modeManager.isActive (Modes.BROWSER) && activeMode != null)
-                return activeMode.hasPreviousItemPage ();
+            if (modeManager.isActive (Modes.BROWSER))
+                return PageLeftCommand.hasPreviousBrowserColumn (this.model.getBrowser (), surface.getConfiguration ().getBrowserDisplayFilter ());
             if (modeManager.isActive (Modes.DEVICE_CHAINS))
                 return false;
             if (modeManager.isActive (Modes.DEVICE_PARAMS) && activeMode instanceof final DeviceParamsMode deviceParamsMode)
@@ -2414,6 +2414,63 @@ replace_once(marker_mode,
     "Push 1 marker menu names use display fitter")
 
 browser_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java"
+
+# Ableton Push 1 Browser IN/OUT shifts the visible filter-column window.
+# Reuse IBrowser's selected-filter-column cursor as the viewport anchor so
+# DeviceBrowserMode keeps its upstream method inventory and Shift+arrows retain
+# their separate content-type paging behavior.
+replace_java_method(browser_mode,
+    "    private Optional<IBrowserColumn> getFilterColumn (final int index)",
+    """    private Optional<IBrowserColumn> getFilterColumn (final int index)
+    {
+        if (index < 0)
+            return Optional.empty ();
+
+        final IBrowser browser = this.model.getBrowser ();
+        final boolean [] browserDisplayFilter = this.surface.getConfiguration ().getBrowserDisplayFilter ();
+        final IBrowserColumn selectedColumn = browser.getSelectedFilterColumn ();
+        final int selectedIndex = selectedColumn == null ? 0 : selectedColumn.getIndex ();
+        int offset = 0;
+        for (int i = 0; i < selectedIndex && i < browser.getFilterColumnCount () && i < browserDisplayFilter.length; i++)
+        {
+            if (browserDisplayFilter[i])
+                offset++;
+        }
+
+        final int target = offset + index;
+        int visibleColumn = -1;
+        for (int i = 0; i < browser.getFilterColumnCount () && i < browserDisplayFilter.length; i++)
+        {
+            if (!browserDisplayFilter[i])
+                continue;
+            visibleColumn++;
+            if (visibleColumn == target)
+                return Optional.of (browser.getFilterColumn (i));
+        }
+        return Optional.empty ();
+    }""",
+    "Push 1 Browser horizontal filter-column viewport")
+
+replace_once(browser_mode,
+    "                this.filterColumn = fc.get ().getIndex ();",
+    "                this.filterColumn = index;",
+    "Push 1 Browser encoder tracks visible column slot")
+
+source = browser_mode.read_text ()
+old_filter_slot = "                this.filterColumn = fi;"
+if source.count (old_filter_slot) != 2:
+    raise SystemExit ("Push 1 Browser item navigation: expected two visible-slot assignments")
+browser_mode.write_text (source.replace (old_filter_slot, "                this.filterColumn = index;"))
+
+replace_once(browser_mode,
+    "                browser.selectNextFilterItem (this.filterColumn);",
+    "                browser.selectNextFilterItem (fi);",
+    "Push 1 Browser next-item uses underlying API column index")
+replace_once(browser_mode,
+    "                browser.selectPreviousFilterItem (this.filterColumn);",
+    "                browser.selectPreviousFilterItem (fi);",
+    "Push 1 Browser previous-item uses underlying API column index")
+
 replace_once(browser_mode,
     "                selectedResult = selectedResult == null || selectedResult.isBlank () ? \"None\" : StringUtils.shortenAndFixASCII (selectedResult, 18);",
     "                selectedResult = selectedResult == null || selectedResult.isBlank () ? \"None\" : de.mossgrabers.controller.ableton.push.controller.Push1DisplayText.fitAscii (selectedResult, 18);",

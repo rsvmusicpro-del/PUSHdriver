@@ -1,5 +1,6 @@
 import de.mossgrabers.controller.ableton.push.PushControllerSetup;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
+import de.mossgrabers.controller.ableton.push.command.trigger.PageLeftCommand;
 import de.mossgrabers.controller.ableton.push.controller.Push1DisplayLayout;
 import de.mossgrabers.framework.configuration.ISettingsUI;
 import de.mossgrabers.framework.controller.ButtonID;
@@ -831,14 +832,49 @@ public final class VirtualPush1RuntimeTest
             "Shift+Right did not page to the next Browser content type");
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
 
-        // In/Out delegates Browser paging to upstream content-type methods.
+        // Ableton Push 1 Browser IN/OUT shifts the seven-column display window
+        // horizontally; it does not change the selected content type.
         final int inOutContentBefore = browserModel.contentTypeIndex ();
-        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Browser In content type");
-        require (browserModel.contentTypeIndex () == inOutContentBefore + 1,
-            "In (CC 62) did not use the upstream Browser next-content-type method");
-        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Browser Out content type");
+        final int inOutColumnBefore = browserModel.selectedColumnIndex ();
+        require (PageLeftCommand.hasNextBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()), "Browser IN should be available with eight filter columns");
+        require (!PageLeftCommand.hasPreviousBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()), "Browser OUT should start at the leftmost filter column");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Browser In shifts columns right");
         require (browserModel.contentTypeIndex () == inOutContentBefore,
-            "Out (CC 63) did not use the upstream Browser previous-content-type method");
+            "Browser IN must not change the selected content type");
+        require (browserModel.selectedColumnIndex () == inOutColumnBefore + 1,
+            "Browser IN did not advance the selected filter-column viewport anchor");
+        require (PageLeftCommand.hasPreviousBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()),
+            "Browser OUT should become available after shifting right");
+        browserDisplayText.clear ();
+        browserMode.updateDisplay1 (browserDisplay);
+        require (browserDisplayText.contains ("Filter 1") && browserDisplayText.contains ("Filter 7")
+                && !browserDisplayText.contains ("Filter 0"),
+            "Browser IN did not shift the visible filter-column window right: " + browserDisplayText);
+        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Browser In right boundary");
+        require (!PageLeftCommand.hasNextBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()),
+            "Repeated Browser IN must remain bounded at the final visible window");
+        browserDisplayText.clear ();
+        browserMode.updateDisplay1 (browserDisplay);
+        require (browserDisplayText.contains ("Filter 1") && browserDisplayText.contains ("Filter 7")
+                && !browserDisplayText.contains ("Filter 0"),
+            "Repeated Browser IN moved beyond the rightmost filter-column window: " + browserDisplayText);
+        browserModel.setFilterCursor (1, 5);
+        requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST, "Browser visible column after IN");
+        require (browserModel.filterCursor (1) == 4,
+            "Browser row buttons must operate on the first visible column after IN");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Browser Out shifts columns left");
+        require (browserModel.contentTypeIndex () == inOutContentBefore,
+            "Browser OUT must not change the selected content type");
+        require (browserModel.selectedColumnIndex () == inOutColumnBefore,
+            "Browser OUT did not restore the leftmost filter-column viewport anchor");
+        require (!PageLeftCommand.hasPreviousBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter ()),
+            "Browser OUT should return to the leftmost filter column");
+        browserMode.resetFilterColumn ();
+        browserDisplayText.clear ();
+        browserMode.updateDisplay1 (browserDisplay);
+        require (browserDisplayText.contains ("Filter 0") && browserDisplayText.contains ("Filter 6")
+                && !browserDisplayText.contains ("Filter 7"),
+            "Browser OUT did not restore the leftmost filter-column window: " + browserDisplayText);
 
         final int resultBefore = browserModel.resultCursor ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 7, "Browser previous result");
@@ -2086,10 +2122,10 @@ public final class VirtualPush1RuntimeTest
     private static final class BrowserModel
     {
         private static final String [] CONTENT_TYPES = { "Devices", "Presets", "Samples" };
-        private final int [] filterCursors = { 2, 1, 3 };
+        private final int [] filterCursors = { 2, 1, 3, 4, 5, 6, 7, 8 };
         private final int [] filterItemCount = { 16 };
         private final int [] resultItemCount = { 16 };
-        private final IBrowserColumn [] columns = new IBrowserColumn [3];
+        private final IBrowserColumn [] columns = new IBrowserColumn [8];
         private final int [] resultCursor = { 2 };
         private final int [] contentType = { 1 };
         private final boolean [] active = { false };
@@ -2162,7 +2198,7 @@ public final class VirtualPush1RuntimeTest
                         case "replace": case "addDevice": case "insertBeforeCursorDevice": case "insertAfterCursorDevice":
                             this.active[0] = true; return null;
                         case "getFilterColumnCount": return this.columns.length;
-                        case "getFilterColumnNames": return new String [] { "Category", "Vendor", "Type" };
+                        case "getFilterColumnNames": return new String [] { "Category", "Vendor", "Type", "Maker", "Format", "Character", "Location", "Preset" };
                         case "getFilterColumn": return this.columns[(int) args[0]];
                         case "getSelectedFilterColumn": return this.columns[this.selectedColumn[0]];
                         case "selectPreviousFilterColumn":
@@ -2200,6 +2236,7 @@ public final class VirtualPush1RuntimeTest
         int filterCursor (final int column) { return this.filterCursors[column]; }
         int resultCursor () { return this.resultCursor[0]; }
         int contentTypeIndex () { return this.contentType[0]; }
+        int selectedColumnIndex () { return this.selectedColumn[0]; }
         void setFilterCursor (final int column, final int value) { this.filterCursors[column] = Math.max (0, Math.min (15, value)); }
         void setResultCursor (final int value) { this.resultCursor[0] = Math.max (0, Math.min (15, value)); }
         void setFilterItemCount (final int value) { this.filterItemCount[0] = Math.max (0, value); }
