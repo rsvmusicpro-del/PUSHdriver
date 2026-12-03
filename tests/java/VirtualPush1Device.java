@@ -109,6 +109,7 @@ public final class VirtualPush1Device
         Arrays.fill (this.lcd, " ".repeat (LCD_COLUMNS));
     }
 
+    /** Map a physical pad coordinate: row 0 is the bottom row, column 0 is the leftmost pad. */
     public static int padNote (final int row, final int column)
     {
         if (row < 0 || row >= 8 || column < 0 || column >= 8)
