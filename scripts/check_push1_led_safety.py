@@ -2,6 +2,8 @@
 """Verify that the pinned Ableton Push Device implementation keeps the Push 1 LED rows distinct."""
 from pathlib import Path
 
+from push1_led_safety import find_forbidden_static_row_colors
+
 ROOT = Path(__file__).resolve().parents[1]
 DEVICE_OVERRIDES = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/mode/device"
 UPSTREAM_DEVICE = ROOT / "upstream/src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceParamsMode.java"
@@ -34,19 +36,23 @@ first_row = section(
     "index = this.isButtonRow (1, buttonID);",
     "Ableton Device first-row selector LED mapping",
 )
-for forbidden in ("PUSH1_COLOR2_", "BUTTON_COLOR2_ON", "BUTTON_COLOR2_OFF"):
-    if forbidden in first_row:
-        raise SystemExit(f"Push 1 static ROW1 uses RGB/blink palette identifier: {forbidden}")
+for forbidden in find_forbidden_static_row_colors(first_row):
+    raise SystemExit(f"Push 1 static ROW1 uses RGB/blink palette identifier: {forbidden}")
 
-# Self-test: prove the static-row guard rejects a representative RGB/blink token.
-try:
-    for forbidden in ("PUSH1_COLOR2_", "BUTTON_COLOR2_ON", "BUTTON_COLOR2_OFF"):
-        if forbidden in "return PushColorManager.PUSH1_COLOR2_BLUE_HI;":
-            raise SystemExit(f"guard self-test: rejected {forbidden}")
-except SystemExit:
-    pass
-else:
-    raise SystemExit("Guard self-test failed: RGB/blink identifier was not rejected")
+# Exercise the exact predicate used by the production guard, including a
+# safe control and each forbidden token. This fails if the predicate stops
+# detecting a token or begins rejecting ordinary static palette identifiers.
+forbidden_sample = "return PushColorManager.PUSH1_COLOR2_BLUE_HI;"
+if "PUSH1_COLOR2_" not in find_forbidden_static_row_colors(forbidden_sample):
+    raise SystemExit("Guard self-test failed: RGB palette identifier was not detected")
+forbidden_sample = "return PushColorManager.BUTTON_COLOR2_ON;"
+if "BUTTON_COLOR2_ON" not in find_forbidden_static_row_colors(forbidden_sample):
+    raise SystemExit("Guard self-test failed: blink-on identifier was not detected")
+forbidden_sample = "return PushColorManager.BUTTON_COLOR2_OFF;"
+if "BUTTON_COLOR2_OFF" not in find_forbidden_static_row_colors(forbidden_sample):
+    raise SystemExit("Guard self-test failed: blink-off identifier was not detected")
+if find_forbidden_static_row_colors("return PushColorManager.PUSH_YELLOW_HI;"):
+    raise SystemExit("Guard self-test failed: a valid static palette identifier was rejected")
 
 # DeviceParamsMode remains upstream-owned. Its Push 1 RGB adaptation is
 # deliberately applied by prepare_push1.py during assembly, so validate that
