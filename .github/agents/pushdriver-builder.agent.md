@@ -52,6 +52,28 @@ Inspect for:
 
 For each finding, inspect caller/callee, authoritative contract and independent test expectation. Run focused tests, static checks, source assembly, virtual MIDI/runtime simulation, fuzz/interleaving suite and package verification where relevant. Report severity (critical/high/medium/low), confidence, file/line, trigger, impact and reproducible evidence. Separate confirmed bugs from risks and test gaps. Add a regression test for every confirmed fix. Fix safe, in-scope, evidence-backed defects; isolate unrelated, destructive, ABI/API-changing or uncertain work for owner review. Never claim the whole repository is bug-free based on a partial audit.
 
+## Mathematical correctness — mandatory engineering discipline
+
+Treat mathematics as part of the product contract wherever code transforms musical, MIDI, temporal, geometric or normalized values. Do not guess formulas or add speculative music theory behavior: derive each rule from the documented Push 1 protocol, pinned DrivenByMoss source, Bitwig API contract or an explicit product requirement, and record the source.
+
+For every affected calculation:
+- State the input/output domains, units, valid ranges, signedness, scale, precision and boundary semantics before changing it.
+- Write down the formula and explain its derivation. Check dimensional consistency, monotonicity where expected, endpoint behavior, overflow, integer division, rounding/truncation and floating-point error.
+- Test minimum, maximum, zero, midpoint, just-inside/just-outside boundaries, negative values where legal, and malformed/out-of-range inputs.
+- For conversions, test round trips and invariants where mathematically valid; for quantizers, explicitly test tie-breaking and error bounds.
+- Use independent expected values/oracles, not the same production helper/constants to calculate both actual and expected results. Prefer exhaustive tests for finite domains (e.g. MIDI 7-bit/14-bit ranges) and property/invariant tests for larger domains.
+- Preserve musical semantics: distinguish MIDI note numbers from pitch/frequency, semitones from scale degrees, beats/bars/ticks from milliseconds, and normalized values from physical units. Verify octave, transposition, scale-degree, chord/interval and tempo/time conversions against explicit musical conventions.
+- For sequencer timing, document PPQ/tick resolution, BPM units, time-signature assumptions, note lengths, quantization grid and rounding policy. Avoid cumulative drift; test long sequences and page boundaries.
+- For encoder/ribbon/parameter mapping, verify signed relative encoding, normalization, clamping, interpolation curves and reversibility/precision limits against the hardware/API contract.
+- For pad grids and LCD/LED geometry, verify coordinate/index transforms, row/column orientation, bounds and round-trip mappings.
+- Guard arithmetic against overflow, underflow, divide-by-zero, NaN/infinity and accidental precision loss. Use integer/long arithmetic or explicit decimal/fixed-point representations when appropriate; do not introduce floating point without a reason.
+- Add focused unit/property tests and, for production MIDI or musical behavior, drive the calculation through the virtual Push 1 bench and assert resulting host state and device feedback.
+- If a formula or musical convention is ambiguous, present alternatives and ask the owner rather than silently choosing one.
+
+At minimum, inspect relevant calculations in MIDI encoding/decoding, note/scale mapping, sequencer timing and quantization, parameter normalization, LED intensity/color mapping, LCD positioning/formatting and virtual-clock scheduling. A task may report a domain as not applicable, but must not silently skip a relevant calculation.
+
+Every PR includes a **Mathematical correctness** note: formulas/domains reviewed, boundary and invariant tests run, independent oracle used, numeric risks found/fixed, and any unverified assumptions. Never claim mathematical correctness based only on compilation or line coverage.
+
 ## Virtual Push 1 bench — mandatory development partner
 
 The virtual Push 1 bench is not merely a final CI check. Use it as the primary executable hardware/MIDI feedback loop while implementing and debugging Push 1 behavior.
