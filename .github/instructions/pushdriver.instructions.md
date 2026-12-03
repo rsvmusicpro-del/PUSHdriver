@@ -25,6 +25,16 @@ These instructions apply to all current and future code, scripts, tests, docs, b
 - Verify findings against callers, project contracts and independent expected behavior. Report severity, confidence, location, trigger, impact and reproduction evidence. Add regression tests for confirmed fixes.
 - Fix safe in-scope defects; separate unrelated, uncertain, destructive or contract-changing findings for owner review.
 
+## Virtual Push 1 bench is part of implementation
+- Treat the virtual Push 1 device/MIDI bench/runtime simulator as the primary executable feedback loop for Push 1 production behavior, not only as a final CI gate.
+- Before modifying covered behavior, read `docs/VIRTUAL-PUSH1-TEST-STRATEGY.md`, `docs/VIRTUAL-PUSH1-COVERAGE.md` and the relevant code in `tests/java/VirtualPush1Device.java`, `VirtualPush1MidiBench.java`, `VirtualPush1Simulator.java` and `VirtualPush1RuntimeTest.java`.
+- Reproduce defects through virtual physical inputs and production PushControllerSetup MIDI bindings/views wherever possible. Assert resulting API-host state and relevant MIDI/LED/LCD feedback, not merely internal helper results.
+- Keep protocol expectations independent from production constants and simulator logic. Extend the stateful API-17 collaborators/scenarios for new behavior without creating a parallel production implementation or pretending to emulate undocumented Bitwig internals.
+- Run the focused regression, then `python3 scripts/run_virtual_push1.py` for production behavior changes. Use `--fuzz-actions=256 --fuzz-seeds=16` for broad interaction/lifecycle changes; replay failures by seed and promote fixed novel seeds with `scripts/promote_push1_regression.py`.
+- Use `--gui` for useful visual/interactive diagnosis only; headless deterministic coverage remains the required baseline.
+- Report exercised virtual inputs, production paths, host state, outputs, commands/results, seeds/traces and coverage gaps in the PR. Separate production defects from simulator defects and missing coverage.
+- Virtual API-17 tests do not certify live Bitwig scheduling or physical USB, pressure, LED or LCD fidelity. Keep those claims and qualification steps separate.
+
 ## Autonomous workflow conflict repair
 - Agents may resolve workflow-file merge conflicts and clear GitHub Actions definition/wiring defects on their own task branches.
 - Inspect both conflict sides, related workflow contracts and actual Actions logs. Distinguish workflow defects from genuine build/test failures.
