@@ -78,6 +78,26 @@ public final class SequencerEngineTest
         require (ClassicSequencerEngine.pageForStep (17, 8) == 2, "global step maps to page");
         require (ClassicSequencerEngine.pageForStep (-1, 8) == -1, "negative step rejected");
         require (ClassicSequencerEngine.pageForStep (1, 0) == -1, "zero page width rejected");
+        require (ClassicSequencerEngine.columnForStepOnPage (17, 2, 8) == 1,
+                "step maps to its page-local column");
+        require (ClassicSequencerEngine.columnForStepOnPage (16, 2, 8) == 0,
+                "first step on page maps to column zero");
+        require (ClassicSequencerEngine.columnForStepOnPage (24, 2, 8) == -1,
+                "first step after page is rejected");
+        require (ClassicSequencerEngine.columnForStepOnPage (17, 1, 8) == -1,
+                "step before selected page is rejected");
+        require (ClassicSequencerEngine.columnForStepOnPage (Integer.MAX_VALUE, Integer.MAX_VALUE, 8) == -1,
+                "page multiplication cannot wrap into a false visible column");
+        require (ClassicSequencerEngine.columnForStepOnPage (Integer.MAX_VALUE, 268435455, 8) == 7,
+                "largest representable page end remains visible");
+        require (ClassicSequencerEngine.columnForStepOnPage (0, -1, 8) == -1,
+                "negative page is rejected");
+        require (ClassicSequencerEngine.columnForStepOnPage (0, 0, 0) == -1,
+                "zero page width is rejected by page-column mapping");
+        require (ClassicSequencerEngine.isStepOnPage (23, 2, 8),
+                "visible page membership accepts its final step");
+        require (!ClassicSequencerEngine.isStepOnPage (24, 2, 8),
+                "visible page membership rejects the next page");
     }
 
     private static void testPolyGridAndScaleRules ()
