@@ -29,6 +29,7 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
 "de/mossgrabers/framework/featuregroup/AbstractMode.java",
 "de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java",
+"de/mossgrabers/controller/ableton/push/mode/AddTrackMode.java",
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerMode.java",
 "de/mossgrabers/controller/ableton/push/mode/NoteMode.java",
 "de/mossgrabers/controller/ableton/push/mode/track/AbstractTrackMode.java",
@@ -80,7 +81,7 @@ def patch_targets(source):
   string_assignment=re.match(r'^\s*(\w+)\s*=\s*"src/main/java/([^"]+)"',line)
   if string_assignment:
    current[string_assignment.group(1)]=string_assignment.group(2)
-  call=re.search(r"(?:replace_once|replace_menu_fragment)\s*\(\s*(\w+)",line)
+  call=re.search(r"(?:replace_once|replace_menu_fragment|replace_java_method)\s*\(\s*(\w+)",line)
   if call and call.group(1) in current:
    targets.add(current[call.group(1)])
   for name,path in current.items():
@@ -90,6 +91,14 @@ def patch_targets(source):
   if removed:
    targets.add(removed.group(1))
  return targets
+
+
+def validate_patch_target_inventory(actual):
+ errors=[f"Unreviewed upstream patch target: {p}" for p in sorted(actual-PATCH_TARGET_ALLOWLIST)]
+ errors += [f"Patch inventory entry is missing: {p}" for p in sorted(PATCH_TARGET_ALLOWLIST-actual)]
+ return errors
+
+
 def validate_forbidden_navigation(source):
  forbidden=("selectPreviousInOutItem","selectNextInOutItem","hasPreviousInOutItem","hasNextInOutItem","navigateFilterColumn","canNavigateFilterColumn","findNavigableFilterColumn")
  return ["PUSHdriver-specific Device/Browser navigation state or methods remain."] if any(token in source for token in forbidden) else []
@@ -178,8 +187,7 @@ def main():
   except ValueError as e: errors.append(str(e))
  prepare=(ROOT/"scripts/prepare_push1.py").read_text(encoding="utf-8")
  targets=patch_targets(prepare)
- if targets!=PATCH_TARGET_ALLOWLIST:
-  errors.append(f"Upstream patch inventory changed. Unreviewed={sorted(targets-PATCH_TARGET_ALLOWLIST)}; stale={sorted(PATCH_TARGET_ALLOWLIST-targets)}")
+ errors += validate_patch_target_inventory(targets)
  errors += validate_forbidden_navigation(prepare)
  if not ASSEMBLED.exists(): errors.append("Assembled Java tree missing; run scripts/prepare_push1.py first.")
  else:
