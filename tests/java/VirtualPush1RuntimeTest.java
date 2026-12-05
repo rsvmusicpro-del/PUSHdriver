@@ -752,8 +752,13 @@ public final class VirtualPush1RuntimeTest
             final int expected = i < virtualSlotChains.length
                 ? PushColorManager.PUSH1_COLOR_YELLOW_LO
                 : PushColorManager.PUSH1_COLOR_BLACK;
-            require (deviceChainsMode.getButtonColor (ButtonID.get (ButtonID.ROW2_1, i)) == expected,
-                "Device Chains action LED " + i + " did not match the available chain count");
+            require (deviceChainsMode.getButtonColor (ButtonID.get (ButtonID.ROW1_1, i)) == expected,
+                "Device Chains selector LED " + i + " did not match the available chain count");
+        }
+        for (int i = 0; i < 8; i++)
+            require (deviceChainsMode.getButtonColor (ButtonID.get (ButtonID.ROW2_1, i))
+                    == deviceParamsMode.getButtonColor (ButtonID.get (ButtonID.ROW2_1, i)),
+                "Device Chains mode changed inherited action-menu LED " + i);
         }
         virtualSlotChains = new String [] { "Chain 1", "Chain 2", "Chain 3", "Chain 4", "Chain 5", "Chain 6", "Chain 7", "Chain 8" };
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 7, "Ableton Device Chain selector 8");
