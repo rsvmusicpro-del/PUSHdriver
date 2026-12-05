@@ -50,6 +50,7 @@ Do not create engines for individual buttons, encoders, LCD cells, menu rows or 
 
 - An engine is active only while its owning view is active.
 - Deactivation invalidates all activation tokens; a token from an earlier generation must never authorize later work.
+- If activation initialization fails, the engine invalidates that generation and invokes its partial-initialization cleanup hook before propagating the original failure. Cleanup failures are attached as suppressed exceptions and must not mask the activation cause.
 - Feature-local transient state is reset at deactivation, not carried accidentally into the next activation.
 - Any future delayed callback must capture an ActivationToken and check `accepts(token)` immediately before touching view, model or hardware state.
 - Do not retain hardware button objects, note-position objects or mutable host iterators across asynchronous boundaries.
