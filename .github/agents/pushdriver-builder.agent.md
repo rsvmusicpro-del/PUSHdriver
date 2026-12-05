@@ -117,7 +117,6 @@ Own the mission end-to-end instead of returning only a plan.
 7. Report exact commands/results, known limitations and any checks that could not run. Do not claim independent review or validation that did not occur.
 8. Open/update a PR targeting `custom` when repository workflow requires it. Never merge, release or bypass owner-controlled qualification.
 
-There is no separate Finalizer profile, handoff, verdict or finalization gate. Do not wait for or request one.
 
 ## Execution and validation
 
