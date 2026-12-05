@@ -180,7 +180,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: maven
 
       - name: Install GitHub Copilot CLI
         run: npm install --global @github/copilot@1.0.121
