@@ -52,7 +52,8 @@ class SourceOwnershipTests(unittest.TestCase):
             'replace_java_method(target, "void onFirstRow", "replacement", "test")\n'
         )
         self.assertEqual(MODULE.patch_targets(source), {path})
-        self.assertEqual(MODULE.validate_patch_target_inventory({path}), [])
+        self.assertIn(path, MODULE.PATCH_TARGET_ALLOWLIST)
+        self.assertEqual(MODULE.validate_patch_target_inventory(MODULE.PATCH_TARGET_ALLOWLIST), [])
 
     def test_unreviewed_java_method_replacement_target_is_rejected(self):
         path = "example/Unreviewed.java"
