@@ -96,7 +96,7 @@ public final class SequencerEngineTest
         require (engine.stepForPad (0, 4, 8, 4) == -1, "invalid row rejected");
         require (engine.stepForPad (0, 0, Integer.MAX_VALUE, 3) == -1,
                 "grid index overflow must fail closed instead of wrapping negative");
-        require (engine.stepForPad (Integer.MAX_VALUE - 1, 0, Integer.MAX_VALUE, 2) == Integer.MAX_VALUE - 1,
+        require (engine.stepForPad (0, 0, Integer.MAX_VALUE, 2) == Integer.MAX_VALUE,
                 "largest representable grid index must remain valid");
         require (engine.stepForPad (0, 0, Integer.MAX_VALUE, Integer.MAX_VALUE) == -1,
                 "maximum grid dimensions must not overflow the returned step index");
