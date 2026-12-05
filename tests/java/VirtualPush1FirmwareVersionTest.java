@@ -48,8 +48,37 @@ public final class VirtualPush1FirmwareVersionTest
 
         require (Push1FirmwareVersion.parse (null) == null,
             "A null identity inquiry was not rejected");
+        require (!new DeviceInquiry (null).isValid (),
+            "A null identity packet must be represented as an invalid response");
 
-        System.out.println ("Virtual Push 1 firmware identity parser passed: Ableton ID, extended packet and revision digits.");
+        // DeviceInquiry must own its packet. Neither mutation of the caller's
+        // array nor mutation of a returned snapshot may change parsed identity.
+        final int [] mutablePacket = createAbletonPush1Identity ();
+        final DeviceInquiry defensiveInquiry = new DeviceInquiry (mutablePacket);
+        mutablePacket[6] = 0x20;
+        require (Arrays.equals (defensiveInquiry.getManufacturer (), new int [] { 0x00, 0x21, 0x1D }),
+            "The inquiry retained a caller-owned mutable packet");
+        final int [] exposedSnapshot = defensiveInquiry.getData ();
+        exposedSnapshot[6] = 0x20;
+        require (Arrays.equals (defensiveInquiry.getManufacturer (), new int [] { 0x00, 0x21, 0x1D }),
+            "getData exposed the inquiry's internal packet");
+
+        final byte [] query = DeviceInquiry.createQuery ();
+        query[0] = 0;
+        require ((DeviceInquiry.createQuery ()[0] & 0xFF) == 0xF0,
+            "createQuery exposed its shared mutable query bytes");
+
+        final int [] nonSevenBitData = packet.clone ();
+        nonSevenBitData[13] = 0x80;
+        require (!new DeviceInquiry (nonSevenBitData).isValid (),
+            "A SysEx data byte with its high bit set was accepted");
+
+        final int [] wrongManufacturerWidth = packet.clone ();
+        wrongManufacturerWidth[5] = 0x21;
+        require (Push1FirmwareVersion.parse (new DeviceInquiry (wrongManufacturerWidth)) == null,
+            "A 35-byte extended response with a one-byte manufacturer ID was accepted");
+
+        System.out.println ("Virtual Push 1 firmware identity parser passed: Ableton ID, extended packet, defensive ownership and revision digits.");
     }
 
 
