@@ -26,7 +26,9 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
     public synchronized void onPageGesture (final int pressedPage, final int releasedPage, final int velocity,
             final boolean clipExists, final int stepsPerPage, final int currentStep)
     {
-        if (!this.isActive () || velocity > 0 || pressedPage < 0)
+        // Only a valid page-release event may change the follow policy.
+        // Ignore pad-down, malformed velocity and stale page callbacks.
+        if (!this.isActive () || velocity != 0 || pressedPage < 0 || releasedPage < 0)
             return;
         if (releasedPage != pressedPage)
         {
