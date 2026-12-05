@@ -193,6 +193,7 @@ jobs:
           Review repository ${REPOSITORY}, pull request #${PR_NUMBER}, base ${BASE_REF}, exact head ${HEAD_SHA}.
           The checkout is the exact PR head. Fetch/inspect the base ref and review the complete base-to-head diff.
           REQUIRED ORIGINAL REQUEST: locate .github/mission/ORIGINAL_REQUEST.md. It must contain the original user request verbatim, not a Builder paraphrase or PR summary. If it is absent or empty, stop and return BLOCKED; do not infer or reconstruct it.
+          REQUIRED MISSION CONTRACT: read .github/mission/ACCEPTANCE_CRITERIA.md and map every criterion to fresh evidence. If it is absent or inconsistent with the owner request, return BLOCKED and explain the conflict.
           Independently inspect project instructions, acceptance criteria, production code, callers, tests and docs. Re-run relevant checks yourself; at minimum use the repository's proportionate test commands and record exact commands/results. Treat Builder CI claims as context, never as your own execution evidence.
           This run is read-only: do not modify files, create commits, push, approve, merge, or change settings. Report findings and let the Builder repair them in a subsequent commit.
           Return a complete criterion-by-criterion report following your profile. The very first line MUST be exactly one of:
