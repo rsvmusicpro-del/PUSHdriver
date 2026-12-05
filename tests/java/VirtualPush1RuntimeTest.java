@@ -402,11 +402,11 @@ public final class VirtualPush1RuntimeTest
         // Delete+Ribbon in Fader mode must reset the actual track parameter,
         // rather than writing the current pitch-bend value over the reset.
         surface.getConfiguration ().setRibbonMode (PushConfiguration.RIBBON_MODE_FADER);
-        mixerModel.track (0).getVolumeParameter ().setValue (100);
+        newClipModel.setCursorTrackVolume (100);
         midi.device ().pressButton (VirtualPush1Device.DELETE);
         midi.device ().moveRibbon (8192);
         midi.device ().releaseButton (VirtualPush1Device.DELETE);
-        require ((int) mixerModel.track (0).getVolumeParameter ().getValue () == 64,
+        require (newClipModel.cursorTrackVolume () == 64,
             "Delete+Ribbon in Fader mode must reset the cursor-track volume parameter");
 
         modes.setActive (Modes.TRACK);
@@ -2371,6 +2371,8 @@ public final class VirtualPush1RuntimeTest
         private final boolean [] lastOverdub = { false };
         private final ISlot [] slots = new ISlot [8];
         private final ISlotBank slotBank;
+        private double cursorTrackVolume = 64;
+        private final IParameter cursorTrackVolumeParameter;
         private final ICursorTrack cursorTrack;
 
         NewClipModel ()
@@ -2411,11 +2413,25 @@ public final class VirtualPush1RuntimeTest
                         default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                     }
                 });
+            this.cursorTrackVolumeParameter = (IParameter) Proxy.newProxyInstance (
+                IParameter.class.getClassLoader (), new Class<?> [] { IParameter.class },
+                (proxy, method, args) -> {
+                    switch (method.getName ())
+                    {
+                        case "doesExist": return true;
+                        case "getValue": case "getModulatedValue": return this.cursorTrackVolume;
+                        case "setValue": case "setValueImmediatly":
+                            this.cursorTrackVolume = ((Number) args[args.length - 1]).doubleValue (); return null;
+                        case "resetValue": this.cursorTrackVolume = 64; return null;
+                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    }
+                });
             this.cursorTrack = (ICursorTrack) Proxy.newProxyInstance (
                 ICursorTrack.class.getClassLoader (), new Class<?> [] { ICursorTrack.class },
                 (proxy, method, args) -> {
                     switch (method.getName ())
                     {
+                        case "getVolumeParameter": return this.cursorTrackVolumeParameter;
                         case "doesExist": return this.trackExists[0];
                         case "getSlotBank": return this.slotBank;
                         case "getColor": return ColorEx.BLUE;
@@ -2427,6 +2443,8 @@ public final class VirtualPush1RuntimeTest
         }
 
         ICursorTrack cursorTrack () { return this.cursorTrack; }
+        void setCursorTrackVolume (final double value) { this.cursorTrackVolume = value; }
+        double cursorTrackVolume () { return this.cursorTrackVolume; }
         void setSlotAvailable (final int index, final boolean value) { this.available[index] = value; }
         void setSelectedSlot (final int index) { this.selectedSlot[0] = Math.max (0, Math.min (this.slots.length - 1, index)); }
         void setTrackPlaying (final boolean value) { this.trackPlaying[0] = value; }
