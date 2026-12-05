@@ -38,6 +38,10 @@ excluded from the packaged extension.
 - The virtual bench must remain independent of a physical Push, native MIDI
   drivers and a running Bitwig Studio process.
 
+## Mathematical and physical model
+
+`docs/MATHEMATICAL-MODEL.md` is the formula reference for MIDI numeric domains, relative encoders, Bitwig value normalization, pitch bend, scale/sequencer mapping, tempo and duration conversion, Push 1 pad coordinates, LCD SysEx geometry and virtual RGB/parameter displays. Derive changes from the pinned source/API and keep physical sensor calibration explicitly unknown unless an authoritative measurement is added.
+
 ## Functional scope already adapted
 
 The branch history records work on Push 1-specific navigation and Shift page
