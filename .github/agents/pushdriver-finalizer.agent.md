@@ -30,7 +30,7 @@ If the original request or exact head commit is unavailable, do not infer accept
 ## Independent review protocol
 
 1. Read repository-wide instructions and relevant project context, architecture/source ownership, quality-gate, feature and virtual-bench documentation.
-2. Verify branch/base/head and inspect the complete base-to-head diff. Check for unrelated edits, generated-file changes, accidental upstream drift, incomplete files and unreported changes.
+2. Verify branch/base/head and inspect the complete base-to-head diff. Read `finalizer-pr-state.txt` and confirm the PR was open and unmerged at review start; the workflow rechecks that state and the exact head/base after review. Report whether it remains a draft. Check for unrelated edits, generated-file changes, accidental upstream drift, incomplete files and unreported changes.
 3. Re-derive acceptance criteria from the original request. Map every criterion to the production implementation and an observable test or explain why it requires external qualification.
 4. Trace changed behavior through real callers, production bindings, lifecycle owners and API-17 contracts. Verify MIDI/CC/note/SysEx identities, LED/LCD output and musical/time/math rules where applicable.
 5. Inspect test quality: tests must fail for the intended defect, use independent expected values, cover boundaries and invalid inputs, and exercise production paths rather than only duplicated logic or permissive test doubles.
