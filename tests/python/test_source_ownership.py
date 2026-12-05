@@ -45,6 +45,25 @@ class SourceOwnershipTests(unittest.TestCase):
         source = 'device_mode = root / "src/main/java/example/mode/DeviceMode.java"\nreplace_once(device_mode, "a", "b", "test")\n'
         self.assertEqual(MODULE.patch_targets(source), {"example/mode/DeviceMode.java"})
 
+    def test_java_method_replacement_target_is_inventoried(self):
+        path = "de/mossgrabers/controller/ableton/push/mode/AddTrackMode.java"
+        source = (
+            f'target = root / "src/main/java/{path}"\\n'
+            'replace_java_method(target, "void onFirstRow", "replacement", "test")\\n'
+        )
+        self.assertEqual(MODULE.patch_targets(source), {path})
+        self.assertEqual(MODULE.validate_patch_target_inventory({path}), [])
+
+    def test_unreviewed_java_method_replacement_target_is_rejected(self):
+        path = "example/Unreviewed.java"
+        source = (
+            f'target = root / "src/main/java/{path}"\\n'
+            'replace_java_method(target, "void onFirstRow", "replacement", "test")\\n'
+        )
+        targets = MODULE.patch_targets(source)
+        errors = MODULE.validate_patch_target_inventory(targets)
+        self.assertTrue(any(f"Unreviewed upstream patch target: {path}" in error for error in errors))
+
     def test_reassigned_patch_variable_tracks_both_targets(self):
         source = (
             'target = root / "src/main/java/example/First.java"\n'
