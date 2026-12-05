@@ -26,10 +26,32 @@ public final class VirtualPush1FirmwareVersionTest
             "Firmware revision bytes were not read from the MIDI revision field");
 
         final Push1FirmwareVersion version = Push1FirmwareVersion.parse (inquiry);
-        require (version != null, "Valid Push 1 firmware identity was rejected");
-        require (version.major () == 3 && version.minor () == 7,
-            "Push 1 firmware parser read family/member bytes instead of revision digits: "
-                + version.major () + "." + version.minor ());
+        requireVersion (version, "Valid Push 1 firmware identity was rejected");
+
+        // DeviceInquiry owns its packet. Mutating the caller's array after
+        // construction must not silently change the parsed device identity.
+        final int [] callerOwnedPacket = createAbletonPush1Identity ();
+        final DeviceInquiry defensiveInquiry = new DeviceInquiry (callerOwnedPacket);
+        callerOwnedPacket[13] = 9;
+        requireVersion (Push1FirmwareVersion.parse (defensiveInquiry),
+            "DeviceInquiry retained the caller-owned MIDI packet");
+
+        // Every public array accessor must return a snapshot, not an alias to
+        // the parser's internal packet or decoded manufacturer/revision data.
+        final int [] exposedPacket = defensiveInquiry.getData ();
+        exposedPacket[13] = 8;
+        requireVersion (Push1FirmwareVersion.parse (defensiveInquiry),
+            "getData() exposed the mutable internal MIDI packet");
+
+        final int [] exposedManufacturer = defensiveInquiry.getManufacturer ();
+        exposedManufacturer[1] = 0;
+        requireVersion (Push1FirmwareVersion.parse (defensiveInquiry),
+            "getManufacturer() exposed mutable parser state");
+
+        final int [] exposedRevision = defensiveInquiry.getRevisionLevel ();
+        exposedRevision[1] = 8;
+        requireVersion (Push1FirmwareVersion.parse (defensiveInquiry),
+            "getRevisionLevel() exposed mutable parser state");
 
         final int [] wrongManufacturer = packet.clone ();
         wrongManufacturer[7] = 0x20;
@@ -49,7 +71,24 @@ public final class VirtualPush1FirmwareVersionTest
         require (Push1FirmwareVersion.parse (null) == null,
             "A null identity inquiry was not rejected");
 
-        System.out.println ("Virtual Push 1 firmware identity parser passed: Ableton ID, extended packet and revision digits.");
+        // A missing callback payload must become an invalid empty response,
+        // not an exception during construction or a later accessor call.
+        final DeviceInquiry nullInquiry = new DeviceInquiry (null);
+        require (!nullInquiry.isValid (), "A null MIDI identity payload was accepted");
+        require (nullInquiry.getData ().length == 0
+                && nullInquiry.getManufacturer ().length == 0
+                && nullInquiry.getRevisionLevel ().length == 0,
+            "Invalid null identity payload did not return empty defensive data");
+
+        System.out.println ("Virtual Push 1 firmware identity parser passed: Ableton ID, extended packet, defensive ownership and revision digits.");
+    }
+
+
+    private static void requireVersion (final Push1FirmwareVersion version, final String message)
+    {
+        require (version != null, message);
+        require (version.major () == 3 && version.minor () == 7,
+            "Push 1 firmware identity changed after defensive-copy check");
     }
 
 
