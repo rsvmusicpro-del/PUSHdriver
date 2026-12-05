@@ -63,3 +63,14 @@ The source-ownership gate makes the upstream/project boundary explicit. The Devi
 
 
 The quality gate also verifies the physical In/Out contract end-to-end: CC62 is In/next and CC63 is Out/previous, including setup labels, command delegation, virtual-device constants, hardware documentation and isolated runtime assertions.
+
+
+## Downloaded artifact integrity
+
+The Linux build creates `dist/PUSHdriver.bwextension.sha256` immediately after packaging and verifies it with `sha256sum --check` before upload. The `PUSHdriver-bwextension` artifact contains both the installable `.bwextension` file and its SHA-256 sidecar. After downloading both files into the same directory, verify the package before installation:
+
+```bash
+sha256sum --check PUSHdriver.bwextension.sha256
+```
+
+A successful check confirms that the downloaded extension bytes match the checksum produced by the CI build; it does not replace the Push 1-only package verifier or live Bitwig/hardware qualification.
