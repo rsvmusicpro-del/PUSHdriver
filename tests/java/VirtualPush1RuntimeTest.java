@@ -397,10 +397,14 @@ public final class VirtualPush1RuntimeTest
         surface.getConfiguration ().setNoteRepeatActive (true);
         surface.getConfiguration ().setRibbonNoteRepeat (PushConfiguration.NOTE_REPEAT_PERIOD);
         modes.setActive (Modes.REPEAT_NOTE);
+        midi.setDefaultNoteInputAvailable (false);
         setup.flush ();
         midi.device ().touchRibbon (true);
         midi.device ().moveRibbon (8192);
         midi.device ().touchRibbon (false);
+        midi.setDefaultNoteInputAvailable (true);
+        setup.flush ();
+        midi.device ().moveRibbon (8192);
         surface.getConfiguration ().setNoteRepeatActive (false);
 
         // Delete+Ribbon in Fader mode must reset the actual track parameter,
