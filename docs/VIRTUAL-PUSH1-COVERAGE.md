@@ -22,6 +22,7 @@ This is the acceptance checklist for the software-only Push 1 bench. It separate
 | Transport | Stateful API-17 ITransport model | Play/stop, record, launcher overdub, metronome on/off and Shift+Metronome tick toggle | Stateful integration scenarios |
 | Mixer and track parameters | Eight distinct virtual tracks with volume, pan and send-1 parameters | All eight encoders independently change their corresponding volume, pan and send-1; positive and negative relative values; Delete+touch resets a parameter; track mute state changes | Stateful parameter integration |
 | Session clips and scenes | Eight tracks × eight clip slots plus 64 scene states | Session pad launches the correctly mapped slot; Duplicate+pad copies source to target; Delete+pad removes a clip; Stop+pad stops its track; Shift+Stop stops all clips; Scene Play pad launches and selects a scene | Stateful view integration |
+| Composed Session performance workflow | Same stateful transport, eight-track mixer, Session slot model, production Push MIDI bindings and LCD feedback | Launch a Session clip from the physical bottom-left pad; start transport; switch to Volume mode and move encoder 1; return to Session and verify a complete 68-cell LCD row; Stop+pad stops only the launched track; Play stops transport; restore Track mode | Named end-to-end production-binding scenario; asserts host/model state and LCD refresh |
 | Browser semantics | Stateful API-17 IBrowser/filter/result model with eight filter columns | Both row-button directions across all seven visible filter columns, first/last filter and result boundaries, all seven signed relative filter encoders, encoder touch/untouch, Delete+touch filter reset, Shift-modified encoder movement, Shift+Left/Right content-type paging, Push 1 IN/OUT horizontal seven-column viewport movement and left/right clamps without changing content type, independent empty/short/long per-column item banks, row-button bounds on a short bank and safe empty-bank row handling plus short/empty text and graphic filter rendering, result navigation, LCD marker composition and filter LED availability; all eight static ROW2 selector colors and color identifiers are checked against blink/RGB commands | Stateful integration + physical CC 62/63 production-binding scenarios + static-row safety invariant |
 | Browser stale-selection progress | Filter-column selection can fail to advance during host refresh | IN and OUT terminate within the filter-column count and return immediately on no progress; neither can spin indefinitely | Timed production-command regression in both directions |
 | New clip workflow | Stateful cursor-track/slot-bank model | Free-slot search, wrap-around search, stop only the cursor track after a slot is found, preserve other-track playback, Shift+New overdub disabled, no-slot fallback without stopping playback, missing cursor-track fallback | Stateful integration scenarios |
@@ -67,6 +68,22 @@ On Windows, use `py -3 scripts/run_virtual_push1.py` (add `--gui` for the intera
 The bench exhaustively checks the declared digital protocol value spaces for pads, poly-aftertouch, relative encoders, ribbon pitch bend, RGB addresses and LCD character coordinates. Its production-controller tests cover the explicitly listed workflows above.
 
 That is not the same as a measured claim that the complete physical Push 1 is simulated to 90%. No defensible 90% score exists until the project defines a complete, weighted inventory of hardware, firmware, DAW and timing behaviors. The bench currently models selected Bitwig API 17 interactions; it is not a full Bitwig runtime or a physical-device emulator.
+
+
+## Recommended live Bitwig 4.3.10 qualification
+
+These checks complement CI; they must not be reported as passed by the virtual API-17 host alone.
+
+| Live scenario | Procedure | Evidence to record |
+|---|---|---|
+| Session launch timing | In a real project with several tracks and scenes, launch clips and scenes from Push 1 at the project's launch quantization | Correct target, quantized start, no unintended neighboring launch |
+| Recording a musical take | Arm an instrument track, create/choose a launcher clip, record pad performance, stop and replay | MIDI note positions, note lengths, velocities and playback in Bitwig |
+| Mode hand-off during playback | Keep a clip playing while switching Session, Track, Volume and Device views | Playback continues; selected track/device and controller feedback remain coherent |
+| Mixer while clips play | Change volume, pan and send with the encoders while multiple tracks play | Bitwig parameter values match intended controls; no wrong-track writes |
+| USB reconnect | Disconnect and reconnect Push 1 while Bitwig remains open | MIDI ports recover, controls reinitialize, no stuck notes/buttons or stale LED/LCD state |
+| Physical response | Test pad velocity/pressure, ribbon, encoder feel, LCD readability and LED colors on the actual unit | Hardware/OS, firmware, observations and any repeatable anomaly |
+
+For a useful recording test, keep the project file and the captured MIDI clip as evidence. Do not infer note-recording correctness from a simulated transport flag: the current virtual host does not implement Bitwig's real clip recording engine.
 
 ## Remaining boundaries (not software regressions)
 
