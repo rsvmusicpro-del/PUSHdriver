@@ -41,4 +41,30 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
     {
         return currentStep < 0 || stepsPerPage <= 0 ? -1 : currentStep / stepsPerPage;
     }
+
+
+    /**
+     * Resolve a global step's column on a page without overflowing int arithmetic.
+     *
+     * @param step Global clip step
+     * @param page Zero-based edit page
+     * @param stepsPerPage Physical Push 1 page width
+     * @return The zero-based page column, or -1 when the step is outside the page
+     */
+    public static int columnForStepOnPage (final int step, final int page, final int stepsPerPage)
+    {
+        if (step < 0 || page < 0 || stepsPerPage <= 0)
+            return -1;
+
+        final long pageStart = (long) page * stepsPerPage;
+        final long column = (long) step - pageStart;
+        return column >= 0 && column < stepsPerPage ? (int) column : -1;
+    }
+
+
+    /** Whether a global clip step belongs to the selected page. */
+    public static boolean isStepOnPage (final int step, final int page, final int stepsPerPage)
+    {
+        return columnForStepOnPage (step, page, stepsPerPage) >= 0;
+    }
 }
