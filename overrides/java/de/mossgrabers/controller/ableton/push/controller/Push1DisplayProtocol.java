@@ -8,7 +8,12 @@ public final class Push1DisplayProtocol
     public static final int LINE_COUNT = 4;
     public static final int LINE_WIDTH = 68;
     private static final char [] HEX_DIGITS = "0123456789ABCDEF".toCharArray ();
-    private static final String HEADER_TEMPLATE = "F0 47 7F 15 18 00 45 00";
+    private static final String [] HEADER_TEMPLATES = {
+        "F0 47 7F 15 18 00 45 00",
+        "F0 47 7F 15 19 00 45 00",
+        "F0 47 7F 15 1A 00 45 00",
+        "F0 47 7F 15 1B 00 45 00"
+    };
 
     private Push1DisplayProtocol ()
     {
@@ -29,9 +34,7 @@ public final class Push1DisplayProtocol
             throw new IllegalArgumentException ("Push 1 LCD rows must contain exactly 68 code points");
 
         final StringBuilder result = new StringBuilder (230);
-        result.append (HEADER_TEMPLATE, 0, 11);
-        appendByte (result, 0x18 + row);
-        result.append (HEADER_TEMPLATE, 14, HEADER_TEMPLATE.length ());
+        result.append (HEADER_TEMPLATES[row]);
 
         for (int offset = 0; offset < text.length ();)
         {
