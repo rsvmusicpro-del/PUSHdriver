@@ -177,6 +177,21 @@ replace_once(device_inquiry,
     "        return INQUIRY.clone ();\n",
     "DeviceInquiry query defensive copy")
 
+# MIDI callbacks should only address the eight controls registered by a mode.
+# Reject invalid indices at the shared framework boundary instead of allowing
+# malformed or stale dispatch to index the touched-state array.
+abstract_mode = root / "src/main/java/de/mossgrabers/framework/featuregroup/AbstractMode.java"
+replace_once(abstract_mode,
+    "        this.isKnobTouched[knobIndex] = isTouched;\n",
+    "        if (knobIndex < 0 || knobIndex >= this.isKnobTouched.length)\n"
+    "            return;\n"
+    "        this.isKnobTouched[knobIndex] = isTouched;\n",
+    "AbstractMode touched-knob setter bounds guard")
+replace_once(abstract_mode,
+    "        return index < this.isKnobTouched.length && this.isKnobTouched[index];",
+    "        return index >= 0 && index < this.isKnobTouched.length && this.isKnobTouched[index];",
+    "AbstractMode touched-knob query bounds guard")
+
 push_surface = root / "src/main/java/de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java"
 replace_once(push_surface,
     "        else\n"
