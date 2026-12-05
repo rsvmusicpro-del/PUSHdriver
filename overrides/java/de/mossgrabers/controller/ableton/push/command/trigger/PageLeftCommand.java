@@ -90,18 +90,22 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
         // columns. Bound the number of moves and stop if the host makes no
         // progress; never let a navigation callback spin indefinitely.
         final int maxAttempts = columnCount;
-        for (int attempt = 0; selected.getIndex () != targetColumn && attempt < maxAttempts; attempt++)
+        int selectedIndex = selected.getIndex ();
+        for (int attempt = 0; selectedIndex != targetColumn && attempt < maxAttempts; attempt++)
         {
-            final int previousIndex = selected.getIndex ();
-            if (previousIndex < 0 || previousIndex >= columnCount)
+            if (selectedIndex < 0 || selectedIndex >= columnCount)
                 return;
-            if (previousIndex < targetColumn)
+            if (selectedIndex < targetColumn)
                 browser.selectNextFilterColumn ();
             else
                 browser.selectPreviousFilterColumn ();
             selected = browser.getSelectedFilterColumn ();
-            if (selected == null || selected.getIndex () == previousIndex)
+            if (selected == null)
                 return;
+            final int nextIndex = selected.getIndex ();
+            if (nextIndex == selectedIndex)
+                return;
+            selectedIndex = nextIndex;
         }
     }
 
