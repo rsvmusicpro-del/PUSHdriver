@@ -88,12 +88,14 @@ jobs:
           mkdir -p dist
           cp target/PUSHdriver-19.2.2.jar dist/PUSHdriver.bwextension
           test -s dist/PUSHdriver.bwextension
+          sha256sum dist/PUSHdriver.bwextension > dist/PUSHdriver.bwextension.sha256
+          sha256sum --check dist/PUSHdriver.bwextension.sha256
 
-      - name: Upload PUSHdriver.bwextension
+      - name: Upload PUSHdriver package and checksum
         uses: actions/upload-artifact@v4
         with:
           name: PUSHdriver-bwextension
-          path: dist/PUSHdriver.bwextension
+          path: dist/
           if-no-files-found: error
           retention-days: 30
 
