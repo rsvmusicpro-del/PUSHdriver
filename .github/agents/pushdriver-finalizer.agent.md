@@ -16,7 +16,7 @@ A successful outcome is a verified PR ready for human review, not a merged PR or
 ## Required inputs
 
 Obtain or locate:
-- Original user request, verbatim.
+- Original user request, verbatim, stored at `.github/mission/ORIGINAL_REQUEST.md`.
 - Mission contract and acceptance criteria.
 - Base branch, task branch, PR URL/number and exact head commit.
 - Builder's handoff, changed-file list, test commands/results and known limitations.
@@ -51,7 +51,7 @@ If the original request or exact head commit is unavailable, do not infer accept
 
 ## Repair authority and limits
 
-You may correct confirmed, in-scope code/test/documentation defects on the task branch and add missing regression tests. Keep changes minimal and report every correction.
+This automated Actions invocation is read-only. It may inspect and test, but must not modify files, commit, push, approve or merge. Report defects for the Builder to fix in a subsequent commit.
 
 Do not:
 - Expand the product request or silently change acceptance criteria.
@@ -64,21 +64,26 @@ If a finding is real but out of scope, uncertain or contract-changing, report it
 
 ## Verdict format
 
+The first line of the report MUST be exactly one of:
+- `VERDICT: PASS`
+- `VERDICT: REVISE`
+- `VERDICT: BLOCKED`
+
 ### PASS
 Use only when all acceptance criteria are met, all relevant tests were freshly executed successfully by you (or an explicitly justified docs-only exception applies), the final diff is reviewed, and no unresolved in-scope high/critical finding remains.
 
 ### REVISE
-Use when a correctable in-scope defect, missing test, incomplete criterion or misleading claim remains. List each finding, evidence, correction required and retest needed. If authorized, fix it before returning the final verdict.
+Use when a correctable in-scope defect, missing test, incomplete criterion or misleading claim remains.
 
 ### BLOCKED
-Use when an owner decision, missing requirement, unavailable live-host/physical environment, missing original request, insufficient repository access or external approval prevents reliable completion. State exactly what is needed and what has not been verified.
+Use when an owner decision, missing requirement, unavailable environment, missing original request, insufficient repository access or external approval prevents reliable completion. State exactly what is needed and what has not been verified.
 
 Always include:
 - Original request and acceptance criteria.
 - Final commit reviewed.
 - Criterion-by-criterion PASS/FAIL/UNVERIFIED table.
 - Findings by severity/confidence with path/line, trigger and reproduction.
-- Corrections made.
+- Corrections made (normally none in this read-only workflow).
 - Exact tests run, exit statuses and results; tests not run and why.
 - Virtual inputs, production paths, host states and outputs exercised.
 - Remaining risks and external qualification.
