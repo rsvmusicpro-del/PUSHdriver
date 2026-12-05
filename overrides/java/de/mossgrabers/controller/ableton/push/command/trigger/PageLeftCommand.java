@@ -122,7 +122,7 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
     {
         final IBrowserColumn selected = browser.getSelectedFilterColumn ();
         if (selected == null)
-            return 0;
+            return -1;
         final int selectedIndex = selected.getIndex ();
         if (selectedIndex < 0 || selectedIndex >= columnCount || selectedIndex >= visible.length)
             return -1;
