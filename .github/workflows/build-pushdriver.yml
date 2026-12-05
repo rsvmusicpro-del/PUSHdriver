@@ -182,12 +182,19 @@ jobs:
           set -euo pipefail
           LIVE_HEAD="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
           LIVE_BASE="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.base.sha')"
+          LIVE_STATE="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.state')"
+          LIVE_DRAFT="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.draft')"
+          LIVE_MERGED="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.merged')"
           echo "Event head: ${HEAD_SHA}"
           echo "Live PR head: ${LIVE_HEAD}"
           echo "Event base: ${BASE_SHA}"
           echo "Live PR base: ${LIVE_BASE}"
+          printf 'state=%s\ndraft=%s\nmerged=%s\nhead_sha=%s\nbase_sha=%s\n' \
+            "${LIVE_STATE}" "${LIVE_DRAFT}" "${LIVE_MERGED}" "${LIVE_HEAD}" "${LIVE_BASE}" > finalizer-pr-state.txt
           test "${LIVE_HEAD}" = "${HEAD_SHA}"
           test "${LIVE_BASE}" = "${BASE_SHA}"
+          test "${LIVE_STATE}" = "open"
+          test "${LIVE_MERGED}" = "false"
 
       - name: Create exact diff evidence for independent review
         id: review_evidence
@@ -209,6 +216,19 @@ jobs:
           set -e
           echo "exit_code=${DIFF_CHECK_STATUS}" > finalizer-diff-check-status.txt
           echo "diff_check_exit_code=${DIFF_CHECK_STATUS}" >> "$GITHUB_OUTPUT"
+
+      - name: Record Linux and Intel macOS validation results
+        if: always()
+        env:
+          LINUX_RESULT: ${{ needs.build.result }}
+          MACOS_RESULT: ${{ needs.macos-intel-validation.result }}
+          RUN_ID: ${{ github.run_id }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          printf 'linux_build=%s\nmacos_intel_validation=%s\nrun_id=%s\nrun_url=https://github.com/%s/actions/runs/%s\nhead_sha=%s\nbase_sha=%s\n' \
+            "${LINUX_RESULT}" "${MACOS_RESULT}" "${RUN_ID}" "${REPOSITORY}" "${RUN_ID}" "${HEAD_SHA}" "${BASE_SHA}" > finalizer-platform-status.txt
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -260,6 +280,7 @@ jobs:
           Review repository ${REPOSITORY}, pull request #${PR_NUMBER}, base commit ${BASE_SHA}, exact head ${HEAD_SHA}.
           The workflow has already checked that this run still targets the live PR head and checked out the exact commit. Read finalizer-commit.txt and verify the checked-out SHA.
           Read finalizer-diff-stat.txt, finalizer-changed-files.txt and the complete finalizer-diff.patch. Inspect the relevant production files, callers, tests and docs in the checkout.
+          Read finalizer-platform-status.txt for the exact Linux and Intel macOS job outcomes on this same run, and finalizer-pr-state.txt for the live PR state at review start. The workflow rechecks head/base/open/unmerged status after review.
           REQUIRED ORIGINAL REQUEST: read .github/mission/ORIGINAL_REQUEST.md. It must contain the original user request verbatim, not a Builder paraphrase or PR summary. If it is absent or empty, return BLOCKED; do not infer or reconstruct it.
           REQUIRED MISSION CONTRACT: read .github/mission/ACCEPTANCE_CRITERIA.md and map every criterion to evidence. If it is absent or inconsistent with the owner request, return BLOCKED and explain the conflict.
           INDEPENDENT TEST EVIDENCE: this separate Finalizer job has already executed python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16. Read finalizer-test-status.txt and the complete finalizer-test-log.txt. Also read finalizer-diff-check-status.txt and finalizer-diff-check.txt. These are fresh results from this job, not Builder CI claims.
@@ -295,12 +316,17 @@ jobs:
           set -euo pipefail
           LIVE_HEAD="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
           LIVE_BASE="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.base.sha')"
+          LIVE_STATE="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.state')"
+          LIVE_MERGED="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.merged')"
           echo "Reviewed head: ${HEAD_SHA}"
           echo "Live PR head after review: ${LIVE_HEAD}"
           echo "Reviewed base: ${BASE_SHA}"
           echo "Live PR base after review: ${LIVE_BASE}"
+          echo "Live PR state after review: ${LIVE_STATE} (merged=${LIVE_MERGED})"
           test "${LIVE_HEAD}" = "${HEAD_SHA}"
           test "${LIVE_BASE}" = "${BASE_SHA}"
+          test "${LIVE_STATE}" = "open"
+          test "${LIVE_MERGED}" = "false"
 
       - name: Publish Finalizer evidence and report
         if: always()
@@ -310,6 +336,8 @@ jobs:
           path: |
             finalizer-report.md
             finalizer-commit.txt
+            finalizer-platform-status.txt
+            finalizer-pr-state.txt
             finalizer-diff-stat.txt
             finalizer-changed-files.txt
             finalizer-diff.patch
