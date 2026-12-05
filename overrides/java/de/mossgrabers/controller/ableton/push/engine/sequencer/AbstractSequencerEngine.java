@@ -31,6 +31,18 @@ public abstract class AbstractSequencerEngine implements SequencerEngine
                 {
                     failure.addSuppressed (exhausted);
                 }
+                // The activation hook may have acquired resources or mutated
+                // feature-local state before failing. Give the engine one
+                // idempotent cleanup opportunity without masking the cause.
+                try
+                {
+                    this.onActivationFailed (failure);
+                }
+                catch (final RuntimeException | Error cleanupFailure)
+                {
+                    if (cleanupFailure != failure)
+                        failure.addSuppressed (cleanupFailure);
+                }
                 throw failure;
             }
         }
@@ -50,6 +62,17 @@ public abstract class AbstractSequencerEngine implements SequencerEngine
 
     /** Called once when a new activation generation becomes active. */
     protected void onActivated () { }
+
+    /**
+     * Roll back partial initialization after {@link #onActivated()} fails.
+     * The default delegates to the normal deactivation cleanup hook.
+     *
+     * @param failure The original activation failure
+     */
+    protected void onActivationFailed (final Throwable failure)
+    {
+        this.onDeactivated ();
+    }
 
     /** Called after deactivation has invalidated the previous generation. */
     protected void onDeactivated () { }

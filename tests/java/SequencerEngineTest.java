@@ -40,6 +40,8 @@ public final class SequencerEngineTest
         final class FailingActivationEngine extends AbstractSequencerEngine
         {
             private boolean fail = true;
+            private boolean failCleanup = true;
+            private int cleanupCalls;
 
             @Override
             protected void onActivated ()
@@ -50,28 +52,43 @@ public final class SequencerEngineTest
                     throw new IllegalStateException ("simulated activation failure");
                 }
             }
+
+            @Override
+            protected void onDeactivated ()
+            {
+                this.cleanupCalls++;
+                if (this.failCleanup)
+                    throw new IllegalArgumentException ("simulated rollback cleanup failure");
+            }
         }
 
         final FailingActivationEngine engine = new FailingActivationEngine ();
-        boolean failed = false;
+        IllegalStateException activationFailure = null;
         try
         {
             engine.activate ();
         }
         catch (final IllegalStateException expected)
         {
-            failed = true;
+            activationFailure = expected;
         }
 
-        require (failed, "activation hook failure is propagated");
+        require (activationFailure != null, "activation hook failure is propagated");
         require (!engine.isActive (), "failed activation rolls back active state");
         require (!engine.accepts (new ActivationToken (1)), "failed generation token is rejected");
         require (engine.generation () == 2, "failed generation is invalidated");
+        require (engine.cleanupCalls == 1, "failed activation invokes partial-state cleanup");
+        require (activationFailure.getSuppressed ().length == 1
+                && activationFailure.getSuppressed ()[0] instanceof IllegalArgumentException,
+                "cleanup failure is suppressed without replacing the activation cause");
 
+        engine.failCleanup = false;
         final ActivationToken recovered = engine.activate ();
         require (engine.isActive (), "engine can recover after failed activation");
         require (recovered.generation () == 3, "recovery starts a fresh generation");
         require (engine.accepts (recovered), "recovered generation token is accepted");
+        engine.deactivate ();
+        require (engine.cleanupCalls == 2, "normal deactivation still invokes cleanup once");
     }
 
     private static void testPush1PadGrid ()
