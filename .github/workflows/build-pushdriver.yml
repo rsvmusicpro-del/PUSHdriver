@@ -199,7 +199,7 @@ jobs:
           PROMPT="$(cat <<EOF
           You are the independent PUSHdriver Finalizer. Your selected profile is .github/agents/pushdriver-finalizer.agent.md.
           Review repository ${REPOSITORY}, pull request #${PR_NUMBER}, base ${BASE_REF}, exact head ${HEAD_SHA}.
-          The checkout is the exact PR head. Fetch/inspect the base ref and review the complete base-to-head diff.
+          The checkout is the exact PR head. Inspect the already-fetched base ref (the checkout uses fetch-depth: 0) and review the complete base-to-head diff.
           REQUIRED ORIGINAL REQUEST: locate .github/mission/ORIGINAL_REQUEST.md. It must contain the original user request verbatim, not a Builder paraphrase or PR summary. If it is absent or empty, stop and return BLOCKED; do not infer or reconstruct it.
           REQUIRED MISSION CONTRACT: read .github/mission/ACCEPTANCE_CRITERIA.md and map every criterion to fresh evidence. If it is absent or inconsistent with the owner request, return BLOCKED and explain the conflict.
           Independently inspect project instructions, acceptance criteria, production code, callers, tests and docs. Re-run relevant checks yourself; at minimum use the repository's proportionate test commands and record exact commands/results. Treat Builder CI claims as context, never as your own execution evidence.
@@ -213,7 +213,7 @@ jobs:
           )"
           set +e
           copilot --agent=pushdriver-finalizer --prompt "$PROMPT" -s --no-ask-user \
-            --allow-tool='shell(git status),shell(git status:*),shell(git diff),shell(git diff:*),shell(git log),shell(git log:*),shell(git show),shell(git show:*),shell(git rev-parse:*),shell(git branch),shell(git branch:*),shell(java -version),shell(python3 --version),shell(mvn -version),shell(mvn --version),shell(python3 scripts/run_virtual_push1.py),shell(python3 scripts/run_virtual_push1.py:*)' \
+            --allow-tool='shell(git status),shell(git status:*),shell(git diff),shell(git diff:*),shell(git log),shell(git log:*),shell(git show),shell(git show:*),shell(git rev-parse:*),shell(git merge-base:*),shell(git branch),shell(git branch:*),shell(java -version),shell(python3 --version),shell(mvn -version),shell(mvn --version),shell(python3 scripts/run_virtual_push1.py),shell(python3 scripts/run_virtual_push1.py:*)' \
             --deny-tool='write,shell(git push),shell(git commit),shell(git checkout),shell(git reset),shell(git clean),shell(git apply),shell(git rebase),shell(git merge),shell(rm),shell(mv),shell(cp),shell(tee)' \
             | tee finalizer-report.md
           CLI_STATUS=${PIPESTATUS[0]}
