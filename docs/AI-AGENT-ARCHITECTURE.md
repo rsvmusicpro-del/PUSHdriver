@@ -6,7 +6,7 @@ Provide a supervised engineering agent for every current and future PUSHdriver f
 
 ## Project-specific source-of-truth hierarchy
 
-1. `docs/PROJECT-CONTEXT.md`, feature docs and acceptance matrices.
+1. `docs/PROJECT-CONTEXT.md`, `docs/MATHEMATICAL-MODEL.md`, feature docs and acceptance matrices.
 2. `docs/ARCHITECTURE-OWNERSHIP.md`, `docs/SOURCE-OWNERSHIP.md`, `docs/DEVELOPMENT-QUALITY-GATE.md`.
 3. `UPSTREAM.md`, `.gitmodules`, pinned DrivenByMoss 19.2.2 source commit `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`.
 4. Bitwig Extension API 17 declarations and the current upstream/project call sites.
