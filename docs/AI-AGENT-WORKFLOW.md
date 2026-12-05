@@ -120,12 +120,13 @@ The `.github/workflows/build-pushdriver.yml` workflow invokes the repository cus
 For every mission, the Builder must add `.github/mission/ORIGINAL_REQUEST.md` to the task branch. It must contain the user's original request verbatim, without paraphrase, cleanup or interpretation. The Builder must also include the mission contract and acceptance criteria in the PR description or handoff. Never fabricate this file from a summary. If the file is absent or empty, the Finalizer must return `BLOCKED`.
 
 The automated Finalizer job:
-- Checks out the exact PR head SHA and full Git history.
-- Loads `.github/agents/pushdriver-finalizer.agent.md` by selecting `--agent=pushdriver-finalizer`.
-- Runs in a separate Actions job after the platform checks, with read-only repository and PR permissions plus `copilot-requests: write`.
-- Is read-only: it can inspect and test but cannot push, commit, approve or merge.
-- Uploads its full report as the `pushdriver-finalizer-pr-N` Actions artifact and includes it in the job summary.
-- Requires the report's first line to be exactly `VERDICT: PASS`, `VERDICT: REVISE` or `VERDICT: BLOCKED`. Only `PASS` succeeds; missing/invalid output, `REVISE`, `BLOCKED`, CLI errors or unavailable Copilot authentication fail the gate.
+- Checks out the exact PR head SHA and full Git history, then verifies through the GitHub API that the PR still points to that SHA. Stale runs fail closed.
+- Captures the exact base-to-head diff, changed-file list, commit metadata and `git diff --check` result as review evidence.
+- Runs `python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16` in its own fresh runner, independently of Builder CI, and records the complete log and exit status.
+- Loads `.github/agents/pushdriver-finalizer.agent.md` by selecting `--agent=pushdriver-finalizer` only after the independent test step has completed.
+- Exposes read/search tools only to the agent; shell execution and file writes are denied. The agent reviews the supplied diff and fresh test evidence but cannot modify files, commit, push, approve or merge.
+- Uploads the report, exact diff and test evidence as the `pushdriver-finalizer-pr-N` Actions artifact and includes the report in the job summary.
+- Requires the independent test step and diff check to succeed, and the report's first line to be exactly `VERDICT: PASS`, `VERDICT: REVISE` or `VERDICT: BLOCKED`. Only `PASS` succeeds; missing/invalid output, `REVISE`, `BLOCKED`, CLI errors or unavailable Copilot authentication fail the gate.
 - Runs again on each subsequent PR synchronization, so a Builder correction receives a fresh independent review.
 
 GitHub Copilot CLI must be available to the repository/organization, and the organization policy must allow Copilot CLI requests billed to the organization. The workflow grants only the `copilot-requests: write` permission needed for that request; it does not store a PAT or add repository secrets. If the organization has not enabled this policy, the Finalizer job fails closed until an administrator enables it or configures an approved authentication alternative.
