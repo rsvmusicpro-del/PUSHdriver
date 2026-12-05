@@ -2620,6 +2620,26 @@ replace_once(setup,
 
 note_select = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/NoteViewSelectMode.java";
 replace_once(note_select,
-    "        Views.DRUM8,\n        null,\n        null",
-    "        Views.DRUM8,\n        null,\n        Views.CHORDS_2",
-    "Chords 2 final Note-view selector slot");
+    """    private static final Views [] VIEWS_TOP =
+    {
+        Views.SEQUENCER,
+        Views.POLY_SEQUENCER,
+        Views.DRUM,
+        Views.DRUM4,
+        Views.DRUM8,
+        null,
+        null,
+        Views.RAINDROPS
+    };""",
+    """    private static final Views [] VIEWS_TOP =
+    {
+        Views.SEQUENCER,
+        Views.POLY_SEQUENCER,
+        Views.DRUM,
+        Views.DRUM4,
+        Views.DRUM8,
+        null,
+        Views.RAINDROPS,
+        Views.CHORDS_2
+    };""",
+    "Chords 2 after the final existing Note view");
