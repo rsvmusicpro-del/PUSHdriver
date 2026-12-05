@@ -170,7 +170,7 @@ A successful build proves compilation, packaging, and the deterministic protocol
 ## In/Out controls and Browser navigation
 
 
-**Browser compatibility note:** this section records the current PUSHdriver-to-Bitwig mapping. Ableton's Push 1 Live manual describes In/Out as shifting the Browser display horizontally through deeper folder levels; PUSHdriver currently maps these controls to Bitwig Browser content-type paging. This is a known behavioral divergence, not hardware-verified parity. Whether to change it requires an explicit product decision and a Bitwig API feasibility check.
+**Browser mapping:** PUSHdriver maps In (CC 62) to shift the seven-column filter viewport one visible column to the right and Out (CC 63) one column to the left. The selected content type is unchanged. This matches the documented Push 1 Browser control contract; Shift+Left/Right handle Browser content-type paging.
 
 The physical In and Out buttons are CC 62 and CC 63 respectively. In Device
 mode, In (CC 62) selects the next device and Out (CC 63) selects the previous
@@ -178,9 +178,10 @@ device. When the parameter-page selector is active, the same controls select
 the next and previous parameter pages respectively. These mappings are
 covered by the production `DeviceParamsMode` runtime scenario.
 
-Browser navigation uses a different set of Push 1 controls in the pinned
-DrivenByMoss implementation; In/Out page Browser content types (In = next, Out = previous) and do not move filter-column cursors:
+Browser navigation keeps viewport movement and content-type paging separate:
 
+- In/Out shift the seven-column filter viewport right/left, skipping hidden
+  columns and clamping at both ends without changing the selected content type.
 - Left/Right arrows page to the previous/next Browser content type when Shift
   is held.
 - The eight top-row buttons select the previous item in their corresponding
@@ -193,7 +194,7 @@ DrivenByMoss implementation; In/Out page Browser content types (In = next, Out =
 
 The virtual runtime now exercises these Browser operations against a
 stateful API-17 `IBrowser` model, including filter/result selection,
-content-type paging, the LCD selection marker and filter-button LED state.
+viewport shifting, Shift+Left/Right content-type paging, the LCD selection marker and filter-button LED state.
 Rack-chain navigation remains inactive because API 17 does not expose a
 reliable selected-chain cursor for safe previous/next navigation. No MIDI
 IDs or alternate controller dispatcher are introduced.

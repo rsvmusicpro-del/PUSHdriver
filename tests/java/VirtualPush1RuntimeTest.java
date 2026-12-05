@@ -1023,6 +1023,56 @@ public final class VirtualPush1RuntimeTest
                 && !browserDisplayText.contains ("Filter 7"),
             "Browser OUT did not restore the leftmost filter-column window: " + browserDisplayText);
 
+        // A stale Browser model may acknowledge a navigation request without
+        // changing its selected column. Both directions must fail closed
+        // instead of spinning forever on the controller callback thread.
+        browserModel.setSelectedColumnIndex (0);
+        browserModel.setFilterColumnSelectionFrozen (true);
+        final Throwable [] stalledNextFailure = { null };
+        final Thread stalledBrowserNext = new Thread (() -> {
+            try
+            {
+                PageLeftCommand.moveBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter (), true);
+            }
+            catch (final Throwable failure)
+            {
+                stalledNextFailure[0] = failure;
+            }
+        });
+        stalledBrowserNext.setDaemon (true);
+        stalledBrowserNext.start ();
+        stalledBrowserNext.join (1000);
+        require (!stalledBrowserNext.isAlive (),
+            "Browser IN did not terminate when the host selection stopped advancing");
+        require (stalledNextFailure[0] == null,
+            "Browser IN failed instead of safely stopping on a stale selection: " + stalledNextFailure[0]);
+        require (browserModel.selectedColumnIndex () == 0,
+            "Browser IN changed selection despite the host making no progress");
+
+        browserModel.setSelectedColumnIndex (7);
+        final Throwable [] stalledPreviousFailure = { null };
+        final Thread stalledBrowserPrevious = new Thread (() -> {
+            try
+            {
+                PageLeftCommand.moveBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter (), false);
+            }
+            catch (final Throwable failure)
+            {
+                stalledPreviousFailure[0] = failure;
+            }
+        });
+        stalledBrowserPrevious.setDaemon (true);
+        stalledBrowserPrevious.start ();
+        stalledBrowserPrevious.join (1000);
+        require (!stalledBrowserPrevious.isAlive (),
+            "Browser OUT did not terminate when the host selection stopped advancing");
+        require (stalledPreviousFailure[0] == null,
+            "Browser OUT failed instead of safely stopping on a stale selection: " + stalledPreviousFailure[0]);
+        require (browserModel.selectedColumnIndex () == 7,
+            "Browser OUT changed selection despite the host making no progress");
+        browserModel.setFilterColumnSelectionFrozen (false);
+        browserModel.setSelectedColumnIndex (0);
+
         final int resultBefore = browserModel.resultCursor ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 7, "Browser previous result");
         require (browserModel.resultCursor () == Math.max (0, resultBefore - 1),
@@ -2368,6 +2418,7 @@ public final class VirtualPush1RuntimeTest
         private final boolean [] preview = { true };
         private final String [] infoText = { "Insert device: Choose a category" };
         private final int [] selectedColumn = { 0 };
+        private boolean filterColumnSelectionFrozen;
         private final IBrowser browser;
 
         BrowserModel ()
@@ -2438,9 +2489,13 @@ public final class VirtualPush1RuntimeTest
                         case "getFilterColumn": return this.columns[(int) args[0]];
                         case "getSelectedFilterColumn": return this.columns[this.selectedColumn[0]];
                         case "selectPreviousFilterColumn":
-                            this.selectedColumn[0] = Math.max (0, this.selectedColumn[0] - 1); return null;
+                            if (!this.filterColumnSelectionFrozen)
+                                this.selectedColumn[0] = Math.max (0, this.selectedColumn[0] - 1);
+                            return null;
                         case "selectNextFilterColumn":
-                            this.selectedColumn[0] = Math.min (this.columns.length - 1, this.selectedColumn[0] + 1); return null;
+                            if (!this.filterColumnSelectionFrozen)
+                                this.selectedColumn[0] = Math.min (this.columns.length - 1, this.selectedColumn[0] + 1);
+                            return null;
                         case "selectPreviousFilterItem":
                             this.filterCursors[(int) args[0]] = this.clampFilterCursor ((int) args[0], this.filterCursors[(int) args[0]] - 1); return null;
                         case "selectNextFilterItem":
@@ -2474,6 +2529,8 @@ public final class VirtualPush1RuntimeTest
         int resultCursor () { return this.resultCursor[0]; }
         int contentTypeIndex () { return this.contentType[0]; }
         int selectedColumnIndex () { return this.selectedColumn[0]; }
+        void setSelectedColumnIndex (final int value) { this.selectedColumn[0] = Math.max (0, Math.min (this.columns.length - 1, value)); }
+        void setFilterColumnSelectionFrozen (final boolean value) { this.filterColumnSelectionFrozen = value; }
         void setFilterCursor (final int column, final int value) { this.filterCursors[column] = this.clampFilterCursor (column, value); }
         void setResultCursor (final int value) { this.resultCursor[0] = this.clampResultCursor (value); }
         void setFilterItemCount (final int value) { for (int column = 0; column < this.filterItemCount.length; column++) this.setFilterItemCount (column, value); }
