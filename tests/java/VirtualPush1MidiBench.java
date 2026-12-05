@@ -44,6 +44,7 @@ public final class VirtualPush1MidiBench
     private final INoteRepeat noteRepeat;
     private final INoteRepeat [] availableNoteRepeat = new INoteRepeat [1];
     private final INoteInput defaultNoteInput;
+    private final INoteInput [] currentDefaultNoteInput = new INoteInput [1];
     private final IMidiOutput midiOutput;
     private final VirtualPush1Device device;
 
@@ -57,6 +58,7 @@ public final class VirtualPush1MidiBench
             INoteInput.class.getClassLoader (), new Class<?> [] { INoteInput.class },
             (proxy, method, args) -> method.getName ().equals ("getNoteRepeat")
                 ? this.availableNoteRepeat[0] : defaultValue (method.getReturnType ()));
+        this.currentDefaultNoteInput[0] = this.defaultNoteInput;
         this.input = (IMidiInput) Proxy.newProxyInstance (
             IMidiInput.class.getClassLoader (), new Class<?> [] { IMidiInput.class },
             (proxy, method, args) -> {
@@ -64,7 +66,7 @@ public final class VirtualPush1MidiBench
                 {
                     case "setMidiCallback" -> this.shortCallback = (MidiShortCallback) args[0];
                     case "setSysexCallback" -> this.sysexCallback = (MidiSysExCallback) args[0];
-                    case "getDefaultNoteInput" -> { return this.defaultNoteInput; }
+                    case "getDefaultNoteInput" -> { return this.currentDefaultNoteInput[0]; }
                     case "sendRawMidiEvent" -> this.rawInputOutput.add (new int [] {
                         (int) args[0], (int) args[1], (int) args[2] });
                     case "bind" -> {
@@ -133,6 +135,7 @@ public final class VirtualPush1MidiBench
     { return this.rawInputOutput.stream ().map (int []::clone).toList (); }
     public INoteRepeat noteRepeat () { return this.noteRepeat; }
     public void setNoteRepeatAvailable (final boolean available) { this.availableNoteRepeat[0] = available ? this.noteRepeat : null; }
+    public void setDefaultNoteInputAvailable (final boolean available) { this.currentDefaultNoteInput[0] = available ? this.defaultNoteInput : null; }
     public IMidiOutput output () { return this.midiOutput; }
     public VirtualPush1Device device () { return this.device; }
 
