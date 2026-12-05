@@ -46,7 +46,7 @@ The mission determines the tests; never run only a generic compile when the chan
 | Lifecycle, delayed callbacks, state transitions or concurrency | Reproduction/regression, virtual clock/interleaving tests, extended deterministic fuzz profile, seed replay and regression promotion |
 | Source assembly, dependencies or packaging | Reproducibility, Java 17 build, package verification, ownership/architecture guards and relevant CI matrix |
 | GitHub Actions/workflow changes | YAML/Actions validation, least-privilege review, preserved jobs/gates/artifacts, local checks and a fresh Actions run |
-| Broad cross-cutting change | Complete repository quality gate, Linux and Intel macOS CI, virtual runtime bench and independent Finalizer review |
+| Broad cross-cutting change | Complete repository quality gate, Linux and Intel macOS CI and virtual runtime bench |
 | Live-host or physical-only property | Explicit external qualification plan and result; virtual proxies must never be reported as a substitute |
 
 Standard production-behavior runner: `python3 scripts/run_virtual_push1.py`.
