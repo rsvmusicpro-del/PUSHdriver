@@ -742,17 +742,24 @@ public final class VirtualPush1RuntimeTest
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 3, "Ableton Device Chains action");
         require (modes.isActive (Modes.DEVICE_CHAINS), "Bottom-row Chains action did not activate Device Chains");
 
-        // Chain-selector LEDs must reflect the actual number of slot chains.
-        // The inherited action-menu LEDs must remain unchanged in this submode.
-        virtualSlotChains = new String [] { "Chain 1", "Chain 2" };
+        // Exhaust every possible Push 1 slot-chain count (0..8), including
+        // empty and full devices. The first row selects chains; the second
+        // row remains the inherited Device action menu.
         final DeviceChainsMode deviceChainsMode = (DeviceChainsMode) modes.get (Modes.DEVICE_CHAINS);
-        for (int i = 0; i < 8; i++)
+        for (int chainCount = 0; chainCount <= 8; chainCount++)
         {
-            final int expected = i < virtualSlotChains.length
-                ? PushColorManager.PUSH1_COLOR_YELLOW_LO
-                : PushColorManager.PUSH1_COLOR_BLACK;
-            require (deviceChainsMode.getButtonColor (ButtonID.get (ButtonID.ROW1_1, i)) == expected,
-                "Device Chains selector LED " + i + " did not match the available chain count");
+            virtualSlotChains = new String [chainCount];
+            for (int chain = 0; chain < chainCount; chain++)
+                virtualSlotChains[chain] = "Chain " + (chain + 1);
+
+            for (int i = 0; i < 8; i++)
+            {
+                final int expected = i < chainCount
+                    ? PushColorManager.PUSH1_COLOR_YELLOW_LO
+                    : PushColorManager.PUSH1_COLOR_BLACK;
+                require (deviceChainsMode.getButtonColor (ButtonID.get (ButtonID.ROW1_1, i)) == expected,
+                    "Device Chains selector LED " + i + " incorrect for " + chainCount + " available chains");
+            }
         }
         for (int i = 0; i < 8; i++)
             require (deviceChainsMode.getButtonColor (ButtonID.get (ButtonID.ROW2_1, i))
