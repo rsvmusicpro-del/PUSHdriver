@@ -203,6 +203,7 @@ jobs:
           DIFF_CHECK_STATUS=$?
           set -e
           echo "exit_code=${DIFF_CHECK_STATUS}" > finalizer-diff-check-status.txt
+          echo "diff_check_exit_code=${DIFF_CHECK_STATUS}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -301,18 +302,20 @@ jobs:
           CLI_STATUS: ${{ steps.finalizer.outputs.copilot_cli_exit_code }}
           TEST_OUTCOME: ${{ steps.independent_tests.outcome }}
           TEST_EXIT_CODE: ${{ steps.independent_tests.outputs.exit_code }}
-          DIFF_CHECK_STATUS: ${{ steps.review_evidence.outcome }}
+          REVIEW_EVIDENCE_OUTCOME: ${{ steps.review_evidence.outcome }}
+          DIFF_CHECK_EXIT_CODE: ${{ steps.review_evidence.outputs.diff_check_exit_code }}
         run: |
           set -euo pipefail
           VERDICT="$(sed -nE 's/^VERDICT: (PASS|REVISE|BLOCKED)$/\1/p' finalizer-report.md | head -n 1 || true)"
           echo "Independent tests: ${TEST_OUTCOME:-MISSING} (exit ${TEST_EXIT_CODE:-MISSING})"
-          echo "Diff evidence: ${DIFF_CHECK_STATUS:-MISSING}"
+          echo "Diff evidence: ${REVIEW_EVIDENCE_OUTCOME:-MISSING} (diff-check exit ${DIFF_CHECK_EXIT_CODE:-MISSING})"
           echo "Finalizer verdict: ${VERDICT:-MISSING}"
           echo "## PUSHdriver Finalizer: ${VERDICT:-MISSING}" >> "$GITHUB_STEP_SUMMARY"
           cat finalizer-report.md >> "$GITHUB_STEP_SUMMARY"
           test "${TEST_OUTCOME}" = "success"
           test "${TEST_EXIT_CODE}" = "0"
-          test "${DIFF_CHECK_STATUS}" = "success"
+          test "${REVIEW_EVIDENCE_OUTCOME}" = "success"
+          test "${DIFF_CHECK_EXIT_CODE}" = "0"
           test "${CLI_STATUS}" = "0"
           test "${VERDICT}" = "PASS"
 
