@@ -275,7 +275,7 @@ jobs:
           )"
           set +e
           copilot --agent=pushdriver-finalizer --prompt "$PROMPT" -s --no-ask-user \
-            --allow-tool='read' --deny-tool='write,shell' | tee finalizer-report.md
+            --allow-tool='read' --deny-tool='write' | tee finalizer-report.md
           CLI_STATUS=${PIPESTATUS[0]}
           set -e
           echo "copilot_cli_exit_code=${CLI_STATUS}" >> "$GITHUB_OUTPUT"
