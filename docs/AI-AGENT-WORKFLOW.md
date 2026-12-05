@@ -111,3 +111,23 @@ A **REVISE** verdict means the Builder must repair and resubmit. A **BLOCKED** v
 ## Authority boundaries
 
 The agents may create task branches, implement, test, repair in-scope defects and open/update PRs. They must not merge PRs, push directly to `custom`, publish releases, change repository security settings/secrets/branch protection, approve their own PRs, or claim live Bitwig/physical qualification without explicit authorization and evidence. The owner retains product decisions, merge authority and release authority.
+
+
+## GitHub Actions Finalizer automation
+
+The `.github/workflows/build-pushdriver.yml` workflow invokes the repository custom agent `pushdriver-finalizer` through GitHub Copilot CLI after both Linux and Intel macOS validation jobs succeed on a same-repository pull request.
+
+For every mission, the Builder must add `.github/mission/ORIGINAL_REQUEST.md` to the task branch. It must contain the user's original request verbatim, without paraphrase, cleanup or interpretation. The Builder must also include the mission contract and acceptance criteria in the PR description or handoff. Never fabricate this file from a summary. If the file is absent or empty, the Finalizer must return `BLOCKED`.
+
+The automated Finalizer job:
+- Checks out the exact PR head SHA and full Git history.
+- Loads `.github/agents/pushdriver-finalizer.agent.md` by selecting `--agent=pushdriver-finalizer`.
+- Runs in a separate Actions job after the platform checks, with read-only repository and PR permissions plus `copilot-requests: write`.
+- Is read-only: it can inspect and test but cannot push, commit, approve or merge.
+- Uploads its full report as the `pushdriver-finalizer-pr-N` Actions artifact and includes it in the job summary.
+- Requires the report's first line to be exactly `VERDICT: PASS`, `VERDICT: REVISE` or `VERDICT: BLOCKED`. Only `PASS` succeeds; missing/invalid output, `REVISE`, `BLOCKED`, CLI errors or unavailable Copilot authentication fail the gate.
+- Runs again on each subsequent PR synchronization, so a Builder correction receives a fresh independent review.
+
+GitHub Copilot CLI must be available to the repository/organization, and the organization policy must allow Copilot CLI requests billed to the organization. The workflow grants only the `copilot-requests: write` permission needed for that request; it does not store a PAT or add repository secrets. If the organization has not enabled this policy, the Finalizer job fails closed until an administrator enables it or configures an approved authentication alternative.
+
+For security, automatic Finalizer execution is limited to pull requests whose head branch is in the same repository. A fork-originated PR does not receive the Copilot request permission and cannot pass the Finalizer gate; it requires an explicitly authorized trusted workflow path. The Finalizer never merges the PR. Physical Push 1 and live Bitwig qualification remain external owner/operator checks.
