@@ -43,8 +43,8 @@ expected_top = """    private static final Views [] VIEWS_TOP =
         Views.DRUM4,
         Views.DRUM8,
         null,
-        null,
-        Views.RAINDROPS
+        Views.RAINDROPS,
+        Views.CHORDS_2
     };"""
 expected_bottom = """    private static final Views [] VIEWS     =
     {
@@ -68,7 +68,7 @@ views_source = (ROOT / "src/main/java/de/mossgrabers/framework/view/Views.java")
 setup_source = (ROOT / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java").read_text()
 require("RAINDROPS" in views_source and "VIEW_NAMES.put (NAME_RAINDROPS, RAINDROPS)" in views_source,
         "Raindrops must remain a registered framework view")
-require("viewManager.register (Views.RAINDROPS, new RaindropsView (surface, this.model));" in setup_source,
+require("viewManager.register (Views.RAINDROPS, new RaindropsView (surface, this.model));" in setup_source and "viewManager.register (Views.CHORDS_2, new Chords2View (surface, this.model));" in setup_source,
         "Raindrops must remain registered in the Push controller")
 require("this.activateView (VIEWS_TOP[index]);" in method(note, "public void onFirstRow"),
         "Note View Select Row 1 must select the upper display choices")

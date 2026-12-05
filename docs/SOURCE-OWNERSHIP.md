@@ -54,3 +54,11 @@ In is CC62 on the left/Page Left button and advances to the next device, paramet
 The Push 1 color menu is an intentional upstream adaptation: `DAWColor.java` is regenerated during assembly with 64 RGB values from the pinned Push 1 hardware palette, while `PushColorManager.java` maps each enum ordinal to the same static pad palette index. The exact source patch is allowlisted in `scripts/check_source_ownership.py` and validated after assembly by `scripts/check_push1_color_palette.py`.
 
 Push 1 LCD label fitting is also an intentional upstream adaptation: `AbstractTrackMode` and `NoteMode` are patched only to defer early name shortening to the shared physical-cell fitter. The patch preserves existing ASCII transliteration and includes selection markers before truncation. The exact source patch targets are allowlisted and checked in CI.
+
+
+## Chords 2
+
+- `Chords2View` is a narrowly scoped Push 1 view adaptation that extends the existing upstream `ChordsView`; it is not a second chord engine or a replacement for `AbstractChordView`.
+- The view reuses upstream chord qualities, active-scale chord-tone calculation, scene buttons, accent and velocity behavior.
+- Its only note-layout change is a MIDI-safe octave displacement of the mapped root. The delete gesture deliberately uses the unshifted scale map so editing still clears the original note row.
+- `Views.CHORDS_2` is appended to the enum to preserve existing enum ordinals, registered by `PushControllerSetup`, and placed in the final available Note-view selector slot.

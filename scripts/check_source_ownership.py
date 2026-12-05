@@ -23,6 +23,7 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/engine/sequencer/ClassicSequencerEngine.java",
 "de/mossgrabers/controller/ableton/push/engine/sequencer/PolySequencerEngine.java",
 "de/mossgrabers/controller/ableton/push/view/PolySequencerView.java",
+"de/mossgrabers/controller/ableton/push/view/Chords2View.java",
 "de/mossgrabers/controller/ableton/push/view/SequencerView.java",
 }
 PATCH_TARGET_ALLOWLIST={
@@ -52,6 +53,7 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/view/AbstractDrum64View.java",
 "de/mossgrabers/controller/ableton/push/PushControllerSetup.java",
 "de/mossgrabers/controller/ableton/push/mode/NoteViewSelectMode.java",
+"de/mossgrabers/framework/view/Views.java",
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java",
 "de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.java",
 "de/mossgrabers/controller/ableton/push/mode/ScalesMode.java",
