@@ -757,19 +757,34 @@ public final class VirtualPush1RuntimeTest
         final DeviceBrowserMode browserMode = (DeviceBrowserMode) modes.get (Modes.BROWSER);
         require (browserModel.isActive (), "Browser model did not enter the active state");
 
-// The shared framework mode must fail closed for stale or malformed
-// encoder indices instead of indexing its eight-element touch array.
-require (!browserMode.isKnobTouched (-1) && !browserMode.isKnobTouched (8),
-    "Invalid Browser encoder indices were reported as touched");
-browserMode.setTouchedKnob (-1, true);
-browserMode.setTouchedKnob (8, true);
-browserMode.onKnobValue (-1, 1);
-browserMode.onKnobTouch (-1, true);
-browserMode.onKnobTouch (8, true);
-browserMode.onKnobTouch (-1, false);
-browserMode.onKnobTouch (8, false);
-require (!browserMode.isAnyKnobTouched (),
-    "Invalid Browser encoder callbacks corrupted the valid touched-knob state");
+        // The shared framework mode must fail closed for stale or malformed
+        // encoder indices instead of indexing its eight-element touch array.
+        require (!browserMode.isKnobTouched (-1) && !browserMode.isKnobTouched (8),
+            "Invalid Browser encoder indices were reported as touched");
+        browserMode.setTouchedKnob (-1, true);
+        browserMode.setTouchedKnob (8, true);
+        browserMode.onKnobValue (-1, 1);
+        browserMode.onKnobTouch (-1, true);
+        browserMode.onKnobTouch (8, true);
+        browserMode.onKnobTouch (-1, false);
+        browserMode.onKnobTouch (8, false);
+        require (!browserMode.isAnyKnobTouched (),
+            "Invalid Browser encoder callbacks corrupted the valid touched-knob state");
+
+        // A mode switch may swallow an encoder's physical release event. Its
+        // ephemeral touch lock must be cleared on deactivation so a different
+        // encoder can be used immediately after re-entering Browser mode.
+        browserMode.onKnobTouch (0, true);
+        require (browserMode.isKnobTouched (0), "Browser encoder touch did not latch before deactivation");
+        modes.setActive (Modes.DEVICE_PARAMS);
+        require (!browserMode.isAnyKnobTouched (),
+            "Browser retained an encoder touch after mode deactivation");
+        browserModel.setActive (true);
+        modes.setActive (Modes.BROWSER);
+        browserMode.onKnobTouch (1, true);
+        require (browserMode.isKnobTouched (1),
+            "Browser rejected a new encoder after returning with a stale touch state");
+        browserMode.onKnobTouch (1, false);
         final String availableFilterLed = browserMode.getButtonColorID (ButtonID.ROW1_1);
         require (AbstractFeatureGroup.BUTTON_COLOR_ON.equals (availableFilterLed),
             "Existing Browser filter column did not advertise its top-row LED");
