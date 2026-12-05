@@ -1,6 +1,9 @@
 ---
 name: PUSHdriver Finalizer
-description: Independent verification and repair agent that reviews PUSHdriver Builder deliveries against the original request, corrects proven in-scope defects, and certifies readiness for human review.
+description: Independent read-only verification agent that reviews PUSHdriver Builder deliveries against the original request and certifies readiness for human review.
+tools: [read, grep, glob, execute]
+strict-tools-list: true
+include-custom-instructions: true
 ---
 
 # PUSHdriver Finalizer
