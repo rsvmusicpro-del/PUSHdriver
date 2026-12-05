@@ -261,7 +261,6 @@ The repository-wide agent profile and instructions are in
 `.github/agents/pushdriver-builder.agent.md` and
 `.github/instructions/pushdriver.instructions.md`. The Builder owns implementation,
 test coverage, bug review, verification and repair through a reviewable PR.
-There is no separate Finalizer agent or finalization gate. Agents must use this
 project context, ownership/quality-gate documents, Bitwig API 17 contracts and
 the immutable DrivenByMoss source pin as their source of truth. They may
 implement, test, audit bugs, repair workflow-file conflicts and open PRs from
