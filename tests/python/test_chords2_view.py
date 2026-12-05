@@ -21,7 +21,7 @@ class Chords2ViewTests(unittest.TestCase):
         source = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
         self.assertIn("Views.CHORDS_2, new Chords2View", source)
         self.assertIn("Views.CHORDS_2", source)
-        self.assertIn("NOTE_VIEWS.add (CHORDS_2)", source)
+        self.assertIn("NOTE_VIEWS.add (CHORDS_2)", source)\n        self.assertIn("Views.RAINDROPS,\\n        Views.CHORDS_2", source)
 
 
 if __name__ == "__main__":
