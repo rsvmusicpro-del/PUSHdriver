@@ -548,6 +548,35 @@ public final class VirtualPush1RuntimeTest
         require (sessionSlot.launches == 1 && sessionSlot.playing,
             "Session pad release did not launch the corresponding virtual clip slot");
 
+        // Named end-to-end musician journey: launch a Session clip, start the
+        // transport, switch to Mixer control and change the selected track,
+        // return to Session, stop that clip, then stop transport. Every input
+        // enters through the virtual Push 1 MIDI device and production bindings.
+        final MixerModel.ParameterState workflowVolume = mixerModel.volume (0);
+        final int workflowVolumeChanges = workflowVolume.changes;
+        midi.device ().tapButton (VirtualPush1Device.PLAY);
+        require (state.playing, "Session performance workflow did not start Bitwig transport");
+        modes.setActive (Modes.VOLUME);
+        midi.device ().turnEncoderBy (0, 1);
+        require (workflowVolume.changes == workflowVolumeChanges + 1
+                && workflowVolume.lastControl == 1,
+            "Session performance workflow did not change track volume through the Push encoder");
+        surface.getViewManager ().setActive (Views.SESSION);
+        setup.flush ();
+        drainScheduled (state, 1);
+        require (midi.device ().getLcdRow (0).length () == 68,
+            "Returning to Session during the performance workflow did not refresh the Push LCD");
+        midi.device ().pressButton (VirtualPush1Device.STOP);
+        midi.device ().pressPad (0, 0, 100);
+        midi.device ().releasePad (0, 0);
+        midi.device ().releaseButton (VirtualPush1Device.STOP);
+        require (!sessionSlot.playing && !mixerModel.isTrackPlaying (0),
+            "Session performance workflow did not stop the launched clip on its track");
+        midi.device ().tapButton (VirtualPush1Device.PLAY);
+        require (!state.playing,
+            "Session performance workflow did not stop the Bitwig transport");
+        modes.setActive (Modes.TRACK);
+
         // Duplicate copies the selected source clip into the next empty slot;
         // Delete removes the addressed slot; Stop+pad stops only its track.
         final MixerModel.SlotState duplicateTarget = mixerModel.slot (0, 6);
