@@ -71,18 +71,19 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
         IBrowserColumn selected = browser.getSelectedFilterColumn ();
         if (selected == null)
             return;
-        while (selected.getIndex () < targetColumn)
+        // Browser selection can become stale while Bitwig refreshes its
+        // columns. Bound the number of moves and stop if the host makes no
+        // progress; never let a navigation callback spin indefinitely.
+        final int maxAttempts = Math.max (0, browser.getFilterColumnCount ());
+        for (int attempt = 0; selected.getIndex () != targetColumn && attempt < maxAttempts; attempt++)
         {
-            browser.selectNextFilterColumn ();
+            final int previousIndex = selected.getIndex ();
+            if (previousIndex < targetColumn)
+                browser.selectNextFilterColumn ();
+            else
+                browser.selectPreviousFilterColumn ();
             selected = browser.getSelectedFilterColumn ();
-            if (selected == null)
-                return;
-        }
-        while (selected.getIndex () > targetColumn)
-        {
-            browser.selectPreviousFilterColumn ();
-            selected = browser.getSelectedFilterColumn ();
-            if (selected == null)
+            if (selected == null || selected.getIndex () == previousIndex)
                 return;
         }
     }
