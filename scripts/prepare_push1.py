@@ -1804,6 +1804,27 @@ replace_once(device_params_mode,
             }""",
     "Push 1 Device ROW2 semantic RGB palette")
 
+# Keep DeviceChainsMode upstream-owned while correcting the Push 1 selector row.
+# The first hardware row selects slot chains; its LEDs must reflect the actual
+# chain count. The inherited second row remains the Device action menu.
+device_chains_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java"
+replace_java_method(device_chains_mode,
+    "public int getButtonColor (final ButtonID buttonID)",
+    """    public int getButtonColor (final ButtonID buttonID)
+    {
+        final int index = this.isButtonRow (0, buttonID);
+        if (index >= 0)
+        {
+            final int existsColor = PushColorManager.PUSH1_COLOR_YELLOW_LO;
+            final int offColor = PushColorManager.PUSH1_COLOR_BLACK;
+            final String [] slotChains = this.model.getCursorDevice ().getSlotChains ();
+            return index < slotChains.length ? existsColor : offColor;
+        }
+
+        return super.getButtonColor (buttonID);
+    }""",
+    "Push 1 Device Chains selector LED mapping")
+
 # Align the Push 1 physical button rows with the corresponding LCD halves.
 # Row 1 owns the upper display half; Row 2 owns the lower display half.
 # These adaptations are deliberately local to the affected menus.
