@@ -2654,12 +2654,6 @@ public final class VirtualPush1RuntimeTest
         final IDeviceBank devices = (IDeviceBank) Proxy.newProxyInstance (
             IDeviceBank.class.getClassLoader (), new Class<?> [] { IDeviceBank.class },
             (proxy, method, args) -> {
-                if (method.getName ().equals ("addChannel"))
-                {
-                    final List<?> devices = (List<?>) args[2];
-                    MODEL_ACTIONS.add ("track.addChannel:" + args[0] + ":" + args[1] + ":" + devices.size ());
-                    return null;
-                }
                 if (method.getName ().equals ("getPageSize"))
                     return 8;
                 if (method.getName ().equals ("canScrollBackwards"))
@@ -2908,6 +2902,12 @@ public final class VirtualPush1RuntimeTest
     {
         return (ITrackBank) Proxy.newProxyInstance (ITrackBank.class.getClassLoader (),
             new Class<?> [] { ITrackBank.class }, (proxy, method, args) -> {
+                if (method.getName ().equals ("addChannel"))
+                {
+                    final List<?> addedDevices = (List<?>) args[2];
+                    MODEL_ACTIONS.add ("track.addChannel:" + args[0] + ":" + args[1] + ":" + addedDevices.size ());
+                    return null;
+                }
                 if (List.of ("selectPreviousItem", "selectNextItem", "selectPreviousPage", "selectNextPage").contains (method.getName ()))
                 {
                     MODEL_ACTIONS.add ("track." + method.getName ());
