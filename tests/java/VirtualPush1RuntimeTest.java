@@ -393,6 +393,11 @@ public final class VirtualPush1RuntimeTest
             midi.device ().touchEncoder (encoder, false);
             midi.device ().releaseButton (VirtualPush1Device.DELETE);
         }
+        // Keep this scenario isolated from the later runtime/fuzz cases.
+        final int previousRibbonMode = surface.getConfiguration ().getRibbonMode ();
+        final int previousRibbonNoteRepeat = surface.getConfiguration ().getRibbonNoteRepeat ();
+        final boolean previousNoteRepeatActive = surface.getConfiguration ().isNoteRepeatActive ();
+
         // Ribbon Note Repeat must tolerate an absent optional service.
         surface.getConfiguration ().setNoteRepeatActive (true);
         surface.getConfiguration ().setRibbonNoteRepeat (PushConfiguration.NOTE_REPEAT_PERIOD);
@@ -417,7 +422,11 @@ public final class VirtualPush1RuntimeTest
         require (newClipModel.cursorTrackVolume () == 64,
             "Delete+Ribbon in Fader mode must reset the cursor-track volume parameter");
 
+        surface.getConfiguration ().setRibbonNoteRepeat (previousRibbonNoteRepeat);
+        surface.getConfiguration ().setNoteRepeatActive (previousNoteRepeatActive);
+        surface.getConfiguration ().setRibbonMode (previousRibbonMode);
         modes.setActive (Modes.TRACK);
+        setup.flush ();
 
         // These are the production PushControllerSetup button commands, not
         // test doubles: MIDI CC -> IMidiInput binding -> IHwButton -> command.
