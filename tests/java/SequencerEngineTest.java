@@ -1,4 +1,5 @@
 import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
+import de.mossgrabers.controller.ableton.push.engine.sequencer.AbstractSequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.ClassicSequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.PolySequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.SequencerEngine.ActivationToken;
@@ -11,6 +12,7 @@ public final class SequencerEngineTest
     public static void main (final String [] args)
     {
         testLifecycleTokens ();
+        testFailedActivationRollback ();
         testPush1PadGrid ();
         testClassicPageFollowPolicy ();
         testPolyGridAndScaleRules ();
@@ -31,6 +33,45 @@ public final class SequencerEngineTest
         require (second.generation () > first.generation (), "reactivation advances generation");
         require (!engine.accepts (first), "old token stays stale after reactivation");
         require (engine.accepts (second), "new token accepted");
+    }
+
+    private static void testFailedActivationRollback ()
+    {
+        final class FailingActivationEngine extends AbstractSequencerEngine
+        {
+            private boolean fail = true;
+
+            @Override
+            protected void onActivated ()
+            {
+                if (this.fail)
+                {
+                    this.fail = false;
+                    throw new IllegalStateException ("simulated activation failure");
+                }
+            }
+        }
+
+        final FailingActivationEngine engine = new FailingActivationEngine ();
+        boolean failed = false;
+        try
+        {
+            engine.activate ();
+        }
+        catch (final IllegalStateException expected)
+        {
+            failed = true;
+        }
+
+        require (failed, "activation hook failure is propagated");
+        require (!engine.isActive (), "failed activation rolls back active state");
+        require (!engine.accepts (new ActivationToken (1)), "failed generation token is rejected");
+        require (engine.generation () == 2, "failed generation is invalidated");
+
+        final ActivationToken recovered = engine.activate ();
+        require (engine.isActive (), "engine can recover after failed activation");
+        require (recovered.generation () == 3, "recovery starts a fresh generation");
+        require (engine.accepts (recovered), "recovered generation token is accepted");
     }
 
     private static void testPush1PadGrid ()
