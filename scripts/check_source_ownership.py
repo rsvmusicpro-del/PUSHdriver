@@ -27,6 +27,7 @@ OVERRIDE_ALLOWLIST={
 }
 PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
+"de/mossgrabers/framework/featuregroup/AbstractMode.java",
 "de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java",
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerMode.java",
 "de/mossgrabers/controller/ableton/push/mode/NoteMode.java",
