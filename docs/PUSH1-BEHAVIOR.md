@@ -1,6 +1,6 @@
 # Push 1 behavior characterization (reference contract)
 
-This document describes the behavior implemented on branch `custom` at the time the virtual MIDI bench was introduced. It is a characterization of the code and project-maintained hardware profile, not a claim that every path has been exercised on a physical Push 1.
+This document describes the behavior implemented by the current PUSHdriver Push 1 source assembly (pinned upstream plus project-owned overrides) and characterized by its virtual MIDI bench. It is a characterization of the code and project-maintained hardware profile, not a claim that every path has been exercised on a physical Push 1.
 
 ## Runtime and compatibility boundary
 
