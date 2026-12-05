@@ -204,7 +204,8 @@ jobs:
           )"
           set +e
           copilot --agent=pushdriver-finalizer --prompt "$PROMPT" -s --no-ask-user \
-            --allow-tool='shell(git:*), shell(python3:*), shell(mvn:*), shell(java:*), shell(find:*), shell(cat:*), shell(diff:*), shell(sha256sum:*), shell(sort:*), shell(xargs:*), shell(grep:*), shell(sed:*), shell(head:*), shell(tail:*), shell(wc:*), shell(unzip:*), shell(jar:*), shell(ls:*), shell(pwd:*), shell(file:*), shell(bash:*), shell(test:*)' \
+            --allow-tool='shell(git status:*),shell(git diff:*),shell(git log:*),shell(git show:*),shell(git rev-parse:*),shell(git branch:*),shell(python3 scripts/run_virtual_push1.py:*)' \
+            --deny-tool='write,shell(git push),shell(git commit),shell(git checkout),shell(git reset),shell(git clean),shell(git apply),shell(git rebase),shell(git merge),shell(bash),shell(rm),shell(mv),shell(cp),shell(tee)' \
             | tee finalizer-report.md
           CLI_STATUS=${PIPESTATUS[0]}
           set -e
