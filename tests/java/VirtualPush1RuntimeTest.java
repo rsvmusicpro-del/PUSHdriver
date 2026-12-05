@@ -743,8 +743,8 @@ public final class VirtualPush1RuntimeTest
         require (modes.isActive (Modes.DEVICE_CHAINS), "Bottom-row Chains action did not activate Device Chains");
 
         // Chain-selector LEDs must reflect the actual number of slot chains.
-        // This catches a stale negative row index that lit every second-row
-        // LED even when the device exposed only one or two chains.
+        // This catches the upstream row mismatch that failed to show unavailable
+        // chain slots as dark on the selector row.
         virtualSlotChains = new String [] { "Chain 1", "Chain 2" };
         final DeviceChainsMode deviceChainsMode = (DeviceChainsMode) modes.get (Modes.DEVICE_CHAINS);
         for (int i = 0; i < 8; i++)
@@ -759,7 +759,6 @@ public final class VirtualPush1RuntimeTest
             require (deviceChainsMode.getButtonColor (ButtonID.get (ButtonID.ROW2_1, i))
                     == deviceParamsMode.getButtonColor (ButtonID.get (ButtonID.ROW2_1, i)),
                 "Device Chains mode changed inherited action-menu LED " + i);
-        }
         virtualSlotChains = new String [] { "Chain 1", "Chain 2", "Chain 3", "Chain 4", "Chain 5", "Chain 6", "Chain 7", "Chain 8" };
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 7, "Ableton Device Chain selector 8");
         requireAction ("device.selectSlotChain:Chain 8", "Top-row selector did not select chain 8");
