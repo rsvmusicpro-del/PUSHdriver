@@ -61,7 +61,6 @@ These instructions apply to all current and future code, scripts, tests, docs, b
 - The Builder owns intake, implementation, regression coverage, verification, bug review and repair through a reviewable PR.
 - Verify every acceptance criterion against the final diff and fresh test evidence. Inspect the complete diff yourself; do not rely on summaries or stale test results.
 - Fix confirmed in-scope defects and rerun affected checks. Record unavailable checks and unresolved risks accurately.
-- There is no separate Finalizer agent, handoff, verdict or finalization gate. Do not wait for or request one.
 - Completion means the requested work is implemented, proportionately verified and ready for human review; merge, release, secrets, repository security and physical/live-host qualification remain owner-controlled.
 
 ## Supervised delivery
