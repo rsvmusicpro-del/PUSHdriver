@@ -132,7 +132,7 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
             if (visible[i])
                 offset++;
         }
-        return visible[selectedIndex] ? offset : -1;
+        return offset;
     }
 
 
