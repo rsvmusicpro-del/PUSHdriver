@@ -394,10 +394,14 @@ public final class VirtualPush1RuntimeTest
             midi.device ().releaseButton (VirtualPush1Device.DELETE);
         }
         // Ribbon Note Repeat must tolerate an absent optional service.
-        surface.getConfiguration ().setRibbonMode (PushConfiguration.RIBBON_MODE_NOTE_REPEAT);
+        surface.getConfiguration ().setNoteRepeatActive (true);
+        surface.getConfiguration ().setRibbonNoteRepeat (PushConfiguration.NOTE_REPEAT_PERIOD);
+        modes.setActive (Modes.REPEAT_NOTE);
+        setup.flush ();
         midi.device ().touchRibbon (true);
         midi.device ().moveRibbon (8192);
         midi.device ().touchRibbon (false);
+        surface.getConfiguration ().setNoteRepeatActive (false);
 
         // Delete+Ribbon in Fader mode must reset the actual track parameter,
         // rather than writing the current pitch-bend value over the reset.
