@@ -81,3 +81,10 @@ Do not create engines for individual buttons, encoders, LCD cells, menu rows or 
 - The upstream Poly Sequencer installs a note observer without a matching unregister API in the pinned API 17 surface. This requires a separately designed lifetime fix; do not disguise it with a wrapper or duplicate observer.
 - A green virtual bench does not prove live Bitwig scheduling, USB-MIDI behavior or physical Push 1 feel. See `VIRTUAL-PUSH1-COVERAGE.md`.
 - No external sequencer library is approved as a production replacement for the existing Bitwig note-clip contract.
+
+
+## Chords 2 view ownership
+
+| Responsibility | Authoritative owner | Project adaptation allowed | Must not be duplicated |
+|---|---|---|---|
+| Chords 2 note voicing | DrivenByMoss AbstractChordView chord-tone calculation and Scales active-scale mapping | Chords2View shifts the mapped root by one octave where MIDI range permits; reuses upstream chord intervals, scene handling and velocity behavior | A second chord engine, alternate scale table, chromatic chord-tone generator or duplicate scene/DAW state |

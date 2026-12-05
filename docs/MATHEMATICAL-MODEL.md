@@ -250,3 +250,21 @@ If (d\le1), the center is blank. The left/right orientation is determined by (2p
 - Immutable upstream revision: `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`.
 
 Do not claim a formula is the physical Push sensor's force/pressure law unless an authoritative hardware calibration source is added. The software contract currently defines MIDI values and logical geometry, not analog sensor transfer functions.
+
+
+## Push 1 Chords 2 voicing inversion
+
+Chords 2 reuses the exact chord-tone interval sets from the pinned upstream AbstractChordView and the active scale calculation from Scales.getChord. It does not add chromatic notes or replace the project's scale/key state.
+
+For each mapped pad root r in [0,127], the root mapping is:
+
+[
+r' = egin{cases}
+r+12,&0\le r\le115\\
+r,&116\le r\le127
+end{cases}
+]
+
+The existing additional chord tones are left unchanged. Since adding 12 preserves pitch class, Scales.getChord continues to resolve the same active-scale degrees and chord-tone set. The result places the root above the other chord tones (a root-on-top voicing) without changing the chord's pitch classes. The upper MIDI boundary is fail-safe: roots above 115 are not shifted, so no generated root exceeds MIDI note 127. Delete-row handling uses the unshifted scale matrix so the edit target remains the original note row.
+
+The richer chord qualities are those already defined by the upstream Chords grid (including sixth, major seventh, ninth and eleventh variants); Chords 2 changes voicing, not the underlying chord-quality vocabulary. A separate physical Push 1 / live Bitwig audition is still required to qualify the musical feel.

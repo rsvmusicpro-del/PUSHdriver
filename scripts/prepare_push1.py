@@ -2585,3 +2585,41 @@ replace_once(push_display,
     "Push1DisplayProtocol.encodeLine (row, Push1DisplayText.fit (text, 68))",
     "Push1DisplayProtocol.encodeLine (row, Push1DisplayLayout.fitRow (text))",
     "Push 1 row fitting uses shared geometry")
+
+
+// PUSHdriver Chords 2: preserve the upstream chord-tone sets while moving the
+// mapped root one octave above the voicing. Append the enum constant to avoid
+// changing the ordinals of existing upstream Views identifiers.
+const views = root / "src/main/java/de/mossgrabers/framework/view/Views.java";
+replace_once(views,
+    "    DUMMY6;",
+    "    DUMMY6,\n    /** View for playing inverted chords. */\n    CHORDS_2;",
+    "Chords 2 view ID");
+replace_once(views,
+    '    public static final String              NAME_CHORDS         = "Chords";',
+    '    public static final String              NAME_CHORDS         = "Chords";\n    /** The name of the inverted chord view. */\n    public static final String              NAME_CHORDS_2       = "Chords 2";',
+    "Chords 2 view name");
+replace_once(views,
+    "        NOTE_VIEWS.add (CHORDS);",
+    "        NOTE_VIEWS.add (CHORDS);\n        NOTE_VIEWS.add (CHORDS_2);",
+    "Chords 2 note-view inventory");
+replace_once(views,
+    "        VIEW_NAMES.put (NAME_CHORDS, CHORDS);",
+    "        VIEW_NAMES.put (NAME_CHORDS, CHORDS);\n        VIEW_NAMES.put (NAME_CHORDS_2, CHORDS_2);",
+    "Chords 2 view-name lookup");
+
+const setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java";
+replace_once(setup,
+    "import de.mossgrabers.controller.ableton.push.view.ChordsView;",
+    "import de.mossgrabers.controller.ableton.push.view.ChordsView;\nimport de.mossgrabers.controller.ableton.push.view.Chords2View;",
+    "Chords 2 view import");
+replace_once(setup,
+    "        viewManager.register (Views.CHORDS, new ChordsView (surface, this.model));",
+    "        viewManager.register (Views.CHORDS, new ChordsView (surface, this.model));\n        viewManager.register (Views.CHORDS_2, new Chords2View (surface, this.model));",
+    "Chords 2 view registration");
+
+const noteSelect = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/NoteViewSelectMode.java";
+replace_once(noteSelect,
+    "        Views.DRUM8,\n        null,\n        null",
+    "        Views.DRUM8,\n        null,\n        Views.CHORDS_2",
+    "Chords 2 final Note-view selector slot");
