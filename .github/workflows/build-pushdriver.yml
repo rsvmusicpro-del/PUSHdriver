@@ -170,6 +170,40 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
+      - name: Ensure this run still targets the current PR head
+        id: current_head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          LIVE_HEAD="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
+          echo "Event head: ${HEAD_SHA}"
+          echo "Live PR head: ${LIVE_HEAD}"
+          test "${LIVE_HEAD}" = "${HEAD_SHA}"
+
+      - name: Create exact diff evidence for independent review
+        id: review_evidence
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${HEAD_SHA}"
+          git cat-file -e "${BASE_SHA}^{commit}"
+          printf "base_sha=%s\nhead_sha=%s\nchecked_out_head=%s\n" \
+            "${BASE_SHA}" "${HEAD_SHA}" "$(git rev-parse HEAD)" > finalizer-commit.txt
+          git diff --stat "${BASE_SHA}...${HEAD_SHA}" > finalizer-diff-stat.txt
+          git diff --name-status "${BASE_SHA}...${HEAD_SHA}" > finalizer-changed-files.txt
+          git diff --no-ext-diff --unified=80 "${BASE_SHA}...${HEAD_SHA}" > finalizer-diff.patch
+          set +e
+          git diff --check "${BASE_SHA}...${HEAD_SHA}" > finalizer-diff-check.txt 2>&1
+          DIFF_CHECK_STATUS=$?
+          set -e
+          echo "exit_code=${DIFF_CHECK_STATUS}" > finalizer-diff-check-status.txt
+
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -182,39 +216,60 @@ jobs:
           java-version: '17'
 
       - name: Install GitHub Copilot CLI
+        id: install_copilot
         run: npm install --global @github/copilot@1.0.121
+
+      - name: Run independent verification suite
+        id: independent_tests
+        continue-on-error: true
+        run: |
+          set +e
+          python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16 2>&1 | tee finalizer-test-log.txt
+          TEST_STATUS=${PIPESTATUS[0]}
+          echo "exit_code=${TEST_STATUS}" >> "$GITHUB_OUTPUT"
+          exit "${TEST_STATUS}"
+
+      - name: Record independent verification outcome
+        if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.independent_tests.outcome }}
+          TEST_EXIT_CODE: ${{ steps.independent_tests.outputs.exit_code }}
+        run: |
+          printf 'step_outcome=%s\nexit_code=%s\n' "${TEST_OUTCOME}" "${TEST_EXIT_CODE}" > finalizer-test-status.txt
 
       - name: Run independent Finalizer profile
         id: finalizer
+        if: ${{ always() && steps.current_head.outcome == 'success' && steps.install_copilot.outcome == 'success' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
           COPILOT_AUTO_UPDATE: 'false'
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           PROMPT="$(cat <<EOF
           You are the independent PUSHdriver Finalizer. Your selected profile is .github/agents/pushdriver-finalizer.agent.md.
-          Review repository ${REPOSITORY}, pull request #${PR_NUMBER}, base ${BASE_REF}, exact head ${HEAD_SHA}.
-          The checkout is the exact PR head. Inspect the already-fetched base ref (the checkout uses fetch-depth: 0) and review the complete base-to-head diff.
-          REQUIRED ORIGINAL REQUEST: locate .github/mission/ORIGINAL_REQUEST.md. It must contain the original user request verbatim, not a Builder paraphrase or PR summary. If it is absent or empty, stop and return BLOCKED; do not infer or reconstruct it.
-          REQUIRED MISSION CONTRACT: read .github/mission/ACCEPTANCE_CRITERIA.md and map every criterion to fresh evidence. If it is absent or inconsistent with the owner request, return BLOCKED and explain the conflict.
-          Independently inspect project instructions, acceptance criteria, production code, callers, tests and docs. Re-run relevant checks yourself; at minimum use the repository's proportionate test commands and record exact commands/results. Treat Builder CI claims as context, never as your own execution evidence.
-          This run is read-only: do not modify files, create commits, push, approve, merge, or change settings. Report findings and let the Builder repair them in a subsequent commit.
+          Review repository ${REPOSITORY}, pull request #${PR_NUMBER}, base commit ${BASE_SHA}, exact head ${HEAD_SHA}.
+          The workflow has already checked that this run still targets the live PR head and checked out the exact commit. Read finalizer-commit.txt and verify the checked-out SHA.
+          Read finalizer-diff-stat.txt, finalizer-changed-files.txt and the complete finalizer-diff.patch. Inspect the relevant production files, callers, tests and docs in the checkout.
+          REQUIRED ORIGINAL REQUEST: read .github/mission/ORIGINAL_REQUEST.md. It must contain the original user request verbatim, not a Builder paraphrase or PR summary. If it is absent or empty, return BLOCKED; do not infer or reconstruct it.
+          REQUIRED MISSION CONTRACT: read .github/mission/ACCEPTANCE_CRITERIA.md and map every criterion to evidence. If it is absent or inconsistent with the owner request, return BLOCKED and explain the conflict.
+          INDEPENDENT TEST EVIDENCE: this separate Finalizer job has already executed python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16. Read finalizer-test-status.txt and the complete finalizer-test-log.txt. Also read finalizer-diff-check-status.txt and finalizer-diff-check.txt. These are fresh results from this job, not Builder CI claims.
+          Do not attempt to execute shell commands. Your profile exposes read/search tools only. If the independent test step was skipped, failed, or returned a non-zero exit code, do not return PASS.
+          Independently inspect project instructions, acceptance criteria, architecture/source ownership, production code, callers, tests, hardware docs and workflow security. Map every criterion to the diff and fresh test evidence.
+          This agent invocation is read-only: do not modify files, create commits, push, approve, merge, or change settings. Report findings and let the Builder repair them in a subsequent commit.
           Return a complete criterion-by-criterion report following your profile. The very first line MUST be exactly one of:
           VERDICT: PASS
           VERDICT: REVISE
           VERDICT: BLOCKED
-          PASS is allowed only if the original request exists, the final diff was reviewed, all acceptance criteria are met, and your own relevant tests passed. Any missing required evidence means BLOCKED or REVISE, never PASS.
+          PASS is allowed only if the original request exists, the mission contract is satisfied, the complete diff was reviewed, all acceptance criteria are met, the independent test step succeeded, the diff check passed, and no unresolved in-scope high/critical finding remains.
           EOF
           )"
           set +e
           copilot --agent=pushdriver-finalizer --prompt "$PROMPT" -s --no-ask-user \
-            --allow-tool='shell(git status),shell(git status:*),shell(git diff),shell(git diff:*),shell(git log),shell(git log:*),shell(git show),shell(git show:*),shell(git rev-parse:*),shell(git merge-base:*),shell(git branch),shell(git branch --show-current),shell(git branch --list),shell(git branch -a),shell(java -version),shell(python3 --version),shell(mvn -version),shell(mvn --version),shell(python3 scripts/run_virtual_push1.py),shell(python3 scripts/run_virtual_push1.py:*)' \
-            --deny-tool='write,shell(git push),shell(git commit),shell(git checkout),shell(git reset),shell(git clean),shell(git apply),shell(git rebase),shell(git merge),shell(rm),shell(mv),shell(cp),shell(tee)' \
-            | tee finalizer-report.md
+            --allow-tool='read' --deny-tool='write,shell' | tee finalizer-report.md
           CLI_STATUS=${PIPESTATUS[0]}
           set -e
           echo "copilot_cli_exit_code=${CLI_STATUS}" >> "$GITHUB_OUTPUT"
@@ -222,25 +277,42 @@ jobs:
             echo "Finalizer produced no report." > finalizer-report.md
           fi
 
-      - name: Publish Finalizer report
+      - name: Publish Finalizer evidence and report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pushdriver-finalizer-pr-${{ github.event.pull_request.number }}
-          path: finalizer-report.md
-          if-no-files-found: error
+          path: |
+            finalizer-report.md
+            finalizer-commit.txt
+            finalizer-diff-stat.txt
+            finalizer-changed-files.txt
+            finalizer-diff.patch
+            finalizer-diff-check.txt
+            finalizer-diff-check-status.txt
+            finalizer-test-log.txt
+            finalizer-test-status.txt
+          if-no-files-found: warn
           retention-days: 30
 
-      - name: Require an explicit PASS verdict
+      - name: Require independent tests and an explicit PASS verdict
         if: always()
         env:
           CLI_STATUS: ${{ steps.finalizer.outputs.copilot_cli_exit_code }}
+          TEST_OUTCOME: ${{ steps.independent_tests.outcome }}
+          TEST_EXIT_CODE: ${{ steps.independent_tests.outputs.exit_code }}
+          DIFF_CHECK_STATUS: ${{ steps.review_evidence.outcome }}
         run: |
           set -euo pipefail
           VERDICT="$(sed -nE 's/^VERDICT: (PASS|REVISE|BLOCKED)$/\1/p' finalizer-report.md | head -n 1 || true)"
+          echo "Independent tests: ${TEST_OUTCOME:-MISSING} (exit ${TEST_EXIT_CODE:-MISSING})"
+          echo "Diff evidence: ${DIFF_CHECK_STATUS:-MISSING}"
           echo "Finalizer verdict: ${VERDICT:-MISSING}"
           echo "## PUSHdriver Finalizer: ${VERDICT:-MISSING}" >> "$GITHUB_STEP_SUMMARY"
           cat finalizer-report.md >> "$GITHUB_STEP_SUMMARY"
+          test "${TEST_OUTCOME}" = "success"
+          test "${TEST_EXIT_CODE}" = "0"
+          test "${DIFF_CHECK_STATUS}" = "success"
           test "${CLI_STATUS}" = "0"
           test "${VERDICT}" = "PASS"
 
