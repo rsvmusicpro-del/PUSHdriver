@@ -2,6 +2,8 @@ import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.AbstractSequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.ClassicSequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.PolySequencerEngine;
+
+import java.lang.reflect.Field;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.SequencerEngine.ActivationToken;
 
 /** Deterministic tests for isolated Push 1 sequencer engine state. */
@@ -12,6 +14,7 @@ public final class SequencerEngineTest
     public static void main (final String [] args)
     {
         testLifecycleTokens ();
+        testDeactivationGenerationOverflow ();
         testFailedActivationRollback ();
         testPush1PadGrid ();
         testClassicPageFollowPolicy ();
@@ -33,6 +36,51 @@ public final class SequencerEngineTest
         require (second.generation () > first.generation (), "reactivation advances generation");
         require (!engine.accepts (first), "old token stays stale after reactivation");
         require (engine.accepts (second), "new token accepted");
+    }
+
+    private static void testDeactivationGenerationOverflow ()
+    {
+        final class CleanupTrackingEngine extends AbstractSequencerEngine
+        {
+            private int cleanupCalls;
+
+            @Override
+            protected void onDeactivated ()
+            {
+                this.cleanupCalls++;
+            }
+        }
+
+        final CleanupTrackingEngine engine = new CleanupTrackingEngine ();
+        try
+        {
+            final Field active = AbstractSequencerEngine.class.getDeclaredField ("active");
+            final Field generation = AbstractSequencerEngine.class.getDeclaredField ("generation");
+            active.setAccessible (true);
+            generation.setAccessible (true);
+            active.setBoolean (engine, true);
+            generation.setLong (engine, Long.MAX_VALUE);
+        }
+        catch (final ReflectiveOperationException failure)
+        {
+            throw new AssertionError ("could not prepare exhausted lifecycle generation", failure);
+        }
+
+        ArithmeticException overflow = null;
+        try
+        {
+            engine.deactivate ();
+        }
+        catch (final ArithmeticException expected)
+        {
+            overflow = expected;
+        }
+
+        require (overflow != null, "generation exhaustion remains visible to the caller");
+        require (!engine.isActive (), "overflow still invalidates the active lifecycle");
+        require (!engine.accepts (new ActivationToken (Long.MAX_VALUE)),
+                "inactive engine rejects its final-generation token");
+        require (engine.cleanupCalls == 1, "deactivation cleanup runs despite generation exhaustion");
     }
 
     private static void testFailedActivationRollback ()
