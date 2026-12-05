@@ -19,6 +19,7 @@ import de.mossgrabers.framework.controller.hardware.IHwRelativeKnob;
 import de.mossgrabers.framework.controller.valuechanger.RelativeEncoding;
 import de.mossgrabers.framework.controller.hardware.IHwSurfaceFactory;
 import de.mossgrabers.framework.daw.IHost;
+import de.mossgrabers.framework.daw.IProject;
 import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.ITransport;
@@ -259,6 +260,7 @@ public final class VirtualPush1RuntimeTest
                             new Class<?> [] { IModel.class }, (p, m, a) -> switch (m.getName ())
                             {
                                 case "getHost" -> host;
+                                case "getProject" -> projectProxy ();
                                 case "getTransport" -> transport;
                                 case "getValueChanger" -> valueChanger;
                                 case "getColorManager" -> colorManager;
@@ -346,6 +348,51 @@ public final class VirtualPush1RuntimeTest
         require (modes.get (Modes.BROWSER) != null, "Browser mode was not registered");
         require (modes.get (Modes.SESSION) != null, "Session mode was not registered");
         require (modes.get (Modes.NOTE) != null, "Note mode was not registered");
+
+        // Add Track maps the upper physical row to instruments and the lower
+        // physical row to Audio (left half) / Effect (right half).
+        MODEL_ACTIONS.clear ();
+        require (modes.get (Modes.ADD_TRACK) != null, "Add Track mode was not registered");
+        modes.setActive (Modes.ADD_TRACK);
+        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST);
+        requireAction ("track.addChannel:INSTRUMENT:null:0",
+            "Push 1 upper-row Empty must create an instrument track");
+        modes.setActive (Modes.ADD_TRACK);
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST);
+        requireAction ("track.addChannel:AUDIO:null:0",
+            "Push 1 lower-row left Empty must create an audio track");
+        modes.setActive (Modes.ADD_TRACK);
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 4);
+        requireAction ("track.addChannel:EFFECT:null:0",
+            "Push 1 lower-row right Empty must create an effect track");
+
+        // Master mode's two lower-right physical buttons are Load and Save.
+        MODEL_ACTIONS.clear ();
+        require (modes.get (Modes.MASTER) != null, "Master mode was not registered");
+        modes.setActive (Modes.MASTER);
+        midi.device ().pressButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 6);
+        midi.device ().releaseButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 6);
+        midi.device ().pressButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 7);
+        midi.device ().releaseButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 7);
+        requireAction ("project.load", "Master ROW2 button 7 must load the current project");
+        requireAction ("project.save", "Master ROW2 button 8 must save the current project");
+
+        // Note Repeat must remain safe and useful when API 17 exposes a MIDI
+        // input but its optional INoteRepeat service is not yet available.
+        require (modes.get (Modes.REPEAT_NOTE) != null, "Note Repeat mode was not registered");
+        modes.setActive (Modes.REPEAT_NOTE);
+        setup.flush ();
+        for (int index = 0; index < 8; index++)
+            midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST + index);
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 7);
+        for (int encoder = 5; encoder < 8; encoder++)
+        {
+            midi.device ().pressButton (VirtualPush1Device.DELETE);
+            midi.device ().touchEncoder (encoder, true);
+            midi.device ().touchEncoder (encoder, false);
+            midi.device ().releaseButton (VirtualPush1Device.DELETE);
+        }
+        modes.setActive (Modes.TRACK);
 
         // These are the production PushControllerSetup button commands, not
         // test doubles: MIDI CC -> IMidiInput binding -> IHwButton -> command.
@@ -2607,6 +2654,12 @@ public final class VirtualPush1RuntimeTest
         final IDeviceBank devices = (IDeviceBank) Proxy.newProxyInstance (
             IDeviceBank.class.getClassLoader (), new Class<?> [] { IDeviceBank.class },
             (proxy, method, args) -> {
+                if (method.getName ().equals ("addChannel"))
+                {
+                    final List<?> devices = (List<?>) args[2];
+                    MODEL_ACTIONS.add ("track.addChannel:" + args[0] + ":" + args[1] + ":" + devices.size ());
+                    return null;
+                }
                 if (method.getName ().equals ("getPageSize"))
                     return 8;
                 if (method.getName ().equals ("canScrollBackwards"))
@@ -2835,6 +2888,21 @@ public final class VirtualPush1RuntimeTest
                 return defaultValue (method.getReturnType (), method.getGenericReturnType ());
             });
     }
+
+    private static IProject projectProxy ()
+    {
+        return (IProject) Proxy.newProxyInstance (IProject.class.getClassLoader (),
+            new Class<?> [] { IProject.class }, (proxy, method, args) -> {
+                switch (method.getName ())
+                {
+                    case "load": MODEL_ACTIONS.add ("project.load"); return null;
+                    case "save": MODEL_ACTIONS.add ("project.save"); return null;
+                    case "getName": return "Virtual Project";
+                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                }
+            });
+    }
+
 
     private static ITrackBank trackBankProxy (final MixerModel mixer)
     {
