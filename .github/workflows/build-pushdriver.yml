@@ -181,13 +181,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           LIVE_HEAD="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
+          LIVE_BASE="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.base.sha')"
           echo "Event head: ${HEAD_SHA}"
           echo "Live PR head: ${LIVE_HEAD}"
+          echo "Event base: ${BASE_SHA}"
+          echo "Live PR base: ${LIVE_BASE}"
           test "${LIVE_HEAD}" = "${HEAD_SHA}"
+          test "${LIVE_BASE}" = "${BASE_SHA}"
 
       - name: Create exact diff evidence for independent review
         id: review_evidence
@@ -289,13 +294,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           LIVE_HEAD="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
+          LIVE_BASE="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.base.sha')"
           echo "Reviewed head: ${HEAD_SHA}"
           echo "Live PR head after review: ${LIVE_HEAD}"
+          echo "Reviewed base: ${BASE_SHA}"
+          echo "Live PR base after review: ${LIVE_BASE}"
           test "${LIVE_HEAD}" = "${HEAD_SHA}"
+          test "${LIVE_BASE}" = "${BASE_SHA}"
 
       - name: Publish Finalizer evidence and report
         if: always()
