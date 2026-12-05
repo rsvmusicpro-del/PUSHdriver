@@ -203,7 +203,7 @@ jobs:
           EOF
           )"
           set +e
-          copilot --agent=pushdriver-finalizer --prompt "$PROMPT" --silent --no-ask-user \
+          copilot --agent=pushdriver-finalizer --prompt "$PROMPT" -s --no-ask-user \
             --allow-tool='shell(git:*), shell(python3:*), shell(mvn:*), shell(java:*), shell(find:*), shell(cat:*), shell(diff:*), shell(sha256sum:*), shell(sort:*), shell(xargs:*), shell(grep:*), shell(sed:*), shell(head:*), shell(tail:*), shell(wc:*), shell(unzip:*), shell(jar:*), shell(ls:*), shell(pwd:*), shell(file:*), shell(bash:*), shell(test:*)' \
             | tee finalizer-report.md
           CLI_STATUS=${PIPESTATUS[0]}
