@@ -176,12 +176,13 @@ jobs:
           node-version: '22'
 
       - name: Install GitHub Copilot CLI
-        run: npm install --global @github/copilot
+        run: npm install --global @github/copilot@1.0.121
 
       - name: Run independent Finalizer profile
         id: finalizer
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_AUTO_UPDATE: 'false'
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
