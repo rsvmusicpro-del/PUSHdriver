@@ -66,6 +66,7 @@ import de.mossgrabers.framework.command.core.PitchbendCommand;
 import de.mossgrabers.framework.command.core.TriggerCommand;
 import de.mossgrabers.framework.mode.Modes;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceParamsMode;
+import de.mossgrabers.controller.ableton.push.mode.device.DeviceChainsMode;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceBrowserMode;
 import de.mossgrabers.controller.ableton.push.controller.Push1Display;
 import de.mossgrabers.controller.ableton.push.controller.PushColorManager;
@@ -740,6 +741,21 @@ public final class VirtualPush1RuntimeTest
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 3, "Ableton Device Chains action");
         require (modes.isActive (Modes.DEVICE_CHAINS), "Bottom-row Chains action did not activate Device Chains");
+
+        // Chain-selector LEDs must reflect the actual number of slot chains.
+        // This catches a stale negative row index that lit every second-row
+        // LED even when the device exposed only one or two chains.
+        virtualSlotChains = new String [] { "Chain 1", "Chain 2" };
+        final DeviceChainsMode deviceChainsMode = (DeviceChainsMode) modes.get (Modes.DEVICE_CHAINS);
+        for (int i = 0; i < 8; i++)
+        {
+            final int expected = i < virtualSlotChains.length
+                ? PushColorManager.PUSH1_COLOR_YELLOW_LO
+                : PushColorManager.PUSH1_COLOR_BLACK;
+            require (deviceChainsMode.getButtonColor (ButtonID.get (ButtonID.ROW2_1, i)) == expected,
+                "Device Chains action LED " + i + " did not match the available chain count");
+        }
+        virtualSlotChains = new String [] { "Chain 1", "Chain 2", "Chain 3", "Chain 4", "Chain 5", "Chain 6", "Chain 7", "Chain 8" };
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 7, "Ableton Device Chain selector 8");
         requireAction ("device.selectSlotChain:Chain 8", "Top-row selector did not select chain 8");
         require (modes.isActive (Modes.DEVICE_PARAMS), "Selecting a chain did not return to Device parameters");
