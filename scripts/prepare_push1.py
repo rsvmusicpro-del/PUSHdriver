@@ -194,8 +194,7 @@ replace_once(abstract_mode,
 
 replace_java_method(abstract_mode,
     "    public void onDeactivate ()",
-    """    @Override
-    public void onDeactivate ()
+    """    public void onDeactivate ()
     {
         this.isActive = false;
         Arrays.fill (this.isKnobTouched, false);
