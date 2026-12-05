@@ -113,4 +113,3 @@ The project context currently records `custom` as unprotected. Agent instruction
 
 The Builder owns intake, scope, implementation, test selection, regression coverage, virtual-bench expansion, bug review, verification and repair through a reviewable PR. It inspects the final diff against the original request and acceptance criteria, reruns affected checks after corrections, and records evidence and unresolved limitations accurately.
 
-There is no separate Finalizer agent, handoff, verdict or finalization gate. Completion means the requested work is implemented, proportionately verified and ready for human review. Merge, release, security settings and physical/live-host qualification remain owner-controlled.
