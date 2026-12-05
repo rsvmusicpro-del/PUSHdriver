@@ -48,9 +48,14 @@ public final class Push1DisplayGlyphs
 
     public static boolean isPixelOn (final int characterCode, final int x, final int y)
     {
+        if (!isKnownCustomGlyph (characterCode))
+            throw new IllegalArgumentException ("No extracted Push 1 custom glyph for character code " + characterCode);
         if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)
             throw new IllegalArgumentException ("Push 1 custom glyph pixel must be inside 5x8 bounds");
-        return (bitmapRows (characterCode)[y] & (1 << (WIDTH - 1 - x))) != 0;
+        // Read the immutable private table directly. bitmapRows() intentionally
+        // clones for callers, but cloning once per rendered pixel would create
+        // forty short-lived arrays for every glyph painted by the simulator.
+        return (CUSTOM[characterCode][y] & (1 << (WIDTH - 1 - x))) != 0;
     }
 
     /** @return an eight-line diagnostic bitmap using '#' for lit and '.' for dark */
