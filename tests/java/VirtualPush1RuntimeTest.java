@@ -999,24 +999,46 @@ public final class VirtualPush1RuntimeTest
         // instead of spinning forever on the controller callback thread.
         browserModel.setSelectedColumnIndex (0);
         browserModel.setFilterColumnSelectionFrozen (true);
-        final Thread stalledBrowserNext = new Thread (() -> PageLeftCommand.moveBrowserColumn (
-            browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter (), true));
+        final Throwable [] stalledNextFailure = { null };
+        final Thread stalledBrowserNext = new Thread (() -> {
+            try
+            {
+                PageLeftCommand.moveBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter (), true);
+            }
+            catch (final Throwable failure)
+            {
+                stalledNextFailure[0] = failure;
+            }
+        });
         stalledBrowserNext.setDaemon (true);
         stalledBrowserNext.start ();
         stalledBrowserNext.join (1000);
         require (!stalledBrowserNext.isAlive (),
             "Browser IN did not terminate when the host selection stopped advancing");
+        require (stalledNextFailure[0] == null,
+            "Browser IN failed instead of safely stopping on a stale selection: " + stalledNextFailure[0]);
         require (browserModel.selectedColumnIndex () == 0,
             "Browser IN changed selection despite the host making no progress");
 
         browserModel.setSelectedColumnIndex (7);
-        final Thread stalledBrowserPrevious = new Thread (() -> PageLeftCommand.moveBrowserColumn (
-            browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter (), false));
+        final Throwable [] stalledPreviousFailure = { null };
+        final Thread stalledBrowserPrevious = new Thread (() -> {
+            try
+            {
+                PageLeftCommand.moveBrowserColumn (browserModel.browser (), surface.getConfiguration ().getBrowserDisplayFilter (), false);
+            }
+            catch (final Throwable failure)
+            {
+                stalledPreviousFailure[0] = failure;
+            }
+        });
         stalledBrowserPrevious.setDaemon (true);
         stalledBrowserPrevious.start ();
         stalledBrowserPrevious.join (1000);
         require (!stalledBrowserPrevious.isAlive (),
             "Browser OUT did not terminate when the host selection stopped advancing");
+        require (stalledPreviousFailure[0] == null,
+            "Browser OUT failed instead of safely stopping on a stale selection: " + stalledPreviousFailure[0]);
         require (browserModel.selectedColumnIndex () == 7,
             "Browser OUT changed selection despite the host making no progress");
         browserModel.setFilterColumnSelectionFrozen (false);
