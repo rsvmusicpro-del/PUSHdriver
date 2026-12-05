@@ -244,3 +244,23 @@ and is not opened by headless CI.
 The Bitwig host and model remain deterministic API-17 test proxies. This
 simulator is not an OS MIDI loopback driver and cannot be selected as a
 hardware MIDI port in a separate Bitwig process.
+
+
+## Required physical qualification checklist
+
+The following checks are **not** covered by the virtual bench and must be completed with a real Push 1 connected to Bitwig Studio 4.3.10. Record the OS, Push firmware, extension artifact SHA-256 and test result for each item.
+
+- [ ] Install the exact `PUSHdriver.bwextension` artifact from the successful Actions run. Confirm Bitwig discovers one Push 1 controller instance and that no competing Push script is active.
+- [ ] Capture the actual Push 1 Device Inquiry reply. Confirm the 35-byte Ableton identity packet and reported firmware revision match the parser; retain the raw reply with the test notes.
+- [ ] Verify all four LCD modules, all four rows, the 68-character line width, custom glyphs, notification overlay and repeated updates. Check for dropped, stale or shifted characters.
+- [ ] In Browser mode, exercise In/Out at both ends of the seven-column filter viewport. Confirm columns clamp, content type does not change, and row buttons/encoders still select the intended items.
+- [ ] In Add Track mode, verify the top row creates an instrument track or selects each of seven instrument favorites; verify the lower row maps Empty Audio, three audio favorites, Empty Effect and three effect favorites. Confirm the created track type and cursor selection.
+- [ ] In Master mode, verify lower-row buttons 7 and 8 invoke project Load and Save. Use a disposable test project and confirm the saved project can be reopened.
+- [ ] In Note Repeat mode, verify ribbon movement changes the configured period/length and that display refresh remains stable while Note Repeat is toggled.
+- [ ] In Fader ribbon mode, set cursor-track volume to a known non-default value, hold Delete, move the ribbon and confirm the parameter resets. Release Delete and verify no unintended delete action occurs.
+- [ ] Exercise sequencer page boundaries, pad-to-step mapping, playhead following, delayed callbacks and mode deactivation/reactivation while Bitwig is playing.
+- [ ] Verify pad pressure/aftertouch, RGB pad feedback, all eight lower-row LEDs, static selector-row colors and startup Mute state under normal and externally powered brightness.
+- [ ] Test both footswitch inputs independently, including press/release and the configured Footswitch 2 action. Confirm Footswitch 1 sustain is not duplicated.
+- [ ] Confirm USB-MIDI port selection, reconnect behavior, latency, pressure calibration and sustained use. These are host/driver/hardware properties, not simulator guarantees.
+
+Do not mark physical qualification PASS based only on successful compilation, CI, or the desktop simulator. Attach logs and the completed checklist to the PR before declaring the hardware campaign complete.
