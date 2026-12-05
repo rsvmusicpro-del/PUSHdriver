@@ -109,8 +109,8 @@ A repository administrator must independently:
 The project context currently records `custom` as unprotected. Agent instructions do not enforce server-side branch protection; only repository settings can do that.
 
 
-## Idea-to-delivery workflow and independent finalization
+## Idea-to-delivery and completion
 
-The detailed operating contract is maintained in `docs/AI-AGENT-WORKFLOW.md`. The Builder owns intake, scope, implementation, test selection, regression coverage, virtual-bench expansion and PR preparation. The separate `PUSHdriver Finalizer` profile independently reconstructs acceptance criteria from the original user request, inspects the actual diff and production paths, reruns relevant tests, fixes confirmed in-scope defects where authorized, and returns PASS / REVISE / BLOCKED.
+The Builder owns intake, scope, implementation, test selection, regression coverage, virtual-bench expansion, bug review, verification and repair through a reviewable PR. It inspects the final diff against the original request and acceptance criteria, reruns affected checks after corrections, and records evidence and unresolved limitations accurately.
 
-The Builder cannot self-certify. If the agent host cannot delegate directly, the handoff remains explicitly pending until the Finalizer profile is invoked. Completion means a Finalizer PASS against the final commit and a PR ready for human review; merge, release, security settings and physical/live-host qualification remain owner-controlled.
+There is no separate Finalizer agent, handoff, verdict or finalization gate. Completion means the requested work is implemented, proportionately verified and ready for human review. Merge, release, security settings and physical/live-host qualification remain owner-controlled.
