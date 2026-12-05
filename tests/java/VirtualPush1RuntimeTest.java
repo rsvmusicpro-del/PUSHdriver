@@ -1,4 +1,5 @@
 import de.mossgrabers.controller.ableton.push.PushControllerSetup;
+import de.mossgrabers.controller.ableton.push.PushConfiguration;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.controller.ableton.push.command.trigger.PageLeftCommand;
 import de.mossgrabers.controller.ableton.push.controller.Push1DisplayLayout;
@@ -392,6 +393,22 @@ public final class VirtualPush1RuntimeTest
             midi.device ().touchEncoder (encoder, false);
             midi.device ().releaseButton (VirtualPush1Device.DELETE);
         }
+        // Ribbon Note Repeat must tolerate an absent optional service.
+        surface.getConfiguration ().setRibbonMode (PushConfiguration.RIBBON_MODE_NOTE_REPEAT);
+        midi.device ().touchRibbon (true);
+        midi.device ().moveRibbon (8192);
+        midi.device ().touchRibbon (false);
+
+        // Delete+Ribbon in Fader mode must reset the actual track parameter,
+        // rather than writing the current pitch-bend value over the reset.
+        surface.getConfiguration ().setRibbonMode (PushConfiguration.RIBBON_MODE_FADER);
+        mixerModel.track (0).getVolumeParameter ().setValue (100);
+        midi.device ().pressButton (VirtualPush1Device.DELETE);
+        midi.device ().moveRibbon (8192);
+        midi.device ().releaseButton (VirtualPush1Device.DELETE);
+        require ((int) mixerModel.track (0).getVolumeParameter ().getValue () == 64,
+            "Delete+Ribbon in Fader mode must reset the cursor-track volume parameter");
+
         modes.setActive (Modes.TRACK);
 
         // These are the production PushControllerSetup button commands, not
