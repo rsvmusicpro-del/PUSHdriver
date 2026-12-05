@@ -14,7 +14,25 @@ public abstract class AbstractSequencerEngine implements SequencerEngine
         {
             this.generation = Math.incrementExact (this.generation);
             this.active = true;
-            this.onActivated ();
+            try
+            {
+                this.onActivated ();
+            }
+            catch (final RuntimeException | Error failure)
+            {
+                // A failed activation must not leave a partially initialized
+                // engine available to callbacks or a later idempotent activate.
+                this.active = false;
+                try
+                {
+                    this.generation = Math.incrementExact (this.generation);
+                }
+                catch (final ArithmeticException exhausted)
+                {
+                    failure.addSuppressed (exhausted);
+                }
+                throw failure;
+            }
         }
         return new ActivationToken (this.generation);
     }
