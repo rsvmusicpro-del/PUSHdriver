@@ -83,15 +83,10 @@ public class DeviceChainsMode extends DeviceParamsMode
     @Override
     public int getButtonColor (final ButtonID buttonID)
     {
-        // Chain names are mapped to the Push 1 top row. The second row is
-        // inherited from DeviceParamsMode's action menu and must retain its
-        // own colors. Testing the first row and then reusing its -1 sentinel
-        // made every second-row LED appear as an available chain.
-        int index = this.isButtonRow (0, buttonID);
-        if (index >= 0)
-            return super.getButtonColor (buttonID);
-
-        index = this.isButtonRow (1, buttonID);
+        // The first hardware row selects slot chains. DeviceParamsMode's
+        // inherited color logic describes devices, not chains, so resolve
+        // availability from the chain bank here.
+        final int index = this.isButtonRow (0, buttonID);
         if (index >= 0)
         {
             final int existsColor = this.isPush2 ? PushColorManager.PUSH2_COLOR_YELLOW_LO : PushColorManager.PUSH1_COLOR_YELLOW_LO;
@@ -100,9 +95,9 @@ public class DeviceChainsMode extends DeviceParamsMode
             return index < slotChains.length ? existsColor : offColor;
         }
 
+        // Preserve the inherited Device action menu and all other button LEDs.
         return super.getButtonColor (buttonID);
     }
-
 
     /** {@inheritDoc} */
     @Override
