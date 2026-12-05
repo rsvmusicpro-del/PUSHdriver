@@ -210,10 +210,60 @@ public final class VirtualPush1ProtocolExhaustiveTest
             device.receiveSysex (frame.toString ());
             if (!expected.toString ().equals (device.getLcdRow (row)))
                 throw new AssertionError ("LCD row/character decoding mismatch at row " + row);
-            final String encoded = Push1DisplayProtocol.encodeLine (row, "X".repeat (68));
-            if (encoded.split (" ").length != 77)
-                throw new AssertionError ("LCD encoder did not produce a complete 77-byte row");
+
+            // Validate every transmitted byte, not merely the encoded frame length.
+            assertEncodedLine (row, expected.toString ());
         }
+
+        final String unicode = "A".repeat (67) + "\u00E9";
+        final String supplementary = "A".repeat (67) + "\uD83D\uDE00";
+        assertEncodedLine (2, "A".repeat (67) + "?");
+        assertEncodedLine (3, "A".repeat (67) + "?");
+        if (Push1DisplayProtocol.encodeLine (2, unicode).split (" ").length != 77
+            || Push1DisplayProtocol.encodeLine (3, supplementary).split (" ").length != 77)
+            throw new AssertionError ("Unicode replacement must preserve one LCD byte per display code point");
+    }
+
+
+    private static void assertEncodedLine (final int row, final String text)
+    {
+        final String [] tokens = Push1DisplayProtocol.encodeLine (row, text).split (" ");
+        if (tokens.length != 77)
+            throw new AssertionError ("LCD encoder must emit exactly 77 MIDI bytes for row " + row);
+
+        final int [] header = { 0xF0, 0x47, 0x7F, 0x15, 0x18 + row, 0x00, 0x45, 0x00 };
+        for (int index = 0; index < header.length; index++)
+            requireHex (tokens[index], header[index], "LCD row header " + row + "/" + index);
+
+        int column = 0;
+        for (int offset = 0; offset < text.length ();)
+        {
+            final int codePoint = text.codePointAt (offset);
+            offset += Character.charCount (codePoint);
+            final int expected = codePoint <= 0x7F ? codePoint : '?';
+            requireHex (tokens[8 + column], expected, "LCD character " + row + "/" + column);
+            column++;
+        }
+        if (column != 68)
+            throw new AssertionError ("LCD encoder must emit 68 character bytes, got " + column);
+        requireHex (tokens[76], 0xF7, "LCD end-of-exclusive");
+    }
+
+
+    private static void requireHex (final String token, final int expected, final String label)
+    {
+        final int actual;
+        try
+        {
+            actual = Integer.parseInt (token, 16);
+        }
+        catch (final NumberFormatException error)
+        {
+            throw new AssertionError (label + " is not hexadecimal: " + token, error);
+        }
+        if (actual != expected)
+            throw new AssertionError (label + ": expected 0x" + Integer.toHexString (expected)
+                + ", got 0x" + Integer.toHexString (actual));
     }
 
     private static void testMalformedFrames (final VirtualPush1Device device)
@@ -222,6 +272,11 @@ public final class VirtualPush1ProtocolExhaustiveTest
         expectInvalid (() -> device.receiveSysex ("F0 47 7F 15 04 00 08 00 00 00 00 00 00 00"));
         expectInvalid (() -> device.receiveSysex ("F0 47 7F 15 1C 00 45 00 " + "20 ".repeat (68) + "F7"));
         expectInvalid (() -> device.receiveSysex ("F0 47 7F 15 18 00 45 00 " + "80 ".repeat (68) + "F7"));
+        expectInvalid (() -> Push1DisplayProtocol.encodeLine (-1, "X".repeat (68)));
+        expectInvalid (() -> Push1DisplayProtocol.encodeLine (4, "X".repeat (68)));
+        expectInvalid (() -> Push1DisplayProtocol.encodeLine (0, "X".repeat (67)));
+        expectInvalid (() -> Push1DisplayProtocol.encodeLine (0, "X".repeat (69)));
+        expectInvalid (() -> Push1DisplayProtocol.encodeLine (0, null));
         expectInvalid (() -> device.pressPad (0, 0, 0));
         expectIllegalState (() -> device.pressPadPressure (0, 0, 1));
         expectInvalid (() -> device.turnEncoderBy (0, 64));
