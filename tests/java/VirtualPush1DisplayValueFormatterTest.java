@@ -58,8 +58,14 @@ public final class VirtualPush1DisplayValueFormatterTest
         check (Push1DisplayValueFormatter.formatPan (Integer.MAX_VALUE, Integer.MAX_VALUE, EMPTY, HALF, FULL, LEFT_HALF), "----####",
             "extreme pan range maximum must remain bounded");
 
-        checkLength (Push1DisplayValueFormatter.formatModulatedValue (Integer.MAX_VALUE, Integer.MIN_VALUE,
-            Integer.MAX_VALUE, EMPTY, HALF, FULL, LEFT_HALF), 8, "modulated value overflow");
+        check (Push1DisplayValueFormatter.formatModulatedValue (Integer.MAX_VALUE, Integer.MIN_VALUE,
+            Integer.MAX_VALUE, EMPTY, HALF, FULL, LEFT_HALF),
+            expectedModulatedValue (Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE),
+            "modulated value integer extremes");
+        check (Push1DisplayValueFormatter.formatModulatedValue (-100, 0, 127, EMPTY, HALF, FULL, LEFT_HALF),
+            expectedModulatedValue (-100, 0, 127), "negative modulation clamp");
+        check (Push1DisplayValueFormatter.formatModulatedValue (Integer.MAX_VALUE, 0, 127, EMPTY, HALF, FULL, LEFT_HALF),
+            expectedModulatedValue (Integer.MAX_VALUE, 0, 127), "positive modulation clamp");
         check (Push1DisplayValueFormatter.formatModulatedValue (127, 127, 0, EMPTY, HALF, FULL, LEFT_HALF),
             "--------", "zero maximum modulation must be safe");
 
@@ -162,14 +168,59 @@ public final class VirtualPush1DisplayValueFormatterTest
     }
 
 
-    /** Verify all 16,384 base/modulated pairs in the Push 1 seven-bit domain. */
+    /** Verify all 16,384 base/modulated pairs against an integer-only marker oracle. */
     private static void testAllSevenBitModulationPositions ()
     {
         for (int value = 0; value <= 127; value++)
             for (int modulated = 0; modulated <= 127; modulated++)
-                checkLength (Push1DisplayValueFormatter.formatModulatedValue (
+                check (Push1DisplayValueFormatter.formatModulatedValue (
                     modulated, value, 127, EMPTY, HALF, FULL, LEFT_HALF),
-                    8, "seven-bit modulation " + modulated + " over " + value);
+                    expectedModulatedValue (modulated, value, 127),
+                    "seven-bit modulation " + modulated + " over " + value);
+    }
+
+
+    /**
+     * Independent integer-only model of the base bar and modulation marker.
+     * It deliberately avoids the production formatter's floating-point
+     * quantizer and checks the exact marker cell, not just output width.
+     */
+    private static String expectedModulatedValue (final int modulated, final int value, final int maxParam)
+    {
+        final String [] fields = new String [8];
+        for (int index = 0; index < fields.length; index++)
+            fields[index] = EMPTY;
+        if (maxParam <= 0)
+            return String.join ("", fields);
+
+        final int boundedValue = Math.max (0, Math.min (value, maxParam));
+        final int baseHalfSteps = (int) ((32L * boundedValue + maxParam) / (2L * maxParam));
+        for (int index = 0; index < fields.length; index++)
+        {
+            final int remaining = baseHalfSteps - 2 * index;
+            fields[index] = remaining >= 2 ? FULL : remaining == 1 ? HALF : EMPTY;
+        }
+
+        final int boundedModulated = Math.max (0, Math.min (modulated, maxParam));
+        final int markerHalfSteps = (int) ((32L * boundedModulated + maxParam) / (2L * maxParam));
+        final int position = markerHalfSteps / 2;
+        if (markerHalfSteps % 2 == 0)
+        {
+            if (position > 0)
+            {
+                final int previous = position - 1;
+                if (EMPTY.equals (fields[previous]))
+                    fields[previous] = LEFT_HALF;
+                else if (position < fields.length && HALF.equals (fields[position]))
+                    fields[previous] = FULL;
+                else if (position == fields.length && HALF.equals (fields[previous]))
+                    fields[previous] = FULL;
+            }
+        }
+        else if (position < fields.length)
+            fields[position] = EMPTY.equals (fields[position]) ? HALF : FULL;
+
+        return String.join ("", fields);
     }
 
 
