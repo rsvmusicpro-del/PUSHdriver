@@ -40,6 +40,8 @@ excluded from the packaged extension.
 
 ## Mathematical and physical model
 
+The MIDImix/Ableton Live 10 feature comparison and the explicit rule reserving all eight main Push encoders for Device/Plugin control in Device mode are documented in `docs/MIDIMIX-ABLETON-COMPATIBILITY.md`.
+
 `docs/MATHEMATICAL-MODEL.md` is the formula reference for MIDI numeric domains, relative encoders, Bitwig value normalization, pitch bend, scale/sequencer mapping, tempo and duration conversion, Push 1 pad coordinates, LCD SysEx geometry and virtual RGB/parameter displays. Derive changes from the pinned source/API and keep physical sensor calibration explicitly unknown unless an authoritative measurement is added.
 
 ## Functional scope already adapted
