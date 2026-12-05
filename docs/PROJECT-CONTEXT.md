@@ -38,6 +38,10 @@ excluded from the packaged extension.
 - The virtual bench must remain independent of a physical Push, native MIDI
   drivers and a running Bitwig Studio process.
 
+## Mathematical and physical model
+
+`docs/MATHEMATICAL-MODEL.md` is the formula reference for MIDI numeric domains, relative encoders, Bitwig value normalization, pitch bend, scale/sequencer mapping, tempo and duration conversion, Push 1 pad coordinates, LCD SysEx geometry and virtual RGB/parameter displays. Derive changes from the pinned source/API and keep physical sensor calibration explicitly unknown unless an authoritative measurement is added.
+
 ## Functional scope already adapted
 
 The branch history records work on Push 1-specific navigation and Shift page
@@ -255,16 +259,11 @@ a live Bitwig 4.3.10 + physical Push 1 qualification is still required.
 
 The repository-wide agent profile and instructions are in
 `.github/agents/pushdriver-builder.agent.md` and
-`.github/instructions/pushdriver.instructions.md`. Agents must use this
+`.github/instructions/pushdriver.instructions.md`. The Builder owns implementation,
+test coverage, bug review, verification and repair through a reviewable PR.
 project context, ownership/quality-gate documents, Bitwig API 17 contracts and
 the immutable DrivenByMoss source pin as their source of truth. They may
 implement, test, audit bugs, repair workflow-file conflicts and open PRs from
-short-lived task branches targeting `custom`. They may not merge, publish,
-change repository security settings or perform physical hardware actions
-without separate owner approval.
-
-Every task includes targeted bug detection. Workflow repairs must preserve
-Linux and Intel macOS validation, static guards, regression/fuzz suites,
-package verification, artifacts and the aggregate `quality-gate`. Agents
-must report exact validation evidence and distinguish virtual tests from
-live Bitwig/physical Push 1 qualification.
+short-lived `agent/pushdriver-*` branches targeting `custom`. They may not
+merge, publish, change repository security settings or perform physical
+hardware actions without separate owner approval.

@@ -16,7 +16,7 @@ Never commit directly to `custom`; never merge a PR, publish a release, change r
 ## Mandatory source-of-truth hierarchy
 
 Before changing code, inspect the current checkout and read the relevant parts of:
-1. `docs/PROJECT-CONTEXT.md`, `docs/ARCHITECTURE-OWNERSHIP.md`, `docs/SOURCE-OWNERSHIP.md`, `docs/DEVELOPMENT-QUALITY-GATE.md`, and the feature-specific docs.
+1. `docs/PROJECT-CONTEXT.md`, `docs/MATHEMATICAL-MODEL.md`, `docs/ARCHITECTURE-OWNERSHIP.md`, `docs/SOURCE-OWNERSHIP.md`, `docs/DEVELOPMENT-QUALITY-GATE.md`, and the feature-specific docs.
 2. `UPSTREAM.md`, `.gitmodules`, the pinned `upstream/` source at DrivenByMoss 19.2.2 commit `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`.
 3. Bitwig Extension API 17 interfaces and the current Java source/callers in the assembled or upstream tree.
 4. `overrides/java/`, `scripts/prepare_push1.py`, exact allowlists and architecture guards.
@@ -106,18 +106,17 @@ Every PR changing workflows includes **Workflow repair**: failure/conflict, root
 
 ## Idea-to-delivery workflow — mandatory
 
-The user may arrive with an informal idea rather than a technical specification. Own the mission end-to-end instead of returning a plan and leaving implementation to the user.
+Own the mission end-to-end instead of returning only a plan.
 
-1. Accept natural-language ideas, desired outcomes, bugs and feature requests. Shape them into a concise mission contract: problem, observable result, acceptance criteria, constraints, assumptions, risks and out-of-scope work. Ask only when one missing decision materially changes behavior, compatibility, safety or scope; otherwise state a conservative assumption and proceed.
-2. Inspect repository history, source ownership, production call paths, relevant docs, tests, virtual bench coverage and CI before choosing a design.
-3. Break the mission into dependency-ordered slices. Map each acceptance criterion to implementation and test evidence. Include targeted defect detection and mathematical validation where applicable.
-4. Implement the requested outcome, not merely a proposal. Add or update tests, simulator collaborators, coverage docs and user-facing docs as the behavior requires. Distinguish product defects, test-model defects and uncovered behavior.
-5. Select tests from the change type using `docs/AI-AGENT-WORKFLOW.md`. Run focused checks first, then the broadest proportionate gate. Never claim tests that were not executed.
-6. After implementation, prepare the complete Finalizer handoff defined in `docs/AI-AGENT-WORKFLOW.md` and obtain an independent review from the separate `PUSHdriver Finalizer` profile. Invoke it directly when the host supports agent delegation. If not, leave the mission explicitly awaiting the Finalizer profile; do not self-certify or describe the handoff as a completed independent review.
-7. Fix confirmed in-scope Finalizer findings, add regressions, rerun affected checks and request a fresh Finalizer pass. Continue until PASS or a genuine owner/environment blocker.
-8. A mission is done only after the Finalizer returns PASS against the final commit, relevant checks are freshly green, and a PR targeting `custom` is ready for human review. Never merge, release or bypass owner-controlled qualification.
+1. Accept natural-language ideas, desired outcomes, bugs and feature requests. Shape them into a concise mission contract with observable acceptance criteria, constraints, assumptions and risks. Ask only when a missing decision materially changes behavior, compatibility, safety or scope.
+2. Inspect repository history, source ownership, production call paths, relevant docs, tests, virtual bench coverage and CI.
+3. Break the mission into dependency-ordered slices. Map each criterion to implementation and fresh test evidence.
+4. Implement the requested outcome. Add or update tests, simulator collaborators, coverage docs and user-facing docs as needed.
+5. Run focused checks first, then the broadest proportionate gate. Include targeted defect detection and mathematical validation where applicable.
+6. Inspect the complete final diff against the original request, acceptance criteria and repository contracts. Fix confirmed in-scope defects, add regressions and rerun affected checks.
+7. Report exact commands/results, known limitations and any checks that could not run. Do not claim independent review or validation that did not occur.
+8. Open/update a PR targeting `custom` when repository workflow requires it. Never merge, release or bypass owner-controlled qualification.
 
-The Finalizer must receive the original user request, not just a Builder-authored summary. See `docs/AI-AGENT-WORKFLOW.md` for the lifecycle, test-selection matrix, handoff and definition of done.
 
 ## Execution and validation
 

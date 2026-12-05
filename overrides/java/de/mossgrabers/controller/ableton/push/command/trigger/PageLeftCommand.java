@@ -26,8 +26,12 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
      */
     public static boolean hasNextBrowserColumn (final IBrowser browser, final boolean [] visible)
     {
-        final int visibleCount = getVisibleBrowserColumnCount (browser, visible);
-        return getVisibleBrowserColumnOffset (browser, visible) < Math.max (0, visibleCount - 7);
+        if (browser == null || visible == null)
+            return false;
+        final int columnCount = Math.max (0, browser.getFilterColumnCount ());
+        final int visibleCount = getVisibleBrowserColumnCount (visible, columnCount);
+        final int offset = getVisibleBrowserColumnOffset (browser, visible, columnCount);
+        return offset >= 0 && offset < Math.max (0, visibleCount - 7);
     }
 
 
@@ -36,7 +40,9 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
      */
     public static boolean hasPreviousBrowserColumn (final IBrowser browser, final boolean [] visible)
     {
-        return getVisibleBrowserColumnOffset (browser, visible) > 0;
+        if (browser == null || visible == null)
+            return false;
+        return getVisibleBrowserColumnOffset (browser, visible, Math.max (0, browser.getFilterColumnCount ())) > 0;
     }
 
 
@@ -45,16 +51,25 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
      */
     public static void moveBrowserColumn (final IBrowser browser, final boolean [] visible, final boolean moveIn)
     {
-        final int visibleCount = getVisibleBrowserColumnCount (browser, visible);
+        if (browser == null || visible == null)
+            return;
+
+        // Snapshot the host's column count once. Browser refreshes can change
+        // the live count between API calls; one bounded snapshot prevents an
+        // index from being computed against a different generation of columns.
+        final int columnCount = Math.max (0, browser.getFilterColumnCount ());
+        final int visibleCount = getVisibleBrowserColumnCount (visible, columnCount);
         final int maxOffset = Math.max (0, visibleCount - 7);
-        final int currentOffset = getVisibleBrowserColumnOffset (browser, visible);
+        final int currentOffset = getVisibleBrowserColumnOffset (browser, visible, columnCount);
+        if (currentOffset < 0)
+            return;
         final int targetOffset = moveIn ? Math.min (maxOffset, currentOffset + 1) : Math.max (0, currentOffset - 1);
         if (targetOffset == currentOffset)
             return;
 
         int visibleIndex = 0;
         int targetColumn = -1;
-        for (int i = 0; i < browser.getFilterColumnCount () && i < visible.length; i++)
+        for (int i = 0; i < columnCount && i < visible.length; i++)
         {
             if (!visible[i])
                 continue;
@@ -74,10 +89,12 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
         // Browser selection can become stale while Bitwig refreshes its
         // columns. Bound the number of moves and stop if the host makes no
         // progress; never let a navigation callback spin indefinitely.
-        final int maxAttempts = Math.max (0, browser.getFilterColumnCount ());
+        final int maxAttempts = columnCount;
         for (int attempt = 0; selected.getIndex () != targetColumn && attempt < maxAttempts; attempt++)
         {
             final int previousIndex = selected.getIndex ();
+            if (previousIndex < 0 || previousIndex >= columnCount)
+                return;
             if (previousIndex < targetColumn)
                 browser.selectNextFilterColumn ();
             else
@@ -89,10 +106,10 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
     }
 
 
-    private static int getVisibleBrowserColumnCount (final IBrowser browser, final boolean [] visible)
+    private static int getVisibleBrowserColumnCount (final boolean [] visible, final int columnCount)
     {
         int count = 0;
-        for (int i = 0; i < browser.getFilterColumnCount () && i < visible.length; i++)
+        for (int i = 0; i < columnCount && i < visible.length; i++)
         {
             if (visible[i])
                 count++;
@@ -101,14 +118,16 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
     }
 
 
-    private static int getVisibleBrowserColumnOffset (final IBrowser browser, final boolean [] visible)
+    private static int getVisibleBrowserColumnOffset (final IBrowser browser, final boolean [] visible, final int columnCount)
     {
         final IBrowserColumn selected = browser.getSelectedFilterColumn ();
         if (selected == null)
-            return 0;
+            return -1;
         final int selectedIndex = selected.getIndex ();
+        if (selectedIndex < 0 || selectedIndex >= columnCount || selectedIndex >= visible.length)
+            return -1;
         int offset = 0;
-        for (int i = 0; i < selectedIndex && i < browser.getFilterColumnCount () && i < visible.length; i++)
+        for (int i = 0; i < selectedIndex; i++)
         {
             if (visible[i])
                 offset++;

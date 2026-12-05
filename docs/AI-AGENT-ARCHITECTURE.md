@@ -6,7 +6,7 @@ Provide a supervised engineering agent for every current and future PUSHdriver f
 
 ## Project-specific source-of-truth hierarchy
 
-1. `docs/PROJECT-CONTEXT.md`, feature docs and acceptance matrices.
+1. `docs/PROJECT-CONTEXT.md`, `docs/MATHEMATICAL-MODEL.md`, feature docs and acceptance matrices.
 2. `docs/ARCHITECTURE-OWNERSHIP.md`, `docs/SOURCE-OWNERSHIP.md`, `docs/DEVELOPMENT-QUALITY-GATE.md`.
 3. `UPSTREAM.md`, `.gitmodules`, pinned DrivenByMoss 19.2.2 source commit `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`.
 4. Bitwig Extension API 17 declarations and the current upstream/project call sites.
@@ -109,8 +109,7 @@ A repository administrator must independently:
 The project context currently records `custom` as unprotected. Agent instructions do not enforce server-side branch protection; only repository settings can do that.
 
 
-## Idea-to-delivery workflow and independent finalization
+## Idea-to-delivery and completion
 
-The detailed operating contract is maintained in `docs/AI-AGENT-WORKFLOW.md`. The Builder owns intake, scope, implementation, test selection, regression coverage, virtual-bench expansion and PR preparation. The separate `PUSHdriver Finalizer` profile independently reconstructs acceptance criteria from the original user request, inspects the actual diff and production paths, reruns relevant tests, fixes confirmed in-scope defects where authorized, and returns PASS / REVISE / BLOCKED.
+The Builder owns intake, scope, implementation, test selection, regression coverage, virtual-bench expansion, bug review, verification and repair through a reviewable PR. It inspects the final diff against the original request and acceptance criteria, reruns affected checks after corrections, and records evidence and unresolved limitations accurately.
 
-The Builder cannot self-certify. If the agent host cannot delegate directly, the handoff remains explicitly pending until the Finalizer profile is invoked. Completion means a Finalizer PASS against the final commit and a PR ready for human review; merge, release, security settings and physical/live-host qualification remain owner-controlled.
