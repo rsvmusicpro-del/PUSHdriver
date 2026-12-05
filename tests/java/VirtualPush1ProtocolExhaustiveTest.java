@@ -217,17 +217,20 @@ public final class VirtualPush1ProtocolExhaustiveTest
 
         final String unicode = "A".repeat (67) + "\u00E9";
         final String supplementary = "A".repeat (67) + "\uD83D\uDE00";
-        assertEncodedLine (2, "A".repeat (67) + "?");
-        assertEncodedLine (3, "A".repeat (67) + "?");
-        if (Push1DisplayProtocol.encodeLine (2, unicode).split (" ").length != 77
-            || Push1DisplayProtocol.encodeLine (3, supplementary).split (" ").length != 77)
-            throw new AssertionError ("Unicode replacement must preserve one LCD byte per display code point");
+        assertEncodedLine (2, unicode, "A".repeat (67) + "?");
+        assertEncodedLine (3, supplementary, "A".repeat (67) + "?");
     }
 
 
     private static void assertEncodedLine (final int row, final String text)
     {
-        final String [] tokens = Push1DisplayProtocol.encodeLine (row, text).split (" ");
+        assertEncodedLine (row, text, text);
+    }
+
+
+    private static void assertEncodedLine (final int row, final String input, final String expectedText)
+    {
+        final String [] tokens = Push1DisplayProtocol.encodeLine (row, input).split (" ");
         if (tokens.length != 77)
             throw new AssertionError ("LCD encoder must emit exactly 77 MIDI bytes for row " + row);
 
@@ -236,17 +239,16 @@ public final class VirtualPush1ProtocolExhaustiveTest
             requireHex (tokens[index], header[index], "LCD row header " + row + "/" + index);
 
         int column = 0;
-        for (int offset = 0; offset < text.length ();)
+        for (int offset = 0; offset < expectedText.length ();)
         {
-            final int codePoint = text.codePointAt (offset);
+            final int codePoint = expectedText.codePointAt (offset);
             offset += Character.charCount (codePoint);
-            final int expected = codePoint <= 0x7F ? codePoint : '?';
-            requireHex (tokens[8 + column], expected, "LCD character " + row + "/" + column);
+            requireHex (tokens[8 + column], codePoint, "LCD character " + row + "/" + column);
             column++;
         }
         if (column != 68)
             throw new AssertionError ("LCD encoder must emit 68 character bytes, got " + column);
-        requireHex (tokens[76], 0xF7, "LCD end-of-exclusive");
+        requireHex (tokens[76], 0xF7, "LCD end-of-frame");
     }
 
 
