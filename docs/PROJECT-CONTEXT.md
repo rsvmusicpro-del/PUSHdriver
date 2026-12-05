@@ -255,16 +255,12 @@ a live Bitwig 4.3.10 + physical Push 1 qualification is still required.
 
 The repository-wide agent profile and instructions are in
 `.github/agents/pushdriver-builder.agent.md` and
-`.github/instructions/pushdriver.instructions.md`. Agents must use this
+`.github/instructions/pushdriver.instructions.md`. The Builder owns implementation,
+test coverage, bug review, verification and repair through a reviewable PR.
+There is no separate Finalizer agent or finalization gate. Agents must use this
 project context, ownership/quality-gate documents, Bitwig API 17 contracts and
 the immutable DrivenByMoss source pin as their source of truth. They may
 implement, test, audit bugs, repair workflow-file conflicts and open PRs from
-short-lived task branches targeting `custom`. They may not merge, publish,
-change repository security settings or perform physical hardware actions
-without separate owner approval.
-
-Every task includes targeted bug detection. Workflow repairs must preserve
-Linux and Intel macOS validation, static guards, regression/fuzz suites,
-package verification, artifacts and the aggregate `quality-gate`. Agents
-must report exact validation evidence and distinguish virtual tests from
-live Bitwig/physical Push 1 qualification.
+short-lived `agent/pushdriver-*` branches targeting `custom`. They may not
+merge, publish, change repository security settings or perform physical
+hardware actions without separate owner approval.
