@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PUSHdriver and external sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
 
@@ -55,7 +55,7 @@ jobs:
           diff -u /tmp/pushdriver-assembly-before.sha256 /tmp/pushdriver-assembly-after.sha256
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
@@ -72,7 +72,7 @@ jobs:
 
       - name: Upload generated Push 1 failure traces
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: push1-generated-failure-traces-linux
           path: target/push1-failures/
@@ -90,7 +90,7 @@ jobs:
           test -s dist/PUSHdriver.bwextension
 
       - name: Upload PUSHdriver.bwextension
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: PUSHdriver-bwextension
           path: dist/PUSHdriver.bwextension
@@ -103,7 +103,7 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - name: Checkout PUSHdriver and external sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
 
@@ -127,7 +127,7 @@ jobs:
         run: python3 scripts/check_push1_menu_row_contract.py
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
@@ -143,7 +143,7 @@ jobs:
 
       - name: Upload generated Push 1 failure traces
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: push1-generated-failure-traces-macos
           path: target/push1-failures/
@@ -164,7 +164,7 @@ jobs:
       copilot-requests: write
     steps:
       - name: Checkout exact PR head and full history
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
@@ -217,7 +217,7 @@ jobs:
 
       - name: Publish Finalizer report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pushdriver-finalizer-pr-${{ github.event.pull_request.number }}
           path: finalizer-report.md
