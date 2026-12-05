@@ -2587,7 +2587,7 @@ replace_once(push_display,
     "Push 1 row fitting uses shared geometry")
 
 
- # PUSHdriver Chords 2: preserve the upstream chord-tone sets while moving the
+# PUSHdriver Chords 2: preserve the upstream chord-tone sets while moving the
 // mapped root one octave above the voicing. Append the enum constant to avoid
 // changing the ordinals of existing upstream Views identifiers.
 views = root / "src/main/java/de/mossgrabers/framework/view/Views.java";
