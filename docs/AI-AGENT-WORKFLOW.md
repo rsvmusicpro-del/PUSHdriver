@@ -2,7 +2,6 @@
 
 ## Purpose
 
-Turn a plain-language product idea, bug report or engineering request into a verified, reviewable delivery with as little owner overhead as possible. The owner supplies intent and product decisions; the Builder owns execution, verification and repair. There is no separate finalization agent or approval gate.
 
 The workflow is supervised, not unrestricted: completion means a verified pull request is ready for human review. It does not mean a PR is merged, a release is published, or live hardware has been qualified.
 
