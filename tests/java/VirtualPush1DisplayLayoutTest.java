@@ -131,6 +131,13 @@ public final class VirtualPush1DisplayLayoutTest
         check (Push1DisplayGlyphs.bitmapRows (7)[1] == 0x18, "glyph bitmaps are defensive copies");
         check (device.getLcdGlyphBitmap (0, 0) != null, "virtual device exposes programmable glyph bitmap");
         check (device.getLcdGlyphBitmap (0, 9) == null, "ROM glyphs remain firmware-owned");
+        expectInvalid (() -> Push1DisplayGlyphs.bitmapRows (-1));
+        expectInvalid (() -> Push1DisplayGlyphs.bitmapRows (8));
+        expectInvalid (() -> Push1DisplayGlyphs.isPixelOn (8, 0, 0));
+        expectInvalid (() -> Push1DisplayGlyphs.isPixelOn (0, -1, 0));
+        expectInvalid (() -> Push1DisplayGlyphs.isPixelOn (0, 5, 0));
+        expectInvalid (() -> Push1DisplayGlyphs.isPixelOn (0, 0, -1));
+        expectInvalid (() -> Push1DisplayGlyphs.isPixelOn (0, 0, 8));
 
         check (Push1DisplayLayout.fitRow ("short").length () == 68, "row fitter uses physical width");
         check (Push1DisplayLayout.fitBlock ("short").length () == 17, "module fitter uses physical width");
