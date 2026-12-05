@@ -181,6 +181,13 @@ public final class SequencerEngineTest
         require (engine.shouldFollowPlayhead (), "deactivation resets feature-local page-follow state");
         engine.onPageGesture (1, 1, 127, true, 8, 16);
         require (engine.shouldFollowPlayhead (), "pad-down preserves reset follow state");
+        engine.onManualPageNavigation ();
+        engine.onPageGesture (1, -1, 0, true, 8, 16);
+        require (!engine.shouldFollowPlayhead (), "invalid released page cannot restore follow");
+        engine.onPageGesture (1, 1, -1, true, 8, 16);
+        require (!engine.shouldFollowPlayhead (), "negative MIDI velocity is ignored");
+        engine.onPageGesture (1, 1, 128, true, 8, 16);
+        require (!engine.shouldFollowPlayhead (), "out-of-range MIDI velocity is ignored");
         require (ClassicSequencerEngine.pageForStep (17, 8) == 2, "global step maps to page");
         require (ClassicSequencerEngine.pageForStep (-1, 8) == -1, "negative step rejected");
         require (ClassicSequencerEngine.pageForStep (1, 0) == -1, "zero page width rejected");
