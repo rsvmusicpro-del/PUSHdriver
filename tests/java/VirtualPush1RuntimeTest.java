@@ -756,6 +756,20 @@ public final class VirtualPush1RuntimeTest
         modes.setActive (Modes.BROWSER);
         final DeviceBrowserMode browserMode = (DeviceBrowserMode) modes.get (Modes.BROWSER);
         require (browserModel.isActive (), "Browser model did not enter the active state");
+
+// The shared framework mode must fail closed for stale or malformed
+// encoder indices instead of indexing its eight-element touch array.
+require (!browserMode.isKnobTouched (-1) && !browserMode.isKnobTouched (8),
+    "Invalid Browser encoder indices were reported as touched");
+browserMode.setTouchedKnob (-1, true);
+browserMode.setTouchedKnob (8, true);
+browserMode.onKnobValue (-1, 1);
+browserMode.onKnobTouch (-1, true);
+browserMode.onKnobTouch (8, true);
+browserMode.onKnobTouch (-1, false);
+browserMode.onKnobTouch (8, false);
+require (!browserMode.isAnyKnobTouched (),
+    "Invalid Browser encoder callbacks corrupted the valid touched-knob state");
         final String availableFilterLed = browserMode.getButtonColorID (ButtonID.ROW1_1);
         require (AbstractFeatureGroup.BUTTON_COLOR_ON.equals (availableFilterLed),
             "Existing Browser filter column did not advertise its top-row LED");
