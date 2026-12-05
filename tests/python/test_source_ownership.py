@@ -46,7 +46,7 @@ class SourceOwnershipTests(unittest.TestCase):
         self.assertEqual(MODULE.patch_targets(source), {"example/mode/DeviceMode.java"})
 
     def test_java_method_replacement_target_is_inventoried(self):
-        path = "de/mossgrabers/controller/ableton/push/mode/AddTrackMode.java"
+        path = "de/mossgrabers/controller/ableton/push/mode/track/AddTrackMode.java"
         source = (
             f'target = root / "src/main/java/{path}"\n'
             'replace_java_method(target, "void onFirstRow", "replacement", "test")\n'
