@@ -18,8 +18,10 @@ need a separate checkout of a moving external reference.
 The `scripts/prepare_push1.py` step gathers the shared framework, Bitwig adapter,
 Push controller implementation, Maven metadata, local Maven repository and
 required resources from `upstream/` into this project's build tree. It then
-applies the Push 1-only adaptations and removes Push 2 and Raindrops
-implementations. The package verifier checks that every assembled Java source
+applies the Push 1-only adaptations, removes Push 2 display/HID and
+unrelated controller implementations, and retains the upstream Raindrops view
+for the Push 1 Note menu. The package verifier requires that view and its
+registration to remain in the assembled extension. The package verifier checks that every assembled Java source
 has a corresponding compiled class in `PUSHdriver.bwextension`, and that only
 the Push 1 Bitwig extension entry point is registered.
 

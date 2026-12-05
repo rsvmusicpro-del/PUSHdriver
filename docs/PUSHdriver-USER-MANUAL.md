@@ -7,7 +7,7 @@
 
 Ce manuel décrit les fonctions présentes dans le code de la branche `custom`. PUSHdriver reprend les modes, vues, commandes et mappings de DrivenByMoss, avec des adaptations spécifiques au Push 1 et à Bitwig. Une fonction héritée du framework n’est pas nécessairement une nouveauté de PUSHdriver.
 
-> **Périmètre :** ce document décrit `custom`, pas les changements encore proposés dans la PR #16. Sur `custom`, In/Out peut encore sélectionner des appareils dans le mode Device. La PR #16 propose de réserver cette sélection aux flèches ; elle n’est pas incluse dans le build de référence décrit ici.
+> **Périmètre :** ce document décrit le code effectivement intégré à `custom`. Dans le mode Device, In/Out participe à la navigation contextuelle définie par les commandes PUSHdriver ; les flèches assurent la navigation horizontale/verticale standard. Les changements proposés dans des pull requests non fusionnées ne font pas partie du build de référence.
 
 ---
 
