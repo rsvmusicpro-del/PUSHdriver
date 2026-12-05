@@ -54,9 +54,34 @@ public abstract class AbstractSequencerEngine implements SequencerEngine
     {
         if (this.active)
         {
+            // Invalidate callbacks before releasing feature-local resources.
+            // Even if the generation counter is exhausted, cleanup must run:
+            // inactive state alone makes every outstanding token unacceptable.
             this.active = false;
-            this.generation = Math.incrementExact (this.generation);
-            this.onDeactivated ();
+            ArithmeticException generationFailure = null;
+            try
+            {
+                this.generation = Math.incrementExact (this.generation);
+            }
+            catch (final ArithmeticException exhausted)
+            {
+                generationFailure = exhausted;
+            }
+
+            try
+            {
+                this.onDeactivated ();
+            }
+            catch (final RuntimeException | Error cleanupFailure)
+            {
+                if (generationFailure == null)
+                    throw cleanupFailure;
+                if (cleanupFailure != generationFailure)
+                    generationFailure.addSuppressed (cleanupFailure);
+            }
+
+            if (generationFailure != null)
+                throw generationFailure;
         }
     }
 
