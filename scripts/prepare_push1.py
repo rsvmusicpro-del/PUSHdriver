@@ -192,6 +192,12 @@ replace_once(abstract_mode,
     "        return index >= 0 && index < this.isKnobTouched.length && this.isKnobTouched[index];",
     "AbstractMode touched-knob query bounds guard")
 
+replace_once(abstract_mode,
+    "        this.isActive = false;\\n",
+    "        this.isActive = false;\\n"
+    "        Arrays.fill (this.isKnobTouched, false);\\n",
+    "AbstractMode deactivation clears transient knob touches")
+
 push_surface = root / "src/main/java/de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java"
 replace_once(push_surface,
     "        else\n"
