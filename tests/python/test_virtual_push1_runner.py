@@ -1,4 +1,6 @@
 """Regression tests for the one-command virtual bench orchestration."""
+from contextlib import redirect_stderr
+from io import StringIO
 from types import SimpleNamespace
 import sys
 import unittest
@@ -49,13 +51,16 @@ class VirtualPush1RunnerTest(unittest.TestCase):
             ("--fuzz-seeds", "1025"),
         ):
             with self.subTest(option=option, value=value):
+                error_output = StringIO()
                 with (
                     patch.object(sys, "argv", ["run_virtual_push1.py", option, value]),
                     patch.object(run_virtual_push1.shutil, "which") as which,
+                    redirect_stderr(error_output),
                 ):
                     with self.assertRaises(SystemExit) as error:
                         run_virtual_push1.main()
                     self.assertEqual(2, error.exception.code)
+                    self.assertIn("must be between", error_output.getvalue())
                     which.assert_not_called()
 
 
