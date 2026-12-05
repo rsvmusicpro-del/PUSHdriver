@@ -118,8 +118,8 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
         if (!clip.doesExist () || stepsPerPage <= 0 || currentStep < 0)
             return;
 
-        final int playheadColumn = currentStep - clip.getEditPage () * stepsPerPage;
-        if (playheadColumn < 0 || playheadColumn >= stepsPerPage)
+        final int playheadColumn = ClassicSequencerEngine.columnForStepOnPage (currentStep, clip.getEditPage (), stepsPerPage);
+        if (playheadColumn < 0)
             return;
 
         final IPadGrid gridPad = this.surface.getPadGrid ();
@@ -162,8 +162,7 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
         if (stepsPerPage <= 0)
             return false;
 
-        final int pageStart = this.getClip ().getEditPage () * stepsPerPage;
-        return step >= pageStart && step < pageStart + stepsPerPage;
+        return ClassicSequencerEngine.isStepOnPage (step, this.getClip ().getEditPage (), stepsPerPage);
     }
 
 
