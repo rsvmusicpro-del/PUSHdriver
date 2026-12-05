@@ -128,7 +128,10 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
         if (selected == null)
             return -1;
         final int selectedIndex = selected.getIndex ();
-        if (selectedIndex < 0 || selectedIndex >= columnCount || selectedIndex >= visible.length)
+        // A selected but hidden column has no valid position in the Push 1
+        // viewport. Treat it as transient/inconsistent host state rather than
+        // mapping it to the preceding visible column and paging in the wrong direction.
+        if (selectedIndex < 0 || selectedIndex >= columnCount || selectedIndex >= visible.length || !visible[selectedIndex])
             return -1;
         int offset = 0;
         for (int i = 0; i < selectedIndex; i++)
