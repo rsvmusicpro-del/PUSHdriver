@@ -38,7 +38,10 @@ The full physical ID declarations live in the pinned upstream `PushControlSurfac
 - **In/Out:** CC 62/63 navigate devices/parameter pages in Device mode. In Browser mode, In shifts the seven visible filter columns one position right (deeper folders) and Out shifts one position left; the selected content type is unchanged. The window clamps at both ends, and row buttons/encoders continue to address the visible columns. This follows the Ableton Push 1 Browser contract in the official manual. Rack-chain mode remains inactive because API 17 does not provide a safe selected-chain cursor. Existing Session/sequencer fallbacks are retained.
 - **New:** the selected cursor track is checked for an available slot before playback is changed. If the track is playing, that track is stopped and a note clip is created with the inherited clip length and overdub rules. Other tracks are not stopped.
 - **Note Repeat:** optional MIDI note-repeat services may be absent. Configuration knobs and Groove controls remain usable; only operations requiring the missing service are guarded.
-- **Second row:** defaults to Mute.
+- **Add Track:** the top row maps Empty Instrument followed by seven instrument favorites. The lower row maps Empty Audio, three audio favorites, Empty Effect, then three effect favorites. Each physical button is handled by the production mode.
+- **Master:** lower-row buttons 7 and 8 invoke the Bitwig project Load and Save actions respectively.
+- **Ribbon:** Note Repeat ribbon input/display refresh tolerates an absent default note input or absent optional INoteRepeat service. In Fader ribbon mode, holding Delete while moving the ribbon resets the cursor-track volume parameter.
+- **Second row:** defaults to Mute outside the mode-specific Add Track/Master mappings.
 - **Sequencer:** the live playhead follows the current edit page only when an existing note clip is present; missing clip/step state is guarded.
 - **Firmware inquiry:** handled by the Push 1 firmware parser and its regression checks.
 
