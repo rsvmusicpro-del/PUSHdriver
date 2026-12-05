@@ -75,7 +75,7 @@ All of these tests run without a physical Push, native MIDI driver or running Bi
 
 ## Regression protection
 
-The workflow runs on pushes to `custom` and pull requests targeting `custom`. Its `quality-gate` job fails unless both Linux and Intel macOS validations succeed. For server-side enforcement, configure the `quality-gate` status check as required on the `custom` branch and disallow direct pushes/force pushes. The integration can update workflow files, but GitHub denied access to the legacy branch-protection endpoint; no repository rulesets are currently exposed, so I cannot truthfully claim that required-check enforcement has been enabled.
+The workflow runs on pushes to `custom` and pull requests targeting `custom`. Its `quality-gate` job requires Linux and Intel macOS validation; on pull requests it also requires the independent Finalizer job to pass its own virtual-bench run, clean diff check and read-only review. Fork-originated pull requests cannot pass this gate until an explicitly trusted Finalizer path is configured. For server-side enforcement, configure the `quality-gate` status check as required on the `custom` branch and disallow direct pushes/force pushes. The integration can update workflow files, but GitHub denied access to the legacy branch-protection endpoint; no repository rulesets are currently exposed, so I cannot truthfully claim that required-check enforcement has been enabled.
 
 Local test sequence after assembling the extension:
 
