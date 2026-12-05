@@ -2,61 +2,59 @@
 // Licensed under the same LGPLv3 terms as the adapted DrivenByMoss controller code.
 package de.mossgrabers.controller.ableton.push.controller;
 
-/**
- * Encodes the Push 1 four-line character LCD protocol.
- *
- * The Push 1 receives one 77-byte SysEx message per LCD row:
- * F0 47 7F 15 [18..1B] 00 45 00 [68 seven-bit characters] F7.
- */
+/** Encoder for the fixed-width Push 1 LCD SysEx line protocol. */
 public final class Push1DisplayProtocol
 {
-    private static final String[] LINE_HEADERS =
-    {
-        "F0 47 7F 15 18 00 45 00",
-        "F0 47 7F 15 19 00 45 00",
-        "F0 47 7F 15 1A 00 45 00",
-        "F0 47 7F 15 1B 00 45 00"
-    };
+    public static final int LINE_COUNT = 4;
+    public static final int LINE_WIDTH = 68;
+    private static final char [] HEX_DIGITS = "0123456789ABCDEF".toCharArray ();
 
-    private static final char[] HEX = "0123456789ABCDEF".toCharArray();
-    private static final int LINE_COUNT = Push1DisplayLayout.ROWS;
-    private static final int LINE_LENGTH = Push1DisplayLayout.COLUMNS;
-
-    private Push1DisplayProtocol()
+    private Push1DisplayProtocol ()
     {
-        // Utility class.
     }
 
     /**
-     * Encode exactly one physical LCD row into the hexadecimal SysEx form
-     * expected by Bitwig's IMidiOutput.sendSysex(String).
+     * Encode one complete 68-character LCD row.
      *
-     * Characters outside the Push 1's seven-bit MIDI range are replaced by
-     * '?' so malformed UTF-16/Unicode text cannot corrupt the SysEx frame.
-     *
-     * @param row zero-based LCD row (0..3)
-     * @param text exactly 68 display characters
-     * @return a complete SysEx message, including F0 and F7
+     * @param row Zero-based LCD row
+     * @param text Exactly 68 Unicode code points; non-ASCII characters are replaced with '?'
+     * @return Space-separated hexadecimal SysEx bytes
      */
-    public static String encodeLine(final int row, final String text)
+    public static String encodeLine (final int row, final String text)
     {
         if (row < 0 || row >= LINE_COUNT)
-            throw new IllegalArgumentException("Push 1 LCD row must be between 0 and 3");
-        if (text == null || text.codePointCount(0, text.length()) != LINE_LENGTH)
-            throw new IllegalArgumentException("Push 1 LCD rows must contain exactly 68 display characters");
+            throw new IllegalArgumentException ("Push 1 LCD row must be in [0,3]");
+        if (text == null || text.codePointCount (0, text.length ()) != LINE_WIDTH)
+            throw new IllegalArgumentException ("Push 1 LCD rows must contain exactly 68 code points");
 
-        final StringBuilder message = new StringBuilder(230);
-        message.append(LINE_HEADERS[row]);
-        for (int offset = 0; offset < text.length();)
+        final StringBuilder result = new StringBuilder (230);
+        appendByte (result, 0xF0);
+        appendByte (result, 0x47);
+        appendByte (result, 0x7F);
+        appendByte (result, 0x15);
+        appendByte (result, 0x18 + row);
+        appendByte (result, 0x00);
+        appendByte (result, 0x45);
+        appendByte (result, 0x00);
+
+        for (int offset = 0; offset < text.length ();)
         {
-            final int codePoint = text.codePointAt(offset);
-            offset += Character.charCount(codePoint);
-            final char value = codePoint <= 0x7F ? (char) codePoint : '?';
-            message.append(' ');
-            message.append(HEX[(value >>> 4) & 0x0F]);
-            message.append(HEX[value & 0x0F]);
+            final int codePoint = text.codePointAt (offset);
+            offset += Character.charCount (codePoint);
+            appendByte (result, codePoint <= 0x7F ? codePoint : '?');
         }
-        message.append(" F7");
-        return message.toString();
+
+        appendByte (result, 0xF7);
+        return result.toString ();
+    }
+
+
+    /** Append one seven-bit MIDI byte as two uppercase hexadecimal digits. */
+    private static void appendByte (final StringBuilder target, final int value)
+    {
+        if (target.length () > 0)
+            target.append (' ');
+        target.append (HEX_DIGITS[(value >>> 4) & 0x0F]);
+        target.append (HEX_DIGITS[value & 0x0F]);
     }
 }
