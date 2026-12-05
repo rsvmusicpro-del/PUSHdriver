@@ -2588,8 +2588,8 @@ replace_once(push_display,
 
 
 # PUSHdriver Chords 2: preserve the upstream chord-tone sets while moving the
-// mapped root one octave above the voicing. Append the enum constant to avoid
-// changing the ordinals of existing upstream Views identifiers.
+# mapped root one octave above the voicing. Append the enum constant to avoid
+# changing the ordinals of existing upstream Views identifiers.
 views = root / "src/main/java/de/mossgrabers/framework/view/Views.java";
 replace_once(views,
     "    DUMMY6;",
