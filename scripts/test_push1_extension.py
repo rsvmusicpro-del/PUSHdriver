@@ -24,9 +24,12 @@ def bounded_int(minimum: int, maximum: int):
     return parse
 
 
+from run_virtual_push1 import parse_fuzz_seed
+
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--gui", action="store_true", help="Open the virtual Push 1 desktop.")
-parser.add_argument("--fuzz-seed", help="Replay one decimal or 0x-prefixed hexadecimal seed.")
+parser.add_argument("--fuzz-seed", type=parse_fuzz_seed, help="Replay one decimal or 0x-prefixed hexadecimal signed 64-bit seed.")
 parser.add_argument("--fuzz-actions", type=bounded_int(64, 100000))
 parser.add_argument("--fuzz-seeds", type=bounded_int(4, 1024))
 args = parser.parse_args()

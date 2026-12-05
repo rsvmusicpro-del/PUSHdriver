@@ -26,6 +26,19 @@ def bounded_int(minimum: int, maximum: int):
     return parse
 
 
+def parse_fuzz_seed(value: str) -> int:
+    """Parse the documented decimal/hex seed syntax within Java's signed-long range."""
+    if not re.fullmatch(r"[+-]?(?:[0-9]+|0[xX][0-9a-fA-F]+)", value):
+        raise argparse.ArgumentTypeError("must be a decimal or 0x-prefixed hexadecimal integer")
+    try:
+        parsed = int(value, 16 if "0x" in value.lower() else 10)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("must be a valid integer") from error
+    if not -(1 << 63) <= parsed <= (1 << 63) - 1:
+        raise argparse.ArgumentTypeError("must fit in a signed 64-bit integer")
+    return parsed
+
+
 def run(command: list[str]) -> None:
     print("\n$", " ".join(command), flush=True)
     subprocess.run(command, cwd=ROOT, check=True)
@@ -52,7 +65,8 @@ def main() -> int:
     )
     parser.add_argument(
         "--fuzz-seed",
-        help="Replay one generated interaction seed (decimal or 0x-prefixed hexadecimal).",
+        type=parse_fuzz_seed,
+        help="Replay one generated interaction seed (decimal or 0x-prefixed hexadecimal, signed 64-bit).",
     )
     args = parser.parse_args()
 
