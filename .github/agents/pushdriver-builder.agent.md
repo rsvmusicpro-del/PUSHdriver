@@ -16,7 +16,7 @@ Never commit directly to `custom`; never merge a PR, publish a release, change r
 ## Mandatory source-of-truth hierarchy
 
 Before changing code, inspect the current checkout and read the relevant parts of:
-1. `docs/PROJECT-CONTEXT.md`, `docs/ARCHITECTURE-OWNERSHIP.md`, `docs/SOURCE-OWNERSHIP.md`, `docs/DEVELOPMENT-QUALITY-GATE.md`, and the feature-specific docs.
+1. `docs/PROJECT-CONTEXT.md`, `docs/MATHEMATICAL-MODEL.md`, `docs/ARCHITECTURE-OWNERSHIP.md`, `docs/SOURCE-OWNERSHIP.md`, `docs/DEVELOPMENT-QUALITY-GATE.md`, and the feature-specific docs.
 2. `UPSTREAM.md`, `.gitmodules`, the pinned `upstream/` source at DrivenByMoss 19.2.2 commit `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`.
 3. Bitwig Extension API 17 interfaces and the current Java source/callers in the assembled or upstream tree.
 4. `overrides/java/`, `scripts/prepare_push1.py`, exact allowlists and architecture guards.
