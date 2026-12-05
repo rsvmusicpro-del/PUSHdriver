@@ -9,6 +9,7 @@ This is the acceptance checklist for the software-only Push 1 bench. It separate
 | 8×8 pad matrix (notes 36–99) | Note On/Off, pressed state | All 64 addresses; every velocity 1–127 and every poly-aftertouch value 0–127 on every pad; release/reset | Exhaustive protocol values |
 | Main and small encoders | CC 71–79 and 14–15, relative two's-complement values | All 11 controls; all signed deltas −63…+63; zero delta emits no message | Exhaustive protocol values |
 | Encoder callback bounds | Eight per-mode touch-state slots | Production Browser mode rejects negative and index-8 touch/value callbacks without changing valid touched state | Boundary regression through mode callbacks |
+| Encoder touch lifecycle | Mode activation/deactivation and eight touch-state slots | A touch held during Browser deactivation is cleared; another encoder can be touched after re-entry without waiting for a lost release | Production mode-transition regression |
 | Encoder touch | Note On velocity 127/0 | All 9 main and 2 small touch identities | Exhaustive identities |
 | Ribbon | Touch note 12 and 14-bit pitch bend | Touch/release plus every value 0…16383 and exact LSB/MSB split | Exhaustive 14-bit values |
 | Push buttons and footswitches | Momentary CC press 127/release 0 | Every declared Push 1 button CC; Shift chords; Footswitch 2 CC69 mapped to its default Sustain Pedal action (CC64 press/release); Footswitch 1 CC64 kept distinct and unbound in this extension setup | Exhaustive declared map + footswitch integration |
