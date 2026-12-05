@@ -278,6 +278,20 @@ jobs:
             echo "Finalizer produced no report." > finalizer-report.md
           fi
 
+      - name: Ensure the PR head did not move during Finalizer review
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          LIVE_HEAD="$(gh api "repos/${REPOSITORY}/pulls/${PR_NUMBER}" --jq '.head.sha')"
+          echo "Reviewed head: ${HEAD_SHA}"
+          echo "Live PR head after review: ${LIVE_HEAD}"
+          test "${LIVE_HEAD}" = "${HEAD_SHA}"
+
       - name: Publish Finalizer evidence and report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
