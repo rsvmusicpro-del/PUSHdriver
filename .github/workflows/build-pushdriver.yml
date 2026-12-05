@@ -98,8 +98,7 @@ jobs:
           retention-days: 30
 
   # The primary artifact is built on Linux, but the same source and runtime
-  # checks must also pass on an Intel macOS host. This exercises the macOS
-  # discovery branch and Java packaging on the architecture used by Catalina.
+  # checks must also pass on an Intel macOS host.
   macos-intel-validation:
     runs-on: macos-15-intel
     steps:
@@ -151,18 +150,109 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  quality-gate:
-    if: always()
+  finalizer:
+    name: Independent PUSHdriver Finalizer
+    if: >-
+      ${{ github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository }}
     needs: [build, macos-intel-validation]
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pull-requests: read
+      copilot-requests: write
     steps:
-      - name: Require every platform validation to pass
+      - name: Checkout exact PR head and full history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install GitHub Copilot CLI
+        run: npm install --global @github/copilot
+
+      - name: Run independent Finalizer profile
+        id: finalizer
         env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          PROMPT="$(cat <<EOF
+          You are the independent PUSHdriver Finalizer. Your selected profile is .github/agents/pushdriver-finalizer.agent.md.
+          Review repository ${REPOSITORY}, pull request #${PR_NUMBER}, base ${BASE_REF}, exact head ${HEAD_SHA}.
+          The checkout is the exact PR head. Fetch/inspect the base ref and review the complete base-to-head diff.
+          REQUIRED ORIGINAL REQUEST: locate .github/mission/ORIGINAL_REQUEST.md. It must contain the original user request verbatim, not a Builder paraphrase or PR summary. If it is absent or empty, stop and return BLOCKED; do not infer or reconstruct it.
+          Independently inspect project instructions, acceptance criteria, production code, callers, tests and docs. Re-run relevant checks yourself; at minimum use the repository's proportionate test commands and record exact commands/results. Treat Builder CI claims as context, never as your own execution evidence.
+          This run is read-only: do not modify files, create commits, push, approve, merge, or change settings. Report findings and let the Builder repair them in a subsequent commit.
+          Return a complete criterion-by-criterion report following your profile. The very first line MUST be exactly one of:
+          VERDICT: PASS
+          VERDICT: REVISE
+          VERDICT: BLOCKED
+          PASS is allowed only if the original request exists, the final diff was reviewed, all acceptance criteria are met, and your own relevant tests passed. Any missing required evidence means BLOCKED or REVISE, never PASS.
+          EOF
+          )"
+          set +e
+          copilot --agent=pushdriver-finalizer --prompt "$PROMPT" --silent --no-ask-user \
+            --allow-tool='shell(git:*), shell(python3:*), shell(mvn:*), shell(java:*), shell(find:*), shell(cat:*), shell(diff:*), shell(sha256sum:*), shell(sort:*), shell(xargs:*), shell(grep:*), shell(sed:*), shell(head:*), shell(tail:*), shell(wc:*), shell(unzip:*), shell(jar:*), shell(ls:*), shell(pwd:*), shell(file:*), shell(bash:*), shell(test:*)' \
+            | tee finalizer-report.md
+          CLI_STATUS=${PIPESTATUS[0]}
+          set -e
+          echo "copilot_cli_exit_code=${CLI_STATUS}" >> "$GITHUB_OUTPUT"
+          if [[ ! -s finalizer-report.md ]]; then
+            echo "Finalizer produced no report." > finalizer-report.md
+          fi
+
+      - name: Publish Finalizer report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pushdriver-finalizer-pr-${{ github.event.pull_request.number }}
+          path: finalizer-report.md
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Require an explicit PASS verdict
+        if: always()
+        env:
+          CLI_STATUS: ${{ steps.finalizer.outputs.copilot_cli_exit_code }}
+        run: |
+          set -euo pipefail
+          VERDICT="$(sed -nE 's/^VERDICT: (PASS|REVISE|BLOCKED)$/\1/p' finalizer-report.md | head -n 1 || true)"
+          echo "Finalizer verdict: ${VERDICT:-MISSING}"
+          echo "## PUSHdriver Finalizer: ${VERDICT:-MISSING}" >> "$GITHUB_STEP_SUMMARY"
+          cat finalizer-report.md >> "$GITHUB_STEP_SUMMARY"
+          test "${CLI_STATUS}" = "0"
+          test "${VERDICT}" = "PASS"
+
+  quality-gate:
+    if: always()
+    needs: [build, macos-intel-validation, finalizer]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require platform validations and independent Finalizer
+        env:
+          EVENT_NAME: ${{ github.event_name }}
           LINUX_RESULT: ${{ needs.build.result }}
           MACOS_RESULT: ${{ needs.macos-intel-validation.result }}
+          FINALIZER_RESULT: ${{ needs.finalizer.result }}
         run: |
           set -euo pipefail
           echo "Linux: ${LINUX_RESULT}"
           echo "macOS Intel: ${MACOS_RESULT}"
+          echo "Finalizer: ${FINALIZER_RESULT}"
           test "${LINUX_RESULT}" = success
           test "${MACOS_RESULT}" = success
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            test "${FINALIZER_RESULT}" = success
+          fi
