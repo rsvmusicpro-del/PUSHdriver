@@ -32,7 +32,7 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         source = ASSEMBLY.read_text(encoding="utf-8")
         self.assertIn(r'onTrackSelected (\"instrument\"', source)
         self.assertIn(r'onTrackSelected (\"effect\"', source)
-        self.assertIn("getSelectedItem ().getPosition ()", source)
+        self.assertIn("getSelectedItem ().map (track -> track.getPosition ()).orElse (-1)", source)
 
 
 if __name__ == "__main__":
