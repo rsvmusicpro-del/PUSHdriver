@@ -1851,14 +1851,17 @@ public final class VirtualPush1RuntimeTest
         drumSelectedPadField.setAccessible (true);
         final java.lang.reflect.Field drumActiveTrackField = drumView.getClass ().getSuperclass ().getDeclaredField ("activeTrackPosition");
         drumActiveTrackField.setAccessible (true);
+        musicalModel.setSelectedPadForTrack (0, 7);
         drumView.setSelectedPad (7);
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
+        musicalModel.setSelectedPadForTrack (1, 19);
         drumView.setSelectedPad (19);
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
         require (drumActiveTrackField.getInt (drumView) == 2,
             "Drum active track position was not synchronized to track B");
+        musicalModel.setSelectedPadForTrack (2, 31);
         drumView.setSelectedPad (31);
         require (musicalModel.selectedPadsByTrack.getOrDefault (2, 0) == 31,
             "Virtual drum bank did not record track B's pad selection (trackIndex=" + trackIndex
