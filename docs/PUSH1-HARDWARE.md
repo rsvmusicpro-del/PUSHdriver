@@ -93,7 +93,7 @@ Push 1 communicates through USB-MIDI. The implementation uses MIDI 1.0 message c
 ### Pad input and output contract
 
 - Physical pad notes are 36–99 on MIDI channel 1. Note On carries the firmware-calibrated velocity 1–127; Note Off releases the same note. Polyphonic key pressure uses status 0xA0 with the same note identity and pressure 0–127.
-- The extension must forward the received velocity unchanged through the bound pad event. Push 1's velocity curve and threshold are hardware settings; they are sent to the controller using the Push 1 configuration SysEx. The extension must not apply a second, undocumented velocity curve to incoming pad events.
+- The production binding preserves the hardware velocity and normalizes it to the framework's 0.0–1.0 callback range (`velocity / 127.0`). Push 1's velocity curve and threshold are hardware settings; they are sent to the controller using the Push 1 configuration SysEx. The extension must not apply a second, undocumented velocity curve to incoming pad events.
 - Pad LED palette feedback uses Note On on MIDI channel 1, with the velocity byte as the Push 1 palette index. The alternative RGB SysEx addresses pad indices 0–63, bottom-left first. Production pad feedback is owned by the pinned PadGridImpl/PushColorManager path; the RGB SysEx decoder in the virtual endpoint is protocol coverage, not a second production LED owner.
 - Physical coordinate origin is bottom-left: note 36 is (column 0, row 0), and note 99 is (column 7, row 7). The UI's top-to-bottom screen rows must reverse that physical row index.
 
