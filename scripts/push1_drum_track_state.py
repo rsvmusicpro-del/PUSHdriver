@@ -104,7 +104,7 @@ def apply(root, replace_once):
         "        final int nextOctave = state == null ? 0 : state.drumOctave;\n"
         "        final int nextPad = state == null ? 0 : state.selectedPad;\n"
         "        this.drumOctave = nextOctave;\n"
-        "        this.offsetY = DRUM_START_KEY + this.drumOctave * BLOCK_SIZE;\n"
+        "        this.offsetY = DRUM_START_KEY + this.drumOctave * BLOCK_SIZE;\n        this.surface.getDisplay ().notify (this.getDrumRangeText ());\n"
         "        final IDrumPadBank pads = this.getDrumPadBank ();\n"
         "        final int currentBankPosition = pads.getItem (0).getPosition ();\n"
         "        final int targetBankPosition = DRUM_START_KEY + nextOctave * BLOCK_SIZE;\n"
