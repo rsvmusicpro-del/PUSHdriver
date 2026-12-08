@@ -1872,6 +1872,23 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.scrollPosition[0] == 0,
             "Drum64 did not scroll back to track 2's restored octave");
 
+        // An inactive Drum64 observer must not overwrite the active view's pad
+        // mapping or move the shared drum bank when the selected track changes.
+        viewManager.setActive (Views.DRUM);
+        drum64OctaveField.setInt (drum64View, 1);
+        selectedPadField.setInt (drum64View, 27);
+        musicalModel.scrollPosition[0] = 16;
+        mixerModel.selectTrack (4);
+        require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27,
+            "Inactive Drum64 observer changed its local state on track selection");
+        require (musicalModel.scrollPosition[0] == 16,
+            "Inactive Drum64 observer scrolled the active view's shared drum bank");
+        viewManager.setActive (Views.DRUM64);
+        require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
+            "Drum64 did not restore the newly selected track when reactivated");
+        require (musicalModel.scrollPosition[0] == 0,
+            "Drum64 did not reconcile the pad bank on reactivation");
+
         drum64View.drawGrid ();
         setup.flush ();
         drainScheduled (state, 1);
