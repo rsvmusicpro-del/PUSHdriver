@@ -1815,6 +1815,7 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.lastToggle ().getNote () >= 0 && musicalModel.lastToggle ().getNote () <= 127,
             "Drum view produced an invalid drum note row");
 
+        navigationContext = true;
         viewManager.setActive (Views.DRUM64);
         final Drum64View drum64View = (Drum64View) viewManager.get (Views.DRUM64);
         drum64View.updateNoteMapping ();
@@ -1897,6 +1898,7 @@ public final class VirtualPush1RuntimeTest
             "Drum64 did not restore the newly selected track when reactivated");
         require (musicalModel.scrollPosition[0] == 0,
             "Drum64 did not reconcile the pad bank on reactivation");
+        navigationContext = false;
 
         drum64View.drawGrid ();
         setup.flush ();
