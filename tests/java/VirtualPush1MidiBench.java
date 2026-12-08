@@ -32,7 +32,9 @@ public final class VirtualPush1MidiBench
     private final List<ButtonBinding> buttonBindings = new ArrayList<> ();
     private final List<ContinuousBinding> continuousBindings = new ArrayList<> ();
     private final List<TouchBinding> touchBindings = new ArrayList<> ();
+    private final List<PadInputEvent> padInputEvents = new ArrayList<> ();
     private final List<int[]> rawDeviceInput = new ArrayList<> ();
+    private int dispatchedAftertouchEvents;
     private final List<String> rawDeviceSysex = new ArrayList<> ();
     private int dispatchedButtonEvents;
     private int dispatchedEncoderEvents;
@@ -111,6 +113,8 @@ public final class VirtualPush1MidiBench
                     if (VirtualPush1MidiBench.this.shortCallback == null)
                         throw new IllegalStateException ("No short-message callback is registered");
                     VirtualPush1MidiBench.this.shortCallback.handleMidi (status, data1, data2);
+                    if ((status & 0xF0) == VirtualPush1Device.POLY_AFTERTOUCH)
+                        VirtualPush1MidiBench.this.dispatchedAftertouchEvents++;
                     VirtualPush1MidiBench.this.dispatchBindings (status, data1, data2);
                 }
             }
@@ -179,6 +183,9 @@ public final class VirtualPush1MidiBench
         }
     }
 
+    /** Exact velocity delivered to a production-bound physical pad button. */
+    public record PadInputEvent (int note, ButtonEvent event, double velocity) { }
+
     private record ButtonBinding (IHwButton button, BindType type, int channel, int control, int value) { }
     private record ContinuousBinding (IHwContinuousControl control, BindType type, int channel, int controlNumber) { }
     private record TouchBinding (IHwContinuousControl control, BindType type, int channel, int controlNumber) { }
@@ -230,7 +237,12 @@ public final class VirtualPush1MidiBench
                 if (binding.type () == BindType.NOTE && binding.channel () == channel && binding.control () == data1
                         && (binding.value () < 0 || binding.value () == data2))
                 {
-                    binding.button ().trigger (pressed ? ButtonEvent.DOWN : ButtonEvent.UP, data2 / 127.0);
+                    final ButtonEvent event = pressed ? ButtonEvent.DOWN : ButtonEvent.UP;
+                    final double velocity = data2 / 127.0;
+                    if (data1 >= VirtualPush1Device.PAD_FIRST_NOTE
+                            && data1 < VirtualPush1Device.PAD_FIRST_NOTE + VirtualPush1Device.PAD_COUNT)
+                        this.padInputEvents.add (new PadInputEvent (data1, event, velocity));
+                    binding.button ().trigger (event, velocity);
                     this.dispatchedButtonEvents++;
                 }
             for (final TouchBinding binding: List.copyOf (this.touchBindings))
@@ -337,6 +349,8 @@ public final class VirtualPush1MidiBench
     public List<String> capturedOutput () { return List.copyOf (this.output); }
     public List<int[]> capturedRawInputOutput () { return List.copyOf (this.rawInputOutput); }
     public List<int[]> capturedDeviceInput () { return List.copyOf (this.rawDeviceInput); }
+    public List<PadInputEvent> capturedPadInputEvents () { return List.copyOf (this.padInputEvents); }
+    public int getDispatchedAftertouchEvents () { return this.dispatchedAftertouchEvents; }
     public List<String> capturedDeviceSysex () { return List.copyOf (this.rawDeviceSysex); }
     public int getDispatchedButtonEvents () { return this.dispatchedButtonEvents; }
     public int getDispatchedEncoderEvents () { return this.dispatchedEncoderEvents; }
@@ -410,10 +424,15 @@ public final class VirtualPush1MidiBench
                 || bench.capturedDeviceSysex ().size () != 1 || !bench.capturedDeviceSysex ().get (0).equals (lcd))
             throw new AssertionError ("SysEx input delivery/monitor capture regression");
 
+        final int inputCountBeforeOutput = received.size ();
         bench.output ().sendCC (49, 3);
         bench.output ().sendCCEx (15, 49, 4);
+        bench.output ().sendCCEx (0, 50, 5);
         bench.output ().sendNote (36, 100);
         bench.output ().sendNoteEx (15, 37, 101);
+        bench.output ().sendNoteEx (0, 36, 100);
+        bench.output ().sendNoteEx (10, 36, 17);
+        bench.output ().sendNoteEx (14, 38, 23);
         bench.output ().sendPitchbend (0, 64);
         bench.output ().sendPitchbend (15, 1, 65);
         bench.output ().sendSysex (lcd);
@@ -423,14 +442,21 @@ public final class VirtualPush1MidiBench
         bench.output ().sendSysex ("F0 47 7F 15 5C 00 01 00 F7");
         bench.output ().sendSysex ("F0 47 7F 15 04 00 08 00 0F 00 08 00 04 00 F7");
         final int [] padRgb = bench.device ().getPadRgb (0, 0);
-        if (bench.device ().getCCLed (49) != 4 || bench.device ().getNoteLed (36) != 100
-                || bench.device ().getNoteLed (37) != 101 || bench.device ().getLcdRow (0).length () != 68
+        if (bench.device ().getCCLedValue (49, 15) != 4 || bench.device ().getCCLedChannel (49) != 15
+                || bench.device ().getCCLedValue (50, 0) != 5
+                || bench.device ().getNoteLedValue (36, 0) != 100
+                || bench.device ().getNoteLedValue (36, 10) != 17
+                || bench.device ().getNoteLedValue (37, 15) != 101
+                || bench.device ().getNoteLedValue (38, 14) != 23
+                || bench.device ().getLcdRow (0).length () != 68
                 || padRgb[0] != 240 || padRgb[1] != 128 || padRgb[2] != 64)
-            throw new AssertionError ("MIDI output did not update virtual Push 1 LEDs/LCD");
+            throw new AssertionError ("MIDI output channel separation or Push 1 LED/LCD routing regression");
+        if (received.size () != inputCountBeforeOutput)
+            throw new AssertionError ("Extension MIDI output leaked back into the physical MIDI input callback");
         final List<String> sent = bench.capturedOutput ();
-        if (sent.size () != 10 || !sent.get (0).startsWith ("sendCC ")
-                || !sent.get (6).startsWith ("sendSysex ") || !sent.get (7).startsWith ("sendSysex ")
-                || !sent.get (8).startsWith ("sendSysex ") || !sent.get (9).startsWith ("sendSysex "))
+        if (sent.size () != 14 || !sent.get (0).startsWith ("sendCC ")
+                || !sent.get (10).startsWith ("sendSysex ") || !sent.get (11).startsWith ("sendSysex ")
+                || !sent.get (12).startsWith ("sendSysex ") || !sent.get (13).startsWith ("sendSysex "))
             throw new AssertionError ("MIDI output capture regression");
 
         System.out.println ("Virtual Push 1 MIDI bench passed: "
