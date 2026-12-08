@@ -99,10 +99,12 @@ Push 1 communicates through USB-MIDI. The implementation uses MIDI 1.0 message c
 
 ### Button LED output contract
 
-- Top-row CC 20–27 uses Push 1's four base colors (red 1, amber 7, green 13, yellow 19), plus 3 for bright and 1/2 for slow/fast blink. The static Device selector row must not emit blink opcodes.
+- Top-row CC 20–27 uses Push 1's four base colors as encoded by the pinned DrivenByMoss 19.2.2 PushColorManager (red 1, orange/amber 7, yellow 13, green 19), plus 3 for bright and 1/2 for slow/fast blink. The static Device selector row must not emit blink opcodes.
 - Second-row CC 102–109 uses the Push 1 RGB palette indices. The same row can also be addressed through the RGB SysEx LED indices 64–71.
 - Other monochrome buttons use values 0–6 for off, dim, dim blink, dim fast blink, on, on blink and on fast blink. Button LEDs must be emitted on MIDI channel 1 and follow the active controller context.
 - Pad Note messages and button CC messages may share numeric data values, but they are different MIDI message families and must never cross-dispatch.
+
+The reverse-engineered chor.ist table currently lists the green/yellow base indices in the opposite order (green 13, yellow 19). The pinned DrivenByMoss 19.2.2 implementation names and uses 13 as yellow and 19 as green; this repository preserves that source mapping. Because the external references conflict, the exact optical color for those two first-row indices remains a physical Push 1 qualification item rather than something the virtual bench can certify.
 
 These are digital protocol values. Actual LED brightness, optical color and hardware firmware timing still require physical Push 1 qualification.
 
