@@ -268,3 +268,8 @@ end{cases}
 The existing additional chord tones are left unchanged. Since adding 12 preserves pitch class, Scales.getChord continues to resolve the same active-scale degrees and chord-tone set. The result places the root above the other chord tones (a root-on-top voicing) without changing the chord's pitch classes. The upper MIDI boundary is fail-safe: roots above 115 are not shifted, so no generated root exceeds MIDI note 127. Delete-row handling uses the unshifted scale matrix so the edit target remains the original note row.
 
 The richer chord qualities are those already defined by the upstream Chords grid (including sixth, major seventh, ninth and eleventh variants); Chords 2 changes voicing, not the underlying chord-quality vocabulary. A separate physical Push 1 / live Bitwig audition is still required to qualify the musical feel.
+
+
+## Chords 2 voicing correctness correction
+
+The mapped pad root is raised by 12 semitones only when `r <= 115`; the chord extension tones must still be generated from the original, unshifted scale-mapped root. Using `Scales.getChord(r + 12, intervals)` transposes every extension by an octave and is not a root-on-top inversion. The assembly pipeline now adds a protected root-selection hook to the upstream `AbstractChordView`; Chords 2 supplies the original matrix value for extension generation while the normal key mapping plays the raised root. This keeps upstream interval sets, velocity handling, MIDI routing and scene behavior intact. Roots above 115 remain unshifted to stay within MIDI 0–127.

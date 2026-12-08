@@ -2723,3 +2723,16 @@ replace_once(setup,
     '                "90????" /* Note on */, "A0????" /* Polyphonic aftertouch */,\n'
     '                "B040??" /* Sustain pedal */);',
     "Push 1 polyphonic aftertouch MIDI input filter")
+
+# Chords 2 raises only the pad root. Generate chord extension tones from
+# the original scale-mapped root; using the raised root here would transpose
+# every extension by an octave instead of producing a root-on-top voicing.
+chord_view = root / "src/main/java/de/mossgrabers/framework/view/AbstractChordView.java"
+replace_once(chord_view,
+    "        final int [] chord = this.scales.getChord (note, CHORD_INTERVALS[row]);",
+    "        final int [] chord = this.scales.getChord (this.getChordBaseNote (key, note), CHORD_INTERVALS[row]);",
+    "Chords 2 keeps extension tones in the original octave")
+replace_once(chord_view,
+    "    /** {@inheritDoc} */\n    @Override\n    public void onGridNote (final int key, final int velocity)",
+    "    /**\n     * Get the root used to generate chord extension tones.\n     *\n     * @param key The physical grid key\n     * @param mappedNote The note mapped for the played root\n     * @return The scale-mapped root for chord extensions\n     */\n    protected int getChordBaseNote (final int key, final int mappedNote)\n    {\n        return mappedNote;\n    }\n\n    /** {@inheritDoc} */\n    @Override\n    public void onGridNote (final int key, final int velocity)",
+    "Chords 2 chord-root extension hook")

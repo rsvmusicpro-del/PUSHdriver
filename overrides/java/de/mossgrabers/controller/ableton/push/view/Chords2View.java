@@ -33,6 +33,14 @@ public final class Chords2View extends ChordsView
         return matrix;
     }
 
+    /** Keep chord extensions in the original octave while the mapped root is raised. */
+    @Override
+    protected int getChordBaseNote (final int key, final int mappedNote)
+    {
+        final int [] originalMatrix = super.getScaleMatrix ();
+        return key >= 0 && key < originalMatrix.length ? originalMatrix[key] : mappedNote;
+    }
+
     /** {@inheritDoc} */
     @Override
     public void onGridNote (final int note, final int velocity)
