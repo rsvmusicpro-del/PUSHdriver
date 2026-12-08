@@ -1,5 +1,5 @@
-import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.controller.ableton.push.controller.Push1DisplayProtocol;
+import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 
 import java.util.ArrayList;
 import java.util.List;
