@@ -1993,6 +1993,13 @@ public final class VirtualPush1RuntimeTest
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 9
                 && musicalModel.scrollPosition[0] == 0,
             "Drum64 did not restore track 5 after a stale selected-item callback");
+        // Seed track 7 explicitly because the earlier pad-mapping test may
+        // already have visited it; do not assume an unvisited default snapshot.
+        mixerModel.selectTrackWithStaleSelection (7);
+        drainScheduled (state, 1);
+        selectedPadField.setInt (drum64View, 0);
+        mixerModel.selectTrackWithStaleSelection (5);
+        drainScheduled (state, 1);
         mixerModel.selectTrackWithStaleSelection (6);
         mixerModel.selectTrackWithStaleSelection (7);
         drainScheduled (state, 1);
