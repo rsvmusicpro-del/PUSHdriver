@@ -675,21 +675,49 @@ public final class VirtualPush1RuntimeTest
         requireButtonMidiDelivery (midi, VirtualPush1Device.SESSION, "Session view");
         require (Views.isSessionView (surface.getViewManager ().getActiveID ()),
             "Session button did not activate Session view for directional navigation");
+        // Exercise the configured Session mode as selected by the Session
+        // button when scene/clip mode display is enabled.
+        modes.setActive (Modes.SESSION);
         MODEL_ACTIONS.clear ();
         navigationContext = true;
+        trackIndex = 4;
         for (final int arrow: new int [] {
             VirtualPush1Device.LEFT, VirtualPush1Device.RIGHT,
             VirtualPush1Device.UP, VirtualPush1Device.DOWN })
             requireButtonMidiDelivery (midi, arrow, "Session arrow " + arrow);
+        requireAction ("track.selectPreviousItem", "Session Left must select the previous track");
+        requireAction ("track.selectNextItem", "Session Right must select the next track");
         requireAction ("scene.scrollBackwards", "Session Up must move one scene backwards");
         requireAction ("scene.scrollForwards", "Session Down must move one scene forwards");
-        // In Session view the dedicated In/Out buttons become track-bank
-        // page navigation; their first/last pages must remain clamped.
+
+        // Shift+horizontal arrows page the Session track bank, not the
+        // previously active Device mode's cursor.
+        MODEL_ACTIONS.clear ();
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        requireButtonMidiDelivery (midi, VirtualPush1Device.LEFT, "Shift+Session Left");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.RIGHT, "Shift+Session Right");
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        requireAction ("track.selectPreviousPage", "Shift+Session Left must select the previous track page");
+        requireAction ("track.selectNextPage", "Shift+Session Right must select the next track page");
+        // In/Out keep one consistent direction across Browser, Device and
+        // Session: In advances into the next bank page; Out returns to the
+        // previous page. Check both the invoked API method and resulting cursor.
         trackIndex = 0;
-        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Track page lower boundary");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Track page In");
+        require (trackIndex == 8, "Session In must advance to the next track-bank page");
+        requireAction ("track.selectNextPage", "Session In (CC 62) must call selectNextPage");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Track page Out");
+        require (trackIndex == 0, "Session Out must return to the previous track-bank page");
+        requireAction ("track.selectPreviousPage", "Session Out (CC 63) must call selectPreviousPage");
+
+        // The same direction contract must remain clamped at both ends.
+        trackIndex = 0;
+        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Track page lower boundary");
         require (trackIndex == 0, "Track bank moved before its first page");
         trackIndex = 15;
-        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Track page upper boundary");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Track page upper boundary");
         require (trackIndex == 15, "Track bank moved beyond its last page");
         sceneIndex = 0;
         requireButtonMidiDelivery (midi, VirtualPush1Device.UP, "Session scene lower boundary");
@@ -1340,10 +1368,15 @@ public final class VirtualPush1RuntimeTest
             "Classic Sequencer playhead hid the selected long-note continuation color; state="
                 + classicContinuation.getState () + ", color=" + classicSelectedColor);
 
-        sequencerView.onLeft (ButtonEvent.DOWN);
-        sequencerView.onRight (ButtonEvent.DOWN);
-        require (musicalModel.pageBackCount () == 1 && musicalModel.pageForwardCount () == 1,
-            "Sequencer page navigation did not reach the note clip model");
+        // Physical In/Out MIDI controls must use the same forward/backward
+        // direction as Browser and Device, not their screen-side button position.
+        musicalModel.setEditPage (3);
+        midi.device ().tapButton (VirtualPush1Device.IN);
+        require (musicalModel.editPage () == 4 && musicalModel.pageForwardCount () == 1,
+            "Sequencer In (CC 62) must advance to the next clip page");
+        midi.device ().tapButton (VirtualPush1Device.OUT);
+        require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == 1,
+            "Sequencer Out (CC 63) must return to the previous clip page");
         musicalModel.setEditPage (0);
         sequencerView.onLeft (ButtonEvent.DOWN);
         require (musicalModel.editPage () == 0, "Sequencer clip page moved before its first page");

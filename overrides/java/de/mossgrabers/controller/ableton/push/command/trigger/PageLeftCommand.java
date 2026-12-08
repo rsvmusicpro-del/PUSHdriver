@@ -189,12 +189,13 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
         if (viewManager.isActive (Views.SESSION))
         {
             if (event == ButtonEvent.DOWN)
-                this.model.getCurrentTrackBank ().selectPreviousPage ();
+                this.model.getCurrentTrackBank ().selectNextPage ();
             return;
         }
 
+
         final var activeView = viewManager.getActive ();
         if (activeView instanceof final AbstractSequencerView<?, ?> sequencerView)
-            sequencerView.onLeft (event);
+            sequencerView.onRight (event);
     }
 }
