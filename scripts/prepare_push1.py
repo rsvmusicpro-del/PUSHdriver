@@ -618,8 +618,7 @@ replace_once(source_path,
     "            });",
     "Effect track note-grid state restoration")
 replace_once(source_path,
-    "            });\n        this.model.getMasterTrack ().addSelectionObserver ((index, isSelected) -> {",
-    "            });\n"
+    "        this.model.getMasterTrack ().addSelectionObserver ((index, isSelected) -> {",
     "        if (effectTrackBank != null && effectTrackBank.getSelectedItem () != null)\n"
     "            this.trackScaleState.onTrackSelected (\"effect\", effectTrackBank.getSelectedItem ().getPosition (), this.scales);\n"
     "        this.model.getMasterTrack ().addSelectionObserver ((index, isSelected) -> {",
