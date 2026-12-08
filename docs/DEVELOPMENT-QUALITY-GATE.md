@@ -14,13 +14,19 @@ The required aggregate check is the `quality-gate` job. It depends on both platf
 - `macos-intel-validation`: runs the identical complete gate on Intel macOS to validate the platform toolchain and package.
 - `quality-gate`: succeeds only when both jobs succeed.
 
-The single local command for the same main test suite is:
+The exact local command for the full CI profile is:
+
+```bash
+python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16
+```
+
+For a quicker development cycle, the default local profile is:
 
 ```bash
 python3 scripts/run_virtual_push1.py
 ```
 
-Do not weaken, skip or replace `python3 scripts/test_push1_extension.py` with a compile-only check. A change to the virtual model or its tests must itself pass the complete suite.
+Both commands use the same orchestration and run the complete deterministic regression suite; the CI profile adds the extended generated-action/fuzz duration. Do not weaken, skip or replace `scripts/test_push1_extension.py` with a compile-only check. A change to the virtual model or its tests must itself pass the complete CI profile before merge.
 
 The Device/Browser row contract is checked at two levels: the Java runtime suite sends real virtual MIDI taps through the production bindings to verify the native Ableton row roles (top-row selectors, bottom-row Device actions, parameter-page selection, Chains selection and Browser navigation); the Python guard prevents a second Device-family implementation from silently reintroducing the reversed row mapping or RGB/blink identifiers on the static selector row. The runtime also explicitly rejects Push 1 blink opcodes from all eight Device selector LEDs.
 
