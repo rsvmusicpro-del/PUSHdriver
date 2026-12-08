@@ -600,6 +600,13 @@ replace_once(source_path,
     "        });",
     "Instrument track note-grid state restoration")
 replace_once(source_path,
+    "        });\n        final ITrackBank effectTrackBank = this.model.getEffectTrackBank ();",
+    "        });\n"
+    "        if (trackBank.getSelectedItem () != null)\n"
+    "            this.trackScaleState.onTrackSelected (\"instrument\", trackBank.getSelectedItem ().getPosition (), this.scales);\n"
+    "        final ITrackBank effectTrackBank = this.model.getEffectTrackBank ();",
+    "Initialize selected instrument track note-grid state")
+replace_once(source_path,
     "            effectTrackBank.addSelectionObserver ( (index, isSelected) -> this.handleTrackChange (isSelected));",
     "            effectTrackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "                if (isSelected)\n"
@@ -610,6 +617,13 @@ replace_once(source_path,
     "                this.handleTrackChange (isSelected);\n"
     "            });",
     "Effect track note-grid state restoration")
+replace_once(source_path,
+    "            });\n        this.model.getMasterTrack ().addSelectionObserver ((index, isSelected) -> {",
+    "            });\n"
+    "        if (effectTrackBank != null && effectTrackBank.getSelectedItem () != null)\n"
+    "            this.trackScaleState.onTrackSelected (\"effect\", effectTrackBank.getSelectedItem ().getPosition (), this.scales);\n"
+    "        this.model.getMasterTrack ().addSelectionObserver ((index, isSelected) -> {",
+    "Initialize selected effect track note-grid state")
 
 
 push_display = root / "src/main/java/de/mossgrabers/controller/ableton/push/controller/Push1Display.java"
