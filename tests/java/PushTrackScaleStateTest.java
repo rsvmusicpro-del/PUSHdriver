@@ -28,6 +28,7 @@ public final class PushTrackScaleStateTest
         scales.setChromatic (true);
         scales.setPlayShift (4, 9);
         scales.incDrumOffset (12);
+        final int trackZeroDrumOffset = scales.getDrumOffset ();
 
         state.onTrackSelected ("instrument", 1, scales);
         require (scales.getOctave () == 0, "new track inherits the initial octave, not the previous track");
