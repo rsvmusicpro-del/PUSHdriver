@@ -1839,14 +1839,14 @@ public final class VirtualPush1RuntimeTest
         final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");
         drumSelectedPadField.setAccessible (true);
         drumSelectedPadField.setInt (drumView, 7);
-        mixerModel.selectTrack (0);
-        drumSelectedPadField.setInt (drumView, 19);
         mixerModel.selectTrack (1);
+        drumSelectedPadField.setInt (drumView, 19);
+        mixerModel.selectTrack (2);
         drumSelectedPadField.setInt (drumView, 31);
-        mixerModel.selectTrack (0);
+        mixerModel.selectTrack (1);
         require (drumSelectedPadField.getInt (drumView) == 19,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
-        mixerModel.selectTrack (1);
+        mixerModel.selectTrack (2);
         require (drumSelectedPadField.getInt (drumView) == 31,
             "Drum did not restore track B's selected pad after switching back from A");
 
@@ -1857,16 +1857,16 @@ public final class VirtualPush1RuntimeTest
         drum64OctaveField.setInt (drum64View, 1);
         selectedPadField.setInt (drum64View, 21);
         musicalModel.scrollPosition[0] = 16;
-        mixerModel.selectTrack (2);
+        mixerModel.selectTrack (3);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
             "Drum64 first visit did not start from its default track state");
         selectedPadField.setInt (drum64View, 5);
-        mixerModel.selectTrack (1);
+        mixerModel.selectTrack (2);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 21,
             "Drum64 did not restore track 1 octave and selected pad");
         require (musicalModel.scrollPosition[0] == 16,
             "Drum64 did not reconcile the pad-bank scroll position with the restored octave");
-        mixerModel.selectTrack (2);
+        mixerModel.selectTrack (3);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 5,
             "Drum64 did not restore track 2 octave and selected pad");
         require (musicalModel.scrollPosition[0] == 0,
@@ -3286,7 +3286,7 @@ public final class VirtualPush1RuntimeTest
         private final boolean [] sceneExists = new boolean [64];
         private final ISceneBank sceneBank;
         private final List<de.mossgrabers.framework.observer.IItemSelectionObserver> trackSelectionObservers = new java.util.ArrayList<> ();
-        private int selectedTrack = 4;
+        private int selectedTrack;
         private int selectedScene = -1;
 
         void addTrackSelectionObserver (final de.mossgrabers.framework.observer.IItemSelectionObserver observer)
