@@ -1880,6 +1880,24 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 13,
             "Drum did not return to track B after stale callback reconciliation");
 
+        // Seed a third track, return to B, then issue several real track
+        // selections before draining the host queue. The coalesced callback
+        // must restore only the final selection, without assigning B's pad to
+        // an intermediate track or losing C's saved state.
+        mixerModel.selectTrack (3);
+        drainScheduled (state, 1);
+        drumView.setSelectedPad (37);
+        mixerModel.selectTrack (2);
+        drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 13,
+            "Drum did not restore track B before rapid-selection regression");
+        mixerModel.selectTrack (1);
+        mixerModel.selectTrack (2);
+        mixerModel.selectTrack (3);
+        drainScheduled (state, 1);
+        require (mixerModel.selectedTrack == 3 && drumSelectedPadField.getInt (drumView) == 37,
+            "Drum did not coalesce rapid A -> B -> C track changes to the final track");
+
         require (viewManager.isActive (Views.DRUM),
             "Changing tracks while Drum is active unexpectedly changed the active view");
 
