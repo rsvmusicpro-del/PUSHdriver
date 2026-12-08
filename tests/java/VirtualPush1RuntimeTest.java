@@ -1852,6 +1852,24 @@ public final class VirtualPush1RuntimeTest
         mixerModel.selectTrack (2);
         require (drumSelectedPadField.getInt (drumView) == 31,
             "Drum did not restore track B's selected pad after switching back from A");
+
+        // A selected=true notification may precede the selected-item cache
+        // update. The view must reconcile after the host has committed it.
+        drumView.setSelectedPad (13);
+        mixerModel.selectTrackWithStaleSelection (1);
+        drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 19,
+            "Drum did not restore track A after a stale selected-item callback");
+        drumView.setSelectedPad (23);
+        mixerModel.selectTrackWithStaleSelection (2);
+        drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 13,
+            "Drum did not restore track B after a stale selected-item callback");
+        mixerModel.selectTrackWithStaleSelection (1);
+        drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 23,
+            "Drum did not save track A after a stale selected-item callback");
+
         require (viewManager.isActive (Views.DRUM),
             "Changing tracks while Drum is active unexpectedly changed the active view");
 
@@ -3365,6 +3383,22 @@ public final class VirtualPush1RuntimeTest
             trackIndex = boundedTrack;
             for (final var observer: List.copyOf (this.trackSelectionObservers))
                 observer.call (this.selectedTrack, true);
+        }
+
+        // Deliver the selected=true notification before the selected-item
+        // cache changes, as can happen when host observers and model state
+        // updates are not observed in the same callback turn.
+        void selectTrackWithStaleSelection (final int nextTrack)
+        {
+            final int boundedTrack = Math.max (0, Math.min (7, nextTrack));
+            if (boundedTrack == this.selectedTrack)
+                return;
+            for (final var observer: List.copyOf (this.trackSelectionObservers))
+                observer.call (this.selectedTrack, false);
+            for (final var observer: List.copyOf (this.trackSelectionObservers))
+                observer.call (boundedTrack, true);
+            this.selectedTrack = boundedTrack;
+            trackIndex = boundedTrack;
         }
 
         MixerModel ()
