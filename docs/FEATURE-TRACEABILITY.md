@@ -1,0 +1,56 @@
+# PUSHdriver feature-to-test traceability
+
+This crosswalk checks every user-facing workflow advertised by
+[the user manual](PUSHdriver-USER-MANUAL.md) against the production-path
+virtual Push 1 coverage and the API-17 capability audit. "Covered" means the
+named software behavior is exercised by an automated test; it does not mean
+that every Bitwig project/plugin or physical controller behavior is certified.
+
+## Status definitions
+
+- **Covered in virtual CI** — a production controller path is exercised by the
+  virtual Push 1 MIDI device and API-17 host collaborators.
+- **Partial / conditional** — only the stated subset or host capability is
+  tested; the rest must not be advertised as universally available.
+- **Documented only** — explanatory/troubleshooting content, not an extension
+  function.
+- **External qualification** — requires live Bitwig Studio 4.3.10 or original
+  Push 1 hardware and cannot be proven by the virtual bench.
+
+## Manual crosswalk
+
+| Manual section | Advertised function | Evidence and status | Qualification / limitation |
+|---|---|---|---|
+| 1. Installation and startup | Push 1 extension package, API 17 registration, install/start | **Covered in virtual CI:** package verifier checks API 17, Java 17, Push 1-only entry point, resources and dependencies; Linux and Intel macOS builds publish the extension | **External qualification:** load/unload in the real Bitwig 4.3.10 process and native MIDI port discovery |
+| 2. Physical controls | 64 pads, buttons, Shift/modifiers, 11 encoders/touch, ribbon, footswitches, LEDs and LCD | **Covered in virtual CI:** exhaustive digital MIDI identities/ranges and LCD/RGB protocol model | **External qualification:** analog velocity/pressure curves, physical timing, USB, brightness and LCD appearance |
+| 3. Navigation | Arrows, Shift paging, In/Out context navigation, boundary LEDs | **Covered in virtual CI:** production bindings for Device, Session, Browser and sequencer navigation; Browser viewport clamps; device/scene/track/page boundaries | The mapping is Bitwig/PUSHdriver-specific, not Ableton Live parity; Chains In/Out is intentionally inactive |
+| 4. Session and clip management | Clip/scene launch, duplicate, delete, track stop, stop all | **Covered in virtual CI:** stateful Session/Scene Play production-view scenarios and host-state assertions | **External qualification:** actual quantization, scheduler and real clip playback/recording |
+| 5. Tracks, mixer and transport | Track selection, volume, pan, send, mute, play/stop/record, metronome, footswitch | **Covered in virtual CI:** eight independent tracks and encoder paths; transport and CC64 sustain action | **External qualification:** live project and plug-in parameter behavior |
+| 6. Device | Device selection, parameter pages, encoder edits, On/section/expanded/chains/devices-parameters/pin/window/up actions | **Partial / conditional:** device and parameter navigation, tested Device row actions, slot guards and capability checks run through production bindings | Each action depends on the selected device and API-17 capability. Do not infer universal support for every device/action from the menu presence |
+| 7. Device Chains | Open/close Chains view, parent Up, browse/select chains | **Partial:** Chains activation/selection and selector LED availability are exercised; the selected-chain cursor navigation contract is not established | **Not implemented:** reliable previous/next selected-chain cursor navigation. In/Out is intentionally inactive to avoid selecting the wrong chain. The manual's Up/parent behavior remains host-context dependent and is not separately proven end-to-end |
+| 8. Browser | Filter columns/items, results, encoder touch/turn, Delete reset, content type, preview | **Covered in virtual CI:** stateful production Browser tests for short/empty/long banks, bounds, viewport paging, reset, result navigation and preview capability | Catalogue contents and host refresh timing require a live Bitwig browser |
+| 9. Note and Drum | Note play, velocity/aftertouch, scale/octave, drum pads/banks and Drum64 | **Covered in virtual CI:** production view/pad paths, 64-note grid, scale mapping and Drum64 4×4 block addressing | **External qualification:** real instrument/drum-device layouts and physical pad response |
+| 10. Classic step sequencer | Step insertion/edit, repeat, long-press duration, page navigation and playhead follow | **Covered in virtual CI:** production sequencer view, clip bounds, resolution, duration, page-follow and manual page lock scenarios | Live Bitwig note scheduling and recording are not simulated |
+| 11. Poly Sequencer | Persistent 32-note selection, additive multi-note steps, step inspection/removal and duration edits | **Covered in virtual CI:** production Poly Sequencer with stateful note-clip collaborator and scale mapping | Chord-tone audition and real clip recording require live qualification |
+| 12. LCD, LEDs and simulator | Four-row LCD, Push glyphs, LED/RGB feedback and virtual desktop simulator | **Covered in virtual CI:** complete 4×68 logical display, 77-byte row frames, glyphs, RGB addresses and headless Swing construction/paint | Simulator is not an OS MIDI port or a live Bitwig UI |
+| 13. Troubleshooting | Diagnostic guidance for MIDI ports, display, Browser, sequencer and modes | **Documented only:** instructions in the manual | Not an extension feature or an automated diagnostic tool |
+| 14. Limits and validation | Explanation of software/hardware evidence boundary | **Documented and enforced as a reporting boundary** in the coverage/quality docs | A physical Push 1 and live Bitwig 4.3.10 test remain mandatory before claiming hardware qualification |
+
+## Overall conclusion
+
+The manual's core Push 1 workflows for Session, mixer/transport, Browser,
+tested Device actions, Note/Drum and both sequencers have production-path
+virtual regression coverage. Device actions remain capability-dependent.
+Device Chains is deliberately partial: opening/selection affordances are
+covered, but reliable selected-chain cursor navigation is not implemented.
+No CI result proves live Bitwig scheduling, native USB-MIDI discovery or
+physical analog/display fidelity.
+
+## Source of truth
+
+- [Bitwig 4.3.10 / API 17 capability audit](BITWIG-4.3.10-API17-CAPABILITY-AUDIT.md)
+- [Virtual Push 1 coverage matrix](VIRTUAL-PUSH1-COVERAGE.md)
+- [Development quality gate](DEVELOPMENT-QUALITY-GATE.md)
+- [Push 1 behavior contract](PUSH1-BEHAVIOR.md)
+- [Mathematical and physical model](MATHEMATICAL-MODEL.md)
+- [Pinned upstream source](../UPSTREAM.md)
