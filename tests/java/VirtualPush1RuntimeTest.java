@@ -2018,11 +2018,14 @@ public final class VirtualPush1RuntimeTest
                 && musicalModel.scrollPosition[0] == 16,
             "Drum64 lost track 4's state after rapid track changes");
         // Track 6 may also have been visited by earlier mapping coverage.
+        // Keep Drum64 active while seeding its known state.
+        viewManager.setPreferredView (6, Views.DRUM64);
         mixerModel.selectTrackWithStaleSelection (6);
         drainScheduled (state, 1);
         selectedPadField.setInt (drum64View, 0);
         mixerModel.selectTrackWithStaleSelection (4);
         drainScheduled (state, 1);
+        viewManager.setPreferredView (6, Views.PLAY);
 
         // A scheduled reconciliation from an active view must not mutate it
         // after that view has been deactivated.
