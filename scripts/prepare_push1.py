@@ -2709,3 +2709,17 @@ replace_once(note_select,
         Views.CHORDS_2
     };""",
     "Chords 2 after the final existing Note view");
+
+
+# Push 1 pads are configured for polyphonic key pressure at startup. The
+# Bitwig MIDI input must subscribe to A0 messages as well as note-on/off;
+# otherwise the device's pressure SysEx mode and the production callbacks
+# disagree about the message family delivered to the extension.
+setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
+replace_once(setup,
+    'final IMidiInput input = midiAccess.createInput ("Pads", "80????" /* Note off */,\n'
+    '                "90????" /* Note on */, "B040??" /* Sustain pedal */);',
+    'final IMidiInput input = midiAccess.createInput ("Pads", "80????" /* Note off */,\n'
+    '                "90????" /* Note on */, "A0????" /* Polyphonic aftertouch */,\n'
+    '                "B040??" /* Sustain pedal */);',
+    "Push 1 polyphonic aftertouch MIDI input filter")
