@@ -13,6 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout PUSHdriver and external sources
         uses: actions/checkout@v4
@@ -106,6 +107,7 @@ jobs:
   # discovery branch and Java packaging on the architecture used by Catalina.
   macos-intel-validation:
     runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - name: Checkout PUSHdriver and external sources
         uses: actions/checkout@v4
@@ -159,6 +161,7 @@ jobs:
           retention-days: 14
 
   quality-gate:
+    timeout-minutes: 5
     if: always()
     needs: [build, macos-intel-validation]
     runs-on: ubuntu-latest

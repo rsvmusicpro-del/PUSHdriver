@@ -6,6 +6,8 @@ import re
 import subprocess
 from zipfile import ZipFile
 
+from classfile_integrity import validate_classfile_header
+
 jar = Path("target/PUSHdriver-19.2.2.jar")
 if not jar.is_file() or jar.stat().st_size == 0:
     raise SystemExit("PUSHdriver JAR is missing or empty")
@@ -19,9 +21,14 @@ with ZipFile(jar) as archive:
     if len(entries) != len(set(entries)):
         raise SystemExit("The extension archive contains duplicate ZIP entries")
     classes = [p for p in entries if p.endswith(".class")]
-    too_new = [p for p in classes if int.from_bytes(archive.read(p)[6:8], "big") > 61]
-    if too_new:
-        raise SystemExit(f"Classes require a Java version newer than Java 17: {too_new}")
+    invalid_classes = []
+    for path in classes:
+        try:
+            validate_classfile_header(archive.read(path), path, max_major=61)
+        except ValueError as error:
+            invalid_classes.append(str(error))
+    if invalid_classes:
+        raise SystemExit("Invalid Java class files in extension package:\\n" + "\\n".join(invalid_classes))
     bitwig_classes = sorted(p for p in classes if p.startswith("de/mossgrabers/bitwig/controller/"))
     expected = ["de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.class"]
     if bitwig_classes != expected:
