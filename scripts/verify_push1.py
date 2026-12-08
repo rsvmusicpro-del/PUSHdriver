@@ -28,7 +28,7 @@ with ZipFile(jar) as archive:
         except ValueError as error:
             invalid_classes.append(str(error))
     if invalid_classes:
-        raise SystemExit("Invalid Java class files in extension package:\\n" + "\\n".join(invalid_classes))
+        raise SystemExit("Invalid Java class files in extension package:\n" + "\n".join(invalid_classes))
     bitwig_classes = sorted(p for p in classes if p.startswith("de/mossgrabers/bitwig/controller/"))
     expected = ["de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.class"]
     if bitwig_classes != expected:
