@@ -1857,7 +1857,9 @@ public final class VirtualPush1RuntimeTest
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 31,
-            "Drum did not restore track B's selected pad after switching back from A");
+            "Drum did not restore track B's selected pad after switching back from A"
+                + " (actual=" + drumSelectedPadField.getInt (drumView)
+                + ", bank=" + musicalModel.selectedPadsByTrack.getOrDefault (2, 0) + ")");
 
         // A selected=true notification may precede the selected-item cache
         // update. The view must reconcile after the host has committed it.
