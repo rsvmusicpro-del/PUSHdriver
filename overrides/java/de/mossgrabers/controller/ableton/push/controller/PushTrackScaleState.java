@@ -1,0 +1,98 @@
+// Written by PUSHdriver project maintainers.
+// Licensed under the same terms as the containing project.
+package de.mossgrabers.controller.ableton.push.controller;
+
+import de.mossgrabers.framework.scale.Scale;
+import de.mossgrabers.framework.scale.ScaleLayout;
+import de.mossgrabers.framework.scale.Scales;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Keeps note-grid settings independent for each track and track-bank context.
+ *
+ * Track positions are the stable global positions exposed by IItem, not the
+ * visible slot index in the eight-track bank. Instrument and effect banks are
+ * deliberately namespaced so that equal positions cannot share settings.
+ */
+public final class PushTrackScaleState
+{
+    private final Map<String, Map<Integer, State>> states = new HashMap<> ();
+    private final Map<String, Integer> activePositions = new HashMap<> ();
+    private State initialState;
+
+
+    /**
+     * Switch the active track's note-grid settings.
+     *
+     * @param bank A stable bank namespace ("instrument" or "effect")
+     * @param position The track's global position
+     * @param scales The controller's shared scale model
+     */
+    public void onTrackSelected (final String bank, final int position, final Scales scales)
+    {
+        if (bank == null || bank.isBlank () || position < 0 || scales == null)
+            return;
+
+        if (this.initialState == null)
+            this.initialState = new State (scales);
+
+        final Integer previous = this.activePositions.get (bank);
+        final Map<Integer, State> bankStates = this.states.computeIfAbsent (bank, ignored -> new HashMap<> ());
+        if (previous != null)
+            bankStates.put (previous, new State (scales));
+
+        final State next = bankStates.get (position);
+        (next == null ? this.initialState : next).restore (scales);
+        this.activePositions.put (bank, position);
+    }
+
+
+    private static final class State
+    {
+        private final Scale scale;
+        private final int scaleOffset;
+        private final ScaleLayout layout;
+        private final boolean chromatic;
+        private final int octave;
+        private final int pianoOctave;
+        private final int drumOffset;
+        private final int drumDefaultOffset;
+        private final int scaleShift;
+        private final int semitoneShift;
+
+
+        State (final Scales scales)
+        {
+            this.scale = scales.getScale ();
+            this.scaleOffset = scales.getScaleOffsetIndex ();
+            this.layout = scales.getScaleLayout ();
+            this.chromatic = scales.isChromatic ();
+            this.octave = scales.getOctave ();
+            this.pianoOctave = scales.getPianoOctave ();
+            this.drumOffset = scales.getDrumOffset ();
+            this.drumDefaultOffset = scales.getDrumDefaultOffset ();
+            this.scaleShift = scales.getScaleShift ();
+            this.semitoneShift = scales.getSemitoneShift ();
+        }
+
+
+        void restore (final Scales scales)
+        {
+            scales.setScale (this.scale);
+            scales.setScaleOffsetByIndex (this.scaleOffset);
+            scales.setScaleLayout (this.layout);
+            scales.setChromatic (this.chromatic);
+            scales.setOctave (this.octave);
+            scales.setPianoOctave (this.pianoOctave);
+            scales.setDrumDefaultOffset (this.drumDefaultOffset);
+            final int currentDrumOffset = scales.getDrumOffset ();
+            if (this.drumOffset > currentDrumOffset)
+                scales.incDrumOffset (this.drumOffset - currentDrumOffset);
+            else if (this.drumOffset < currentDrumOffset)
+                scales.decDrumOffset (currentDrumOffset - this.drumOffset);
+            scales.setPlayShift (this.scaleShift, this.semitoneShift);
+        }
+    }
+}
