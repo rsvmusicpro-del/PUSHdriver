@@ -8,23 +8,7 @@ import sys
 import tempfile
 
 
-def bounded_int(minimum: int, maximum: int):
-    """Validate the Java fuzz properties before compiling or launching tests."""
-    def parse(value: str) -> int:
-        try:
-            parsed = int(value)
-        except ValueError as error:
-            raise argparse.ArgumentTypeError("must be an integer") from error
-        if not minimum <= parsed <= maximum:
-            raise argparse.ArgumentTypeError(
-                f"must be between {minimum} and {maximum}"
-            )
-        return parsed
-
-    return parse
-
-
-from run_virtual_push1 import parse_fuzz_seed
+from run_virtual_push1 import bounded_int, parse_fuzz_seed
 
 
 parser = argparse.ArgumentParser(description=__doc__)
