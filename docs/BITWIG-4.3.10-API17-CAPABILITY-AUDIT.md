@@ -8,6 +8,14 @@ Evidence is limited to the pinned source assembly, project overrides, production
 
 The user-manual feature crosswalk, including the distinction between tested Device Chains activation and unsupported selected-chain cursor navigation, is maintained in [FEATURE-TRACEABILITY.md](FEATURE-TRACEABILITY.md).
 
+## API 17 completeness boundary
+
+**This is a controller-workflow compatibility audit, not a complete implementation or conformance test of every public Extension API 17 method.** The virtual runtime creates dynamic proxies for selected host/model interfaces. Methods explicitly used by a scenario have stateful behavior; unhandled proxy methods may return Java default values (`null`, `false`, zero or a no-op). The default capability profile advertises the API capability enum, with focused tests disabling selected capabilities. Callback delivery is a deterministic test queue, not Bitwig's real scheduler or threading model.
+
+Consequently, a passing run establishes that the listed PUSHdriver production paths work against the modeled API-17 contracts. It does not establish that every API-17 interface, overload, callback ordering, error condition, bank lifecycle or optional capability has been implemented or exercised. Linux and Intel macOS CI run the same proxy-backed scenarios; they are two build-platform checks, not two independent Bitwig host implementations. APIs with no Push 1 production call path are intentionally outside the feature scope.
+
+For every newly introduced API-17 call path, the acceptance work should identify the exact interface and method signature, model supported and unsupported capability cases, test null/empty/stale results and delayed callbacks where applicable, and add a live-host qualification when semantics depend on Bitwig internals. A complete API-symbol inventory and fail-fast handling for unmodeled calls remain future work; the current bench must not be described as API 17-complete.
+
 ## Capability matrix
 
 | API / workflow domain | PUSHdriver status | Evidence in this repository | Remaining qualification |
