@@ -1896,6 +1896,19 @@ public final class VirtualPush1RuntimeTest
         drumView.setSelectedPad (13);
         drainScheduled (state, 1);
 
+        // A pending pad callback from the outgoing track must not overwrite
+        // the selected pad restored for the incoming track.
+        musicalModel.setSelectedPadForTrack (2, 5);
+        musicalModel.emitPadSelection (5);
+        mixerModel.selectTrackWithStaleSelection (1);
+        drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 23,
+            "A pending outgoing-track pad callback overwrote the incoming track state");
+        mixerModel.selectTrackWithStaleSelection (2);
+        drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 13,
+            "Drum did not preserve the outgoing track pad state after a pending callback");
+
         require (viewManager.isActive (Views.DRUM),
             "Changing tracks while Drum is active unexpectedly changed the active view");
 
