@@ -614,9 +614,9 @@ replace_once(source_path,
     "        trackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "            if (isSelected)\n"
     "            {\n"
-    "                final int position = trackBank.getSelectedItem ().map (track -> track.getPosition ()).orElse (-1);\n"
-    "                this.trackScaleState.onTrackSelected (\"instrument\", position, this.scales);\n"
-    "            }\n"
+    "                // Use the observer index; getSelectedItem() can be stale during cursorIndex notification.\\n"
+    "                final int position = trackBank.getItem (index).getPosition ();\\n"
+    "                this.trackScaleState.onTrackSelected (\\"instrument\\", position, this.scales);\\n",
     "            this.handleTrackChange (isSelected);\n"
     "        });",
     "Instrument track note-grid state restoration")
@@ -632,9 +632,9 @@ replace_once(source_path,
     "            effectTrackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "                if (isSelected)\n"
     "                {\n"
-    "                    final int position = effectTrackBank.getSelectedItem ().map (track -> track.getPosition ()).orElse (-1);\n"
-    "                    this.trackScaleState.onTrackSelected (\"effect\", position, this.scales);\n"
-    "                }\n"
+    "                    // Use the observer index rather than a potentially stale selected-item snapshot.\\n"
+    "                    final int position = effectTrackBank.getItem (index).getPosition ();\\n"
+    "                    this.trackScaleState.onTrackSelected (\\"effect\\", position, this.scales);\\n",
     "                this.handleTrackChange (isSelected);\n"
     "            });",
     "Effect track note-grid state restoration")
