@@ -88,7 +88,23 @@ Push 1 communicates through USB-MIDI. The implementation uses MIDI 1.0 message c
 - Note On/Off for note and pad events;
 - Control Change for buttons, encoders, and LED feedback;
 - pitch-bend/pressure-related messages for the touch strip and expressive controls;
-- manufacturer-specific SysEx for the LCD and supported hardware configuration.
+- manufacturer-specific SysEx for the LCD, pad/lower-row RGB overrides and supported hardware configuration.
+
+### Pad input and output contract
+
+- Physical pad notes are 36–99 on MIDI channel 1. Note On carries the firmware-calibrated velocity 1–127; Note Off releases the same note. Polyphonic key pressure uses status 0xA0 with the same note identity and pressure 0–127.
+- The extension must forward the received velocity unchanged through the bound pad event. Push 1's velocity curve and threshold are hardware settings; they are sent to the controller using the Push 1 configuration SysEx. The extension must not apply a second, undocumented velocity curve to incoming pad events.
+- Pad LED palette feedback uses Note On on MIDI channel 1, with the velocity byte as the Push 1 palette index. The alternative RGB SysEx addresses pad indices 0–63, bottom-left first. Production pad feedback is owned by the pinned PadGridImpl/PushColorManager path; the RGB SysEx decoder in the virtual endpoint is protocol coverage, not a second production LED owner.
+- Physical coordinate origin is bottom-left: note 36 is (column 0, row 0), and note 99 is (column 7, row 7). The UI's top-to-bottom screen rows must reverse that physical row index.
+
+### Button LED output contract
+
+- Top-row CC 20–27 uses Push 1's four base colors (red 1, amber 7, green 13, yellow 19), plus 3 for bright and 1/2 for slow/fast blink. The static Device selector row must not emit blink opcodes.
+- Second-row CC 102–109 uses the Push 1 RGB palette indices. The same row can also be addressed through the RGB SysEx LED indices 64–71.
+- Other monochrome buttons use values 0–6 for off, dim, dim blink, dim fast blink, on, on blink and on fast blink. Button LEDs must be emitted on MIDI channel 1 and follow the active controller context.
+- Pad Note messages and button CC messages may share numeric data values, but they are different MIDI message families and must never cross-dispatch.
+
+These are digital protocol values. Actual LED brightness, optical color and hardware firmware timing still require physical Push 1 qualification.
 
 The LCD SysEx frame is:
 
