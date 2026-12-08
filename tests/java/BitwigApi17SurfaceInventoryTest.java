@@ -64,13 +64,40 @@ public final class BitwigApi17SurfaceInventoryTest
         final List<String> rows = new ArrayList<> ();
         int interfaces = 0;
         int methods = 0;
+        int publicFields = 0;
+        int publicConstructors = 0;
         int abstractMethods = 0;
         int defaultMethods = 0;
         int proxiedInterfaces = 0;
 
         for (final Class<?> type: publicTypes)
         {
-            rows.add ("TYPE\t" + type.getName () + "\t" + (type.isInterface () ? "interface" : type.isEnum () ? "enum" : "class"));
+            rows.add ("TYPE\t" + type.getName () + "\t" + (type.isInterface () ? "interface" : type.isEnum () ? "enum" : type.isAnnotation () ? "annotation" : "class"));
+
+            for (final java.lang.reflect.Field field: type.getFields ())
+            {
+                if (!Modifier.isPublic (field.getModifiers ()))
+                    continue;
+                publicFields++;
+                rows.add ("FIELD\t" + type.getName () + "\t" + field.toGenericString ());
+            }
+            for (final java.lang.reflect.Constructor<?> constructor: type.getConstructors ())
+            {
+                publicConstructors++;
+                rows.add ("CONSTRUCTOR\t" + type.getName () + "\t" + constructor.toGenericString ());
+            }
+            for (final Method method: type.getMethods ())
+            {
+                if (method.getDeclaringClass () == Object.class || !Modifier.isPublic (method.getModifiers ()))
+                    continue;
+                methods++;
+                if (Modifier.isAbstract (method.getModifiers ()))
+                    abstractMethods++;
+                if (method.isDefault ())
+                    defaultMethods++;
+                rows.add ("METHOD\t" + type.getName () + "\t" + method.toGenericString ());
+            }
+
             if (!type.isInterface ())
                 continue;
 
@@ -92,19 +119,6 @@ public final class BitwigApi17SurfaceInventoryTest
             if (!type.isInstance (proxy) || !Proxy.isProxyClass (proxy.getClass ()))
                 throw new AssertionError ("Could not create strict proxy for " + type.getName ());
             proxiedInterfaces++;
-
-            final List<Method> declaredSurface = List.of (type.getMethods ());
-            for (final Method method: declaredSurface)
-            {
-                if (method.getDeclaringClass () == Object.class || !Modifier.isPublic (method.getModifiers ()))
-                    continue;
-                methods++;
-                if (Modifier.isAbstract (method.getModifiers ()))
-                    abstractMethods++;
-                if (method.isDefault ())
-                    defaultMethods++;
-                rows.add ("METHOD\t" + type.getName () + "\t" + method.toGenericString ());
-            }
         }
 
         rows.sort (Comparator.naturalOrder ());
@@ -115,7 +129,9 @@ public final class BitwigApi17SurfaceInventoryTest
         System.out.println ("  public types: " + publicTypes.size ());
         System.out.println ("  public interfaces: " + interfaces);
         System.out.println ("  interfaces with strict dynamic proxies: " + proxiedInterfaces);
-        System.out.println ("  public interface methods (including inherited): " + methods);
+        System.out.println ("  public methods across all public types (including inherited): " + methods);
+        System.out.println ("  public fields/constants: " + publicFields);
+        System.out.println ("  public constructors: " + publicConstructors);
         System.out.println ("  abstract methods: " + abstractMethods);
         System.out.println ("  default methods: " + defaultMethods);
         System.out.println ("  manifest: " + output);
