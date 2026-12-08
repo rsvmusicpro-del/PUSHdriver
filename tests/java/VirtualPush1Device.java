@@ -92,8 +92,12 @@ public final class VirtualPush1Device
 
     private final MidiLink link;
     private final EventListener observer;
-    private final Map<Integer, Integer> noteLeds = new HashMap<> ();
-    private final Map<Integer, Integer> ccLeds = new HashMap<> ();
+    // Keep LED values separated by MIDI channel: Push 1 pad color is channel 1,
+    // while the pinned framework uses additional channels for blink overlays.
+    private final Map<Integer, Map<Integer, Integer>> noteLedChannels = new HashMap<> ();
+    private final Map<Integer, Integer> lastNoteLedChannel = new HashMap<> ();
+    private final Map<Integer, Map<Integer, Integer>> ccLedChannels = new HashMap<> ();
+    private final Map<Integer, Integer> lastCCLedChannel = new HashMap<> ();
     private final String [] lcd = new String [LCD_ROWS];
     private final boolean [] pressedPads = new boolean [PAD_COUNT];
     private final int [] padPressure = new int [PAD_COUNT];
@@ -276,9 +280,18 @@ public final class VirtualPush1Device
         if (family == POLY_AFTERTOUCH && data1 >= PAD_FIRST_NOTE && data1 < PAD_FIRST_NOTE + PAD_COUNT)
             this.padPressure[data1 - PAD_FIRST_NOTE] = data2;
         else if (family == NOTE_ON || family == NOTE_OFF)
-            this.noteLeds.put (data1, family == NOTE_OFF || data2 == 0 ? 0 : data2);
+        {
+            final int channel = status & 0x0F;
+            this.noteLedChannels.computeIfAbsent (data1, ignored -> new HashMap<> ())
+                .put (channel, family == NOTE_OFF || data2 == 0 ? 0 : data2);
+            this.lastNoteLedChannel.put (data1, channel);
+        }
         else if (family == CHANNEL_STATUS)
-            this.ccLeds.put (data1, data2);
+        {
+            final int channel = status & 0x0F;
+            this.ccLedChannels.computeIfAbsent (data1, ignored -> new HashMap<> ()).put (channel, data2);
+            this.lastCCLedChannel.put (data1, channel);
+        }
     }
 
     /** Decode Push 1 pad/bottom-row RGB frames and four 68-character LCD rows. */
@@ -342,8 +355,19 @@ public final class VirtualPush1Device
 
     public boolean isButtonPressed (final int cc) { return this.pressedButtons[cc]; }
     public boolean isPadPressed (final int row, final int column) { return this.pressedPads[padNote (row, column) - PAD_FIRST_NOTE]; }
-    public int getNoteLed (final int note) { return this.noteLeds.getOrDefault (note, 0); }
-    public int getCCLed (final int cc) { return this.ccLeds.getOrDefault (cc, 0); }
+    /** Push 1 pad palette value on MIDI channel 1 (zero-based channel 0). */
+    public int getNoteLed (final int note) { return getNoteLedValue (note, 0); }
+    public int getNoteLedValue (final int note, final int channel)
+    {
+        return this.noteLedChannels.getOrDefault (note, Collections.emptyMap ()).getOrDefault (channel, 0);
+    }
+    public int getNoteLedChannel (final int note) { return this.lastNoteLedChannel.getOrDefault (note, -1); }
+    public int getCCLed (final int cc) { return getCCLedValue (cc, 0); }
+    public int getCCLedValue (final int cc, final int channel)
+    {
+        return this.ccLedChannels.getOrDefault (cc, Collections.emptyMap ()).getOrDefault (channel, 0);
+    }
+    public int getCCLedChannel (final int cc) { return this.lastCCLedChannel.getOrDefault (cc, -1); }
     /** Full logical 68-character row, preserving Push custom glyph codes. */
     public String getLcdRow (final int row) { return checkedLcdRow (row); }
 
@@ -406,8 +430,22 @@ public final class VirtualPush1Device
             throw new IllegalArgumentException ("Push 1 LCD row must be in [0,3]");
         return this.lcd[row];
     }
-    public Map<Integer, Integer> getNoteLedSnapshot () { return Collections.unmodifiableMap (new HashMap<> (this.noteLeds)); }
-    public Map<Integer, Integer> getCCLedSnapshot () { return Collections.unmodifiableMap (new HashMap<> (this.ccLeds)); }
+    public Map<Integer, Integer> getNoteLedSnapshot ()
+    {
+        final Map<Integer, Integer> snapshot = new HashMap<> ();
+        for (final Map.Entry<Integer, Map<Integer, Integer>> entry: this.noteLedChannels.entrySet ())
+            if (entry.getValue ().containsKey (0))
+                snapshot.put (entry.getKey (), entry.getValue ().get (0));
+        return Collections.unmodifiableMap (snapshot);
+    }
+    public Map<Integer, Integer> getCCLedSnapshot ()
+    {
+        final Map<Integer, Integer> snapshot = new HashMap<> ();
+        for (final Map.Entry<Integer, Map<Integer, Integer>> entry: this.ccLedChannels.entrySet ())
+            if (entry.getValue ().containsKey (0))
+                snapshot.put (entry.getKey (), entry.getValue ().get (0));
+        return Collections.unmodifiableMap (snapshot);
+    }
 
     private void sendShort (final int status, final int data1, final int data2)
     {

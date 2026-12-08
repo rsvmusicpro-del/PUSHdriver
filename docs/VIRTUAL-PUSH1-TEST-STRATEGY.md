@@ -42,6 +42,14 @@ The first CI run of the generated interaction matrix found a real production exc
 
 This is the important difference between a broader test count and a useful test station: generated input found an unanticipated state combination, the trace made it reproducible, and the permanent test now protects the exact production path.
 
+## Pad velocity, aftertouch and LED feedback fidelity
+
+The virtual endpoint preserves Note On/Off and CC LED feedback by MIDI channel rather than flattening every channel into one LED value. This is required because the production PadGridImpl sends the static pad palette value on channel 1 and can send separate channel-11/channel-15 blink overlays. Tests compare all 64 production pad LightInfo states with the emitted channel-1 values in every packaged view, and verify any overlay remains on its own channel. Button CC output is checked on channel 1; monochrome button values are restricted to the documented 0–6 states, while the top row, scene/repeat row and RGB row retain their separate palette contracts.
+
+The production NOTE binding is exercised for every pad velocity 1–127 and asserts the exact normalized callback value (`velocity / 127.0`) plus zero-valued release. Polyphonic aftertouch values 0–127 are swept through the active production view callback. The startup firmware-configuration SysEx for Push 1's selected velocity curve and pad threshold is checked against the pinned controller source, as is the 0x5C command selecting polyphonic key aftertouch. These tests prove MIDI and controller-framework routing, not the physical pad's analog pressure curve or the firmware's internal calibration.
+
+Pad Note and button CC messages are tested as distinct message families even where their numeric data values overlap (for example pad Note 85 and Play CC 85). Output LED feedback is also asserted not to loop back into the physical MIDI input callback.
+
 ## Timing fidelity
 
 The pinned DrivenByMoss `AbstractHwButton` uses a 300 ms `TimeoutOptimizer` interval before a held button becomes `LONG`. The virtual host now has a monotonic virtual clock and tests the exact 299/300 ms boundary. It does not run `TimeoutOptimizer`'s wall-clock calibration in simulated time: doing so would make a deterministic test depend on scheduler speed and `System.currentTimeMillis()`.

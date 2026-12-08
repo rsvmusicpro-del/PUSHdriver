@@ -19,7 +19,7 @@ This contract is intended to prevent regressions caused by duplicated state, com
 | Active controller mode and view selection | DrivenByMoss ModeManager / ViewManager and PushControllerSetup | Push 1 registration and focused binding changes | Project-owned duplicate modes or shadow registries |
 | View-specific interaction and rendering | Active DrivenByMoss view | Narrow Push 1 view overrides | Inactive view LED writes or duplicate event dispatch |
 | Sequencer-local interaction policy | ClassicSequencerEngine / PolySequencerEngine | Pure mapping, feature-local state and policy | Duplicate Bitwig clip state or a replacement sequencer framework |
-| Push 1 pad address geometry | Push1PadGrid | Shared stateless coordinate validation | Different note/index arithmetic in each view |
+| Push 1 pad address geometry | Pinned upstream PadGridImpl (8×8, start note 36, controller translation) | Push1PadGrid mirrors the bottom-up physical coordinate contract and is cross-checked by virtual endpoint tests | Per-view note/index arithmetic or a competing production grid |
 | LCD wire protocol and physical geometry | Push1DisplayProtocol / Push1DisplayLayout | Text, glyph and formatting helpers | A second LCD writer or parallel display protocol |
 | Device/browser/session navigation | Existing DrivenByMoss modes and bank APIs | PushCursorCommand / PageLeftCommand / PageRightCommand adapters | Private navigation cursors or copied bank state |
 | Source selection and upstream adaptation | prepare_push1.py + explicit allowlists | Small, reviewed upstream patches | Untracked source mutation or duplicate public Java types |

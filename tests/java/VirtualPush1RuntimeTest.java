@@ -342,6 +342,25 @@ public final class VirtualPush1RuntimeTest
 
         final PushControlSurface surface = setup.getSurface ();
         final var modes = surface.getModeManager ();
+
+        // Exercise the real PadGridImpl screen-coordinate transform. Its y=0
+        // is the top display row, while physical MIDI note 36 is bottom-left.
+        for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 8; x++)
+            {
+                final int physicalNote = 36 + (7 - y) * 8 + x;
+                final int paletteIndex = 1 + y * 8 + x;
+                surface.getPadGrid ().lightEx (x, y, paletteIndex);
+                surface.getPadGrid ().sendState (physicalNote);
+                require (midi.device ().getNoteLedValue (physicalNote, 0) == paletteIndex,
+                    "Production PadGridImpl screen coordinate (" + x + "," + y
+                        + ") did not address physical MIDI note " + physicalNote);
+            }
+        surface.getPadGrid ().forceFlush ();
+        for (int note = 36; note <= 99; note++)
+            surface.getPadGrid ().sendState (note);
+        hardware.flush ();
+
         require (modes.get (Modes.TRACK) != null, "Track mode was not registered");
         require (modes.get (Modes.DEVICE_PARAMS) != null, "Device parameter mode was not registered");
         require (modes.get (Modes.BROWSER) != null, "Browser mode was not registered");
@@ -460,17 +479,26 @@ public final class VirtualPush1RuntimeTest
         require (midi.rawInputOutput ().size () == rawEventsBeforeFootswitch1,
             "Footswitch 1 raw CC64 was duplicated by the Footswitch 2 command output");
 
+        final int padEventsBeforePlayCC = midi.capturedPadInputEvents ().size ();
         midi.device ().tapButton (VirtualPush1Device.PLAY);
         require (state.playing, "Play CC did not update the Bitwig transport model");
+        require (midi.capturedPadInputEvents ().size () == padEventsBeforePlayCC,
+            "Play CC 85 was incorrectly dispatched as a pad Note event");
         setup.flush ();
         drainScheduled (state, 1);
-        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) > 0,
-            "Play LED feedback missing: lightsCreated=" + lightsCreated + ", lightsUpdated=" + lightsUpdated
-                + ", pendingTasks=" + state.scheduled.stream ().map (ScheduledTask::delay).toList ()
-                + ", errors=" + state.errors + ", captured=" + midi.capturedOutput ().stream ().filter (m -> m.contains ("85") || m.contains ("sendCCEx")).toList ());
+        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) == 4
+                && midi.device ().getCCLedChannel (VirtualPush1Device.PLAY) == 0,
+            "Play LED feedback missing or on the wrong MIDI channel: lightsCreated=" + lightsCreated
+                + ", lightsUpdated=" + lightsUpdated + ", pendingTasks="
+                + state.scheduled.stream ().map (ScheduledTask::delay).toList ()
+                + ", errors=" + state.errors + ", captured="
+                + midi.capturedOutput ().stream ().filter (m -> m.contains ("85") || m.contains ("sendCCEx")).toList ());
         midi.device ().tapButton (VirtualPush1Device.PLAY);
         require (!state.playing, "Second Play CC did not stop the Bitwig transport");
         setup.flush ();
+        hardware.flush ();
+        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) == 1,
+            "Play LED did not return to its dim idle state after transport stopped");
         midi.device ().tapButton (VirtualPush1Device.RECORD);
         require (state.recording, "Record CC did not start recording in the Bitwig model");
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
@@ -501,8 +529,31 @@ public final class VirtualPush1RuntimeTest
         surface.getViewManager ().setPreferredView (newClipModel.cursorTrack ().getPosition (), Views.PLAY);
         midi.device ().tapButton (VirtualPush1Device.NOTE);
         require (Views.isNoteView (surface.getViewManager ().getActiveID ()), "Note CC did not select a note view");
+        setup.flush ();
+        drainScheduled (state, 1);
+        hardware.flush ();
+        final int noteContextLed = midi.device ().getCCLed (VirtualPush1Device.NOTE);
+        final int sessionContextLed = midi.device ().getCCLed (VirtualPush1Device.SESSION);
+        require (noteContextLed == 4 && sessionContextLed == 1,
+            "Note/Session button LEDs do not reflect active Note context: Note=" + noteContextLed
+                + " Session=" + sessionContextLed + " activeView=" + surface.getViewManager ().getActiveID ());
+        // Same numeric identifier 85 exists in two MIDI families: a pad Note
+        // must never invoke the Play CC command or light the Play button.
+        final boolean playingBeforePad85 = state.playing;
+        midi.device ().pressPad (6, 1, 100); // note 85
+        midi.device ().releasePad (6, 1);
+        require (state.playing == playingBeforePad85 && midi.device ().getCCLed (VirtualPush1Device.PLAY) == 1,
+            "Pad Note 85 was cross-dispatched as Play CC 85");
         midi.device ().tapButton (VirtualPush1Device.SESSION);
         require (Views.isSessionView (surface.getViewManager ().getActiveID ()), "Session CC did not select a session view");
+        setup.flush ();
+        drainScheduled (state, 1);
+        hardware.flush ();
+        final int sessionActiveLed = midi.device ().getCCLed (VirtualPush1Device.SESSION);
+        final int noteInactiveLed = midi.device ().getCCLed (VirtualPush1Device.NOTE);
+        require (sessionActiveLed == 4 && noteInactiveLed == 1,
+            "Note/Session button LEDs do not reflect active Session context: Note=" + noteInactiveLed
+                + " Session=" + sessionActiveLed + " activeView=" + surface.getViewManager ().getActiveID ());
         midi.device ().tapButton (VirtualPush1Device.NOTE);
         require (Views.isNoteView (surface.getViewManager ().getActiveID ()),
             "Returning from Session did not restore a note view; active view="
@@ -528,6 +579,42 @@ public final class VirtualPush1RuntimeTest
         require (midi.getDispatchedPitchbendEvents () >= 1, "Ribbon pitchbend MIDI did not reach its production command");
         require (midi.capturedDeviceInput ().stream ().anyMatch (event -> event[0] == VirtualPush1Device.POLY_AFTERTOUCH),
             "Pad polyphonic aftertouch was not emitted");
+        require (midi.getDispatchedAftertouchEvents () > 0,
+            "Pad polyphonic aftertouch did not reach the production surface callback");
+
+        // Exercise every legal Push 1 pad velocity through the registered
+        // production NOTE bindings. The callback receives velocity normalized
+        // by the hardware layer; note-off must always arrive as velocity zero.
+        final int firstPadEvent = midi.capturedPadInputEvents ().size ();
+        for (int velocity = 1; velocity <= 127; velocity++)
+        {
+            midi.device ().pressPad (0, 0, velocity);
+            midi.device ().releasePad (0, 0);
+        }
+        final List<VirtualPush1MidiBench.PadInputEvent> velocityEvents =
+            midi.capturedPadInputEvents ().subList (firstPadEvent, midi.capturedPadInputEvents ().size ());
+        require (velocityEvents.size () == 254,
+            "Production pad binding did not receive all 127 velocity presses and releases: " + velocityEvents.size ());
+        for (int velocity = 1; velocity <= 127; velocity++)
+        {
+            final VirtualPush1MidiBench.PadInputEvent press = velocityEvents.get ((velocity - 1) * 2);
+            final VirtualPush1MidiBench.PadInputEvent release = velocityEvents.get ((velocity - 1) * 2 + 1);
+            require (press.note () == 36 && press.event () == ButtonEvent.DOWN
+                    && Math.abs (press.velocity () - velocity / 127.0) < 0.000000000001,
+                "Production pad velocity was altered at value " + velocity + ": " + press);
+            require (release.note () == 36 && release.event () == ButtonEvent.UP && release.velocity () == 0.0,
+                "Production pad release was not normalized to zero after velocity " + velocity);
+        }
+
+        // Exhaust the full poly-aftertouch range through the same active
+        // production view callback, including zero-pressure and maximum edges.
+        final int aftertouchBeforeSweep = midi.getDispatchedAftertouchEvents ();
+        midi.device ().pressPad (0, 0, 100);
+        for (int pressure = 0; pressure <= 127; pressure++)
+            midi.device ().pressPadPressure (0, 0, pressure);
+        midi.device ().releasePad (0, 0);
+        require (midi.getDispatchedAftertouchEvents () == aftertouchBeforeSweep + 128,
+            "Production pad aftertouch callback did not receive every pressure value 0–127");
         require (midi.device ().getLcdRow (0).length () == 68,
             "Push 1 LCD feedback was not decoded into the virtual screen");
         for (int module = 0; module < Push1DisplayLayout.MODULE_COUNT; module++)
@@ -535,6 +622,13 @@ public final class VirtualPush1RuntimeTest
                 "Production PushControllerSetup LCD output did not preserve physical module " + module);
         require (midi.capturedOutput ().stream ().anyMatch (message -> message.startsWith ("sendSysex ")),
             "Production setup did not emit any Push 1 SysEx feedback");
+        final String defaultPadSensitivity = "F0 47 7F 15 5D 00 20 "
+            + "00 00 0B 0E 00 00 0D 02 "
+            + "00 00 00 01 04 0C 00 08 00 00 00 01 0D 04 0C 00 00 00 00 00 0E 0A 06 00 F7";
+        require (midi.capturedOutput ().contains ("sendSysex [" + defaultPadSensitivity + "]"),
+            "Push 1 default velocity curve and pad threshold were not sent as the expected firmware SysEx");
+        require (midi.capturedOutput ().contains ("sendSysex [F0 47 7F 15 5C 00 01 00 F7]"),
+            "Push 1 startup did not explicitly select polyphonic key aftertouch mode");
 
         // Session pads must launch the selected track/slot through the real
         // SessionView, while Scene Play pads launch and select their scene.
@@ -757,14 +851,16 @@ public final class VirtualPush1RuntimeTest
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 2, "Ableton Device selector 3");
         requireAction ("device.select:2", "Top-row selector did not select device 3");
+        setup.flush ();
+        hardware.flush ();
         for (int i = 0; i < 8; i++)
         {
-            final int color = deviceParamsMode.getButtonColor (ButtonID.get (ButtonID.ROW1_1, i));
-            require (color != 2 && color != 3 && color != 5 && color != 6
-                    && color != 8 && color != 9 && color != 11 && color != 12
-                    && color != 14 && color != 15 && color != 17 && color != 18
-                    && color != 20 && color != 21 && color != 23 && color != 24,
-                "Ableton Device selector ROW1 emitted a Push 1 blink opcode at index " + i + ": " + color);
+            final int row1Color = deviceParamsMode.getButtonColor (ButtonID.get (ButtonID.ROW1_1, i));
+            final int row2Color = deviceParamsMode.getButtonColor (ButtonID.get (ButtonID.ROW2_1, i));
+            require (midi.device ().getCCLedValue (VirtualPush1Device.TOP_ROW_FIRST + i, 0) == row1Color,
+                "Device ROW1 CC LED output diverged from its context color at index " + i);
+            require (midi.device ().getCCLedValue (VirtualPush1Device.BOTTOM_ROW_FIRST + i, 0) == row2Color,
+                "Device ROW2 RGB-palette CC output diverged from its context color at index " + i);
         }
 
         // The RGB bottom row is the action row in Ableton's Push implementation.
@@ -888,6 +984,14 @@ public final class VirtualPush1RuntimeTest
         require (de.mossgrabers.framework.featuregroup.AbstractMode.BUTTON_COLOR2_ON.equals (
                 browserMode.getButtonColorID (ButtonID.ROW2_1)),
             "Browser bottom row must use the Push 1 RGB row color contract");
+        setup.flush ();
+        hardware.flush ();
+        require (midi.device ().getCCLedValue (VirtualPush1Device.TOP_ROW_FIRST, 0)
+                    == PushColorManager.PUSH1_COLOR_GREEN_LO,
+            "Browser filter availability did not reach the static top-row CC LED");
+        require (midi.device ().getCCLedValue (VirtualPush1Device.BOTTOM_ROW_FIRST, 0)
+                    == PushColorManager.PUSH1_COLOR2_GREEN_LO,
+            "Browser filter availability did not reach the RGB bottom-row CC LED");
 
         // Verify both row directions independently for every one of the
         // seven visible filter columns, not only the leftmost column.
@@ -1737,6 +1841,41 @@ public final class VirtualPush1RuntimeTest
             drainScheduled (state, 8);
             setup.flush ();
             hardware.flush ();
+
+            // Verify the complete output wiring, not only the in-memory
+            // LightInfo: every active-view pad state must reach the Push 1
+            // hardware channel and any blink overlay must remain separate.
+            for (int note = VirtualPush1Device.PAD_FIRST_NOTE;
+                    note < VirtualPush1Device.PAD_FIRST_NOTE + VirtualPush1Device.PAD_COUNT; note++)
+                surface.getPadGrid ().sendState (note);
+            hardware.flush ();
+            for (int note = VirtualPush1Device.PAD_FIRST_NOTE;
+                    note < VirtualPush1Device.PAD_FIRST_NOTE + VirtualPush1Device.PAD_COUNT; note++)
+            {
+                final var light = surface.getPadGrid ().getLightInfo (note);
+                final int expectedColor = Math.max (0, light.getColor ());
+                require (midi.device ().getNoteLedValue (note, 0) == expectedColor,
+                    "View " + viewID + " pad " + note + " LED palette value was not sent on Push 1 channel 1");
+                final int blinkColor = light.getBlinkColor ();
+                if (blinkColor > 0 && blinkColor < 128)
+                {
+                    final int blinkChannel = light.isFast () ? 14 : 10;
+                    require (midi.device ().getNoteLedValue (note, blinkChannel) == blinkColor,
+                        "View " + viewID + " pad " + note + " blink overlay was cross-wired");
+                }
+            }
+            for (int cc = 0; cc < 128; cc++)
+                if (midi.device ().getCCLedChannel (cc) >= 0)
+                {
+                    require (midi.device ().getCCLedChannel (cc) == 0,
+                        "View " + viewID + " button LED CC " + cc + " was sent on a non-Push-1 channel");
+                    final boolean paletteRow = cc >= 20 && cc <= 27
+                        || cc >= 36 && cc <= 43 || cc >= 102 && cc <= 109;
+                    if (!paletteRow)
+                        require (midi.device ().getCCLedValue (cc, 0) <= 6,
+                            "View " + viewID + " monochrome button CC " + cc
+                                + " received an RGB/static-row palette value instead of a 0–6 button state");
+                }
             for (int row = 0; row < 4; row++)
                 require (midi.device ().getLcdRow (row).length () == Push1DisplayLayout.COLUMNS,
                     "View " + viewID + " did not produce a complete Push 1 LCD row " + row);
