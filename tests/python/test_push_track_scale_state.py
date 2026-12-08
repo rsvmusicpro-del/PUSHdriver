@@ -38,6 +38,10 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         self.assertIn("if (octaveDelta > 0)", source)
         self.assertIn("pads.scrollForwards ()", source)
         self.assertIn("pads.scrollBackwards ()", source)
+        self.assertIn("currentBankPosition = pads.getItem (0).getPosition ()", source)
+        self.assertIn("targetBankPosition = nextOctave * BLOCK_SIZE", source)
+        self.assertNotIn("Math.abs (octaveDelta) * BLOCK_SIZE", source)
+        self.assertIn("getSelectedItem ()", source)
 
     def test_push_setup_routes_each_bank_selection_to_state_manager(self):
         source = ASSEMBLY.read_text(encoding="utf-8")
