@@ -1858,17 +1858,26 @@ public final class VirtualPush1RuntimeTest
         selectedPadField.setInt (drum64View, 21);
         musicalModel.scrollPosition[0] = 16;
         mixerModel.selectTrack (3);
+        require (viewManager.isActive (Views.PLAY),
+            "Selecting a track did not leave Drum64 for the configured preferred note view");
+        viewManager.setActive (Views.DRUM64);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
-            "Drum64 first visit did not start from its default track state (octave=" + drum64View.getDrumOctave () + ", pad=" + selectedPadField.getInt (drum64View) + ", activeID=" + viewManager.getActiveID () + ", isActive=" + viewManager.isActive (Views.DRUM64) + ")");
+            "Drum64 first visit did not start from its default track state");
         selectedPadField.setInt (drum64View, 5);
         mixerModel.selectTrack (2);
+        require (viewManager.isActive (Views.PLAY),
+            "Selecting another track did not leave Drum64 before restoring its state");
+        viewManager.setActive (Views.DRUM64);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 21,
-            "Drum64 did not restore track 1 octave and selected pad");
+            "Drum64 did not restore track 1 octave and selected pad on reactivation");
         require (musicalModel.scrollPosition[0] == 16,
             "Drum64 did not reconcile the pad-bank scroll position with the restored octave");
         mixerModel.selectTrack (3);
+        require (viewManager.isActive (Views.PLAY),
+            "Selecting the previously visited track did not leave Drum64 before restoration");
+        viewManager.setActive (Views.DRUM64);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 5,
-            "Drum64 did not restore track 2 octave and selected pad");
+            "Drum64 did not restore track 2 octave and selected pad on reactivation");
         require (musicalModel.scrollPosition[0] == 0,
             "Drum64 did not scroll back to track 2's restored octave");
 
