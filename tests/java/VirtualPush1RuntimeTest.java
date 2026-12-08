@@ -677,12 +677,25 @@ public final class VirtualPush1RuntimeTest
             "Session button did not activate Session view for directional navigation");
         MODEL_ACTIONS.clear ();
         navigationContext = true;
+        trackIndex = 4;
         for (final int arrow: new int [] {
             VirtualPush1Device.LEFT, VirtualPush1Device.RIGHT,
             VirtualPush1Device.UP, VirtualPush1Device.DOWN })
             requireButtonMidiDelivery (midi, arrow, "Session arrow " + arrow);
+        requireAction ("track.selectPreviousItem", "Session Left must select the previous track");
+        requireAction ("track.selectNextItem", "Session Right must select the next track");
         requireAction ("scene.scrollBackwards", "Session Up must move one scene backwards");
         requireAction ("scene.scrollForwards", "Session Down must move one scene forwards");
+
+        // Shift+horizontal arrows page the Session track bank, not the
+        // previously active Device mode's cursor.
+        MODEL_ACTIONS.clear ();
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        requireButtonMidiDelivery (midi, VirtualPush1Device.LEFT, "Shift+Session Left");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.RIGHT, "Shift+Session Right");
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        requireAction ("track.selectPreviousPage", "Shift+Session Left must select the previous track page");
+        requireAction ("track.selectNextPage", "Shift+Session Right must select the next track page");
         // In/Out keep one consistent direction across Browser, Device and
         // Session: In advances into the next bank page; Out returns to the
         // previous page. Check both the invoked API method and resulting cursor.
