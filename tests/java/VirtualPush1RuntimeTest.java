@@ -1892,6 +1892,8 @@ public final class VirtualPush1RuntimeTest
         // selected track changes; this exercises the observer path directly.
         viewManager.setActive (Views.DRUM64);
         drainScheduled (state, 1);
+        require (musicalModel.scrollPosition[0] == 36,
+            "Drum64 did not start at the C1 bank position");
 
         // Drum64: octave, selected pad and the actual bank scroll position must
         // be restored independently for two tracks.
