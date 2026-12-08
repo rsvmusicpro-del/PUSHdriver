@@ -1849,13 +1849,19 @@ public final class VirtualPush1RuntimeTest
         // Drum view: each track must retain its own selected pad after A -> B -> A.
         final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");
         drumSelectedPadField.setAccessible (true);
+        final java.lang.reflect.Field drumActiveTrackField = drumView.getClass ().getSuperclass ().getDeclaredField ("activeTrackPosition");
+        drumActiveTrackField.setAccessible (true);
         drumView.setSelectedPad (7);
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
         drumView.setSelectedPad (19);
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
+        require (drumActiveTrackField.getInt (drumView) == 2,
+            "Drum active track position was not synchronized to track B");
         drumView.setSelectedPad (31);
+        require (musicalModel.selectedPadsByTrack.getOrDefault (2, 0) == 31,
+            "Virtual drum bank did not record track B's pad selection");
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 19,
