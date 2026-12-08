@@ -86,7 +86,7 @@ def apply(root, replace_once):
         "        this.offsetY = DRUM_START_KEY + this.drumOctave * BLOCK_SIZE;\n"
         "        final IDrumPadBank pads = this.getDrumPadBank ();\n"
         "        final int currentBankPosition = pads.getItem (0).getPosition ();\n"
-        "        final int targetBankPosition = nextOctave * BLOCK_SIZE;\n"
+        "        final int targetBankPosition = this.drumStartKey + nextOctave * BLOCK_SIZE;\n"
         "        final int bankPositionDelta = targetBankPosition - currentBankPosition;\n"
         "        for (int i = 0; i < Math.abs (bankPositionDelta); i++)\n"
         "        {\n"
