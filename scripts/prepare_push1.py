@@ -573,6 +573,45 @@ replace_java_method(add_track_mode, "public int getButtonColor", '''    public i
 # Apply the small, reviewed Push 1 protocol override maintained by this project.
 shutil.copytree(root / "overrides/java", root / "src/main/java", dirs_exist_ok=True)
 
+# Keep note-grid offsets independent for each global track position. The
+# selection observer's visible slot index changes when the bank is scrolled;
+# IItem.getPosition() supplies the global track position instead.
+setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
+source = setup.read_text()
+replace_once(source_path := setup,
+    "import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;\n",
+    "import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;\n"
+    "import de.mossgrabers.controller.ableton.push.controller.PushTrackScaleState;\n",
+    "Push per-track scale-state import")
+replace_once(source_path,
+    "public class PushControllerSetup extends AbstractControllerSetup<PushControlSurface, PushConfiguration>\\n{\\n",
+    "public class PushControllerSetup extends AbstractControllerSetup<PushControlSurface, PushConfiguration>\\n{\\n"
+    "    private final PushTrackScaleState trackScaleState = new PushTrackScaleState ();\\n",
+    "Push per-track scale-state owner")
+replace_once(source_path,
+    "        trackBank.addSelectionObserver ( (index, isSelected) -> this.handleTrackChange (isSelected));",
+    "        trackBank.addSelectionObserver ((index, isSelected) -> {\\n"
+    "            if (isSelected)\\n"
+    "            {\\n"
+    "                final int position = trackBank.getSelectedItem () == null ? -1 : trackBank.getSelectedItem ().getPosition ();\\n"
+    "                this.trackScaleState.onTrackSelected (\\"instrument\\", position, this.scales);\\n"
+    "            }\\n"
+    "            this.handleTrackChange (isSelected);\\n"
+    "        });",
+    "Instrument track note-grid state restoration")
+replace_once(source_path,
+    "            effectTrackBank.addSelectionObserver ( (index, isSelected) -> this.handleTrackChange (isSelected));",
+    "            effectTrackBank.addSelectionObserver ((index, isSelected) -> {\\n"
+    "                if (isSelected)\\n"
+    "                {\\n"
+    "                    final int position = effectTrackBank.getSelectedItem () == null ? -1 : effectTrackBank.getSelectedItem ().getPosition ();\\n"
+    "                    this.trackScaleState.onTrackSelected (\\"effect\\", position, this.scales);\\n"
+    "                }\\n"
+    "                this.handleTrackChange (isSelected);\\n"
+    "            });",
+    "Effect track note-grid state restoration")
+
+
 push_display = root / "src/main/java/de/mossgrabers/controller/ableton/push/controller/Push1Display.java"
 replace_once(push_display,
     "    private static final String [] SYSEX_MESSAGE =\n"
