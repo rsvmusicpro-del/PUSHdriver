@@ -1798,8 +1798,7 @@ public final class VirtualPush1RuntimeTest
             "Re-entering the Classic Sequencer did not reset page-follow state");
 
         navigationContext = true;
-        viewManager.setPreferredView (1, Views.DRUM);
-        viewManager.setPreferredView (2, Views.DRUM);
+        viewManager.setPreferredView (0, Views.DRUM);
         final int togglesBeforeDrum = musicalModel.toggleCount ();
         viewManager.setActive (Views.DRUM);
         final DrumView drumView = (DrumView) viewManager.get (Views.DRUM);
@@ -1858,7 +1857,7 @@ public final class VirtualPush1RuntimeTest
 
         // Restore the normal preferred view for the legacy Drum64
         // activation/deactivation regression below.
-        viewManager.setPreferredView (2, Views.PLAY);
+        viewManager.setPreferredView (0, Views.PLAY);
         // Keep navigation context enabled so Drum64 remains active while its
         // selected track changes; this exercises the observer path directly.
         viewManager.setActive (Views.DRUM64);
@@ -1913,8 +1912,7 @@ public final class VirtualPush1RuntimeTest
 
         // While Drum64 stays active, save the outgoing track snapshot on the
         // incoming selected-track callback, not on a delayed stale slot index.
-        viewManager.setPreferredView (4, Views.DRUM64);
-        viewManager.setPreferredView (5, Views.DRUM64);
+        viewManager.setPreferredView (0, Views.DRUM64);
         drum64OctaveField.setInt (drum64View, 1);
         selectedPadField.setInt (drum64View, 27);
         musicalModel.scrollPosition[0] = 16;
