@@ -534,7 +534,7 @@ public final class VirtualPush1RuntimeTest
         hardware.flush ();
         final int noteContextLed = midi.device ().getCCLed (VirtualPush1Device.NOTE);
         final int sessionContextLed = midi.device ().getCCLed (VirtualPush1Device.SESSION);
-        require (noteContextLed == 1 && sessionContextLed == 0,
+        require (noteContextLed == 4 && sessionContextLed == 1,
             "Note/Session button LEDs do not reflect active Note context: Note=" + noteContextLed
                 + " Session=" + sessionContextLed + " activeView=" + surface.getViewManager ().getActiveID ());
         // Same numeric identifier 85 exists in two MIDI families: a pad Note
@@ -551,7 +551,7 @@ public final class VirtualPush1RuntimeTest
         hardware.flush ();
         final int sessionActiveLed = midi.device ().getCCLed (VirtualPush1Device.SESSION);
         final int noteInactiveLed = midi.device ().getCCLed (VirtualPush1Device.NOTE);
-        require (sessionActiveLed == 1 && noteInactiveLed == 0,
+        require (sessionActiveLed == 4 && noteInactiveLed == 1,
             "Note/Session button LEDs do not reflect active Session context: Note=" + noteInactiveLed
                 + " Session=" + sessionActiveLed + " activeView=" + surface.getViewManager ().getActiveID ());
         midi.device ().tapButton (VirtualPush1Device.NOTE);
