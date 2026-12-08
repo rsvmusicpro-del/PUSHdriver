@@ -1886,7 +1886,7 @@ public final class VirtualPush1RuntimeTest
         // Restore the normal preferred view for the legacy Drum64
         // activation/deactivation regression below.
         viewManager.setPreferredView (0, Views.PLAY);
-        viewManager.setPreferredView (2, Views.DRUM64);
+        viewManager.setPreferredView (2, Views.PLAY);
         viewManager.setPreferredView (3, Views.PLAY);
         // Keep navigation context enabled so Drum64 remains active while its
         // selected track changes; this exercises the observer path directly.
