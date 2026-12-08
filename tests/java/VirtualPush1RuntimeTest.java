@@ -3167,10 +3167,10 @@ public final class VirtualPush1RuntimeTest
                     MODEL_ACTIONS.add ("track." + method.getName ());
                     switch (method.getName ())
                     {
-                        case "selectPreviousItem": mixer.selectTrack (Math.max (0, trackIndex - 1)); break;
-                        case "selectNextItem": mixer.selectTrack (Math.min (7, trackIndex + 1)); break;
-                        case "selectPreviousPage": mixer.selectTrack (Math.max (0, trackIndex - 8)); break;
-                        case "selectNextPage": mixer.selectTrack (Math.min (7, trackIndex + 8)); break;
+                        case "selectPreviousItem": trackIndex = Math.max (0, trackIndex - 1); break;
+                        case "selectNextItem": trackIndex = Math.min (15, trackIndex + 1); break;
+                        case "selectPreviousPage": trackIndex = Math.max (0, trackIndex - 8); break;
+                        case "selectNextPage": trackIndex = Math.min (15, trackIndex + 8); break;
                         default: break;
                     }
                     return null;
