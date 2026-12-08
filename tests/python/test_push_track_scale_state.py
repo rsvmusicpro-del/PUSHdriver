@@ -66,10 +66,12 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         self.assertIn("pads.scrollForwards ()", source)
         self.assertIn("pads.scrollBackwards ()", source)
         self.assertIn("currentBankPosition = pads.getItem (0).getPosition ()", source)
-        self.assertIn("targetBankPosition = nextOctave * BLOCK_SIZE", source)
+        self.assertIn("targetBankPosition = DRUM_START_KEY + nextOctave * BLOCK_SIZE", source)
         self.assertIn("getSelectedItem ()", source)
         self.assertIn("Drum did not restore track A's selected pad", runtime)
         self.assertIn("Drum64 did not restore track 1 octave and selected pad", runtime)
+        self.assertIn("Drum64 octave-down did not move the bank to the lowest supported block", runtime)
+        self.assertIn("scrollPosition[0] == 4", runtime)
 
     def test_push_setup_routes_each_bank_selection_to_state_manager(self):
         source = ASSEMBLY.read_text(encoding="utf-8")
