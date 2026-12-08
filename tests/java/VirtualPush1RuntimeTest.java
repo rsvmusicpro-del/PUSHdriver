@@ -2588,7 +2588,8 @@ public final class VirtualPush1RuntimeTest
         private final int [] editPage = { 0 };
         private final int [] pageBack = { 0 };
         private final int [] pageForward = { 0 };
-        private final int [] selectedPad = { 0 };
+        private final Map<Integer, Integer> selectedPadsByTrack = new java.util.HashMap<> ();
+        private final List<de.mossgrabers.framework.observer.IItemSelectionObserver> drumPadSelectionObservers = new ArrayList<> ();
         private final int [] scrollPosition = { 36 };
         private final boolean [] indication = { false };
         private final double [] stepLength = { 0.25 };
@@ -2682,13 +2683,23 @@ public final class VirtualPush1RuntimeTest
                         {
                             case "doesExist", "isActivated": return true;
                             case "isMute", "isSolo", "isPlaying": return false;
-                            case "isSelected": return this.selectedPad[0] == index;
+                            case "isSelected": return this.selectedPadsByTrack.getOrDefault (trackIndex, 0) == index;
                             case "getColor": return ColorEx.BLUE;
                             case "getIndex": return index;
                             case "getPosition": return this.scrollPosition[0] + index;
                             case "getName": return "Drum pad " + index;
                             case "getVolume": return 1.0;
-                            case "select": this.selectedPad[0] = index; return null;
+                            case "select":
+                            {
+                                final int oldIndex = this.selectedPadsByTrack.getOrDefault (trackIndex, 0);
+                                if (oldIndex != index)
+                                    for (final var observer: List.copyOf (this.drumPadSelectionObservers))
+                                        observer.call (oldIndex, false);
+                                this.selectedPadsByTrack.put (trackIndex, index);
+                                for (final var observer: List.copyOf (this.drumPadSelectionObservers))
+                                    observer.call (index, true);
+                                return null;
+                            }
                             default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                         }
                     });
@@ -2706,7 +2717,9 @@ public final class VirtualPush1RuntimeTest
                         case "scrollTo": this.scrollPosition[0] = (int) args[0]; return null;
                         case "scrollForwards": this.scrollPosition[0]++; return null;
                         case "scrollBackwards": this.scrollPosition[0] = Math.max (0, this.scrollPosition[0] - 1); return null;
-                        case "getSelectedItem": return Optional.of (this.drumPads[this.selectedPad[0]]);
+                        case "getSelectedItem": return Optional.of (this.drumPads[this.selectedPadsByTrack.getOrDefault (trackIndex, 0)]);
+                        case "addSelectionObserver": this.drumPadSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]); return null;
+                        case "removeSelectionObserver": this.drumPadSelectionObservers.remove (args[0]); return null;
                         case "hasSoloedPads", "hasMutedPads": return false;
                         case "setIndication": this.indication[0] = (boolean) args[0]; return null;
                         case "clearMute", "clearSolo": return null;
@@ -2723,6 +2736,17 @@ public final class VirtualPush1RuntimeTest
                     case "getName": yield "Virtual Drum Machine";
                     default: yield defaultValue (method.getReturnType (), method.getGenericReturnType ());
                 });
+        }
+
+        void setSelectedPadForTrack (final int track, final int pad)
+        {
+            this.selectedPadsByTrack.put (track, pad);
+        }
+
+        void emitPadSelection (final int pad)
+        {
+            for (final var observer: List.copyOf (this.drumPadSelectionObservers))
+                observer.call (pad, true);
         }
 
         private StepState stepState (final NotePosition position)
