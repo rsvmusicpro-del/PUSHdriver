@@ -20,13 +20,13 @@ The exact local command for the full CI profile is:
 python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16
 ```
 
-For a quicker development cycle, the default local profile is:
+The default local command is also supported:
 
 ```bash
 python3 scripts/run_virtual_push1.py
 ```
 
-Both commands use the same orchestration and run the complete deterministic regression suite; the CI profile adds the extended generated-action/fuzz duration. Do not weaken, skip or replace `scripts/test_push1_extension.py` with a compile-only check. A change to the virtual model or its tests must itself pass the complete CI profile before merge.
+At present, the Java runtime defaults are 256 generated actions across 16 rotating seeds, so the default local run and the explicit CI profile use the same fuzz scale. CI passes the values explicitly to make that contract visible and resistant to accidental default drift. Do not weaken, skip or replace `scripts/test_push1_extension.py` with a compile-only check. A change to the virtual model or its tests must itself pass the complete CI profile before merge.
 
 The Device/Browser row contract is checked at two levels: the Java runtime suite sends real virtual MIDI taps through the production bindings to verify the native Ableton row roles (top-row selectors, bottom-row Device actions, parameter-page selection, Chains selection and Browser navigation); the Python guard prevents a second Device-family implementation from silently reintroducing the reversed row mapping or RGB/blink identifiers on the static selector row. The runtime also explicitly rejects Push 1 blink opcodes from all eight Device selector LEDs.
 
