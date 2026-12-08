@@ -36,7 +36,7 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         store = DRUM_STATE_STORE.read_text(encoding="utf-8")
         runtime = RUNTIME_TEST.read_text(encoding="utf-8")
         self.assertIn("Drum64 per-track state observer", source)
-        self.assertIn("getViewManager ().getActive () != this", source)
+        self.assertIn("getViewManager ().getActiveID () != Views.DRUM64", source)
         self.assertIn("restoreTrackState (trackPosition)", source)
         self.assertIn("Drum64 active-track state restoration on activation", source)
         self.assertIn("Drum64 active-track state snapshot on deactivation", source)
