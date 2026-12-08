@@ -1880,6 +1880,9 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 13,
             "Drum did not return to track B after stale callback reconciliation");
 
+        // Give the third track the same Drum preference so track selection
+        // does not legitimately deactivate this follow-selection view.
+        viewManager.setPreferredView (3, Views.DRUM);
         // Seed a third track, return to B, then issue several real track
         // selections before draining the host queue. The coalesced callback
         // must restore only the final selection, without assigning B's pad to
