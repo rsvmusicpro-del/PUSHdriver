@@ -19,7 +19,8 @@ import java.util.Map;
 public final class PushTrackScaleState
 {
     private final Map<String, Map<Integer, State>> states = new HashMap<> ();
-    private final Map<String, Integer> activePositions = new HashMap<> ();
+    private String activeBank;
+    private Integer activePosition;
     private State initialState;
 
 
@@ -38,14 +39,17 @@ public final class PushTrackScaleState
         if (this.initialState == null)
             this.initialState = new State (scales);
 
-        final Integer previous = this.activePositions.get (bank);
-        final Map<Integer, State> bankStates = this.states.computeIfAbsent (bank, ignored -> new HashMap<> ());
-        if (previous != null)
-            bankStates.put (previous, new State (scales));
+        // Scales is one shared model. Save the globally active track before
+        // restoring any other bank, not merely when switching within a bank.
+        if (this.activeBank != null && this.activePosition != null)
+            this.states.computeIfAbsent (this.activeBank, ignored -> new HashMap<> ())
+                .put (this.activePosition, new State (scales));
 
+        final Map<Integer, State> bankStates = this.states.computeIfAbsent (bank, ignored -> new HashMap<> ());
         final State next = bankStates.get (position);
         (next == null ? this.initialState : next).restore (scales);
-        this.activePositions.put (bank, position);
+        this.activeBank = bank;
+        this.activePosition = Integer.valueOf (position);
     }
 
 
