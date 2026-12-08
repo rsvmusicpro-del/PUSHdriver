@@ -217,23 +217,23 @@ def apply(root, replace_once):
     # settled, and coalesce rapid A -> B -> C notifications to the final track.
     push_setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
     replace_once(push_setup,
-        "    private final boolean isPush2;\\n",
-        "    private final boolean isPush2;\\n    private long trackChangeGeneration;\\n",
+        "    private final boolean isPush2;\n",
+        "    private final boolean isPush2;\n    private long trackChangeGeneration;\n",
         "Push setup track-change generation")
     replace_once(push_setup,
-        "    protected void createSurface ()\\n",
-        "    @Override\\n"
-        "    protected void handleTrackChange (final boolean isSelected)\\n"
-        "    {\\n"
-        "        if (!isSelected)\\n"
-        "            return;\\n"
-        "        final long generation = ++this.trackChangeGeneration;\\n"
-        "        this.getSurface ().scheduleTask (() -> {\\n"
-        "            if (generation != this.trackChangeGeneration)\\n"
-        "                return;\\n"
-        "            this.updateView ();\\n"
-        "            this.updateMode ();\\n"
-        "        }, 1);\\n"
-        "    }\\n\\n"
-        "    protected void createSurface ()\\n",
+        "    protected void createSurface ()\n",
+        "    @Override\n"
+        "    protected void handleTrackChange (final boolean isSelected)\n"
+        "    {\n"
+        "        if (!isSelected)\n"
+        "            return;\n"
+        "        final long generation = ++this.trackChangeGeneration;\n"
+        "        this.getSurface ().scheduleTask (() -> {\n"
+        "            if (generation != this.trackChangeGeneration)\n"
+        "                return;\n"
+        "            this.updateView ();\n"
+        "            this.updateMode ();\n"
+        "        }, 1);\n"
+        "    }\n\n"
+        "    protected void createSurface ()\n",
         "Push setup defers track-dependent view and mode restoration")
