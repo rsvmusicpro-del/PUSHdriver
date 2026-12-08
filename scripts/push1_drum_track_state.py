@@ -9,7 +9,7 @@ def apply(root, replace_once):
     # Preserve Drum and Drum64 view-local state per global track position.
     drum64_view = root / "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java"
     replace_once(drum64_view,
-        "    private final int          yblocks;\n    private int              activeTrackPosition = -1;\n",
+        "    private final int          yblocks;\n",
         "    private final int          yblocks;\n    private int              activeTrackPosition = -1;\n    private final TrackStateStore<Drum64TrackState> trackStates = new TrackStateStore<> ();\n",
         "Drum64 per-track state storage")
     replace_once(drum64_view,
