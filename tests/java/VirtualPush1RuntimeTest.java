@@ -627,6 +627,8 @@ public final class VirtualPush1RuntimeTest
             + "00 00 00 01 04 0C 00 08 00 00 00 01 0D 04 0C 00 00 00 00 00 0E 0A 06 00 F7";
         require (midi.capturedOutput ().contains ("sendSysex [" + defaultPadSensitivity + "]"),
             "Push 1 default velocity curve and pad threshold were not sent as the expected firmware SysEx");
+        require (midi.capturedOutput ().contains ("sendSysex [F0 47 7F 15 5C 00 01 00 F7]"),
+            "Push 1 startup did not explicitly select polyphonic key aftertouch mode");
 
         // Session pads must launch the selected track/slot through the real
         // SessionView, while Scene Play pads launch and select their scene.
