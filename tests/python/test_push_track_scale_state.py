@@ -10,7 +10,8 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
     def test_state_is_keyed_by_global_track_position_and_bank(self):
         source = HELPER.read_text(encoding="utf-8")
         self.assertIn("Map<String, Map<Integer, State>>", source)
-        self.assertIn("Map<String, Integer> activePositions", source)
+        self.assertIn("private String activeBank", source)
+        self.assertIn("private Integer activePosition", source)
         self.assertIn("position < 0", source)
 
     def test_note_grid_offsets_and_layout_are_snapshotted(self):
