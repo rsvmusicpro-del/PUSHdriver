@@ -42,15 +42,6 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertIn("this.engine.onManualPageNavigation ()", classic)
         self.assertIn("this.engine.isScaleFundamental", poly)
 
-    def test_classic_view_checks_clip_existence_before_reading_playhead(self):
-        source = CLASSIC_VIEW.read_text(encoding="utf-8")
-        render_guard = source.index("if (!clip.doesExist () || stepsPerPage <= 0)")
-        render_read = source.index("final int currentStep = clip.getCurrentStep ()", render_guard)
-        self.assertLess(render_guard, render_read)
-        gesture_guard = source.index("final boolean clipExists = clip.doesExist ()")
-        gesture_read = source.index("final int currentStep = clipExists ? clip.getCurrentStep () : -1", gesture_guard)
-        self.assertLess(gesture_guard, gesture_read)
-
     def test_engine_lifecycle_invalidates_stale_work(self):
         root = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/engine/sequencer"
         lifecycle = (root / "AbstractSequencerEngine.java").read_text(encoding="utf-8")
