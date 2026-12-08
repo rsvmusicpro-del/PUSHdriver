@@ -1,3 +1,4 @@
+import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.controller.ableton.push.controller.Push1DisplayProtocol;
 
 import java.util.ArrayList;
@@ -21,6 +22,25 @@ public final class VirtualPush1DeviceTest
         // Push 1 note 36 is bottom-left; note 99 is top-right.
         if (VirtualPush1Device.padNote (0, 0) != 36 || VirtualPush1Device.padNote (7, 7) != 99)
             throw new AssertionError ("Push 1 physical pad origin/orientation regression");
+        // The shared coordinate contract must agree with the physical MIDI
+        // endpoint for every pad, not only the two corners.
+        for (int note = 36; note <= 99; note++)
+        {
+            final int index = note - 36;
+            final int column = index % 8;
+            final int row = index / 8;
+            if (Push1PadGrid.indexForNote (note) != index
+                    || Push1PadGrid.noteForIndex (index) != note
+                    || Push1PadGrid.indexForCoordinate (column, row) != index
+                    || VirtualPush1Device.padNote (row, column) != note
+                    || Push1PadGrid.columnForIndex (index) != column
+                    || Push1PadGrid.rowForIndex (index) != row)
+                throw new AssertionError ("Push 1 pad coordinate/MIDI contract diverged at note " + note);
+        }
+        if (Push1PadGrid.indexForNote (35) != -1 || Push1PadGrid.indexForNote (100) != -1
+                || Push1PadGrid.noteForIndex (-1) != -1 || Push1PadGrid.noteForIndex (64) != -1
+                || Push1PadGrid.indexForCoordinate (8, 0) != -1 || Push1PadGrid.indexForCoordinate (0, 8) != -1)
+            throw new AssertionError ("Push 1 pad coordinate contract accepted an out-of-range address");
 
         // Every physical pad has a stable, unique note identity and velocity.
         for (int row = 0; row < 8; row++)
