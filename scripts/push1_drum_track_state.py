@@ -10,7 +10,7 @@ def apply(root, replace_once):
     drum64_view = root / "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java"
     replace_once(drum64_view,
         "    private final int          yblocks;\n",
-        "    private final int          yblocks;\n    private int              activeTrackPosition = -1;\n    private long             trackSelectionGeneration;\n    private long             bankPositionGeneration;\n    private final TrackStateStore<Drum64TrackState> trackStates = new TrackStateStore<> ();\n",
+        "    private final int          yblocks;\n    private int              activeTrackPosition = -1;\n    private long             trackSelectionGeneration;\n    private final TrackStateStore<Drum64TrackState> trackStates = new TrackStateStore<> ();\n",
         "Drum64 per-track state storage")
     replace_once(drum64_view,
         "        tb.addSelectionObserver ( (final int index, final boolean isSelected) -> this.clearPressedKeys ());\n",
@@ -47,7 +47,6 @@ def apply(root, replace_once):
         "    public void onDeactivate ()\n"
         "    {\n"
         "        this.trackSelectionGeneration++;\n"
-        "        this.bankPositionGeneration++;\n"
         "        if (this.activeTrackPosition >= 0)\n"
         "            this.trackStates.save (this.activeTrackPosition, new Drum64TrackState (this.drumOctave, this.selectedPad));\n"
         "        this.activeTrackPosition = -1;\n"
@@ -57,25 +56,6 @@ def apply(root, replace_once):
         "Drum64 active-track state snapshot on deactivation")
     replace_once(drum64_view,
         "    private String getDrumRangeText ()\n",
-        "    private void scheduleBankPositionReconciliation ()\n"
-        "    {\n"
-        "        final long generation = ++this.bankPositionGeneration;\n"
-        "        this.surface.scheduleTask (() -> {\n"
-        "            if (generation != this.bankPositionGeneration || !this.surface.getViewManager ().isActive (Views.DRUM64))\n"
-        "                return;\n"
-        "            final IDrumPadBank pads = this.getDrumPadBank ();\n"
-        "            final int targetBankPosition = DRUM_START_KEY + this.drumOctave * BLOCK_SIZE;\n"
-        "            final int currentBankPosition = pads.getItem (0).getPosition ();\n"
-        "            final int bankPositionDelta = targetBankPosition - currentBankPosition;\n"
-        "            for (int i = 0; i < Math.abs (bankPositionDelta); i++)\n"
-        "            {\n"
-        "                if (bankPositionDelta > 0)\n"
-        "                    pads.scrollForwards ();\n"
-        "                else if (bankPositionDelta < 0)\n"
-        "                    pads.scrollBackwards ();\n"
-        "            }\n"
-        "        }, 75);\n"
-        "    }\n\n"
         "    private void scheduleTrackStateUpdate ()\n"
         "    {\n"
         "        final long generation = ++this.trackSelectionGeneration;\n"
@@ -96,7 +76,6 @@ def apply(root, replace_once):
         "        this.restoreTrackState (trackPosition);\n"
         "        this.activeTrackPosition = trackPosition;\n"
         "        this.updateNoteMapping ();\n"
-        "        this.scheduleBankPositionReconciliation ();\n"
         "    }\n\n"
         "    private void restoreTrackState (final int trackPosition)\n"
         "    {\n"
@@ -104,7 +83,7 @@ def apply(root, replace_once):
         "        final int nextOctave = state == null ? 0 : state.drumOctave;\n"
         "        final int nextPad = state == null ? 0 : state.selectedPad;\n"
         "        this.drumOctave = nextOctave;\n"
-        "        this.offsetY = DRUM_START_KEY + this.drumOctave * BLOCK_SIZE;\n        this.surface.getDisplay ().notify (this.getDrumRangeText ());\n"
+        "        this.offsetY = DRUM_START_KEY + this.drumOctave * BLOCK_SIZE;\n"
         "        final IDrumPadBank pads = this.getDrumPadBank ();\n"
         "        final int currentBankPosition = pads.getItem (0).getPosition ();\n"
         "        final int targetBankPosition = DRUM_START_KEY + nextOctave * BLOCK_SIZE;\n"
@@ -142,7 +121,7 @@ def apply(root, replace_once):
         "Drum view per-track state imports")
     replace_once(drum_view,
         "    protected int              selectedPad;\n",
-        "    protected int              selectedPad;\n    private int              activeTrackPosition = -1;\n    private long             trackSelectionGeneration;\n    private long             padSelectionGeneration;\n    private final boolean            followSelection;\n    private final TrackStateStore<Integer> trackSelectedPads = new TrackStateStore<> ();\n",
+        "    protected int              selectedPad;\n    private int              activeTrackPosition = -1;\n    private long             trackSelectionGeneration;\n    private final boolean            followSelection;\n    private final TrackStateStore<Integer> trackSelectedPads = new TrackStateStore<> ();\n",
         "Drum view per-track selected pad storage")
     replace_once(drum_view,
         "        super (name, surface, model, clipRows, clipCols, useDawColors);\n",
@@ -163,8 +142,13 @@ def apply(root, replace_once):
         "                    this.selectedPad = index;\n"
         "            });\n",
         "            model.getDrumDevice ().getDrumPadBank ().addSelectionObserver ((index, isSelected) -> {\n"
-        "                if (isSelected && this.surface.getViewManager ().isActive (Views.DRUM))\n"
-        "                    this.schedulePadSelectionUpdate (index);\n"
+        "                final int currentTrackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
+        "                    .map (ITrack::getPosition).orElse (-1);\n"
+        "                final boolean isCurrentPad = this.getDrumDevice ().getDrumPadBank ().getSelectedItem ()\n"
+        "                    .map (item -> item.getIndex () == index).orElse (false);\n"
+        "                if (isSelected && this.surface.getViewManager ().isActive (Views.DRUM)\n"
+        "                    && currentTrackPosition == this.activeTrackPosition && isCurrentPad)\n"
+        "                    this.selectedPad = index;\n"
         "            });\n",
         "Drum pad observer active-view guard")
     replace_once(drum_view,
@@ -188,7 +172,6 @@ def apply(root, replace_once):
         "    public void onDeactivate ()\n"
         "    {\n"
         "        this.trackSelectionGeneration++;\n"
-        "        this.padSelectionGeneration++;\n"
         "        if (this.activeTrackPosition >= 0)\n"
         "            this.trackSelectedPads.save (this.activeTrackPosition, Integer.valueOf (this.selectedPad));\n"
         "        this.activeTrackPosition = -1;\n"
@@ -196,21 +179,7 @@ def apply(root, replace_once):
         "Drum view deactivation saves selected track")
     replace_once(drum_view,
         "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
-                "    private void schedulePadSelectionUpdate (final int index)\n"
-        "    {\n"
-        "        final long generation = ++this.padSelectionGeneration;\n"
-        "        this.surface.scheduleTask (() -> {\n"
-        "            if (generation != this.padSelectionGeneration || !this.surface.getViewManager ().isActive (Views.DRUM))\n"
-        "                return;\n"
-        "            final int currentTrackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
-        "                .map (ITrack::getPosition).orElse (-1);\n"
-        "            final boolean isCurrentPad = this.getDrumDevice ().getDrumPadBank ().getSelectedItem ()\n"
-        "                .map (item -> item.getIndex () == index).orElse (false);\n"
-        "            if (currentTrackPosition == this.activeTrackPosition && isCurrentPad)\n"
-        "                this.selectedPad = index;\n"
-        "        }, 1);\n"
-        "    }\n\n"
-        "    private void scheduleTrackStateUpdate ()\n"
+                "    private void scheduleTrackStateUpdate ()\n"
         "    {\n"
         "        final long generation = ++this.trackSelectionGeneration;\n"
         "        this.surface.scheduleTask (() -> {\n"
@@ -225,7 +194,6 @@ def apply(root, replace_once):
         "            .map (ITrack::getPosition).orElse (-1);\n"
         "        if (trackPosition < 0 || trackPosition == this.activeTrackPosition)\n"
         "            return;\n"
-        "        this.padSelectionGeneration++;\n"
         "        if (this.activeTrackPosition >= 0)\n"
         "            this.trackSelectedPads.save (this.activeTrackPosition, Integer.valueOf (this.selectedPad));\n"
         "        this.activeTrackPosition = trackPosition;\n"
