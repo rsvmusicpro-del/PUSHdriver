@@ -6,7 +6,7 @@ This audit is for the original Ableton Push 1, Bitwig Studio 4.3.10, Extension A
 
 Evidence is limited to the pinned source assembly, project overrides, production setup, virtual API-17 collaborators, package verifier and CI coverage. A passing proxy test proves the tested controller-side contract; it does not prove every behavior of a live Bitwig 4.3.10 process.
 
-## Capability matrix
+The user-manual feature crosswalk, including the distinction between tested Device Chains activation and unsupported selected-chain cursor navigation, is maintained in [FEATURE-TRACEABILITY.md](FEATURE-TRACEABILITY.md).\n\n## Capability matrix
 
 | API / workflow domain | PUSHdriver status | Evidence in this repository | Remaining qualification |
 |---|---|---|---|
