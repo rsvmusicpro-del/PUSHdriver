@@ -114,8 +114,12 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
 
         final INoteClip clip = this.getClip ();
         final int stepsPerPage = this.numDisplayCols;
+        // Bitwig exposes an adapter even when the selected slot has no note
+        // clip. Check existence before querying playhead state from that adapter.
+        if (!clip.doesExist () || stepsPerPage <= 0)
+            return;
         final int currentStep = clip.getCurrentStep ();
-        if (!clip.doesExist () || stepsPerPage <= 0 || currentStep < 0)
+        if (currentStep < 0)
             return;
 
         final int playheadColumn = ClassicSequencerEngine.columnForStepOnPage (currentStep, clip.getEditPage (), stepsPerPage);
@@ -186,8 +190,11 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
 
         // The engine owns page-lock policy; the view supplies current host state.
         final INoteClip clip = this.getClip ();
-        this.engine.onPageGesture (pressedPage, pad, velocity, clip.doesExist (),
-                this.numDisplayCols, clip.getCurrentStep ());
+        final boolean clipExists = clip.doesExist ();
+        // Empty-slot adapters are valid API objects, but have no playhead.
+        final int currentStep = clipExists ? clip.getCurrentStep () : -1;
+        this.engine.onPageGesture (pressedPage, pad, velocity, clipExists,
+                this.numDisplayCols, currentStep);
     }
 
 
