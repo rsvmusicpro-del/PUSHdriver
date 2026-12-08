@@ -683,13 +683,25 @@ public final class VirtualPush1RuntimeTest
             requireButtonMidiDelivery (midi, arrow, "Session arrow " + arrow);
         requireAction ("scene.scrollBackwards", "Session Up must move one scene backwards");
         requireAction ("scene.scrollForwards", "Session Down must move one scene forwards");
-        // In Session view the dedicated In/Out buttons become track-bank
-        // page navigation; their first/last pages must remain clamped.
+        // In/Out keep one consistent direction across Browser, Device and
+        // Session: In advances into the next bank page; Out returns to the
+        // previous page. Check both the invoked API method and resulting cursor.
         trackIndex = 0;
-        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Track page lower boundary");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Track page In");
+        require (trackIndex == 8, "Session In must advance to the next track-bank page");
+        requireAction ("track.selectNextPage", "Session In (CC 62) must call selectNextPage");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Track page Out");
+        require (trackIndex == 0, "Session Out must return to the previous track-bank page");
+        requireAction ("track.selectPreviousPage", "Session Out (CC 63) must call selectPreviousPage");
+
+        // The same direction contract must remain clamped at both ends.
+        trackIndex = 0;
+        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Track page lower boundary");
         require (trackIndex == 0, "Track bank moved before its first page");
         trackIndex = 15;
-        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Track page upper boundary");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Track page upper boundary");
         require (trackIndex == 15, "Track bank moved beyond its last page");
         sceneIndex = 0;
         requireButtonMidiDelivery (midi, VirtualPush1Device.UP, "Session scene lower boundary");
