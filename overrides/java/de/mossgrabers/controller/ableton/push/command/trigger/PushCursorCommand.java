@@ -67,10 +67,20 @@ public class PushCursorCommand extends CursorCommand<PushControlSurface, PushCon
     }
 
 
-    /** Navigate horizontally using the standard Push single-item/page modifier. */
+    /** Navigate horizontally in the active context. Session view owns its track cursor. */
     @Override
     protected void scrollLeft ()
     {
+        if (this.isSessionView ())
+        {
+            final var trackBank = this.model.getCurrentTrackBank ();
+            if (this.surface.isShiftPressed ())
+                trackBank.selectPreviousPage ();
+            else
+                trackBank.selectPreviousItem ();
+            return;
+        }
+
         final IMode activeMode = this.surface.getModeManager ().getActive ();
         if (activeMode == null)
             return;
@@ -82,10 +92,20 @@ public class PushCursorCommand extends CursorCommand<PushControlSurface, PushCon
     }
 
 
-    /** Navigate horizontally using the standard Push single-item/page modifier. */
+    /** Navigate horizontally in the active context. Session view owns its track cursor. */
     @Override
     protected void scrollRight ()
     {
+        if (this.isSessionView ())
+        {
+            final var trackBank = this.model.getCurrentTrackBank ();
+            if (this.surface.isShiftPressed ())
+                trackBank.selectNextPage ();
+            else
+                trackBank.selectNextItem ();
+            return;
+        }
+
         final IMode activeMode = this.surface.getModeManager ().getActive ();
         if (activeMode == null)
             return;
@@ -120,12 +140,26 @@ public class PushCursorCommand extends CursorCommand<PushControlSurface, PushCon
             ? sceneBank.canScrollPageForwards ()
             : sceneBank.canScrollForwards ();
 
-        final IMode mode = this.surface.getModeManager ().getActive ();
         final boolean shiftPressed = this.surface.isShiftPressed ();
+        if (this.isSessionView ())
+        {
+            final var trackBank = this.model.getCurrentTrackBank ();
+            this.canScrollLeft = shiftPressed ? trackBank.canScrollPageBackwards () : trackBank.canScrollBackwards ();
+            this.canScrollRight = shiftPressed ? trackBank.canScrollPageForwards () : trackBank.canScrollForwards ();
+            return;
+        }
+
+        final IMode mode = this.surface.getModeManager ().getActive ();
         this.canScrollLeft = mode != null
             && (shiftPressed ? mode.hasPreviousItemPage () : mode.hasPreviousItem ());
         this.canScrollRight = mode != null
             && (shiftPressed ? mode.hasNextItemPage () : mode.hasNextItem ());
+    }
+
+
+    private boolean isSessionView ()
+    {
+        return Views.isSessionView (this.surface.getViewManager ().getActiveID ());
     }
 
 
