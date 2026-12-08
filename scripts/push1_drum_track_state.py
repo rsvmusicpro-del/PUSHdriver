@@ -217,8 +217,8 @@ def apply(root, replace_once):
     # settled, and coalesce rapid A -> B -> C notifications to the final track.
     push_setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
     replace_once(push_setup,
-        "    private final boolean isPush2;\n",
-        "    private final boolean isPush2;\n    private long trackChangeGeneration;\n",
+        "    private final PushTrackScaleState trackScaleState = new PushTrackScaleState ();\n",
+        "    private final PushTrackScaleState trackScaleState = new PushTrackScaleState ();\n    private long trackChangeGeneration;\n",
         "Push setup track-change generation")
     replace_once(push_setup,
         "    protected void createSurface ()\n",
