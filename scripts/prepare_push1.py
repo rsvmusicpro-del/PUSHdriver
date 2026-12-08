@@ -2745,7 +2745,8 @@ replace_once(drum_view,
     "                final IDrumPad selectedDrumPad = this.getDrumDevice ().getDrumPadBank ().getItem (this.selectedPad);\n"
     "                if (selectedDrumPad != null && selectedDrumPad.doesExist ())\n"
     "                    selectedDrumPad.select ();\n"
-    "            }    "        });\n",
+    "            }\n"
+    "        });\n",
     "Drum view per-track selected pad observer")
 
 push_display = root / "src/main/java/de/mossgrabers/controller/ableton/push/controller/Push1Display.java"
