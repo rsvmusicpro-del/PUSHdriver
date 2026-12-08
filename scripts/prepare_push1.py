@@ -1438,20 +1438,28 @@ replace_once(setup,
 # indicators aligned with the same production command routing.
 replace_once(setup,
     "return this.model.getCurrentTrackBank ().canScrollPageBackwards ();",
-    "return this.model.getCurrentTrackBank ().canScrollPageForwards ();",
-    "Push 1 In LED follows forward Session page")
+    "return this.model.getCurrentTrackBank ().__PUSH1_FORWARD_PAGE__ ();",
+    "Push 1 In LED forward Session marker")
 replace_once(setup,
     "return this.model.getCurrentTrackBank ().canScrollPageForwards ();",
     "return this.model.getCurrentTrackBank ().canScrollPageBackwards ();",
     "Push 1 Out LED follows backward Session page")
 replace_once(setup,
+    "return this.model.getCurrentTrackBank ().__PUSH1_FORWARD_PAGE__ ();",
+    "return this.model.getCurrentTrackBank ().canScrollPageForwards ();",
+    "Push 1 In LED follows forward Session page")
+replace_once(setup,
     "return clip != null && clip.doesExist () && clip.canScrollStepsBackwards ();",
-    "return clip != null && clip.doesExist () && clip.canScrollStepsForwards ();",
-    "Push 1 In LED follows forward sequencer page")
+    "return clip != null && clip.doesExist () && __PUSH1_FORWARD_STEPS__ ();",
+    "Push 1 In LED forward sequencer marker")
 replace_once(setup,
     "return clip != null && clip.doesExist () && clip.canScrollStepsForwards ();",
     "return clip != null && clip.doesExist () && clip.canScrollStepsBackwards ();",
     "Push 1 Out LED follows backward sequencer page")
+replace_once(setup,
+    "return clip != null && clip.doesExist () && __PUSH1_FORWARD_STEPS__ ();",
+    "return clip != null && clip.doesExist () && clip.canScrollStepsForwards ();",
+    "Push 1 In LED follows forward sequencer page")
 
 replace_once(setup,
     """PushControlSurface.PUSH_BUTTON_DEVICE_LEFT, () -> {
