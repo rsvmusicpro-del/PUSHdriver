@@ -937,6 +937,19 @@ public final class VirtualPush1RuntimeTest
         requireAction ("device.selectSlotChain:Chain 8", "Top-row selector did not select chain 8");
         require (modes.isActive (Modes.DEVICE_PARAMS), "Selecting a chain did not return to Device parameters");
 
+        // The API cursor moves into the selected FX slot. Its sibling-device
+        // bank must then expose that slot's devices, not the parent track chain.
+        drainScheduled (state, 73);
+        require ("Slot Chain 8 child 0".equals (virtualDeviceBankNames[0]),
+            "Selecting an FX slot did not refresh the cursor's sibling bank");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.RIGHT, "Next device inside selected FX slot");
+        requireAction ("device.selectNextItem", "Right did not navigate to the next device inside the selected FX slot");
+        require (deviceIndex == 1 && "Slot Chain 8 child 1".equals (virtualDeviceBankNames[deviceIndex]),
+            "Next-device navigation escaped the selected FX slot");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.LEFT, "Previous device inside selected FX slot");
+        require (deviceIndex == 0, "Left did not return to the first device inside the selected FX slot");
+
         // Returning to Device mode must keep the real controller bindings active.
         requireButtonMidiDelivery (midi, VirtualPush1Device.DEVICE, "Re-enter Device mode");
         require (modes.isActive (Modes.DEVICE_PARAMS), "Device mode could not be re-entered");
@@ -2960,6 +2973,7 @@ public final class VirtualPush1RuntimeTest
                         if (!SUPPORTED_CAPABILITIES.contains (Capability.HAS_SLOT_CHAINS))
                             throw new AssertionError ("Unsupported slot-chain capability was invoked");
                         MODEL_ACTIONS.add ("device.selectSlotChain:" + args[0]);
+                        deviceIndex = 0;
                         if (!virtualSuppressChainCursorUpdate)
                             state.scheduled.add (new ScheduledTask (73, () -> {
                                 // Simulate a chain child whose name, position and
