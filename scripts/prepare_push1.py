@@ -243,11 +243,11 @@ replace_once(device_chains_mode,
 replace_java_method(device_chains_mode, "public int getButtonColor", """    public int getButtonColor (final ButtonID buttonID)
     {
         final int index = this.isButtonRow (0, buttonID);
-        if (index >= 0)
-            return super.getButtonColor (buttonID);
-
         final int existsColor = this.isPush2 ? PushColorManager.PUSH2_COLOR_YELLOW_LO : PushColorManager.PUSH1_COLOR_YELLOW_LO;
         final int offColor = this.isPush2 ? PushColorManager.PUSH2_COLOR_BLACK : PushColorManager.PUSH1_COLOR_BLACK;
+        if (index < 0)
+            return offColor;
+
         final String [] slotChains = this.model.getCursorDevice ().getSlotChains ();
         return index >= 0 && index < slotChains.length ? existsColor : offColor;
     }""", "DeviceChainsMode unrelated-button LED guard")
@@ -1881,15 +1881,13 @@ replace_java_method(device_chains_mode,
     """    public int getButtonColor (final ButtonID buttonID)
     {
         final int index = this.isButtonRow (0, buttonID);
-        if (index >= 0)
-        {
-            final int existsColor = PushColorManager.PUSH1_COLOR_YELLOW_LO;
-            final int offColor = PushColorManager.PUSH1_COLOR_BLACK;
-            final String [] slotChains = this.model.getCursorDevice ().getSlotChains ();
-            return index < slotChains.length ? existsColor : offColor;
-        }
+        final int existsColor = this.isPush2 ? PushColorManager.PUSH2_COLOR_YELLOW_LO : PushColorManager.PUSH1_COLOR_YELLOW_LO;
+        final int offColor = this.isPush2 ? PushColorManager.PUSH2_COLOR_BLACK : PushColorManager.PUSH1_COLOR_BLACK;
+        if (index < 0)
+            return offColor;
 
-        return super.getButtonColor (buttonID);
+        final String [] slotChains = this.model.getCursorDevice ().getSlotChains ();
+        return index >= 0 && index < slotChains.length ? existsColor : offColor;
     }""",
     "Push 1 Device Chains selector LED mapping")
 
