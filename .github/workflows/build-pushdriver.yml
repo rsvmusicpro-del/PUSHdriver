@@ -48,6 +48,14 @@ jobs:
           (cd dist && sha256sum PUSHdriver.bwextension > PUSHdriver.bwextension.sha256)
           (cd dist && sha256sum --check PUSHdriver.bwextension.sha256)
 
+      - name: Upload Bitwig API 17 public surface inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitwig-api17-surface-inventory
+          path: target/api17-surface.tsv
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload PUSHdriver.bwextension
         uses: actions/upload-artifact@v4
         with:
