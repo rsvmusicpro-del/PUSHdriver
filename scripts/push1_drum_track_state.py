@@ -64,15 +64,7 @@ def apply(root, replace_once):
         "                this.updateTrackState ();\n"
         "        }, 1);\n"
         "    }\n\n"
-        "    private void scheduleTrackStateUpdate ()\n"
-        "    {\n"
-        "        final long generation = ++this.trackSelectionGeneration;\n"
-        "        this.surface.scheduleTask (() -> {\n"
-        "            if (generation == this.trackSelectionGeneration && followSelection\n"
-        "                && this.surface.getViewManager ().isActive (Views.DRUM))\n"
-        "                this.updateTrackState ();\n"
-        "        }, 1);\n"
-        "    }\n\n"
+
         "    private void updateTrackState ()\n"
         "    {\n"
         "        final int trackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
@@ -187,6 +179,15 @@ def apply(root, replace_once):
         "Drum view deactivation saves selected track")
     replace_once(drum_view,
         "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
+                "    private void scheduleTrackStateUpdate ()\n"
+        "    {\n"
+        "        final long generation = ++this.trackSelectionGeneration;\n"
+        "        this.surface.scheduleTask (() -> {\n"
+        "            if (generation == this.trackSelectionGeneration && followSelection\n"
+        "                && this.surface.getViewManager ().isActive (Views.DRUM))\n"
+        "                this.updateTrackState ();\n"
+        "        }, 1);\n"
+        "    }\n\n"
         "    private void updateTrackState ()\n"
         "    {\n"
         "        final int trackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
