@@ -76,6 +76,7 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         self.assertIn("Drum64 did not restore track 1 octave and selected pad", runtime)
         self.assertIn("Drum64 octave-down did not move the bank to the lowest supported block", runtime)
         self.assertIn("Drum accepted a stale pad-selection callback", runtime)
+        self.assertIn("Inactive Drum view accepted a pad-selection callback", runtime)
         self.assertIn("delayed Bitwig bank-position reset", runtime)
         self.assertIn("delayed Drum64 bank reconciliation ran after the view was deactivated", runtime)
         self.assertIn("scrollPosition[0] == 4", runtime)
