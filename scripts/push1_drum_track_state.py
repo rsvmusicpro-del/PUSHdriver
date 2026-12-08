@@ -117,6 +117,7 @@ def apply(root, replace_once):
         "        this.followSelection = followSelection;\n",
         "Drum view retains follow-selection configuration")
     replace_once(drum_view,
+        "        tb.addSelectionObserver ( (index, isSelected) -> this.keyManager.clearPressedKeys ());\n",
         "        tb.addSelectionObserver ((index, isSelected) -> {\n"
         "            this.keyManager.clearPressedKeys ();\n"
         "            if (isSelected && followSelection && this.surface.getViewManager ().isActive (Views.DRUM))\n"
