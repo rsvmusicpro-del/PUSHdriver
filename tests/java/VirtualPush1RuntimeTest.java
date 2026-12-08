@@ -2006,6 +2006,12 @@ public final class VirtualPush1RuntimeTest
             "Drum64 did not restore the previous track state during an active-view track change");
         require (musicalModel.scrollPosition[0] == 52,
             "Drum64 did not restore the outgoing track's bank position during an active-view change");
+        // Bitwig can publish a later bank-position update after track selection.
+        // The delayed reconciliation must put the bank back on the active octave.
+        musicalModel.scrollPosition[0] = 36;
+        drainScheduled (state, 75);
+        require (musicalModel.scrollPosition[0] == 52,
+            "Drum64 did not correct a delayed Bitwig bank-position reset");
         mixerModel.selectTrack (5);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 9,
@@ -2071,8 +2077,10 @@ public final class VirtualPush1RuntimeTest
         mixerModel.selectTrackWithStaleSelection (6);
         viewManager.setActive (Views.PLAY);
         drainScheduled (state, 1);
-        require (musicalModel.scrollPosition[0] == 52,
-            "A stale Drum64 reconciliation changed the shared bank after deactivation");
+        musicalModel.scrollPosition[0] = 36;
+        drainScheduled (state, 75);
+        require (musicalModel.scrollPosition[0] == 36,
+            "A delayed Drum64 bank reconciliation ran after the view was deactivated");
         viewManager.setActive (Views.DRUM64);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == -2 && selectedPadField.getInt (drum64View) == 11
