@@ -1909,6 +1909,14 @@ public final class VirtualPush1RuntimeTest
         viewManager.setPreferredView (0, Views.PLAY);
         viewManager.setPreferredView (2, Views.PLAY);
         viewManager.setPreferredView (3, Views.PLAY);
+        // Start on track 2 so the following selection of track 3 is a real
+        // selected-item transition. Re-selecting the already-selected track
+        // does not emit a host callback and cannot exercise preferred-view
+        // switching.
+        mixerModel.selectTrack (2);
+        drainScheduled (state, 1);
+        require (mixerModel.selectedTrack == 2,
+            "Drum64 state regression did not establish its initial track");
         // Keep navigation context enabled so Drum64 remains active while its
         // selected track changes; this exercises the observer path directly.
         viewManager.setActive (Views.DRUM64);
