@@ -584,9 +584,9 @@ replace_once(source_path := setup,
     "import de.mossgrabers.controller.ableton.push.controller.PushTrackScaleState;\n",
     "Push per-track scale-state import")
 replace_once(source_path,
-    "public class PushControllerSetup extends AbstractControllerSetup<PushControlSurface, PushConfiguration>\\n{\\n",
-    "public class PushControllerSetup extends AbstractControllerSetup<PushControlSurface, PushConfiguration>\\n{\\n"
-    "    private final PushTrackScaleState trackScaleState = new PushTrackScaleState ();\\n",
+    "public class PushControllerSetup extends AbstractControllerSetup<PushControlSurface, PushConfiguration>\n{\n",
+    "public class PushControllerSetup extends AbstractControllerSetup<PushControlSurface, PushConfiguration>\n{\n"
+    "    private final PushTrackScaleState trackScaleState = new PushTrackScaleState ();\n",
     "Push per-track scale-state owner")
 replace_once(source_path,
     "        trackBank.addSelectionObserver ( (index, isSelected) -> this.handleTrackChange (isSelected));",
