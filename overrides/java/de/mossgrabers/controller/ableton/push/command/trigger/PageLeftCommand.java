@@ -186,7 +186,7 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
             return;
         }
 
-        if (viewManager.isActive (Views.SESSION))
+        if (Views.isSessionView (viewManager.getActiveID ()))
         {
             if (event == ButtonEvent.DOWN)
                 this.model.getCurrentTrackBank ().selectNextPage ();
