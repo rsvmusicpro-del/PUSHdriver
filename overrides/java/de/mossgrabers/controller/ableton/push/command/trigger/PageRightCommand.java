@@ -40,13 +40,6 @@ public class PageRightCommand extends AbstractTriggerCommand<PushControlSurface,
             return;
         }
 
-        if (viewManager.isActive (Views.SESSION))
-        {
-            if (event == ButtonEvent.DOWN)
-                this.model.getCurrentTrackBank ().selectPreviousPage ();
-            return;
-        }
-
         if (modeManager.isActive (Modes.DEVICE_CHAINS))
             return;
 
@@ -68,6 +61,14 @@ public class PageRightCommand extends AbstractTriggerCommand<PushControlSurface,
                 activeMode.selectPreviousItemPage ();
             return;
         }
+
+        if (viewManager.isActive (Views.SESSION))
+        {
+            if (event == ButtonEvent.DOWN)
+                this.model.getCurrentTrackBank ().selectPreviousPage ();
+            return;
+        }
+
 
         final var activeView = viewManager.getActive ();
         if (activeView instanceof final AbstractSequencerView<?, ?> sequencerView)
