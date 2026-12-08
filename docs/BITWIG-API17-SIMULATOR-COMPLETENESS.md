@@ -18,8 +18,8 @@ empty collection or a no-op.
 resolved by Maven, inventories every public `com.bitwig.extension.*` type, public method
 (including inherited methods), public field/constant and public constructor,
 and verifies that every public interface can be represented by a strict
-dynamic proxy. The
-inventory is written to `target/api17-surface.tsv` and its SHA-256 digest and
+dynamic proxy. The inventory is written to `target/api17-surface.tsv`, published as the
+`bitwig-api17-surface-inventory` workflow artifact, and its SHA-256 digest and
 counts are printed in CI.
 
 The strict proxy used by this inventory throws on every API invocation other
