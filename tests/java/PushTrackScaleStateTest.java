@@ -62,8 +62,9 @@ public final class PushTrackScaleStateTest
         state.onTrackSelected ("effect", 0, scales);
         require (scales.getOctave () == -1, "effect-bank settings survive switching back from the instrument bank");
 
+        final int beforeInvalidPosition = scales.getOctave ();
         state.onTrackSelected ("instrument", -1, scales);
-        require (scales.getOctave () == instrumentOctave, "invalid positions do not mutate scale state");
+        require (scales.getOctave () == beforeInvalidPosition, "invalid positions do not mutate scale state");
         System.out.println ("PushTrackScaleStateTest passed.");
     }
 }
