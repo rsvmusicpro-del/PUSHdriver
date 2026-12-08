@@ -11,6 +11,7 @@ import de.mossgrabers.framework.command.trigger.mode.CursorCommand;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.data.bank.ISceneBank;
 import de.mossgrabers.framework.featuregroup.IMode;
+import de.mossgrabers.framework.mode.Modes;
 import de.mossgrabers.framework.view.Views;
 
 
@@ -67,10 +68,20 @@ public class PushCursorCommand extends CursorCommand<PushControlSurface, PushCon
     }
 
 
-    /** Navigate horizontally using the standard Push single-item/page modifier. */
+    /** Navigate horizontally in the active context. Session view owns its track cursor. */
     @Override
     protected void scrollLeft ()
     {
+        if (this.isSessionView ())
+        {
+            final var trackBank = this.model.getCurrentTrackBank ();
+            if (this.surface.isShiftPressed ())
+                trackBank.selectPreviousPage ();
+            else
+                trackBank.selectPreviousItem ();
+            return;
+        }
+
         final IMode activeMode = this.surface.getModeManager ().getActive ();
         if (activeMode == null)
             return;
@@ -82,10 +93,20 @@ public class PushCursorCommand extends CursorCommand<PushControlSurface, PushCon
     }
 
 
-    /** Navigate horizontally using the standard Push single-item/page modifier. */
+    /** Navigate horizontally in the active context. Session view owns its track cursor. */
     @Override
     protected void scrollRight ()
     {
+        if (this.isSessionView ())
+        {
+            final var trackBank = this.model.getCurrentTrackBank ();
+            if (this.surface.isShiftPressed ())
+                trackBank.selectNextPage ();
+            else
+                trackBank.selectNextItem ();
+            return;
+        }
+
         final IMode activeMode = this.surface.getModeManager ().getActive ();
         if (activeMode == null)
             return;
@@ -120,12 +141,33 @@ public class PushCursorCommand extends CursorCommand<PushControlSurface, PushCon
             ? sceneBank.canScrollPageForwards ()
             : sceneBank.canScrollForwards ();
 
-        final IMode mode = this.surface.getModeManager ().getActive ();
         final boolean shiftPressed = this.surface.isShiftPressed ();
+        if (this.isSessionView ())
+        {
+            final var trackBank = this.model.getCurrentTrackBank ();
+            this.canScrollLeft = shiftPressed ? trackBank.canScrollPageBackwards () : trackBank.canScrollBackwards ();
+            this.canScrollRight = shiftPressed ? trackBank.canScrollPageForwards () : trackBank.canScrollForwards ();
+            return;
+        }
+
+        final IMode mode = this.surface.getModeManager ().getActive ();
         this.canScrollLeft = mode != null
             && (shiftPressed ? mode.hasPreviousItemPage () : mode.hasPreviousItem ());
         this.canScrollRight = mode != null
             && (shiftPressed ? mode.hasNextItemPage () : mode.hasNextItem ());
+    }
+
+
+    private boolean isSessionView ()
+    {
+        final var modeManager = this.surface.getModeManager ();
+        // Browser and Device are modal overrides even when the Session view
+        // remains visible. Otherwise the Session view owns horizontal track
+        // navigation, independent of whichever non-modal mode was last active.
+        return Views.isSessionView (this.surface.getViewManager ().getActiveID ())
+            && !modeManager.isActive (Modes.BROWSER)
+            && !modeManager.isActive (Modes.DEVICE_CHAINS)
+            && !Modes.isDeviceMode (modeManager.getActiveID ());
     }
 
 

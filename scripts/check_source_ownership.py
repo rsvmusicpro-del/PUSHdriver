@@ -32,6 +32,7 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/featuregroup/AbstractMode.java",
 "de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java",
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerMode.java",
+"de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java",
 "de/mossgrabers/controller/ableton/push/mode/NoteMode.java",
 "de/mossgrabers/controller/ableton/push/mode/track/AbstractTrackMode.java",
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceParamsMode.java",
@@ -135,6 +136,16 @@ def validate_mode_method_inventory(project_source, upstream_source, path):
  return [f"Device mode method inventory differs from upstream in {path}: added={sorted(set(project_methods)-set(upstream_methods))}, removed={sorted(set(upstream_methods)-set(project_methods))}"]
 
 
+
+def validate_device_chains_guard(source):
+ errors=[]
+ if "if (index < 0 || index >= slotChains.length)" not in source:
+  errors.append("Device Chains selection must reject negative and out-of-range ROW1 indices.")
+ if not re.search(r"return\s+index\s*>=\s*0\s*&&\s*index\s*<\s*slotChains\.length\s*\?\s*existsColor\s*:\s*offColor\s*;", source):
+  observed=[line.strip() for line in source.splitlines() if "slotChains.length" in line or "existsColor" in line]
+  errors.append(f"Device Chains LED guard missing; observed selector lines: {observed}")
+ return errors
+
 def validate_in_out_contract(setup, left, right, control, virtual, hardware, runtime):
  errors=[]
  checks=[
@@ -187,6 +198,9 @@ def main():
  if not ASSEMBLED.exists(): errors.append("Assembled Java tree missing; run scripts/prepare_push1.py first.")
  else:
   errors += validate_unique_types(list(ASSEMBLED.rglob("*.java")))
+  chains_file=ASSEMBLED/"de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java"
+  if chains_file.is_file():
+   errors += validate_device_chains_guard(chains_file.read_text(encoding="utf-8"))
   setup_file=ASSEMBLED/"de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
   left_file=ASSEMBLED/"de/mossgrabers/controller/ableton/push/command/trigger/PageLeftCommand.java"
   right_file=ASSEMBLED/"de/mossgrabers/controller/ableton/push/command/trigger/PageRightCommand.java"
