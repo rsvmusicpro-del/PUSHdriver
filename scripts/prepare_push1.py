@@ -593,7 +593,7 @@ replace_once(source_path,
     "        trackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "            if (isSelected)\n"
     "            {\n"
-    "                final int position = trackBank.getSelectedItem () == null ? -1 : trackBank.getSelectedItem ().getPosition ();\n"
+    "                final int position = trackBank.getSelectedItem () == null ? -1 : trackBank.getSelectedItem ().map (track -> track.getPosition ()).orElse (-1);\n"
     "                this.trackScaleState.onTrackSelected (\"instrument\", position, this.scales);\n"
     "            }\n"
     "            this.handleTrackChange (isSelected);\n"
@@ -603,7 +603,7 @@ replace_once(source_path,
     "        });\n        final ITrackBank effectTrackBank = this.model.getEffectTrackBank ();",
     "        });\n"
     "        if (trackBank.getSelectedItem () != null)\n"
-    "            this.trackScaleState.onTrackSelected (\"instrument\", trackBank.getSelectedItem ().getPosition (), this.scales);\n"
+    "            this.trackScaleState.onTrackSelected (\"instrument\", trackBank.getSelectedItem ().map (track -> track.getPosition ()).orElse (-1), this.scales);\n"
     "        final ITrackBank effectTrackBank = this.model.getEffectTrackBank ();",
     "Initialize selected instrument track note-grid state")
 replace_once(source_path,
@@ -611,7 +611,7 @@ replace_once(source_path,
     "            effectTrackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "                if (isSelected)\n"
     "                {\n"
-    "                    final int position = effectTrackBank.getSelectedItem () == null ? -1 : effectTrackBank.getSelectedItem ().getPosition ();\n"
+    "                    final int position = effectTrackBank.getSelectedItem () == null ? -1 : effectTrackBank.getSelectedItem ().map (track -> track.getPosition ()).orElse (-1);\n"
     "                    this.trackScaleState.onTrackSelected (\"effect\", position, this.scales);\n"
     "                }\n"
     "                this.handleTrackChange (isSelected);\n"
