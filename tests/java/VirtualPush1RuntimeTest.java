@@ -577,6 +577,16 @@ public final class VirtualPush1RuntimeTest
             require (release.note () == 36 && release.event () == ButtonEvent.UP && release.velocity () == 0.0,
                 "Production pad release was not normalized to zero after velocity " + velocity);
         }
+
+        // Exhaust the full poly-aftertouch range through the same active
+        // production view callback, including zero-pressure and maximum edges.
+        final int aftertouchBeforeSweep = midi.getDispatchedAftertouchEvents ();
+        midi.device ().pressPad (0, 0, 100);
+        for (int pressure = 0; pressure <= 127; pressure++)
+            midi.device ().pressPadPressure (0, 0, pressure);
+        midi.device ().releasePad (0, 0);
+        require (midi.getDispatchedAftertouchEvents () == aftertouchBeforeSweep + 128,
+            "Production pad aftertouch callback did not receive every pressure value 0–127");
         require (midi.device ().getLcdRow (0).length () == 68,
             "Push 1 LCD feedback was not decoded into the virtual screen");
         for (int module = 0; module < Push1DisplayLayout.MODULE_COUNT; module++)
