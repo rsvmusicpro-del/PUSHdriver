@@ -1851,12 +1851,14 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 31,
             "Drum did not restore track B's selected pad after switching back from A");
 
+        // Track selection has returned the controller to its preferred PLAY view.
+        // Re-enter Drum64 before seeding its per-track state.
+        viewManager.setActive (Views.DRUM64);
+
         // Drum64: octave, selected pad and the actual bank scroll position must
         // be restored independently for two tracks.
         final java.lang.reflect.Field drum64OctaveField = drum64View.getClass ().getSuperclass ().getDeclaredField ("drumOctave");
         drum64OctaveField.setAccessible (true);
-        final java.lang.reflect.Field activeTrackPositionField = drum64View.getClass ().getSuperclass ().getDeclaredField ("activeTrackPosition");
-        activeTrackPositionField.setAccessible (true);
         drum64OctaveField.setInt (drum64View, 1);
         selectedPadField.setInt (drum64View, 21);
         musicalModel.scrollPosition[0] = 16;
@@ -1872,10 +1874,7 @@ public final class VirtualPush1RuntimeTest
             "Selecting another track did not leave Drum64 before restoring its state");
         viewManager.setActive (Views.DRUM64);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 21,
-            "Drum64 did not restore track 1 octave and selected pad on reactivation (octave=" + drum64View.getDrumOctave ()
-                + ", pad=" + selectedPadField.getInt (drum64View) + ", activeID=" + viewManager.getActiveID ()
-                + ", selectedTrack=" + mixerModel.selectedTrack + ", activeTrackPosition="
-                + activeTrackPositionField.getInt (drum64View) + ")");
+            "Drum64 did not restore track 1 octave and selected pad on reactivation");
         require (musicalModel.scrollPosition[0] == 16,
             "Drum64 did not reconcile the pad-bank scroll position with the restored octave");
         mixerModel.selectTrack (3);
