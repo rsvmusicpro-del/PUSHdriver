@@ -8,20 +8,25 @@ Every evolution intended for `custom` must pass the complete virtual Push 1 benc
 
 The required aggregate check is the `quality-gate` job. It depends on both platform jobs and fails unless both are successful:
 
-- Both platform jobs run `scripts/check_push1_led_safety.py`, which rejects project-maintained Device/Chains/Browser mode overrides and verifies that the pinned upstream Device selector row does not use RGB/blink palette identifiers.
-- After source assembly, both platform jobs run `scripts/check_source_ownership.py`. It rejects project-owned mode classes, requires exact allowlists for source overrides and upstream patch targets, checks shadow type identity, verifies the assembled Device class inventory against pinned upstream, and rejects duplicate public fully-qualified Java types.
-- The inventory covers setup/configuration, modes, views, sequencer/drum/pad handlers, commands and controller surfaces. New source overlays or patch targets fail CI until explicitly reviewed.
-- `build`: assembles the pinned Push 1 source, checks deterministic assembly, builds and verifies the extension, runs the unified virtual simulation suite, validates the local runner and publishes the `.bwextension` artifact.
-- `macos-intel-validation`: builds, package-verifies and runs the same virtual simulation suite on Intel macOS.
+- Both platform jobs call the same repository-owned entry point: `python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16`.
+- That runner owns the ordered checks: Python regression tests, Push 1 LED/palette/menu guards, source-ownership and engine-architecture guards, source assembly and reproducibility, Java 17/Maven package build, Push 1-only package verification, and the virtual runtime/fuzz/interleaving suite. The workflow no longer maintains a second copy of this command sequence.
+- `build`: runs the complete gate, verifies the downloaded-extension checksum sidecar and publishes the `.bwextension` artifact.
+- `macos-intel-validation`: runs the identical complete gate on Intel macOS to validate the platform toolchain and package.
 - `quality-gate`: succeeds only when both jobs succeed.
 
-The single local command for the same main test suite is:
+The exact local command for the full CI profile is:
+
+```bash
+python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16
+```
+
+The default local command is also supported:
 
 ```bash
 python3 scripts/run_virtual_push1.py
 ```
 
-Do not weaken, skip or replace `python3 scripts/test_push1_extension.py` with a compile-only check. A change to the virtual model or its tests must itself pass the complete suite.
+At present, the Java runtime defaults are 256 generated actions across 16 rotating seeds, so the default local run and the explicit CI profile use the same fuzz scale. CI passes the values explicitly to make that contract visible and resistant to accidental default drift. Do not weaken, skip or replace `scripts/test_push1_extension.py` with a compile-only check. A change to the virtual model or its tests must itself pass the complete CI profile before merge.
 
 The Device/Browser row contract is checked at two levels: the Java runtime suite sends real virtual MIDI taps through the production bindings to verify the native Ableton row roles (top-row selectors, bottom-row Device actions, parameter-page selection, Chains selection and Browser navigation); the Python guard prevents a second Device-family implementation from silently reintroducing the reversed row mapping or RGB/blink identifiers on the static selector row. The runtime also explicitly rejects Push 1 blink opcodes from all eight Device selector LEDs.
 
