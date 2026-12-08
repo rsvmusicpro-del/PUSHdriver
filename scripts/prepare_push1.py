@@ -614,7 +614,7 @@ replace_once(source_path,
     "        trackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "            if (isSelected)\n"
     "            {\n"
-    "                // Use the observer index; getSelectedItem() can be stale during cursorIndex notification.\n"
+    "                // Resolve the global track position from the selected bank slot.\n"
     "                final int position = trackBank.getItem (index).getPosition ();\n"
     "                this.trackScaleState.onTrackSelected (\"instrument\", position, this.scales);\n"
     "            }\n"
@@ -633,7 +633,7 @@ replace_once(source_path,
     "            effectTrackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "                if (isSelected)\n"
     "                {\n"
-    "                    // Use the observer index rather than a potentially stale selected-item snapshot.\n"
+    "                    // Resolve the global track position from the selected bank slot.\n"
     "                    final int position = effectTrackBank.getItem (index).getPosition ();\n"
     "                    this.trackScaleState.onTrackSelected (\"effect\", position, this.scales);\n"
     "                }\n"
@@ -2648,6 +2648,92 @@ replace_once(note_mode,
     "Push 1 occurrence menu names use display fitter")
 
 # The layout helper owns all physical row widths; do not duplicate 68 here.
+# Preserve Drum and Drum64 view-local state per global track position.
+drum64_view = root / "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java"
+replace_once(drum64_view,
+    "import java.util.Optional;\n",
+    "import java.util.HashMap;\nimport java.util.Map;\nimport java.util.Optional;\n",
+    "Drum64 per-track state imports")
+replace_once(drum64_view,
+    "    private final int          yblocks;\n",
+    "    private final int          yblocks;\n    private final Map<Integer, Drum64TrackState> trackStates = new HashMap<> ();\n",
+    "Drum64 per-track state storage")
+replace_once(drum64_view,
+    "        tb.addSelectionObserver ( (final int index, final boolean isSelected) -> this.clearPressedKeys ());\n",
+    "        tb.addSelectionObserver ((final int index, final boolean isSelected) -> {\n"
+    "            this.clearPressedKeys ();\n"
+    "            final int trackPosition = tb.getItem (index).getPosition ();\n"
+    "            if (trackPosition < 0)\n"
+    "                return;\n"
+    "            if (!isSelected)\n"
+    "            {\n"
+    "                this.trackStates.put (Integer.valueOf (trackPosition), new Drum64TrackState (this.drumOctave, this.selectedPad));\n"
+    "                return;\n"
+    "            }\n"
+    "            final Drum64TrackState state = this.trackStates.get (Integer.valueOf (trackPosition));\n"
+    "            final int nextOctave = state == null ? 0 : state.drumOctave;\n"
+    "            final int nextPad = state == null ? 0 : state.selectedPad;\n"
+    "            final int octaveDelta = nextOctave - this.drumOctave;\n"
+    "            this.drumOctave = nextOctave;\n"
+    "            this.offsetY = DRUM_START_KEY + this.drumOctave * BLOCK_SIZE;\n"
+    "            final IDrumPadBank pads = this.getDrumPadBank ();\n"
+    "            for (int i = 0; i < Math.abs (octaveDelta) * BLOCK_SIZE; i++)\n"
+    "            {\n"
+    "                if (octaveDelta > 0)\n"
+    "                    pads.scrollForwards ();\n"
+    "                else if (octaveDelta < 0)\n"
+    "                    pads.scrollBackwards ();\n"
+    "            }\n"
+    "            this.selectedPad = Math.max (0, Math.min (63, nextPad));\n"
+    "            this.updateNoteMapping ();\n"
+    "        });\n",
+    "Drum64 per-track state observer")
+replace_once(drum64_view,
+    "    private String getDrumRangeText ()\n",
+    "    private static final class Drum64TrackState\n"
+    "    {\n"
+    "        private final int drumOctave;\n"
+    "        private final int selectedPad;\n"
+    "        Drum64TrackState (final int drumOctave, final int selectedPad)\n"
+    "        {\n"
+    "            this.drumOctave = drumOctave;\n"
+    "            this.selectedPad = selectedPad;\n"
+    "        }\n"
+    "    }\n\n"
+    "    private String getDrumRangeText ()\n",
+    "Drum64 track state value")
+
+drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
+replace_once(drum_view,
+    "import java.util.List;\n",
+    "import java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\n",
+    "Drum view per-track state imports")
+replace_once(drum_view,
+    "    protected int              selectedPad;\n",
+    "    protected int              selectedPad;\n    private final Map<Integer, Integer> trackSelectedPads = new HashMap<> ();\n",
+    "Drum view per-track selected pad storage")
+replace_once(drum_view,
+    "        tb.addSelectionObserver ( (index, isSelected) -> this.keyManager.clearPressedKeys ());\n",
+    "        tb.addSelectionObserver ((index, isSelected) -> {\n"
+    "            this.keyManager.clearPressedKeys ();\n"
+    "            if (!followSelection)\n"
+    "                return;\n"
+    "            final int trackPosition = tb.getItem (index).getPosition ();\n"
+    "            if (trackPosition < 0)\n"
+    "                return;\n"
+    "            if (!isSelected)\n"
+    "            {\n"
+    "                this.trackSelectedPads.put (Integer.valueOf (trackPosition), Integer.valueOf (this.selectedPad));\n"
+    "                return;\n"
+    "            }\n"
+    "            final int nextPad = this.trackSelectedPads.getOrDefault (Integer.valueOf (trackPosition), Integer.valueOf (0)).intValue ();\n"
+    "            this.selectedPad = Math.max (0, Math.min (127, nextPad));\n"
+    "            final IDrumPad selectedDrumPad = this.getDrumDevice ().getDrumPadBank ().getItem (this.selectedPad);\n"
+    "            if (selectedDrumPad != null && selectedDrumPad.doesExist ())\n"
+    "                selectedDrumPad.select ();\n"
+    "        });\n",
+    "Drum view per-track selected pad observer")
+
 push_display = root / "src/main/java/de/mossgrabers/controller/ableton/push/controller/Push1Display.java"
 replace_once(push_display,
     "Push1DisplayProtocol.encodeLine (row, Push1DisplayText.fit (text, 68))",

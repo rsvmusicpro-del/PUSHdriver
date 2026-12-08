@@ -28,6 +28,17 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         ):
             self.assertIn(setter, source)
 
+    def test_drum_views_snapshot_and_restore_track_local_state(self):
+        source = ASSEMBLY.read_text(encoding="utf-8")
+        self.assertIn("Drum64 per-track state observer", source)
+        self.assertIn("Drum view per-track selected pad observer", source)
+        self.assertIn("new Drum64TrackState (this.drumOctave, this.selectedPad)", source)
+        self.assertIn("trackSelectedPads.put", source)
+        self.assertIn("if (!isSelected)", source)
+        self.assertIn("if (octaveDelta > 0)", source)
+        self.assertIn("pads.scrollForwards ()", source)
+        self.assertIn("pads.scrollBackwards ()", source)
+
     def test_push_setup_routes_each_bank_selection_to_state_manager(self):
         source = ASSEMBLY.read_text(encoding="utf-8")
         self.assertIn(r'onTrackSelected (\"instrument\"', source)
