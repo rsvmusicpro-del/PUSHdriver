@@ -1763,6 +1763,33 @@ public final class VirtualPush1RuntimeTest
             drainScheduled (state, 8);
             setup.flush ();
             hardware.flush ();
+
+            // Verify the complete output wiring, not only the in-memory
+            // LightInfo: every active-view pad state must reach the Push 1
+            // hardware channel and any blink overlay must remain separate.
+            for (int note = VirtualPush1Device.PAD_FIRST_NOTE;
+                    note < VirtualPush1Device.PAD_FIRST_NOTE + VirtualPush1Device.PAD_COUNT; note++)
+                surface.getPadGrid ().sendState (note);
+            hardware.flush ();
+            for (int note = VirtualPush1Device.PAD_FIRST_NOTE;
+                    note < VirtualPush1Device.PAD_FIRST_NOTE + VirtualPush1Device.PAD_COUNT; note++)
+            {
+                final var light = surface.getPadGrid ().getLightInfo (note);
+                final int expectedColor = Math.max (0, light.getColor ());
+                require (midi.device ().getNoteLedValue (note, 0) == expectedColor,
+                    "View " + viewID + " pad " + note + " LED palette value was not sent on Push 1 channel 1");
+                final int blinkColor = light.getBlinkColor ();
+                if (blinkColor > 0 && blinkColor < 128)
+                {
+                    final int blinkChannel = light.isFast () ? 14 : 10;
+                    require (midi.device ().getNoteLedValue (note, blinkChannel) == blinkColor,
+                        "View " + viewID + " pad " + note + " blink overlay was cross-wired");
+                }
+            }
+            for (int cc = 0; cc < 128; cc++)
+                if (midi.device ().getCCLedChannel (cc) >= 0)
+                    require (midi.device ().getCCLedChannel (cc) == 0,
+                        "View " + viewID + " button LED CC " + cc + " was sent on a non-Push-1 channel");
             for (int row = 0; row < 4; row++)
                 require (midi.device ().getLcdRow (row).length () == Push1DisplayLayout.COLUMNS,
                     "View " + viewID + " did not produce a complete Push 1 LCD row " + row);
