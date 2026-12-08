@@ -1839,8 +1839,16 @@ public final class VirtualPush1RuntimeTest
             }
             for (int cc = 0; cc < 128; cc++)
                 if (midi.device ().getCCLedChannel (cc) >= 0)
+                {
                     require (midi.device ().getCCLedChannel (cc) == 0,
                         "View " + viewID + " button LED CC " + cc + " was sent on a non-Push-1 channel");
+                    final boolean paletteRow = cc >= 20 && cc <= 27
+                        || cc >= 36 && cc <= 43 || cc >= 102 && cc <= 109;
+                    if (!paletteRow)
+                        require (midi.device ().getCCLedValue (cc, 0) <= 6,
+                            "View " + viewID + " monochrome button CC " + cc
+                                + " received an RGB/static-row palette value instead of a 0–6 button state");
+                }
             for (int row = 0; row < 4; row++)
                 require (midi.device ().getLcdRow (row).length () == Push1DisplayLayout.COLUMNS,
                     "View " + viewID + " did not produce a complete Push 1 LCD row " + row);
