@@ -1815,6 +1815,7 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.lastToggle ().getNote () >= 0 && musicalModel.lastToggle ().getNote () <= 127,
             "Drum view produced an invalid drum note row");
 
+        navigationContext = true;
         viewManager.setActive (Views.DRUM64);
         final Drum64View drum64View = (Drum64View) viewManager.get (Views.DRUM64);
         drum64View.updateNoteMapping ();
@@ -1850,6 +1851,10 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 31,
             "Drum did not restore track B's selected pad after switching back from A");
 
+        // Track selection has returned the controller to its preferred PLAY view.
+        // Re-enter Drum64 before seeding its per-track state.
+        viewManager.setActive (Views.DRUM64);
+
         // Drum64: octave, selected pad and the actual bank scroll position must
         // be restored independently for two tracks.
         final java.lang.reflect.Field drum64OctaveField = drum64View.getClass ().getSuperclass ().getDeclaredField ("drumOctave");
@@ -1858,19 +1863,46 @@ public final class VirtualPush1RuntimeTest
         selectedPadField.setInt (drum64View, 21);
         musicalModel.scrollPosition[0] = 16;
         mixerModel.selectTrack (3);
+        require (viewManager.isActive (Views.PLAY),
+            "Selecting a track did not leave Drum64 for the configured preferred note view");
+        viewManager.setActive (Views.DRUM64);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
             "Drum64 first visit did not start from its default track state");
         selectedPadField.setInt (drum64View, 5);
         mixerModel.selectTrack (2);
+        require (viewManager.isActive (Views.PLAY),
+            "Selecting another track did not leave Drum64 before restoring its state");
+        viewManager.setActive (Views.DRUM64);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 21,
-            "Drum64 did not restore track 1 octave and selected pad");
+            "Drum64 did not restore track 1 octave and selected pad on reactivation");
         require (musicalModel.scrollPosition[0] == 16,
             "Drum64 did not reconcile the pad-bank scroll position with the restored octave");
         mixerModel.selectTrack (3);
+        require (viewManager.isActive (Views.PLAY),
+            "Selecting the previously visited track did not leave Drum64 before restoration");
+        viewManager.setActive (Views.DRUM64);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 5,
-            "Drum64 did not restore track 2 octave and selected pad");
+            "Drum64 did not restore track 2 octave and selected pad on reactivation");
         require (musicalModel.scrollPosition[0] == 0,
             "Drum64 did not scroll back to track 2's restored octave");
+
+        // An inactive Drum64 observer must not overwrite the active view's pad
+        // mapping or move the shared drum bank when the selected track changes.
+        viewManager.setActive (Views.DRUM);
+        drum64OctaveField.setInt (drum64View, 1);
+        selectedPadField.setInt (drum64View, 27);
+        musicalModel.scrollPosition[0] = 16;
+        mixerModel.selectTrack (4);
+        require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27,
+            "Inactive Drum64 observer changed its local state on track selection");
+        require (musicalModel.scrollPosition[0] == 16,
+            "Inactive Drum64 observer scrolled the active view's shared drum bank");
+        viewManager.setActive (Views.DRUM64);
+        require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
+            "Drum64 did not restore the newly selected track when reactivated");
+        require (musicalModel.scrollPosition[0] == 0,
+            "Drum64 did not reconcile the pad bank on reactivation");
+        navigationContext = false;
 
         drum64View.drawGrid ();
         setup.flush ();
