@@ -15,7 +15,7 @@ Ce manuel décrit les fonctions présentes dans le code de la branche `custom`. 
 
 ### Compatibilité
 - Ableton Push 1. Le Push 2 et son écran USB/HID ne sont pas pris en charge par ce paquet.
-- Bitwig Studio 4.3.10 ou version compatible avec l’Extension API 17.
+- Bitwig Studio 4.3.10 · Extension API 17.
 - Extension compilée avec Java 17.
 - Ports MIDI Push 1 accessibles à Bitwig.
 
@@ -79,7 +79,7 @@ Les LED des flèches indiquent si le déplacement demandé est disponible. Avec 
 - En **Session**, les commandes de pages de banque de pistes conservent leur comportement établi.
 - Dans les vues **Sequencer**, les commandes sont transmises à la navigation de page de la vue.
 
- > Le comportement In/Out ci-dessus décrit la branche `custom`. Les changements d’une pull request ne font partie du build de référence qu’après leur fusion.
+> Le comportement In/Out ci-dessus décrit la branche `custom`. Les changements d’une pull request ne font partie du build de référence qu’après leur fusion.
 
 ---
 
