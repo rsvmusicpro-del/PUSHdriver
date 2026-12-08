@@ -12,6 +12,14 @@ class Chords2ViewTests(unittest.TestCase):
         self.assertIn("note >= 0 && note <= MAX_SHIFTABLE_ROOT", source)
         self.assertIn("matrix[i] = note + OCTAVE", source)
 
+    def test_extensions_are_built_from_unshifted_scale_root(self):
+        source = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java").read_text(encoding="utf-8")
+        assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
+        self.assertIn("protected int getChordBaseNote", source)
+        self.assertIn("super.getScaleMatrix ()", source)
+        self.assertIn("getChordBaseNote (key, note)", assembly)
+        self.assertIn("this.scales.getChord (this.getChordBaseNote (key, note), CHORD_INTERVALS[row])", assembly)
+
     def test_delete_uses_original_scale_mapping(self):
         source = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java").read_text(encoding="utf-8")
         self.assertIn("final int [] originalMatrix = super.getScaleMatrix ();", source)
