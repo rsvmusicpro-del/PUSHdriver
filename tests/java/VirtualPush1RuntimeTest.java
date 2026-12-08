@@ -1859,7 +1859,7 @@ public final class VirtualPush1RuntimeTest
         musicalModel.scrollPosition[0] = 16;
         mixerModel.selectTrack (3);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
-            "Drum64 first visit did not start from its default track state");
+            "Drum64 first visit did not start from its default track state (octave=" + drum64View.getDrumOctave () + ", pad=" + selectedPadField.getInt (drum64View) + ", activeID=" + viewManager.getActiveID () + ", isActive=" + viewManager.isActive (Views.DRUM64) + ")");
         selectedPadField.setInt (drum64View, 5);
         mixerModel.selectTrack (2);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 21,
