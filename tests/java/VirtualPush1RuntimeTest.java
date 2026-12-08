@@ -1855,6 +1855,8 @@ public final class VirtualPush1RuntimeTest
         // be restored independently for two tracks.
         final java.lang.reflect.Field drum64OctaveField = drum64View.getClass ().getSuperclass ().getDeclaredField ("drumOctave");
         drum64OctaveField.setAccessible (true);
+        final java.lang.reflect.Field activeTrackPositionField = drum64View.getClass ().getSuperclass ().getDeclaredField ("activeTrackPosition");
+        activeTrackPositionField.setAccessible (true);
         drum64OctaveField.setInt (drum64View, 1);
         selectedPadField.setInt (drum64View, 21);
         musicalModel.scrollPosition[0] = 16;
@@ -1873,7 +1875,7 @@ public final class VirtualPush1RuntimeTest
             "Drum64 did not restore track 1 octave and selected pad on reactivation (octave=" + drum64View.getDrumOctave ()
                 + ", pad=" + selectedPadField.getInt (drum64View) + ", activeID=" + viewManager.getActiveID ()
                 + ", selectedTrack=" + mixerModel.selectedTrack + ", activeTrackPosition="
-                + drum64View.getClass ().getSuperclass ().getDeclaredField ("activeTrackPosition").getInt (drum64View) + ")");
+                + activeTrackPositionField.getInt (drum64View) + ")");
         require (musicalModel.scrollPosition[0] == 16,
             "Drum64 did not reconcile the pad-bank scroll position with the restored octave");
         mixerModel.selectTrack (3);
