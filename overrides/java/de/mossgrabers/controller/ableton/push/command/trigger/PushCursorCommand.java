@@ -11,6 +11,7 @@ import de.mossgrabers.framework.command.trigger.mode.CursorCommand;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.data.bank.ISceneBank;
 import de.mossgrabers.framework.featuregroup.IMode;
+import de.mossgrabers.framework.mode.Modes;
 import de.mossgrabers.framework.view.Views;
 
 
@@ -159,7 +160,14 @@ public class PushCursorCommand extends CursorCommand<PushControlSurface, PushCon
 
     private boolean isSessionView ()
     {
-        return Views.isSessionView (this.surface.getViewManager ().getActiveID ());
+        final var modeManager = this.surface.getModeManager ();
+        // Browser and Device are modal overrides even when the Session view
+        // remains visible. Otherwise the Session view owns horizontal track
+        // navigation, independent of whichever non-modal mode was last active.
+        return Views.isSessionView (this.surface.getViewManager ().getActiveID ())
+            && !modeManager.isActive (Modes.BROWSER)
+            && !modeManager.isActive (Modes.DEVICE_CHAINS)
+            && !Modes.isDeviceMode (modeManager.getActiveID ());
     }
 
 
