@@ -1861,7 +1861,9 @@ public final class VirtualPush1RuntimeTest
             "Drum active track position was not synchronized to track B");
         drumView.setSelectedPad (31);
         require (musicalModel.selectedPadsByTrack.getOrDefault (2, 0) == 31,
-            "Virtual drum bank did not record track B's pad selection");
+            "Virtual drum bank did not record track B's pad selection (trackIndex=" + trackIndex
+                + ", selectedTrack=" + mixerModel.selectedTrack
+                + ", selections=" + musicalModel.selectedPadsByTrack + ")");
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 19,
