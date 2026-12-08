@@ -221,6 +221,7 @@ def apply(root, replace_once):
         "    private final PushTrackScaleState trackScaleState = new PushTrackScaleState ();\n    private long trackChangeGeneration;\n",
         "Push setup track-change generation")
     replace_once(push_setup,
+        "    @Override\n"
         "    protected void createSurface ()\n",
         "    @Override\n"
         "    protected void handleTrackChange (final boolean isSelected)\n"
@@ -235,5 +236,6 @@ def apply(root, replace_once):
         "            this.updateMode ();\n"
         "        }, 1);\n"
         "    }\n\n"
+        "    @Override\n"
         "    protected void createSurface ()\n",
         "Push setup defers track-dependent view and mode restoration")
