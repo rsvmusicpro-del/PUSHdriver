@@ -712,6 +712,20 @@ public final class VirtualPush1RuntimeTest
         require (trackIndex == 0, "Session Out must return to the previous track-bank page");
         requireAction ("track.selectPreviousPage", "Session Out (CC 63) must call selectPreviousPage");
 
+        // Scene Play is also a Session view alias in the pinned API-17 Views
+        // contract. In/Out must page the track bank there just as in Session.
+        surface.getViewManager ().setActive (Views.SCENE_PLAY);
+        trackIndex = 0;
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Scene Play page In");
+        require (trackIndex == 8, "Scene Play In must advance to the next track-bank page");
+        requireAction ("track.selectNextPage", "Scene Play In must use Session track paging");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Scene Play page Out");
+        require (trackIndex == 0, "Scene Play Out must return to the previous track-bank page");
+        requireAction ("track.selectPreviousPage", "Scene Play Out must use Session track paging");
+        surface.getViewManager ().setActive (Views.SESSION);
+
         // The same direction contract must remain clamped at both ends.
         trackIndex = 0;
         requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Track page lower boundary");
