@@ -8,12 +8,10 @@ Every evolution intended for `custom` must pass the complete virtual Push 1 benc
 
 The required aggregate check is the `quality-gate` job. It depends on both platform jobs and fails unless both are successful:
 
-- Both platform jobs run `scripts/check_push1_led_safety.py`, which rejects project-maintained Device/Chains/Browser mode overrides and verifies that the pinned upstream Device selector row does not use RGB/blink palette identifiers.
-- After source assembly, both platform jobs run `scripts/check_source_ownership.py`. It rejects project-owned mode classes, requires exact allowlists for source overrides and upstream patch targets, checks shadow type identity, verifies the assembled Device class inventory against pinned upstream, and rejects duplicate public fully-qualified Java types.
-- The inventory covers setup/configuration, modes, views, sequencer/drum/pad handlers, commands and controller surfaces. New source overlays or patch targets fail CI until explicitly reviewed.
-- Both platform jobs use the same `scripts/verify_push1_assembly_reproducible.py` implementation after the initial source assembly; there is no platform-specific shell copy of the snapshot/hash algorithm.
-- `build`: assembles the pinned Push 1 source, checks deterministic assembly, builds and verifies the extension, runs the unified virtual simulation suite, validates the local runner and publishes the `.bwextension` artifact.
-- `macos-intel-validation`: performs the same source-assembly, static-guard, build, package-verification and virtual-simulation checks on Intel macOS.
+- Both platform jobs call the same repository-owned entry point: `python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16`.
+- That runner owns the ordered checks: Python regression tests, Push 1 LED/palette/menu guards, source-ownership and engine-architecture guards, source assembly and reproducibility, Java 17/Maven package build, Push 1-only package verification, and the virtual runtime/fuzz/interleaving suite. The workflow no longer maintains a second copy of this command sequence.
+- `build`: runs the complete gate, verifies the downloaded-extension checksum sidecar and publishes the `.bwextension` artifact.
+- `macos-intel-validation`: runs the identical complete gate on Intel macOS to validate the platform toolchain and package.
 - `quality-gate`: succeeds only when both jobs succeed.
 
 The single local command for the same main test suite is:
