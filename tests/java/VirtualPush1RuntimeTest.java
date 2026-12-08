@@ -530,10 +530,13 @@ public final class VirtualPush1RuntimeTest
         midi.device ().tapButton (VirtualPush1Device.NOTE);
         require (Views.isNoteView (surface.getViewManager ().getActiveID ()), "Note CC did not select a note view");
         setup.flush ();
+        drainScheduled (state, 1);
         hardware.flush ();
-        require (midi.device ().getCCLed (VirtualPush1Device.NOTE) > 0
-                && midi.device ().getCCLed (VirtualPush1Device.SESSION) == 0,
-            "Note/Session button LEDs do not reflect the active Note context");
+        final int noteContextLed = midi.device ().getCCLed (VirtualPush1Device.NOTE);
+        final int sessionContextLed = midi.device ().getCCLed (VirtualPush1Device.SESSION);
+        require (noteContextLed == 1 && sessionContextLed == 0,
+            "Note/Session button LEDs do not reflect active Note context: Note=" + noteContextLed
+                + " Session=" + sessionContextLed + " activeView=" + surface.getViewManager ().getActiveID ());
         // Same numeric identifier 85 exists in two MIDI families: a pad Note
         // must never invoke the Play CC command or light the Play button.
         final boolean playingBeforePad85 = state.playing;
@@ -544,10 +547,13 @@ public final class VirtualPush1RuntimeTest
         midi.device ().tapButton (VirtualPush1Device.SESSION);
         require (Views.isSessionView (surface.getViewManager ().getActiveID ()), "Session CC did not select a session view");
         setup.flush ();
+        drainScheduled (state, 1);
         hardware.flush ();
-        require (midi.device ().getCCLed (VirtualPush1Device.SESSION) > 0
-                && midi.device ().getCCLed (VirtualPush1Device.NOTE) == 0,
-            "Note/Session button LEDs do not reflect the active Session context");
+        final int sessionActiveLed = midi.device ().getCCLed (VirtualPush1Device.SESSION);
+        final int noteInactiveLed = midi.device ().getCCLed (VirtualPush1Device.NOTE);
+        require (sessionActiveLed == 1 && noteInactiveLed == 0,
+            "Note/Session button LEDs do not reflect active Session context: Note=" + noteInactiveLed
+                + " Session=" + sessionActiveLed + " activeView=" + surface.getViewManager ().getActiveID ());
         midi.device ().tapButton (VirtualPush1Device.NOTE);
         require (Views.isNoteView (surface.getViewManager ().getActiveID ()),
             "Returning from Session did not restore a note view; active view="
