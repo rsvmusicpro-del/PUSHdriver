@@ -1989,7 +1989,12 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (mixerModel.selectedTrack == 7 && drum64View.getDrumOctave () == 0
                 && selectedPadField.getInt (drum64View) == 0 && musicalModel.scrollPosition[0] == 0,
-            "Drum64 did not coalesce rapid track changes to the final selected track");
+            "Drum64 did not coalesce rapid track changes to the final selected track"
+                + " (selectedTrack=" + mixerModel.selectedTrack
+                + ", active=" + viewManager.isActive (Views.DRUM64)
+                + ", octave=" + drum64View.getDrumOctave ()
+                + ", pad=" + selectedPadField.getInt (drum64View)
+                + ", bank=" + musicalModel.scrollPosition[0] + ")");
         mixerModel.selectTrackWithStaleSelection (4);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27
