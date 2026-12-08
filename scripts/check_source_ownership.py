@@ -26,6 +26,7 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/view/PolySequencerView.java",
 "de/mossgrabers/controller/ableton/push/view/Chords2View.java",
 "de/mossgrabers/controller/ableton/push/view/SequencerView.java",
+"de/mossgrabers/framework/view/TrackStateStore.java",
 }
 PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
@@ -192,7 +193,8 @@ def main():
     errors.append(f"Override changes upstream type identity: {rel}")
   except ValueError as e: errors.append(str(e))
  prepare=(ROOT/"scripts/prepare_push1.py").read_text(encoding="utf-8")
- targets=patch_targets(prepare)
+ drum_patches=(ROOT/"scripts/push1_drum_track_state.py").read_text(encoding="utf-8")
+ targets=patch_targets(prepare+"\n"+drum_patches)
  if targets!=PATCH_TARGET_ALLOWLIST:
   errors.append(f"Upstream patch inventory changed. Unreviewed={sorted(targets-PATCH_TARGET_ALLOWLIST)}; stale={sorted(PATCH_TARGET_ALLOWLIST-targets)}")
  errors += validate_forbidden_navigation(prepare)
