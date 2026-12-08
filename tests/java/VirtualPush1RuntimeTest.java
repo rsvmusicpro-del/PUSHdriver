@@ -2283,8 +2283,9 @@ public final class VirtualPush1RuntimeTest
                     drainScheduled (state, 8);
                     for (int actionIndex = 0; actionIndex < fuzzActionCount; actionIndex++)
                     {
-                        // Fourteen action families include rapid mode churn and command bursts.
-                        final int action = nextScenarioInt (randomState, 14);
+                        // Fifteen action families include host track-selection callbacks,
+                        // rapid mode churn and command bursts.
+                        final int action = nextScenarioInt (randomState, 15);
                         final int row = nextScenarioInt (randomState, 8);
                         final int column = nextScenarioInt (randomState, 8);
                         final int pad = 36 + row * 8 + column;
@@ -2408,6 +2409,14 @@ public final class VirtualPush1RuntimeTest
                                     }
                                 }
                                 trace.add ("rapid mode/command burst " + burst);
+                            }
+                            case 13 -> {
+                                // Track selection is a host/model event rather than a
+                                // Push MIDI control. Interleave it with pending view and
+                                // command callbacks to exercise every view's lifecycle.
+                                final int nextTrack = nextScenarioInt (randomState, 8);
+                                mixerModel.selectTrack (nextTrack);
+                                trace.add ("host track selection " + nextTrack);
                             }
                             default -> {
                                 final int cc = fuzzButtonCCs[nextScenarioInt (randomState, fuzzButtonCCs.length)];
