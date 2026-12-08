@@ -342,6 +342,25 @@ public final class VirtualPush1RuntimeTest
 
         final PushControlSurface surface = setup.getSurface ();
         final var modes = surface.getModeManager ();
+
+        // Exercise the real PadGridImpl screen-coordinate transform. Its y=0
+        // is the top display row, while physical MIDI note 36 is bottom-left.
+        for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 8; x++)
+            {
+                final int physicalNote = 36 + (7 - y) * 8 + x;
+                final int paletteIndex = 1 + y * 8 + x;
+                surface.getPadGrid ().lightEx (x, y, paletteIndex);
+                surface.getPadGrid ().sendState (physicalNote);
+                require (midi.device ().getNoteLedValue (physicalNote, 0) == paletteIndex,
+                    "Production PadGridImpl screen coordinate (" + x + "," + y
+                        + ") did not address physical MIDI note " + physicalNote);
+            }
+        surface.getPadGrid ().forceFlush ();
+        for (int note = 36; note <= 99; note++)
+            surface.getPadGrid ().sendState (note);
+        hardware.flush ();
+
         require (modes.get (Modes.TRACK) != null, "Track mode was not registered");
         require (modes.get (Modes.DEVICE_PARAMS) != null, "Device parameter mode was not registered");
         require (modes.get (Modes.BROWSER) != null, "Browser mode was not registered");
