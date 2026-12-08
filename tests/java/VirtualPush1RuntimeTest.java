@@ -1834,6 +1834,44 @@ public final class VirtualPush1RuntimeTest
                 "Drum64 pad note " + note + " mapped to " + selectedPadField.getInt (drum64View)
                     + " instead of " + expectedPad);
         }
+        // Exercise real track-selection callbacks, not just the drum note mapper.
+        // Drum view: each track must retain its own selected pad after A -> B -> A.
+        final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");
+        drumSelectedPadField.setAccessible (true);
+        drumSelectedPadField.setInt (drumView, 7);
+        mixerModel.selectTrack (0);
+        drumSelectedPadField.setInt (drumView, 19);
+        mixerModel.selectTrack (1);
+        drumSelectedPadField.setInt (drumView, 31);
+        mixerModel.selectTrack (0);
+        require (drumSelectedPadField.getInt (drumView) == 19,
+            "Drum did not restore track A's selected pad after switching A -> B -> A");
+        mixerModel.selectTrack (1);
+        require (drumSelectedPadField.getInt (drumView) == 31,
+            "Drum did not restore track B's selected pad after switching back from A");
+
+        // Drum64: octave, selected pad and the actual bank scroll position must
+        // be restored independently for two tracks.
+        final java.lang.reflect.Field drum64OctaveField = drum64View.getClass ().getSuperclass ().getDeclaredField ("drumOctave");
+        drum64OctaveField.setAccessible (true);
+        drum64OctaveField.setInt (drum64View, 1);
+        selectedPadField.setInt (drum64View, 21);
+        musicalModel.scrollPosition[0] = 16;
+        mixerModel.selectTrack (2);
+        require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
+            "Drum64 first visit did not start from its default track state");
+        selectedPadField.setInt (drum64View, 5);
+        mixerModel.selectTrack (1);
+        require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 21,
+            "Drum64 did not restore track 1 octave and selected pad");
+        require (musicalModel.scrollPosition[0] == 16,
+            "Drum64 did not reconcile the pad-bank scroll position with the restored octave");
+        mixerModel.selectTrack (2);
+        require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 5,
+            "Drum64 did not restore track 2 octave and selected pad");
+        require (musicalModel.scrollPosition[0] == 0,
+            "Drum64 did not scroll back to track 2's restored octave");
+
         drum64View.drawGrid ();
         setup.flush ();
         drainScheduled (state, 1);
@@ -2467,7 +2505,8 @@ public final class VirtualPush1RuntimeTest
                             case "isMute", "isSolo", "isPlaying": return false;
                             case "isSelected": return this.selectedPad[0] == index;
                             case "getColor": return ColorEx.BLUE;
-                            case "getIndex", "getPosition": return index;
+                            case "getIndex": return index;
+                            case "getPosition": return this.scrollPosition[0] + index;
                             case "getName": return "Drum pad " + index;
                             case "getVolume": return 1.0;
                             case "select": this.selectedPad[0] = index; return null;
@@ -3128,10 +3167,10 @@ public final class VirtualPush1RuntimeTest
                     MODEL_ACTIONS.add ("track." + method.getName ());
                     switch (method.getName ())
                     {
-                        case "selectPreviousItem": trackIndex = Math.max (0, trackIndex - 1); break;
-                        case "selectNextItem": trackIndex = Math.min (15, trackIndex + 1); break;
-                        case "selectPreviousPage": trackIndex = Math.max (0, trackIndex - 8); break;
-                        case "selectNextPage": trackIndex = Math.min (15, trackIndex + 8); break;
+                        case "selectPreviousItem": mixer.selectTrack (Math.max (0, trackIndex - 1)); break;
+                        case "selectNextItem": mixer.selectTrack (Math.min (7, trackIndex + 1)); break;
+                        case "selectPreviousPage": mixer.selectTrack (Math.max (0, trackIndex - 8)); break;
+                        case "selectNextPage": mixer.selectTrack (Math.min (7, trackIndex + 8)); break;
                         default: break;
                     }
                     return null;
@@ -3142,6 +3181,11 @@ public final class VirtualPush1RuntimeTest
                     return "DAW_COLOR_RED";
                 if (method.getName ().equals ("stop"))
                 { mixer.stopAll (); return null; }
+                if (method.getName ().equals ("addSelectionObserver"))
+                {
+                    mixer.addTrackSelectionObserver ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                    return null;
+                }
                 if (method.getName ().equals ("getSelectedItem"))
                     return navigationContext ? Optional.of (mixer.track (Math.floorMod (trackIndex, 8))) : Optional.empty ();
                 if (method.getName ().equals ("getSceneBank"))
@@ -3241,8 +3285,27 @@ public final class VirtualPush1RuntimeTest
         private final int [] sceneLaunches = new int [64];
         private final boolean [] sceneExists = new boolean [64];
         private final ISceneBank sceneBank;
-        private int selectedTrack;
+        private final List<de.mossgrabers.framework.observer.IItemSelectionObserver> trackSelectionObservers = new java.util.ArrayList<> ();
+        private int selectedTrack = 4;
         private int selectedScene = -1;
+
+        void addTrackSelectionObserver (final de.mossgrabers.framework.observer.IItemSelectionObserver observer)
+        {
+            this.trackSelectionObservers.add (observer);
+        }
+
+        void selectTrack (final int nextTrack)
+        {
+            final int boundedTrack = Math.max (0, Math.min (7, nextTrack));
+            if (boundedTrack == this.selectedTrack)
+                return;
+            for (final var observer: List.copyOf (this.trackSelectionObservers))
+                observer.call (this.selectedTrack, false);
+            this.selectedTrack = boundedTrack;
+            trackIndex = boundedTrack;
+            for (final var observer: List.copyOf (this.trackSelectionObservers))
+                observer.call (this.selectedTrack, true);
+        }
 
         MixerModel ()
         {
