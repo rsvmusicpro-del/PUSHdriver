@@ -1841,15 +1841,19 @@ public final class VirtualPush1RuntimeTest
         // Drum view: each track must retain its own selected pad after A -> B -> A.
         final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");
         drumSelectedPadField.setAccessible (true);
-        drumSelectedPadField.setInt (drumView, 7);
+        drumView.setSelectedPad (7);
         mixerModel.selectTrack (1);
-        drumSelectedPadField.setInt (drumView, 19);
+        drainScheduled (state, 1);
+        drumView.setSelectedPad (19);
         mixerModel.selectTrack (2);
-        drumSelectedPadField.setInt (drumView, 31);
+        drainScheduled (state, 1);
+        drumView.setSelectedPad (31);
         mixerModel.selectTrack (1);
+        drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 19,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         mixerModel.selectTrack (2);
+        drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 31,
             "Drum did not restore track B's selected pad after switching back from A");
 
@@ -1869,6 +1873,10 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 23,
             "Drum did not save track A after a stale selected-item callback");
+        mixerModel.selectTrackWithStaleSelection (2);
+        drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 13,
+            "Drum did not return to track B after stale callback reconciliation");
 
         require (viewManager.isActive (Views.DRUM),
             "Changing tracks while Drum is active unexpectedly changed the active view");
@@ -1879,33 +1887,41 @@ public final class VirtualPush1RuntimeTest
         // Keep navigation context enabled so Drum64 remains active while its
         // selected track changes; this exercises the observer path directly.
         viewManager.setActive (Views.DRUM64);
+        drainScheduled (state, 1);
 
         // Drum64: octave, selected pad and the actual bank scroll position must
         // be restored independently for two tracks.
         final java.lang.reflect.Field drum64OctaveField = drum64View.getClass ().getSuperclass ().getDeclaredField ("drumOctave");
         drum64OctaveField.setAccessible (true);
-        drum64OctaveField.setInt (drum64View, 1);
+        drum64View.onOctaveUp (ButtonEvent.DOWN);
         selectedPadField.setInt (drum64View, 21);
-        musicalModel.scrollPosition[0] = 16;
+        require (musicalModel.scrollPosition[0] == 16,
+            "Drum64 octave-up did not move the bank by one 16-pad block");
         mixerModel.selectTrack (3);
+        drainScheduled (state, 1);
         require (viewManager.isActive (Views.PLAY),
             "Selecting a track did not leave Drum64 for the configured preferred note view");
         viewManager.setActive (Views.DRUM64);
+        drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
             "Drum64 first visit did not start from its default track state");
         selectedPadField.setInt (drum64View, 5);
         mixerModel.selectTrack (2);
+        drainScheduled (state, 1);
         require (viewManager.isActive (Views.PLAY),
             "Selecting another track did not leave Drum64 before restoring its state");
         viewManager.setActive (Views.DRUM64);
+        drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 21,
             "Drum64 did not restore track 1 octave and selected pad on reactivation");
         require (musicalModel.scrollPosition[0] == 16,
             "Drum64 did not reconcile the pad-bank scroll position with the restored octave");
         mixerModel.selectTrack (3);
+        drainScheduled (state, 1);
         require (viewManager.isActive (Views.PLAY),
             "Selecting the previously visited track did not leave Drum64 before restoration");
         viewManager.setActive (Views.DRUM64);
+        drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 5,
             "Drum64 did not restore track 2 octave and selected pad on reactivation");
         require (musicalModel.scrollPosition[0] == 0,
@@ -1918,11 +1934,13 @@ public final class VirtualPush1RuntimeTest
         selectedPadField.setInt (drum64View, 27);
         musicalModel.scrollPosition[0] = 16;
         mixerModel.selectTrack (4);
+        drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27,
             "Inactive Drum64 observer changed its local state on track selection");
         require (musicalModel.scrollPosition[0] == 16,
             "Inactive Drum64 observer scrolled the active view's shared drum bank");
         viewManager.setActive (Views.DRUM64);
+        drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
             "Drum64 did not restore the newly selected track when reactivated");
         require (musicalModel.scrollPosition[0] == 0,
@@ -1931,23 +1949,65 @@ public final class VirtualPush1RuntimeTest
         // While Drum64 stays active, save the outgoing track snapshot on the
         // incoming selected-track callback, not on a delayed stale slot index.
         viewManager.setPreferredView (0, Views.DRUM64);
-        drum64OctaveField.setInt (drum64View, 1);
+        drum64View.onOctaveUp (ButtonEvent.DOWN);
         selectedPadField.setInt (drum64View, 27);
-        musicalModel.scrollPosition[0] = 16;
+        require (musicalModel.scrollPosition[0] == 16,
+            "Drum64 octave-up did not move the bank before active-track persistence");
         mixerModel.selectTrack (5);
+        drainScheduled (state, 1);
         require (viewManager.isActive (Views.DRUM64),
             "Direct track change unexpectedly deactivated Drum64");
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
             "Drum64 did not load the defaults for a first-visit track while remaining active");
         selectedPadField.setInt (drum64View, 9);
         mixerModel.selectTrack (4);
+        drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27,
             "Drum64 did not restore the previous track state during an active-view track change");
         require (musicalModel.scrollPosition[0] == 16,
             "Drum64 did not restore the outgoing track's bank position during an active-view change");
         mixerModel.selectTrack (5);
+        drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 9,
             "Drum64 did not save the selected pad on a direct active-view track change");
+
+        // The selected-item cache may still describe the old track while the
+        // selected=true notification is delivered. Reconcile only after the
+        // host state is committed, and coalesce rapid A -> B -> C changes.
+        mixerModel.selectTrackWithStaleSelection (4);
+        drainScheduled (state, 1);
+        require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27
+                && musicalModel.scrollPosition[0] == 16,
+            "Drum64 did not restore track 4 after a stale selected-item callback");
+        mixerModel.selectTrackWithStaleSelection (5);
+        drainScheduled (state, 1);
+        require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 9
+                && musicalModel.scrollPosition[0] == 0,
+            "Drum64 did not restore track 5 after a stale selected-item callback");
+        mixerModel.selectTrackWithStaleSelection (6);
+        mixerModel.selectTrackWithStaleSelection (7);
+        drainScheduled (state, 1);
+        require (mixerModel.selectedTrack == 7 && drum64View.getDrumOctave () == 0
+                && selectedPadField.getInt (drum64View) == 0 && musicalModel.scrollPosition[0] == 0,
+            "Drum64 did not coalesce rapid track changes to the final selected track");
+        mixerModel.selectTrackWithStaleSelection (4);
+        drainScheduled (state, 1);
+        require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27
+                && musicalModel.scrollPosition[0] == 16,
+            "Drum64 lost track 4's state after rapid track changes");
+
+        // A scheduled reconciliation from an active view must not mutate it
+        // after that view has been deactivated.
+        mixerModel.selectTrackWithStaleSelection (6);
+        viewManager.setActive (Views.PLAY);
+        drainScheduled (state, 1);
+        require (musicalModel.scrollPosition[0] == 16,
+            "A stale Drum64 reconciliation changed the shared bank after deactivation");
+        viewManager.setActive (Views.DRUM64);
+        drainScheduled (state, 1);
+        require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0
+                && musicalModel.scrollPosition[0] == 0,
+            "Drum64 did not restore the first-visit defaults after reactivation");
         navigationContext = false;
 
         drum64View.drawGrid ();
