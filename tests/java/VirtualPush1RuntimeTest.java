@@ -1797,6 +1797,7 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.editPage () == 3,
             "Re-entering the Classic Sequencer did not reset page-follow state");
 
+        navigationContext = true;
         final int togglesBeforeDrum = musicalModel.toggleCount ();
         viewManager.setActive (Views.DRUM);
         final DrumView drumView = (DrumView) viewManager.get (Views.DRUM);
@@ -1850,9 +1851,11 @@ public final class VirtualPush1RuntimeTest
         mixerModel.selectTrack (2);
         require (drumSelectedPadField.getInt (drumView) == 31,
             "Drum did not restore track B's selected pad after switching back from A");
+        require (viewManager.isActive (Views.DRUM),
+            "Changing tracks while Drum is active unexpectedly changed the active view");
 
-        // Track selection has returned the controller to its preferred PLAY view.
-        // Re-enter Drum64 before seeding its per-track state.
+        // Keep navigation context enabled so Drum64 remains active while its
+        // selected track changes; this exercises the observer path directly.
         viewManager.setActive (Views.DRUM64);
 
         // Drum64: octave, selected pad and the actual bank scroll position must
@@ -1902,6 +1905,26 @@ public final class VirtualPush1RuntimeTest
             "Drum64 did not restore the newly selected track when reactivated");
         require (musicalModel.scrollPosition[0] == 0,
             "Drum64 did not reconcile the pad bank on reactivation");
+
+        // While Drum64 stays active, save the outgoing track snapshot on the
+        // incoming selected-track callback, not on a delayed stale slot index.
+        drum64OctaveField.setInt (drum64View, 1);
+        selectedPadField.setInt (drum64View, 27);
+        musicalModel.scrollPosition[0] = 16;
+        mixerModel.selectTrack (5);
+        require (viewManager.isActive (Views.DRUM64),
+            "Direct track change unexpectedly deactivated Drum64");
+        require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
+            "Drum64 did not load the defaults for a first-visit track while remaining active");
+        selectedPadField.setInt (drum64View, 9);
+        mixerModel.selectTrack (4);
+        require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27,
+            "Drum64 did not restore the previous track state during an active-view track change");
+        require (musicalModel.scrollPosition[0] == 16,
+            "Drum64 did not restore the outgoing track's bank position during an active-view change");
+        mixerModel.selectTrack (5);
+        require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 9,
+            "Drum64 did not save the selected pad on a direct active-view track change");
         navigationContext = false;
 
         drum64View.drawGrid ();
