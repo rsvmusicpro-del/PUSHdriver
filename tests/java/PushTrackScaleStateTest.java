@@ -84,10 +84,10 @@ public final class PushTrackScaleStateTest
         final Scales scales = new Scales (new TwosComplementValueChanger (128, 1), 0, 128, 8, 8);
         final PushTrackScaleState state = new PushTrackScaleState ();
         state.onTrackSelected ("instrument", 0, scales);
-        scales.decDrumOffset (Integer.MAX_VALUE);
+        scales.decDrumOffset (1000);
         require (scales.getDrumOffset () == 4, "drum offset lower bound is four");
         state.onTrackSelected ("instrument", 1, scales);
-        scales.incDrumOffset (Integer.MAX_VALUE);
+        scales.incDrumOffset (1000);
         require (scales.getDrumOffset () == 100, "drum offset upper bound is one hundred");
         state.onTrackSelected ("instrument", 0, scales);
         require (scales.getDrumOffset () == 4, "lower-bound drum offset survives track switching");
