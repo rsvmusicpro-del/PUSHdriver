@@ -1799,6 +1799,8 @@ public final class VirtualPush1RuntimeTest
 
         navigationContext = true;
         viewManager.setPreferredView (0, Views.DRUM);
+        viewManager.setPreferredView (1, Views.DRUM);
+        viewManager.setPreferredView (2, Views.DRUM);
         final int togglesBeforeDrum = musicalModel.toggleCount ();
         viewManager.setActive (Views.DRUM);
         final DrumView drumView = (DrumView) viewManager.get (Views.DRUM);
@@ -1884,6 +1886,8 @@ public final class VirtualPush1RuntimeTest
         // Restore the normal preferred view for the legacy Drum64
         // activation/deactivation regression below.
         viewManager.setPreferredView (0, Views.PLAY);
+        viewManager.setPreferredView (2, Views.DRUM64);
+        viewManager.setPreferredView (3, Views.PLAY);
         // Keep navigation context enabled so Drum64 remains active while its
         // selected track changes; this exercises the observer path directly.
         viewManager.setActive (Views.DRUM64);
@@ -1929,6 +1933,7 @@ public final class VirtualPush1RuntimeTest
 
         // An inactive Drum64 observer must not overwrite the active view's pad
         // mapping or move the shared drum bank when the selected track changes.
+        viewManager.setPreferredView (4, Views.DRUM);
         viewManager.setActive (Views.DRUM);
         drum64OctaveField.setInt (drum64View, 1);
         selectedPadField.setInt (drum64View, 27);
@@ -1945,6 +1950,10 @@ public final class VirtualPush1RuntimeTest
             "Drum64 did not restore the newly selected track when reactivated");
         require (musicalModel.scrollPosition[0] == 0,
             "Drum64 did not reconcile the pad bank on reactivation");
+        viewManager.setPreferredView (4, Views.DRUM64);
+        viewManager.setPreferredView (5, Views.DRUM64);
+        viewManager.setPreferredView (6, Views.PLAY);
+        viewManager.setPreferredView (7, Views.DRUM64);
 
         // While Drum64 stays active, save the outgoing track snapshot on the
         // incoming selected-track callback, not on a delayed stale slot index.
@@ -1987,8 +1996,9 @@ public final class VirtualPush1RuntimeTest
         mixerModel.selectTrackWithStaleSelection (6);
         mixerModel.selectTrackWithStaleSelection (7);
         drainScheduled (state, 1);
-        require (mixerModel.selectedTrack == 7 && drum64View.getDrumOctave () == 0
-                && selectedPadField.getInt (drum64View) == 0 && musicalModel.scrollPosition[0] == 0,
+        require (mixerModel.selectedTrack == 7 && viewManager.isActive (Views.DRUM64)
+                && drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0
+                && musicalModel.scrollPosition[0] == 0,
             "Drum64 did not coalesce rapid track changes to the final selected track"
                 + " (selectedTrack=" + mixerModel.selectedTrack
                 + ", active=" + viewManager.isActive (Views.DRUM64)
@@ -2817,6 +2827,7 @@ public final class VirtualPush1RuntimeTest
                     switch (method.getName ())
                     {
                         case "doesExist": return this.trackExists[0];
+                        case "getPosition": return trackIndex;
                         case "getSlotBank": return this.slotBank;
                         case "getColor": return ColorEx.BLUE;
                         case "isPlaying": return this.trackPlaying[0];
