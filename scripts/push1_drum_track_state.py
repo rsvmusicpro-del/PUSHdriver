@@ -17,19 +17,8 @@ def apply(root, replace_once):
         "        tb.addSelectionObserver ((final int index, final boolean isSelected) -> {\n"
         "            this.clearPressedKeys ();\n"
         "            // Inactive views retain observers; they must not alter shared pad mapping.\n"
-        "            if (!this.surface.getViewManager ().isActive (Views.DRUM64))\n"
-        "                return;\n"
-        "            final int trackPosition = tb.getItem (index).getPosition ();\n"
-        "            if (trackPosition < 0)\n"
-        "                return;\n"
-        "            if (!isSelected)\n"
-        "            {\n"
-        "                this.trackStates.save (trackPosition, new Drum64TrackState (this.drumOctave, this.selectedPad));\n"
-        "                return;\n"
-        "            }\n"
-        "            this.restoreTrackState (trackPosition);\n"
-        "            this.activeTrackPosition = trackPosition;\n"
-        "            this.updateNoteMapping ();\n"
+        "            if (isSelected && this.surface.getViewManager ().isActive (Views.DRUM64))\n"
+        "                this.updateTrackState ();\n"
         "        });\n",
         "Drum64 per-track state observer")
     replace_once(drum64_view,
@@ -41,12 +30,8 @@ def apply(root, replace_once):
         "    }",
         "    public void onActivate ()\n"
         "    {\n"
-        "        final int trackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
-        "            .map (ITrack::getPosition).orElse (-1);\n"
-        "        this.activeTrackPosition = trackPosition;\n"
-        "        if (trackPosition >= 0)\n"
-        "            this.restoreTrackState (trackPosition);\n"
         "        super.onActivate ();\n"
+        "        this.updateTrackState ();\n"
         "        this.getDrumPadBank ().setIndication (true);\n"
         "    }",
         "Drum64 active-track state restoration on activation")
@@ -68,6 +53,18 @@ def apply(root, replace_once):
         "Drum64 active-track state snapshot on deactivation")
     replace_once(drum64_view,
         "    private String getDrumRangeText ()\n",
+        "    private void updateTrackState ()\n"
+        "    {\n"
+        "        final int trackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
+        "            .map (ITrack::getPosition).orElse (-1);\n"
+        "        if (trackPosition < 0 || trackPosition == this.activeTrackPosition)\n"
+        "            return;\n"
+        "        if (this.activeTrackPosition >= 0)\n"
+        "            this.trackStates.save (this.activeTrackPosition, new Drum64TrackState (this.drumOctave, this.selectedPad));\n"
+        "        this.restoreTrackState (trackPosition);\n"
+        "        this.activeTrackPosition = trackPosition;\n"
+        "        this.updateNoteMapping ();\n"
+        "    }\n\n"
         "    private void restoreTrackState (final int trackPosition)\n"
         "    {\n"
         "        final Drum64TrackState state = this.trackStates.restore (trackPosition);\n"
