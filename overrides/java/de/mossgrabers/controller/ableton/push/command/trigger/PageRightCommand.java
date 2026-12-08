@@ -65,7 +65,7 @@ public class PageRightCommand extends AbstractTriggerCommand<PushControlSurface,
         if (viewManager.isActive (Views.SESSION))
         {
             if (event == ButtonEvent.DOWN)
-                this.model.getCurrentTrackBank ().selectNextPage ();
+                this.model.getCurrentTrackBank ().selectPreviousPage ();
             return;
         }
 
