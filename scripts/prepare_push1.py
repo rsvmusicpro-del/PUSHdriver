@@ -630,14 +630,13 @@ replace_once(source_path,
     "Initialize selected instrument track note-grid state")
 replace_once(source_path,
     "            effectTrackBank.addSelectionObserver ( (index, isSelected) -> this.handleTrackChange (isSelected));",
-    "            effectTrackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "                if (isSelected)\n"
+    "                {\n"
     "                    // Use the observer index rather than a potentially stale selected-item snapshot.\n"
     "                    final int position = effectTrackBank.getItem (index).getPosition ();\n"
     "                    this.trackScaleState.onTrackSelected (\"effect\", position, this.scales);\n"
     "                }\n"
     "                this.handleTrackChange (isSelected);\n"
-    "            });",
     "            });",
     "Effect track note-grid state restoration")
 
