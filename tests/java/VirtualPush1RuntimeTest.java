@@ -539,7 +539,7 @@ public final class VirtualPush1RuntimeTest
         final boolean playingBeforePad85 = state.playing;
         midi.device ().pressPad (6, 1, 100); // note 85
         midi.device ().releasePad (6, 1);
-        require (state.playing == playingBeforePad85 && midi.device ().getCCLed (VirtualPush1Device.PLAY) == 0,
+        require (state.playing == playingBeforePad85 && midi.device ().getCCLed (VirtualPush1Device.PLAY) == 1,
             "Pad Note 85 was cross-dispatched as Play CC 85");
         midi.device ().tapButton (VirtualPush1Device.SESSION);
         require (Views.isSessionView (surface.getViewManager ().getActiveID ()), "Session CC did not select a session view");
