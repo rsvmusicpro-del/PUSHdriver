@@ -115,6 +115,7 @@ The row selector is `18`, `19`, `1A`, or `1B`. Each complete frame is 77 bytes: 
 References:
 - [Push 1 LCD SysEx investigation](https://forum.ableton.com/viewtopic.php?t=193744)
 - [Push MIDI message reference](https://chor.ist/push/midi.html)
+- [Push 1 LED palette and CC mapping investigation](https://pushmod.blogspot.com/2014/05/the-ableton-push-is-definitely-some.html)
 - [Ableton — Push User Mode and MIDI ports](https://help.ableton.com/en-us/articles/209071249-Push-User-Mode-for-custom-MIDI-mappings)
 
 ## Directional navigation: Push 1 / Ableton parity without command collisions
