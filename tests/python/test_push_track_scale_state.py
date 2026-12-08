@@ -35,7 +35,7 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         self.assertIn("new Drum64TrackState (this.drumOctave, this.selectedPad)", source)
         self.assertIn("trackSelectedPads.put", source)
         self.assertIn("if (!isSelected)", source)
-        self.assertIn("if (octaveDelta > 0)", source)
+        self.assertIn("if (bankPositionDelta > 0)", source)
         self.assertIn("pads.scrollForwards ()", source)
         self.assertIn("pads.scrollBackwards ()", source)
         self.assertIn("currentBankPosition = pads.getItem (0).getPosition ()", source)
