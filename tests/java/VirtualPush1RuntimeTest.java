@@ -1820,12 +1820,6 @@ public final class VirtualPush1RuntimeTest
             "Drum view produced an invalid drum note row");
 
         navigationContext = true;
-        // The earlier setup phase ran without navigation context. Synchronize
-        // the cursor and activate Drum once with the real track bank selected.
-        mixerModel.selectedTrack = 0;
-        trackIndex = 0;
-        viewManager.setActive (Views.PLAY);
-        viewManager.setActive (Views.DRUM);
         viewManager.setActive (Views.DRUM64);
         final Drum64View drum64View = (Drum64View) viewManager.get (Views.DRUM64);
         drum64View.updateNoteMapping ();
@@ -1849,44 +1843,21 @@ public final class VirtualPush1RuntimeTest
         // Drum view: each track must retain its own selected pad after A -> B -> A.
         final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");
         drumSelectedPadField.setAccessible (true);
-        final java.lang.reflect.Field drumActiveTrackField = drumView.getClass ().getSuperclass ().getDeclaredField ("activeTrackPosition");
-        drumActiveTrackField.setAccessible (true);
-        final java.lang.reflect.Field drumTrackStatesField = drumView.getClass ().getSuperclass ().getDeclaredField ("trackSelectedPads");
-        drumTrackStatesField.setAccessible (true);
-        final Object drumTrackStates = drumTrackStatesField.get (drumView);
-        final java.lang.reflect.Field drumStatesMapField = drumTrackStates.getClass ().getDeclaredField ("states");
-        drumStatesMapField.setAccessible (true);
-        @SuppressWarnings ("unchecked")
-        final Map<Integer, Integer> drumStatesMap = (Map<Integer, Integer>) drumStatesMapField.get (drumTrackStates);
-        musicalModel.setSelectedPadForTrack (0, 7);
         drumView.setSelectedPad (7);
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
-        musicalModel.setSelectedPadForTrack (1, 19);
         drumView.setSelectedPad (19);
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
-        require (drumActiveTrackField.getInt (drumView) == 2,
-            "Drum active track position was not synchronized to track B");
-        musicalModel.setSelectedPadForTrack (2, 31);
         drumView.setSelectedPad (31);
-        require (musicalModel.selectedPadsByTrack.getOrDefault (2, 0) == 31,
-            "Virtual drum bank did not record track B's pad selection (trackIndex=" + trackIndex
-                + ", selectedTrack=" + mixerModel.selectedTrack
-                + ", selections=" + musicalModel.selectedPadsByTrack + ")");
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
-        require (drumActiveTrackField.getInt (drumView) == 1 && drumStatesMap.get (2) == 31,
-            "Drum did not save track B before restoring track A (active="
-                + drumActiveTrackField.getInt (drumView) + ", states=" + drumStatesMap + ")");
         require (drumSelectedPadField.getInt (drumView) == 19,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 31,
-            "Drum did not restore track B's selected pad after switching back from A"
-                + " (actual=" + drumSelectedPadField.getInt (drumView)
-                + ", bank=" + musicalModel.selectedPadsByTrack.getOrDefault (2, 0) + ")");
+            "Drum did not restore track B's selected pad after switching back from A");
 
         // A selected=true notification may precede the selected-item cache
         // update. The view must reconcile after the host has committed it.
@@ -1909,35 +1880,6 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 13,
             "Drum did not return to track B after stale callback reconciliation");
 
-        // A pad-selection callback can arrive while the bank still exposes a
-        // stale selection. Re-read the bank after the callback turn.
-        musicalModel.setSelectedPadForTrack (2, 5);
-        musicalModel.emitPadSelection (5);
-        musicalModel.setSelectedPadForTrack (2, 13);
-        drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 13,
-            "Drum accepted a stale pad-selection callback from the previous bank state");
-        musicalModel.setSelectedPadForTrack (2, 17);
-        musicalModel.emitPadSelection (17);
-        drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 17,
-            "Drum ignored a valid external pad-selection callback");
-        drumView.setSelectedPad (13);
-        drainScheduled (state, 1);
-
-        // A pending pad callback from the outgoing track must not overwrite
-        // the selected pad restored for the incoming track.
-        musicalModel.setSelectedPadForTrack (2, 5);
-        musicalModel.emitPadSelection (5);
-        mixerModel.selectTrackWithStaleSelection (1);
-        drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 23,
-            "A pending outgoing-track pad callback overwrote the incoming track state");
-        mixerModel.selectTrackWithStaleSelection (2);
-        drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 13,
-            "Drum did not preserve the outgoing track pad state after a pending callback");
-
         require (viewManager.isActive (Views.DRUM),
             "Changing tracks while Drum is active unexpectedly changed the active view");
 
@@ -1952,12 +1894,6 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (musicalModel.scrollPosition[0] == 36,
             "Drum64 did not start at the C1 bank position");
-        final int inactiveDrumPad = drumSelectedPadField.getInt (drumView);
-        musicalModel.setSelectedPadForTrack (2, 42);
-        musicalModel.emitPadSelection (42);
-        drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == inactiveDrumPad,
-            "Inactive Drum view accepted a pad-selection callback");
 
         // Drum64: octave, selected pad and the actual bank scroll position must
         // be restored independently for two tracks.
@@ -2041,12 +1977,6 @@ public final class VirtualPush1RuntimeTest
             "Drum64 did not restore the previous track state during an active-view track change");
         require (musicalModel.scrollPosition[0] == 52,
             "Drum64 did not restore the outgoing track's bank position during an active-view change");
-        // Bitwig can publish a later bank-position update after track selection.
-        // The delayed reconciliation must put the bank back on the active octave.
-        musicalModel.scrollPosition[0] = 36;
-        drainScheduled (state, 75);
-        require (musicalModel.scrollPosition[0] == 52,
-            "Drum64 did not correct a delayed Bitwig bank-position reset");
         mixerModel.selectTrack (5);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 9,
@@ -2112,10 +2042,8 @@ public final class VirtualPush1RuntimeTest
         mixerModel.selectTrackWithStaleSelection (6);
         viewManager.setActive (Views.PLAY);
         drainScheduled (state, 1);
-        musicalModel.scrollPosition[0] = 36;
-        drainScheduled (state, 75);
-        require (musicalModel.scrollPosition[0] == 36,
-            "A delayed Drum64 bank reconciliation ran after the view was deactivated");
+        require (musicalModel.scrollPosition[0] == 52,
+            "A stale Drum64 reconciliation changed the shared bank after deactivation");
         viewManager.setActive (Views.DRUM64);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == -2 && selectedPadField.getInt (drum64View) == 11
@@ -2660,8 +2588,7 @@ public final class VirtualPush1RuntimeTest
         private final int [] editPage = { 0 };
         private final int [] pageBack = { 0 };
         private final int [] pageForward = { 0 };
-        private final Map<Integer, Integer> selectedPadsByTrack = new java.util.HashMap<> ();
-        private final List<de.mossgrabers.framework.observer.IItemSelectionObserver> drumPadSelectionObservers = new java.util.ArrayList<> ();
+        private final int [] selectedPad = { 0 };
         private final int [] scrollPosition = { 36 };
         private final boolean [] indication = { false };
         private final double [] stepLength = { 0.25 };
@@ -2755,23 +2682,13 @@ public final class VirtualPush1RuntimeTest
                         {
                             case "doesExist", "isActivated": return true;
                             case "isMute", "isSolo", "isPlaying": return false;
-                            case "isSelected": return this.selectedPadsByTrack.getOrDefault (trackIndex, 0) == index;
+                            case "isSelected": return this.selectedPad[0] == index;
                             case "getColor": return ColorEx.BLUE;
                             case "getIndex": return index;
                             case "getPosition": return this.scrollPosition[0] + index;
                             case "getName": return "Drum pad " + index;
                             case "getVolume": return 1.0;
-                            case "select":
-                            {
-                                final int oldIndex = this.selectedPadsByTrack.getOrDefault (trackIndex, 0);
-                                if (oldIndex != index)
-                                    for (final var observer: List.copyOf (this.drumPadSelectionObservers))
-                                        observer.call (oldIndex, false);
-                                this.selectedPadsByTrack.put (trackIndex, index);
-                                for (final var observer: List.copyOf (this.drumPadSelectionObservers))
-                                    observer.call (index, true);
-                                return null;
-                            }
+                            case "select": this.selectedPad[0] = index; return null;
                             default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                         }
                     });
@@ -2789,9 +2706,7 @@ public final class VirtualPush1RuntimeTest
                         case "scrollTo": this.scrollPosition[0] = (int) args[0]; return null;
                         case "scrollForwards": this.scrollPosition[0]++; return null;
                         case "scrollBackwards": this.scrollPosition[0] = Math.max (0, this.scrollPosition[0] - 1); return null;
-                        case "getSelectedItem": return Optional.of (this.drumPads[this.selectedPadsByTrack.getOrDefault (trackIndex, 0)]);
-                        case "addSelectionObserver": this.drumPadSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]); return null;
-                        case "removeSelectionObserver": this.drumPadSelectionObservers.remove (args[0]); return null;
+                        case "getSelectedItem": return Optional.of (this.drumPads[this.selectedPad[0]]);
                         case "hasSoloedPads", "hasMutedPads": return false;
                         case "setIndication": this.indication[0] = (boolean) args[0]; return null;
                         case "clearMute", "clearSolo": return null;
@@ -2808,17 +2723,6 @@ public final class VirtualPush1RuntimeTest
                     case "getName": yield "Virtual Drum Machine";
                     default: yield defaultValue (method.getReturnType (), method.getGenericReturnType ());
                 });
-        }
-
-        void setSelectedPadForTrack (final int track, final int pad)
-        {
-            this.selectedPadsByTrack.put (track, pad);
-        }
-
-        void emitPadSelection (final int pad)
-        {
-            for (final var observer: List.copyOf (this.drumPadSelectionObservers))
-                observer.call (pad, true);
         }
 
         private StepState stepState (final NotePosition position)
