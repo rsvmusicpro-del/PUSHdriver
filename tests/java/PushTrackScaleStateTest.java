@@ -29,12 +29,15 @@ public final class PushTrackScaleStateTest
         scales.setPlayShift (4, 9);
         scales.incDrumOffset (12);
         final int trackZeroDrumOffset = scales.getDrumOffset ();
+        scales.setDrumDefaultOffset (7);
 
         state.onTrackSelected ("instrument", 1, scales);
         require (scales.getOctave () == 0, "new track inherits the initial octave, not the previous track");
         require (scales.getPianoOctave () == 0, "new track inherits the initial piano octave");
         require (scales.getScaleOffsetIndex () == 0, "new track inherits the initial scale root");
         require (!scales.isChromatic (), "new track inherits the initial chromatic setting");
+        require (scales.getDrumOffset () == 36, "new track inherits the initial drum offset");
+        require (scales.getDrumDefaultOffset () == 16, "new track inherits the initial drum scroll increment");
 
         scales.setOctave (-3);
         scales.setPianoOctave (2);
@@ -44,6 +47,8 @@ public final class PushTrackScaleStateTest
         scales.setChromatic (false);
         scales.setPlayShift (2, 5);
         scales.decDrumOffset (7);
+        require (scales.getDrumOffset () == 29, "second track drum offset is independently editable");
+        scales.setDrumDefaultOffset (11);
 
         state.onTrackSelected ("instrument", 0, scales);
         require (scales.getOctave () == 2, "instrument track octave is restored");
@@ -53,6 +58,8 @@ public final class PushTrackScaleStateTest
         require (scales.getScaleLayout () == ScaleLayout.THIRD_UP, "instrument track layout is restored");
         require (scales.isChromatic (), "instrument track chromatic setting is restored");
         require (scales.getScaleShift () == 4 && scales.getSemitoneShift () == 9, "instrument track row shifts are restored");
+        require (scales.getDrumOffset () == trackZeroDrumOffset, "instrument track drum offset is restored");
+        require (scales.getDrumDefaultOffset () == 7, "instrument track drum scroll increment is restored");
 
         final int instrumentOctave = scales.getOctave ();
         state.onTrackSelected ("effect", 0, scales);
@@ -61,10 +68,30 @@ public final class PushTrackScaleStateTest
         require (scales.getOctave () == instrumentOctave, "effect and instrument banks are isolated");
         state.onTrackSelected ("effect", 0, scales);
         require (scales.getOctave () == -1, "effect-bank settings survive switching back from the instrument bank");
+        require (scales.getDrumOffset () == 36, "effect bank keeps an independent initial drum offset");
+        require (scales.getDrumDefaultOffset () == 16, "effect bank keeps an independent initial drum scroll increment");
 
         final int beforeInvalidPosition = scales.getOctave ();
         state.onTrackSelected ("instrument", -1, scales);
         require (scales.getOctave () == beforeInvalidPosition, "invalid positions do not mutate scale state");
+        testDrumOffsetBoundaries ();
         System.out.println ("PushTrackScaleStateTest passed.");
+    }
+
+
+    private static void testDrumOffsetBoundaries ()
+    {
+        final Scales scales = new Scales (new TwosComplementValueChanger (128, 1), 0, 128, 8, 8);
+        final PushTrackScaleState state = new PushTrackScaleState ();
+        state.onTrackSelected ("instrument", 0, scales);
+        scales.decDrumOffset (1000);
+        require (scales.getDrumOffset () == 4, "drum offset lower bound is four");
+        state.onTrackSelected ("instrument", 1, scales);
+        scales.incDrumOffset (1000);
+        require (scales.getDrumOffset () == 100, "drum offset upper bound is one hundred");
+        state.onTrackSelected ("instrument", 0, scales);
+        require (scales.getDrumOffset () == 4, "lower-bound drum offset survives track switching");
+        state.onTrackSelected ("instrument", 1, scales);
+        require (scales.getDrumOffset () == 100, "upper-bound drum offset survives track switching");
     }
 }
