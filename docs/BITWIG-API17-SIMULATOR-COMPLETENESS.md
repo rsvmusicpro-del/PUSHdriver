@@ -15,9 +15,10 @@ empty collection or a no-op.
 ## Implemented first gate
 
 `tests/java/BitwigApi17SurfaceInventoryTest.java` reads the exact API 17 JAR
-resolved by Maven, inventories every public `com.bitwig.extension.*` type and
-all public interface methods (including inherited methods), and verifies that
-every public interface can be represented by a strict dynamic proxy. The
+resolved by Maven, inventories every public `com.bitwig.extension.*` type, public method
+(including inherited methods), public field/constant and public constructor,
+and verifies that every public interface can be represented by a strict
+dynamic proxy. The
 inventory is written to `target/api17-surface.tsv` and its SHA-256 digest and
 counts are printed in CI.
 
@@ -29,8 +30,8 @@ proxyable, while making the absence of a behavioral contract explicit.
 ## Required completion gates
 
 1. **Surface inventory:** enumerate all public types, interfaces, methods,
-   overloads, inherited methods, enums, annotations and relevant constants
-   from the exact API 17 artifact. Detect an API artifact/version mismatch.
+   overloads, inherited methods, fields/constants, constructors, enums and
+   annotations from the exact API 17 artifact. Detect an API artifact/version mismatch.
 2. **Contract registry:** assign every public method a stable signature ID and
    one explicit status: stateful model, deterministic pure behavior,
    capability-gated unsupported behavior, intentionally host-only behavior,
