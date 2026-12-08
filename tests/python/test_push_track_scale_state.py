@@ -37,10 +37,12 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         runtime = RUNTIME_TEST.read_text(encoding="utf-8")
         self.assertIn("Drum64 per-track state observer", source)
         self.assertEqual(source.count("private void scheduleTrackStateUpdate"), 2)
-        self.assertEqual(source.count("this.surface.scheduleTask"), 3)
+        self.assertEqual(source.count("this.surface.scheduleTask"), 4)
         self.assertIn("trackSelectionGeneration", source)
         self.assertIn("padSelectionGeneration", source)
         self.assertIn("schedulePadSelectionUpdate", source)
+        self.assertIn("bankPositionGeneration", source)
+        self.assertIn("scheduleBankPositionReconciliation", source)
         self.assertIn("Push setup defers track-dependent view and mode restoration", source)
         self.assertIn("this.getSurface ().scheduleTask", source)
         self.assertIn("this.updateView ();", source)
@@ -74,6 +76,8 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         self.assertIn("Drum64 did not restore track 1 octave and selected pad", runtime)
         self.assertIn("Drum64 octave-down did not move the bank to the lowest supported block", runtime)
         self.assertIn("Drum accepted a stale pad-selection callback", runtime)
+        self.assertIn("delayed Bitwig bank-position reset", runtime)
+        self.assertIn("delayed Drum64 bank reconciliation ran after the view was deactivated", runtime)
         self.assertIn("scrollPosition[0] == 4", runtime)
 
     def test_push_setup_routes_each_bank_selection_to_state_manager(self):
