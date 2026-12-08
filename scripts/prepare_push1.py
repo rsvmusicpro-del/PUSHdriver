@@ -614,9 +614,10 @@ replace_once(source_path,
     "        trackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "            if (isSelected)\n"
     "            {\n"
-    "                // Use the observer index; getSelectedItem() can be stale during cursorIndex notification.\\n"
-    "                final int position = trackBank.getItem (index).getPosition ();\\n"
-    "                this.trackScaleState.onTrackSelected (\\"instrument\\", position, this.scales);\\n",
+    "                // Use the observer index; getSelectedItem() can be stale during cursorIndex notification.\n"
+    "                final int position = trackBank.getItem (index).getPosition ();\n"
+    "                this.trackScaleState.onTrackSelected (\"instrument\", position, this.scales);\n"
+    "            }\n"
     "            this.handleTrackChange (isSelected);\n"
     "        });",
     "Instrument track note-grid state restoration")
@@ -631,11 +632,12 @@ replace_once(source_path,
     "            effectTrackBank.addSelectionObserver ( (index, isSelected) -> this.handleTrackChange (isSelected));",
     "            effectTrackBank.addSelectionObserver ((index, isSelected) -> {\n"
     "                if (isSelected)\n"
-    "                {\n"
-    "                    // Use the observer index rather than a potentially stale selected-item snapshot.\\n"
-    "                    final int position = effectTrackBank.getItem (index).getPosition ();\\n"
-    "                    this.trackScaleState.onTrackSelected (\\"effect\\", position, this.scales);\\n",
+    "                    // Use the observer index rather than a potentially stale selected-item snapshot.\n"
+    "                    final int position = effectTrackBank.getItem (index).getPosition ();\n"
+    "                    this.trackScaleState.onTrackSelected (\"effect\", position, this.scales);\n"
+    "                }\n"
     "                this.handleTrackChange (isSelected);\n"
+    "            });",
     "            });",
     "Effect track note-grid state restoration")
 
