@@ -617,12 +617,7 @@ replace_once(source_path,
     "                this.handleTrackChange (isSelected);\n"
     "            });",
     "Effect track note-grid state restoration")
-replace_once(source_path,
-    "        this.model.getMasterTrack ().addSelectionObserver ((index, isSelected) -> {",
-    "        if (effectTrackBank != null && effectTrackBank.getSelectedItem () != null)\n"
-    "            this.trackScaleState.onTrackSelected (\"effect\", effectTrackBank.getSelectedItem ().getPosition (), this.scales);\n"
-    "        this.model.getMasterTrack ().addSelectionObserver ((index, isSelected) -> {",
-    "Initialize selected effect track note-grid state")
+
 
 
 push_display = root / "src/main/java/de/mossgrabers/controller/ableton/push/controller/Push1Display.java"
