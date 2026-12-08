@@ -486,7 +486,7 @@ public final class VirtualPush1RuntimeTest
             "Play CC 85 was incorrectly dispatched as a pad Note event");
         setup.flush ();
         drainScheduled (state, 1);
-        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) > 0
+        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) == 4
                 && midi.device ().getCCLedChannel (VirtualPush1Device.PLAY) == 0,
             "Play LED feedback missing or on the wrong MIDI channel: lightsCreated=" + lightsCreated
                 + ", lightsUpdated=" + lightsUpdated + ", pendingTasks="
@@ -497,8 +497,8 @@ public final class VirtualPush1RuntimeTest
         require (!state.playing, "Second Play CC did not stop the Bitwig transport");
         setup.flush ();
         hardware.flush ();
-        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) == 0,
-            "Play LED remained lit after transport stopped");
+        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) == 1,
+            "Play LED did not return to its dim idle state after transport stopped");
         midi.device ().tapButton (VirtualPush1Device.RECORD);
         require (state.recording, "Record CC did not start recording in the Bitwig model");
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
