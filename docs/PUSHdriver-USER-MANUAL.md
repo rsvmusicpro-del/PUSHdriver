@@ -73,13 +73,13 @@ Les LED des flèches indiquent si le déplacement demandé est disponible. Avec 
 ### In / Out sur `custom`
 - **In** : progression vers l’élément, la colonne ou la page suivante.
 - **Out** : retour vers l’élément, la colonne ou la page précédente.
-- En **Device**, In/Out sélectionne l’appareil précédent/suivant lorsque la liste d’appareils est affichée, et change de page de paramètres lorsque les paramètres sont affichés.
-- En **Browser**, le mapping actuel de PUSHdriver envoie In (CC 62) au type de contenu suivant et Out (CC 63) au précédent. Les boutons de rangée et les encodeurs sélectionnent les colonnes et parcourent leurs éléments. Ce choix Bitwig diffère du déplacement horizontal des colonnes décrit dans le manuel Ableton Live pour Push 1; il ne constitue pas une parité Live confirmée.
+- En **Device**, In sélectionne l’appareil suivant et Out l’appareil précédent lorsque la liste d’appareils est affichée ; lorsque les paramètres sont affichés, In passe à la page suivante et Out à la page précédente.
+- En **Browser**, In (CC 62) déplace la fenêtre de sept colonnes de filtres vers la droite et Out (CC 63) vers la gauche, sans changer le type de contenu. Les boutons de rangée et les encodeurs sélectionnent les colonnes visibles et parcourent leurs éléments.
 - En **Device Chains**, In/Out reste inactif : l’API 17 ne fournit pas de curseur de chaîne sélectionnée suffisamment fiable pour une navigation précédente/suivante sûre.
 - En **Session**, les commandes de pages de banque de pistes conservent leur comportement établi.
 - Dans les vues **Sequencer**, les commandes sont transmises à la navigation de page de la vue.
 
-> Le comportement In/Out ci-dessus est celui de `custom`. Il ne préjuge pas du résultat de la PR #16, qui n’est pas intégrée à cette branche de référence.
+ > Le comportement In/Out ci-dessus décrit la branche `custom`. Les changements d’une pull request ne font partie du build de référence qu’après leur fusion.
 
 ---
 
