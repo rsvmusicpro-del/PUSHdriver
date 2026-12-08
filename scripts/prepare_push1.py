@@ -231,6 +231,27 @@ replace_once(push_surface,
 # checks existence before selecting a first-row item, and must do the same
 # before applying mute/solo to a second-row selector.
 device_layer_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerMode.java"
+# Device Chains receives eight physical ROW1 selectors. Ignore invalid callback
+# indices and never light unrelated buttons as available chains.
+device_chains_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java"
+replace_once(device_chains_mode,
+    "            if (index >= slotChains.length)\n"
+    "                return;\n",
+    "            if (index < 0 || index >= slotChains.length)\n"
+    "                return;\n",
+    "DeviceChainsMode first-row selection bounds guard")
+replace_java_method(device_chains_mode, "public int getButtonColor", """    public int getButtonColor (final ButtonID buttonID)
+    {
+        final int index = this.isButtonRow (0, buttonID);
+        if (index >= 0)
+            return super.getButtonColor (buttonID);
+
+        final int existsColor = this.isPush2 ? PushColorManager.PUSH2_COLOR_YELLOW_LO : PushColorManager.PUSH1_COLOR_YELLOW_LO;
+        final int offColor = this.isPush2 ? PushColorManager.PUSH2_COLOR_BLACK : PushColorManager.PUSH1_COLOR_BLACK;
+        final String [] slotChains = this.model.getCursorDevice ().getSlotChains ();
+        return index >= 0 && index < slotChains.length ? existsColor : offColor;
+    }""", "DeviceChainsMode unrelated-button LED guard")
+
 replace_once(device_layer_mode,
     "            final ILayer layer = this.bank.getItem (offset + index);\n"
     "            if (this.configuration.isMuteState ())\n",
@@ -1432,35 +1453,6 @@ replace_once(setup,
     'this.addButton (ButtonID.PAGE_RIGHT, "Page Right"',
     'this.addButton (ButtonID.PAGE_RIGHT, "Out"',
     "Push 1 Out button label")
-
-# In/Out are directional controls in every context: In advances (right/forward)
-# and Out returns (left/backward). Keep the Session and sequencer LED availability
-# indicators aligned with the same production command routing.
-replace_once(setup,
-    "return this.model.getCurrentTrackBank ().canScrollPageBackwards ();",
-    "return this.model.getCurrentTrackBank ().__PUSH1_FORWARD_PAGE__ ();",
-    "Push 1 In LED forward Session marker")
-replace_once(setup,
-    "return this.model.getCurrentTrackBank ().canScrollPageForwards ();",
-    "return this.model.getCurrentTrackBank ().canScrollPageBackwards ();",
-    "Push 1 Out LED follows backward Session page")
-replace_once(setup,
-    "return this.model.getCurrentTrackBank ().__PUSH1_FORWARD_PAGE__ ();",
-    "return this.model.getCurrentTrackBank ().canScrollPageForwards ();",
-    "Push 1 In LED follows forward Session page")
-replace_once(setup,
-    "return clip != null && clip.doesExist () && clip.canScrollStepsBackwards ();",
-    "return clip != null && clip.doesExist () && __PUSH1_FORWARD_STEPS__ ();",
-    "Push 1 In LED forward sequencer marker")
-replace_once(setup,
-    "return clip != null && clip.doesExist () && clip.canScrollStepsForwards ();",
-    "return clip != null && clip.doesExist () && clip.canScrollStepsBackwards ();",
-    "Push 1 Out LED follows backward sequencer page")
-replace_once(setup,
-    "return clip != null && clip.doesExist () && __PUSH1_FORWARD_STEPS__ ();",
-    "return clip != null && clip.doesExist () && clip.canScrollStepsForwards ();",
-    "Push 1 In LED follows forward sequencer page")
-
 replace_once(setup,
     """PushControlSurface.PUSH_BUTTON_DEVICE_LEFT, () -> {
 

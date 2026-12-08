@@ -68,6 +68,15 @@ class SourceOwnershipTests(unittest.TestCase):
             {"example/Definition.java", "example/Obsolete.java"},
         )
 
+    def test_device_chains_selection_rejects_negative_indices(self):
+        source = "if (index < 0 || index >= slotChains.length)"
+        self.assertEqual(MODULE.validate_device_chains_guard(source + " return index >= 0 && index < slotChains.length ? existsColor : offColor;"), [])
+
+    def test_device_chains_unrelated_buttons_stay_unlit(self):
+        source = "if (index < 0 || index >= slotChains.length)"
+        errors = MODULE.validate_device_chains_guard(source + " return index < slotChains.length ? existsColor : offColor;")
+        self.assertTrue(any("LED guard missing" in error for error in errors))
+
     def test_project_device_navigation_helpers_are_forbidden(self):
         source = "browser_mode.navigateFilterColumn(false)"
         self.assertTrue(MODULE.validate_forbidden_navigation(source))
