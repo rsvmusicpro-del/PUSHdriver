@@ -528,6 +528,32 @@ public final class VirtualPush1RuntimeTest
         require (midi.getDispatchedPitchbendEvents () >= 1, "Ribbon pitchbend MIDI did not reach its production command");
         require (midi.capturedDeviceInput ().stream ().anyMatch (event -> event[0] == VirtualPush1Device.POLY_AFTERTOUCH),
             "Pad polyphonic aftertouch was not emitted");
+        require (midi.getDispatchedAftertouchEvents () > 0,
+            "Pad polyphonic aftertouch did not reach the production surface callback");
+
+        // Exercise every legal Push 1 pad velocity through the registered
+        // production NOTE bindings. The callback receives velocity normalized
+        // by the hardware layer; note-off must always arrive as velocity zero.
+        final int firstPadEvent = midi.capturedPadInputEvents ().size ();
+        for (int velocity = 1; velocity <= 127; velocity++)
+        {
+            midi.device ().pressPad (0, 0, velocity);
+            midi.device ().releasePad (0, 0);
+        }
+        final List<VirtualPush1MidiBench.PadInputEvent> velocityEvents =
+            midi.capturedPadInputEvents ().subList (firstPadEvent, midi.capturedPadInputEvents ().size ());
+        require (velocityEvents.size () == 254,
+            "Production pad binding did not receive all 127 velocity presses and releases: " + velocityEvents.size ());
+        for (int velocity = 1; velocity <= 127; velocity++)
+        {
+            final VirtualPush1MidiBench.PadInputEvent press = velocityEvents.get ((velocity - 1) * 2);
+            final VirtualPush1MidiBench.PadInputEvent release = velocityEvents.get ((velocity - 1) * 2 + 1);
+            require (press.note () == 36 && press.event () == ButtonEvent.DOWN
+                    && Math.abs (press.velocity () - velocity / 127.0) < 0.000000000001,
+                "Production pad velocity was altered at value " + velocity + ": " + press);
+            require (release.note () == 36 && release.event () == ButtonEvent.UP && release.velocity () == 0.0,
+                "Production pad release was not normalized to zero after velocity " + velocity);
+        }
         require (midi.device ().getLcdRow (0).length () == 68,
             "Push 1 LCD feedback was not decoded into the virtual screen");
         for (int module = 0; module < Push1DisplayLayout.MODULE_COUNT; module++)
