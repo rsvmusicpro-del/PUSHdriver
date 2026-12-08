@@ -29,8 +29,8 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
 
     def test_push_setup_routes_each_bank_selection_to_state_manager(self):
         source = ASSEMBLY.read_text(encoding="utf-8")
-        self.assertIn('onTrackSelected (\"instrument\"', source)
-        self.assertIn('onTrackSelected (\"effect\"', source)
+        self.assertIn(r'onTrackSelected (\"instrument\"', source)
+        self.assertIn(r'onTrackSelected (\"effect\"', source)
         self.assertIn("getSelectedItem ().getPosition ()", source)
 
 
