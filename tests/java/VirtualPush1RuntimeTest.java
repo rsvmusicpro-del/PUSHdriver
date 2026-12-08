@@ -1899,7 +1899,7 @@ public final class VirtualPush1RuntimeTest
         drum64OctaveField.setAccessible (true);
         drum64View.onOctaveUp (ButtonEvent.DOWN);
         selectedPadField.setInt (drum64View, 21);
-        require (musicalModel.scrollPosition[0] == 16,
+        require (musicalModel.scrollPosition[0] == 52,
             "Drum64 octave-up did not move the bank by one 16-pad block");
         mixerModel.selectTrack (3);
         drainScheduled (state, 1);
@@ -1918,7 +1918,7 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 21,
             "Drum64 did not restore track 1 octave and selected pad on reactivation");
-        require (musicalModel.scrollPosition[0] == 16,
+        require (musicalModel.scrollPosition[0] == 52,
             "Drum64 did not reconcile the pad-bank scroll position with the restored octave");
         mixerModel.selectTrack (3);
         drainScheduled (state, 1);
@@ -1928,7 +1928,7 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 5,
             "Drum64 did not restore track 2 octave and selected pad on reactivation");
-        require (musicalModel.scrollPosition[0] == 0,
+        require (musicalModel.scrollPosition[0] == 36,
             "Drum64 did not scroll back to track 2's restored octave");
 
         // An inactive Drum64 observer must not overwrite the active view's pad
@@ -1937,18 +1937,18 @@ public final class VirtualPush1RuntimeTest
         viewManager.setActive (Views.DRUM);
         drum64OctaveField.setInt (drum64View, 1);
         selectedPadField.setInt (drum64View, 27);
-        musicalModel.scrollPosition[0] = 16;
+        musicalModel.scrollPosition[0] = 52;
         mixerModel.selectTrack (4);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27,
             "Inactive Drum64 observer changed its local state on track selection");
-        require (musicalModel.scrollPosition[0] == 16,
+        require (musicalModel.scrollPosition[0] == 52,
             "Inactive Drum64 observer scrolled the active view's shared drum bank");
         viewManager.setActive (Views.DRUM64);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
             "Drum64 did not restore the newly selected track when reactivated");
-        require (musicalModel.scrollPosition[0] == 0,
+        require (musicalModel.scrollPosition[0] == 36,
             "Drum64 did not reconcile the pad bank on reactivation");
         viewManager.setPreferredView (4, Views.DRUM64);
         viewManager.setPreferredView (5, Views.DRUM64);
@@ -1960,7 +1960,7 @@ public final class VirtualPush1RuntimeTest
         viewManager.setPreferredView (0, Views.DRUM64);
         drum64View.onOctaveUp (ButtonEvent.DOWN);
         selectedPadField.setInt (drum64View, 27);
-        require (musicalModel.scrollPosition[0] == 16,
+        require (musicalModel.scrollPosition[0] == 52,
             "Drum64 octave-up did not move the bank before active-track persistence");
         mixerModel.selectTrack (5);
         drainScheduled (state, 1);
@@ -1973,7 +1973,7 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27,
             "Drum64 did not restore the previous track state during an active-view track change");
-        require (musicalModel.scrollPosition[0] == 16,
+        require (musicalModel.scrollPosition[0] == 52,
             "Drum64 did not restore the outgoing track's bank position during an active-view change");
         mixerModel.selectTrack (5);
         drainScheduled (state, 1);
@@ -1986,12 +1986,12 @@ public final class VirtualPush1RuntimeTest
         mixerModel.selectTrackWithStaleSelection (4);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27
-                && musicalModel.scrollPosition[0] == 16,
+                && musicalModel.scrollPosition[0] == 52,
             "Drum64 did not restore track 4 after a stale selected-item callback");
         mixerModel.selectTrackWithStaleSelection (5);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 9
-                && musicalModel.scrollPosition[0] == 0,
+                && musicalModel.scrollPosition[0] == 36,
             "Drum64 did not restore track 5 after a stale selected-item callback");
         // Seed track 7 explicitly because the earlier pad-mapping test may
         // already have visited it; do not assume an unvisited default snapshot.
@@ -2005,7 +2005,7 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (mixerModel.selectedTrack == 7 && viewManager.isActive (Views.DRUM64)
                 && drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0
-                && musicalModel.scrollPosition[0] == 0,
+                && musicalModel.scrollPosition[0] == 36,
             "Drum64 did not coalesce rapid track changes to the final selected track"
                 + " (selectedTrack=" + mixerModel.selectedTrack
                 + ", active=" + viewManager.isActive (Views.DRUM64)
@@ -2015,14 +2015,22 @@ public final class VirtualPush1RuntimeTest
         mixerModel.selectTrackWithStaleSelection (4);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27
-                && musicalModel.scrollPosition[0] == 16,
+                && musicalModel.scrollPosition[0] == 52,
             "Drum64 lost track 4's state after rapid track changes");
         // Track 6 may also have been visited by earlier mapping coverage.
         // Keep Drum64 active while seeding its known state.
         viewManager.setPreferredView (6, Views.DRUM64);
         mixerModel.selectTrackWithStaleSelection (6);
         drainScheduled (state, 1);
-        selectedPadField.setInt (drum64View, 0);
+        while (drum64View.getDrumOctave () > 0)
+            drum64View.onOctaveDown (ButtonEvent.DOWN);
+        while (drum64View.getDrumOctave () < 0)
+            drum64View.onOctaveUp (ButtonEvent.DOWN);
+        drum64View.onOctaveDown (ButtonEvent.DOWN);
+        drum64View.onOctaveDown (ButtonEvent.DOWN);
+        selectedPadField.setInt (drum64View, 11);
+        require (drum64View.getDrumOctave () == -2 && musicalModel.scrollPosition[0] == 4,
+            "Drum64 octave-down did not move the bank to the lowest supported block");
         mixerModel.selectTrackWithStaleSelection (4);
         drainScheduled (state, 1);
         viewManager.setPreferredView (6, Views.PLAY);
@@ -2032,13 +2040,13 @@ public final class VirtualPush1RuntimeTest
         mixerModel.selectTrackWithStaleSelection (6);
         viewManager.setActive (Views.PLAY);
         drainScheduled (state, 1);
-        require (musicalModel.scrollPosition[0] == 16,
+        require (musicalModel.scrollPosition[0] == 52,
             "A stale Drum64 reconciliation changed the shared bank after deactivation");
         viewManager.setActive (Views.DRUM64);
         drainScheduled (state, 1);
-        require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0
-                && musicalModel.scrollPosition[0] == 0,
-            "Drum64 did not restore the first-visit defaults after reactivation");
+        require (drum64View.getDrumOctave () == -2 && selectedPadField.getInt (drum64View) == 11
+                && musicalModel.scrollPosition[0] == 4,
+            "Drum64 did not restore the negative octave and bank position after reactivation");
         navigationContext = false;
 
         drum64View.drawGrid ();
@@ -2579,7 +2587,7 @@ public final class VirtualPush1RuntimeTest
         private final int [] pageBack = { 0 };
         private final int [] pageForward = { 0 };
         private final int [] selectedPad = { 0 };
-        private final int [] scrollPosition = { 0 };
+        private final int [] scrollPosition = { 36 };
         private final boolean [] indication = { false };
         private final double [] stepLength = { 0.25 };
         private final double [] loopStart = { 0.0 };
