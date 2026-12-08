@@ -40,6 +40,7 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         self.assertIn("restoreTrackState (trackPosition)", source)
         self.assertIn("Drum64 active-track state restoration on activation", source)
         self.assertIn("Drum64 active-track state snapshot on deactivation", source)
+        self.assertIn("activeTrackPosition", source)
         self.assertIn("Drum view per-track selected pad observer", source)
         self.assertIn("TrackStateStore<Drum64TrackState>", source)
         self.assertIn("TrackStateStore<Integer>", source)
