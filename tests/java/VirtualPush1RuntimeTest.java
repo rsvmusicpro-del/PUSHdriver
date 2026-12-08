@@ -1870,7 +1870,10 @@ public final class VirtualPush1RuntimeTest
             "Selecting another track did not leave Drum64 before restoring its state");
         viewManager.setActive (Views.DRUM64);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 21,
-            "Drum64 did not restore track 1 octave and selected pad on reactivation");
+            "Drum64 did not restore track 1 octave and selected pad on reactivation (octave=" + drum64View.getDrumOctave ()
+                + ", pad=" + selectedPadField.getInt (drum64View) + ", activeID=" + viewManager.getActiveID ()
+                + ", selectedTrack=" + mixerModel.selectedTrack + ", activeTrackPosition="
+                + drum64View.getClass ().getSuperclass ().getDeclaredField ("activeTrackPosition").getInt (drum64View) + ")");
         require (musicalModel.scrollPosition[0] == 16,
             "Drum64 did not reconcile the pad-bank scroll position with the restored octave");
         mixerModel.selectTrack (3);
