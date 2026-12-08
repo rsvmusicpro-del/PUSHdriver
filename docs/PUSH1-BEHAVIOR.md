@@ -13,7 +13,7 @@ This document describes the behavior implemented on branch `custom` at the time 
 
 | Hardware family | MIDI representation / known mapping | Current responsibility |
 |---|---|---|
-| 8×8 pads | Notes 36–99, velocity 1–127; polyphonic aftertouch while held | Active Push view (note, drum, sequencer, session, etc.) |
+| 8×8 pads | Notes 36–99, velocity 1–127; polyphonic aftertouch (`A0`) while held; startup MIDI filter subscribes to note-off, note-on, poly-aftertouch and sustain | Active Push view (note, drum, sequencer, session, etc.) |
 | Main buttons | Momentary CC, pressed 127 / released 0; IDs match the independent Push 1 CC map | Setup command bindings and active mode/view |
 | In/Out | CC 62 (In) / CC 63 (Out) | Device next/previous and parameter-page next/previous in Device mode; in Browser mode, In shifts the seven-column filter window one column right and Out shifts it one column left, without changing the content type |
 | Four arrows | CC 44–47 | Previous/next item horizontally; previous/next scene vertically; Shift changes to page navigation; does not launch clips/scenes |
