@@ -460,17 +460,25 @@ public final class VirtualPush1RuntimeTest
         require (midi.rawInputOutput ().size () == rawEventsBeforeFootswitch1,
             "Footswitch 1 raw CC64 was duplicated by the Footswitch 2 command output");
 
+        final int padEventsBeforePlayCC = midi.capturedPadInputEvents ().size ();
         midi.device ().tapButton (VirtualPush1Device.PLAY);
         require (state.playing, "Play CC did not update the Bitwig transport model");
+        require (midi.capturedPadInputEvents ().size () == padEventsBeforePlayCC,
+            "Play CC 85 was incorrectly dispatched as a pad Note event");
         setup.flush ();
         drainScheduled (state, 1);
-        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) > 0,
-            "Play LED feedback missing: lightsCreated=" + lightsCreated + ", lightsUpdated=" + lightsUpdated
-                + ", pendingTasks=" + state.scheduled.stream ().map (ScheduledTask::delay).toList ()
-                + ", errors=" + state.errors + ", captured=" + midi.capturedOutput ().stream ().filter (m -> m.contains ("85") || m.contains ("sendCCEx")).toList ());
+        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) > 0
+                && midi.device ().getCCLedChannel (VirtualPush1Device.PLAY) == 0,
+            "Play LED feedback missing or on the wrong MIDI channel: lightsCreated=" + lightsCreated
+                + ", lightsUpdated=" + lightsUpdated + ", pendingTasks="
+                + state.scheduled.stream ().map (ScheduledTask::delay).toList ()
+                + ", errors=" + state.errors + ", captured="
+                + midi.capturedOutput ().stream ().filter (m -> m.contains ("85") || m.contains ("sendCCEx")).toList ());
         midi.device ().tapButton (VirtualPush1Device.PLAY);
         require (!state.playing, "Second Play CC did not stop the Bitwig transport");
         setup.flush ();
+        require (midi.device ().getCCLed (VirtualPush1Device.PLAY) == 0,
+            "Play LED remained lit after transport stopped");
         midi.device ().tapButton (VirtualPush1Device.RECORD);
         require (state.recording, "Record CC did not start recording in the Bitwig model");
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
@@ -501,8 +509,23 @@ public final class VirtualPush1RuntimeTest
         surface.getViewManager ().setPreferredView (newClipModel.cursorTrack ().getPosition (), Views.PLAY);
         midi.device ().tapButton (VirtualPush1Device.NOTE);
         require (Views.isNoteView (surface.getViewManager ().getActiveID ()), "Note CC did not select a note view");
+        setup.flush ();
+        require (midi.device ().getCCLed (VirtualPush1Device.NOTE) > 0
+                && midi.device ().getCCLed (VirtualPush1Device.SESSION) == 0,
+            "Note/Session button LEDs do not reflect the active Note context");
+        // Same numeric identifier 85 exists in two MIDI families: a pad Note
+        // must never invoke the Play CC command or light the Play button.
+        final boolean playingBeforePad85 = state.playing;
+        midi.device ().pressPad (6, 1, 100); // note 85
+        midi.device ().releasePad (6, 1);
+        require (state.playing == playingBeforePad85 && midi.device ().getCCLed (VirtualPush1Device.PLAY) == 0,
+            "Pad Note 85 was cross-dispatched as Play CC 85");
         midi.device ().tapButton (VirtualPush1Device.SESSION);
         require (Views.isSessionView (surface.getViewManager ().getActiveID ()), "Session CC did not select a session view");
+        setup.flush ();
+        require (midi.device ().getCCLed (VirtualPush1Device.SESSION) > 0
+                && midi.device ().getCCLed (VirtualPush1Device.NOTE) == 0,
+            "Note/Session button LEDs do not reflect the active Session context");
         midi.device ().tapButton (VirtualPush1Device.NOTE);
         require (Views.isNoteView (surface.getViewManager ().getActiveID ()),
             "Returning from Session did not restore a note view; active view="
