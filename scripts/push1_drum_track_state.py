@@ -125,6 +125,10 @@ def apply(root, replace_once):
         "        });\n",
         "Drum view per-track selected pad observer")
     replace_once(drum_view,
+        "            model.getDrumDevice ().getDrumPadBank ().addSelectionObserver ( (index, isSelected) -> {\n"
+        "                if (isSelected)\n"
+        "                    this.selectedPad = index;\n"
+        "            });\n",
         "            model.getDrumDevice ().getDrumPadBank ().addSelectionObserver ((index, isSelected) -> {\n"
         "                final int currentTrackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
         "                    .map (ITrack::getPosition).orElse (-1);\n"
@@ -132,10 +136,6 @@ def apply(root, replace_once):
         "                    .map (item -> item.getIndex () == index).orElse (false);\n"
         "                if (isSelected && this.surface.getViewManager ().isActive (Views.DRUM)\n"
         "                    && currentTrackPosition == this.activeTrackPosition && isCurrentPad)\n"
-        "                    this.selectedPad = index;\n"
-        "            });\n",
-        "            model.getDrumDevice ().getDrumPadBank ().addSelectionObserver ((index, isSelected) -> {\n"
-        "                if (isSelected && this.surface.getViewManager ().isActive (Views.DRUM))\n"
         "                    this.selectedPad = index;\n"
         "            });\n",
         "Drum pad observer active-view guard")
