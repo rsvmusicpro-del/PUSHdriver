@@ -245,7 +245,7 @@ public final class VirtualPush1RuntimeTest
                             {
                                 case "createOutput" -> midi.output ();
                                 case "createInput" -> {
-                                    require (Arrays.asList (a).contains ("A0????"),
+                                    require (a.length > 1 && a[1] instanceof String [] filters && Arrays.asList (filters).contains ("A0????"),
                                         "Push 1 MIDI input did not subscribe to polyphonic aftertouch (A0)");
                                     yield midi.input ();
                                 }
