@@ -32,6 +32,7 @@ if api is None:
 
 classpath = os.pathsep.join((str(extension), str(api)))
 test_sources = (
+    root / "tests/java/BitwigApi17SurfaceInventoryTest.java",
     root / "tests/java/VirtualPush1MidiBench.java",
     root / "tests/java/VirtualPush1MidiConcurrencyTest.java",
     root / "tests/java/VirtualPush1Device.java",
@@ -57,6 +58,13 @@ with tempfile.TemporaryDirectory(prefix="pushdriver-virtual-bench-") as output:
         cwd=root, check=True,
     )
     runtime_classpath = os.pathsep.join((classpath, output))
+    subprocess.run(
+        [
+            "java", "-cp", runtime_classpath, "BitwigApi17SurfaceInventoryTest",
+            str(api), str(root / "target/api17-surface.tsv"),
+        ],
+        cwd=root, check=True,
+    )
     command = ["java"]
     if args.fuzz_seed is not None:
         command.append(f"-Dpush1.fuzz.seed={args.fuzz_seed}")
