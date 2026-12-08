@@ -675,6 +675,9 @@ public final class VirtualPush1RuntimeTest
         requireButtonMidiDelivery (midi, VirtualPush1Device.SESSION, "Session view");
         require (Views.isSessionView (surface.getViewManager ().getActiveID ()),
             "Session button did not activate Session view for directional navigation");
+        // Exercise the configured Session mode as selected by the Session
+        // button when scene/clip mode display is enabled.
+        modes.setActive (Modes.SESSION);
         MODEL_ACTIONS.clear ();
         navigationContext = true;
         trackIndex = 4;
