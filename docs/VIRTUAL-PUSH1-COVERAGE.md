@@ -100,8 +100,12 @@ Ordinary feature work should be validated by this virtual bench and its CI regre
 
 ## Merge protection requirement
 
-The workflow's final check is named `quality-gate` and runs on pushes to `custom` and pull requests targeting it. GitHub's branch metadata currently reports `protected: true`. The connected integration cannot read the detailed branch-protection endpoint (GitHub returns HTTP 403), so the exact required status checks and bypass permissions cannot be independently verified here. Confirm in repository Settings that `quality-gate` is required for `custom` and that no role can bypass it before treating the gate as fully server-enforced.
+The workflow's final check is named `quality-gate` and runs on pushes to `custom` and pull requests targeting it. The active repository ruleset `protection` (ID `27227660`) applies to the default branch and its retrieved configuration confirms that pull requests are required, `quality-gate` is a strict required status check, branch deletion and non-fast-forward updates are blocked, and no bypass actors are configured (`current_user_can_bypass: never`). The detailed branch-protection endpoint itself returns HTTP 403 to the connected integration; the readable ruleset endpoint is the evidence for the enforcement facts above. The ruleset does not require an approving review (`required_approving_review_count: 0`).
 
+
+## Feature-to-test traceability
+
+[FEATURE-TRACEABILITY.md](FEATURE-TRACEABILITY.md) maps every user-facing manual section to the production-path CI evidence and states the exact partial/conditional Device and Device Chains capabilities. Keep this crosswalk synchronized whenever the manual, API capability audit or virtual coverage changes.
 
 ## Chords 2 coverage note
 
