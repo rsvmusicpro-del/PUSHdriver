@@ -10,11 +10,11 @@ def apply(root, replace_once):
     drum64_view = root / "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java"
     replace_once(drum64_view,
         "import java.util.Optional;\n",
-        "import java.util.HashMap;\nimport java.util.Map;\nimport java.util.Optional;\n",
+        "import java.util.Optional;\n",
         "Drum64 per-track state imports")
     replace_once(drum64_view,
         "    private final int          yblocks;\n",
-        "    private final int          yblocks;\n    private final Map<Integer, Drum64TrackState> trackStates = new HashMap<> ();\n",
+        "    private final int          yblocks;\n    private final TrackStateStore<Drum64TrackState> trackStates = new TrackStateStore<> ();\n",
         "Drum64 per-track state storage")
     replace_once(drum64_view,
         "        tb.addSelectionObserver ( (final int index, final boolean isSelected) -> this.clearPressedKeys ());\n",
@@ -25,10 +25,10 @@ def apply(root, replace_once):
         "                return;\n"
         "            if (!isSelected)\n"
         "            {\n"
-        "                this.trackStates.put (Integer.valueOf (trackPosition), new Drum64TrackState (this.drumOctave, this.selectedPad));\n"
+        "                this.trackStates.save (trackPosition, new Drum64TrackState (this.drumOctave, this.selectedPad));\n"
         "                return;\n"
         "            }\n"
-        "            final Drum64TrackState state = this.trackStates.get (Integer.valueOf (trackPosition));\n"
+        "            final Drum64TrackState state = this.trackStates.restore (trackPosition);\n"
         "            final int nextOctave = state == null ? 0 : state.drumOctave;\n"
         "            final int nextPad = state == null ? 0 : state.selectedPad;\n"
         "            this.drumOctave = nextOctave;\n"
@@ -69,11 +69,11 @@ def apply(root, replace_once):
     drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
     replace_once(drum_view,
         "import java.util.List;\n",
-        "import java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\n",
+        "import de.mossgrabers.framework.view.TrackStateStore;\nimport java.util.List;\n",
         "Drum view per-track state imports")
     replace_once(drum_view,
         "    protected int              selectedPad;\n",
-        "    protected int              selectedPad;\n    private final Map<Integer, Integer> trackSelectedPads = new HashMap<> ();\n",
+        "    protected int              selectedPad;\n    private final TrackStateStore<Integer> trackSelectedPads = new TrackStateStore<> ();\n",
         "Drum view per-track selected pad storage")
     replace_once(drum_view,
         "        tb.addSelectionObserver ( (index, isSelected) -> this.keyManager.clearPressedKeys ());\n",
@@ -86,10 +86,10 @@ def apply(root, replace_once):
         "                return;\n"
         "            if (!isSelected)\n"
         "            {\n"
-        "                this.trackSelectedPads.put (Integer.valueOf (trackPosition), Integer.valueOf (this.selectedPad));\n"
+        "                this.trackSelectedPads.save (trackPosition, Integer.valueOf (this.selectedPad));\n"
         "                return;\n"
         "            }\n"
-        "            final Integer savedPad = this.trackSelectedPads.get (Integer.valueOf (trackPosition));\n"
+        "            final Integer savedPad = this.trackSelectedPads.restore (trackPosition);\n"
         "            if (savedPad == null)\n"
         "            {\n"
         "                // First visit: adopt the pad already selected on this track. Do not\n"
