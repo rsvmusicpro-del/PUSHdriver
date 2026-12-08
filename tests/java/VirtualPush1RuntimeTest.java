@@ -1880,6 +1880,22 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 13,
             "Drum did not return to track B after stale callback reconciliation");
 
+        // A pad-selection callback can arrive while the bank still exposes a
+        // stale selection. Re-read the bank after the callback turn.
+        musicalModel.setSelectedPadForTrack (2, 5);
+        musicalModel.emitPadSelection (5);
+        musicalModel.setSelectedPadForTrack (2, 13);
+        drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 13,
+            "Drum accepted a stale pad-selection callback from the previous bank state");
+        musicalModel.setSelectedPadForTrack (2, 17);
+        musicalModel.emitPadSelection (17);
+        drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 17,
+            "Drum ignored a valid external pad-selection callback");
+        drumView.setSelectedPad (13);
+        drainScheduled (state, 1);
+
         require (viewManager.isActive (Views.DRUM),
             "Changing tracks while Drum is active unexpectedly changed the active view");
 
