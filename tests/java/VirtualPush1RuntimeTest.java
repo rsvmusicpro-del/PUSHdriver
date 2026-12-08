@@ -806,14 +806,16 @@ public final class VirtualPush1RuntimeTest
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 2, "Ableton Device selector 3");
         requireAction ("device.select:2", "Top-row selector did not select device 3");
+        setup.flush ();
+        hardware.flush ();
         for (int i = 0; i < 8; i++)
         {
-            final int color = deviceParamsMode.getButtonColor (ButtonID.get (ButtonID.ROW1_1, i));
-            require (color != 2 && color != 3 && color != 5 && color != 6
-                    && color != 8 && color != 9 && color != 11 && color != 12
-                    && color != 14 && color != 15 && color != 17 && color != 18
-                    && color != 20 && color != 21 && color != 23 && color != 24,
-                "Ableton Device selector ROW1 emitted a Push 1 blink opcode at index " + i + ": " + color);
+            final int row1Color = deviceParamsMode.getButtonColor (ButtonID.get (ButtonID.ROW1_1, i));
+            final int row2Color = deviceParamsMode.getButtonColor (ButtonID.get (ButtonID.ROW2_1, i));
+            require (midi.device ().getCCLedValue (VirtualPush1Device.TOP_ROW_FIRST + i, 0) == row1Color,
+                "Device ROW1 CC LED output diverged from its context color at index " + i);
+            require (midi.device ().getCCLedValue (VirtualPush1Device.BOTTOM_ROW_FIRST + i, 0) == row2Color,
+                "Device ROW2 RGB-palette CC output diverged from its context color at index " + i);
         }
 
         // The RGB bottom row is the action row in Ableton's Push implementation.
@@ -937,6 +939,14 @@ public final class VirtualPush1RuntimeTest
         require (de.mossgrabers.framework.featuregroup.AbstractMode.BUTTON_COLOR2_ON.equals (
                 browserMode.getButtonColorID (ButtonID.ROW2_1)),
             "Browser bottom row must use the Push 1 RGB row color contract");
+        setup.flush ();
+        hardware.flush ();
+        require (midi.device ().getCCLedValue (VirtualPush1Device.TOP_ROW_FIRST, 0)
+                    == PushColorManager.PUSH1_COLOR_GREEN_LO,
+            "Browser filter availability did not reach the static top-row CC LED");
+        require (midi.device ().getCCLedValue (VirtualPush1Device.BOTTOM_ROW_FIRST, 0)
+                    == PushColorManager.PUSH1_COLOR2_GREEN_LO,
+            "Browser filter availability did not reach the RGB bottom-row CC LED");
 
         // Verify both row directions independently for every one of the
         // seven visible filter columns, not only the leftmost column.
