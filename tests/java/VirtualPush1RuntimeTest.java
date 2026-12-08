@@ -477,6 +477,7 @@ public final class VirtualPush1RuntimeTest
         midi.device ().tapButton (VirtualPush1Device.PLAY);
         require (!state.playing, "Second Play CC did not stop the Bitwig transport");
         setup.flush ();
+        hardware.flush ();
         require (midi.device ().getCCLed (VirtualPush1Device.PLAY) == 0,
             "Play LED remained lit after transport stopped");
         midi.device ().tapButton (VirtualPush1Device.RECORD);
@@ -510,6 +511,7 @@ public final class VirtualPush1RuntimeTest
         midi.device ().tapButton (VirtualPush1Device.NOTE);
         require (Views.isNoteView (surface.getViewManager ().getActiveID ()), "Note CC did not select a note view");
         setup.flush ();
+        hardware.flush ();
         require (midi.device ().getCCLed (VirtualPush1Device.NOTE) > 0
                 && midi.device ().getCCLed (VirtualPush1Device.SESSION) == 0,
             "Note/Session button LEDs do not reflect the active Note context");
@@ -523,6 +525,7 @@ public final class VirtualPush1RuntimeTest
         midi.device ().tapButton (VirtualPush1Device.SESSION);
         require (Views.isSessionView (surface.getViewManager ().getActiveID ()), "Session CC did not select a session view");
         setup.flush ();
+        hardware.flush ();
         require (midi.device ().getCCLed (VirtualPush1Device.SESSION) > 0
                 && midi.device ().getCCLed (VirtualPush1Device.NOTE) == 0,
             "Note/Session button LEDs do not reflect the active Session context");
