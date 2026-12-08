@@ -1851,6 +1851,13 @@ public final class VirtualPush1RuntimeTest
         drumSelectedPadField.setAccessible (true);
         final java.lang.reflect.Field drumActiveTrackField = drumView.getClass ().getSuperclass ().getDeclaredField ("activeTrackPosition");
         drumActiveTrackField.setAccessible (true);
+        final java.lang.reflect.Field drumTrackStatesField = drumView.getClass ().getSuperclass ().getDeclaredField ("trackSelectedPads");
+        drumTrackStatesField.setAccessible (true);
+        final Object drumTrackStates = drumTrackStatesField.get (drumView);
+        final java.lang.reflect.Field drumStatesMapField = drumTrackStates.getClass ().getDeclaredField ("states");
+        drumStatesMapField.setAccessible (true);
+        @SuppressWarnings ("unchecked")
+        final Map<Integer, Integer> drumStatesMap = (Map<Integer, Integer>) drumStatesMapField.get (drumTrackStates);
         musicalModel.setSelectedPadForTrack (0, 7);
         drumView.setSelectedPad (7);
         mixerModel.selectTrack (1);
@@ -1869,6 +1876,9 @@ public final class VirtualPush1RuntimeTest
                 + ", selections=" + musicalModel.selectedPadsByTrack + ")");
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
+        require (drumActiveTrackField.getInt (drumView) == 1 && drumStatesMap.get (2) == 31,
+            "Drum did not save track B before restoring track A (active="
+                + drumActiveTrackField.getInt (drumView) + ", states=" + drumStatesMap + ")");
         require (drumSelectedPadField.getInt (drumView) == 19,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         mixerModel.selectTrack (2);
