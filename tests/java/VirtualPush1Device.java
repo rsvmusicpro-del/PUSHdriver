@@ -430,8 +430,22 @@ public final class VirtualPush1Device
             throw new IllegalArgumentException ("Push 1 LCD row must be in [0,3]");
         return this.lcd[row];
     }
-    public Map<Integer, Integer> getNoteLedSnapshot () { return Collections.unmodifiableMap (new HashMap<> (this.noteLeds)); }
-    public Map<Integer, Integer> getCCLedSnapshot () { return Collections.unmodifiableMap (new HashMap<> (this.ccLeds)); }
+    public Map<Integer, Integer> getNoteLedSnapshot ()
+    {
+        final Map<Integer, Integer> snapshot = new HashMap<> ();
+        for (final Map.Entry<Integer, Map<Integer, Integer>> entry: this.noteLedChannels.entrySet ())
+            if (entry.getValue ().containsKey (0))
+                snapshot.put (entry.getKey (), entry.getValue ().get (0));
+        return Collections.unmodifiableMap (snapshot);
+    }
+    public Map<Integer, Integer> getCCLedSnapshot ()
+    {
+        final Map<Integer, Integer> snapshot = new HashMap<> ();
+        for (final Map.Entry<Integer, Map<Integer, Integer>> entry: this.ccLedChannels.entrySet ())
+            if (entry.getValue ().containsKey (0))
+                snapshot.put (entry.getKey (), entry.getValue ().get (0));
+        return Collections.unmodifiableMap (snapshot);
+    }
 
     private void sendShort (final int status, final int data1, final int data2)
     {
