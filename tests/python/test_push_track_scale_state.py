@@ -4,6 +4,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 HELPER = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/controller/PushTrackScaleState.java"
 ASSEMBLY = ROOT / "scripts/prepare_push1.py"
+DRUM_PATCH = ROOT / "scripts/push1_drum_track_state.py"
+DRUM_STATE_STORE = ROOT / "overrides/java/de/mossgrabers/framework/view/TrackStateStore.java"
+RUNTIME_TEST = ROOT / "tests/java/VirtualPush1RuntimeTest.java"
 
 
 class PushTrackScaleStateContractTests(unittest.TestCase):
@@ -28,20 +31,28 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         ):
             self.assertIn(setter, source)
 
-    def test_drum_views_snapshot_and_restore_track_local_state(self):
-        source = ASSEMBLY.read_text(encoding="utf-8")
+    def test_drum_views_use_shared_per_track_snapshot_store(self):
+        source = DRUM_PATCH.read_text(encoding="utf-8")
+        store = DRUM_STATE_STORE.read_text(encoding="utf-8")
+        runtime = RUNTIME_TEST.read_text(encoding="utf-8")
         self.assertIn("Drum64 per-track state observer", source)
         self.assertIn("Drum view per-track selected pad observer", source)
-        self.assertIn("new Drum64TrackState (this.drumOctave, this.selectedPad)", source)
-        self.assertIn("trackSelectedPads.put", source)
-        self.assertIn("if (!isSelected)", source)
+        self.assertIn("TrackStateStore<Drum64TrackState>", source)
+        self.assertIn("TrackStateStore<Integer>", source)
+        self.assertIn("trackStates.save", source)
+        self.assertIn("trackStates.restore", source)
+        self.assertIn("trackSelectedPads.save", source)
+        self.assertIn("trackSelectedPads.restore", source)
+        self.assertIn("public void save", store)
+        self.assertIn("public T restore", store)
         self.assertIn("if (bankPositionDelta > 0)", source)
         self.assertIn("pads.scrollForwards ()", source)
         self.assertIn("pads.scrollBackwards ()", source)
         self.assertIn("currentBankPosition = pads.getItem (0).getPosition ()", source)
         self.assertIn("targetBankPosition = nextOctave * BLOCK_SIZE", source)
-        self.assertNotIn("Math.abs (octaveDelta) * BLOCK_SIZE", source)
         self.assertIn("getSelectedItem ()", source)
+        self.assertIn("Drum did not restore track A's selected pad", runtime)
+        self.assertIn("Drum64 did not restore track 1 octave and selected pad", runtime)
 
     def test_push_setup_routes_each_bank_selection_to_state_manager(self):
         source = ASSEMBLY.read_text(encoding="utf-8")
