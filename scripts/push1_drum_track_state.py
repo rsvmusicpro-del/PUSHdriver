@@ -108,40 +108,73 @@ def apply(root, replace_once):
     drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
     replace_once(drum_view,
         "import java.util.List;\n",
-        "import de.mossgrabers.framework.view.TrackStateStore;\nimport java.util.List;\n",
+        "import de.mossgrabers.framework.view.TrackStateStore;\nimport de.mossgrabers.framework.view.Views;\nimport java.util.List;\n",
         "Drum view per-track state imports")
     replace_once(drum_view,
         "    protected int              selectedPad;\n",
-        "    protected int              selectedPad;\n    private final TrackStateStore<Integer> trackSelectedPads = new TrackStateStore<> ();\n",
+        "    protected int              selectedPad;\n    private int              activeTrackPosition = -1;\n    private final TrackStateStore<Integer> trackSelectedPads = new TrackStateStore<> ();\n",
         "Drum view per-track selected pad storage")
     replace_once(drum_view,
-        "        tb.addSelectionObserver ( (index, isSelected) -> this.keyManager.clearPressedKeys ());\n",
         "        tb.addSelectionObserver ((index, isSelected) -> {\n"
         "            this.keyManager.clearPressedKeys ();\n"
-        "            if (!followSelection)\n"
-        "                return;\n"
-        "            final int trackPosition = tb.getItem (index).getPosition ();\n"
-        "            if (trackPosition < 0)\n"
-        "                return;\n"
-        "            if (!isSelected)\n"
-        "            {\n"
-        "                this.trackSelectedPads.save (trackPosition, Integer.valueOf (this.selectedPad));\n"
-        "                return;\n"
-        "            }\n"
-        "            final Integer savedPad = this.trackSelectedPads.restore (trackPosition);\n"
-        "            if (savedPad == null)\n"
-        "            {\n"
-        "                // First visit: adopt the pad already selected on this track. Do not\n"
-        "                // force pad 0 and overwrite the device's existing selection.\n"
-        "                this.selectedPad = this.getDrumDevice ().getDrumPadBank ().getSelectedItem ()\n"
-        "                    .map (item -> item.getPosition ()).orElse (Integer.valueOf (0)).intValue ();\n"
-        "            }\n"
-        "            else\n"
-        "            {\n"
-        "                this.selectedPad = Math.max (0, Math.min (127, savedPad.intValue ()));\n"
-        "                final IDrumPad selectedDrumPad = this.getDrumDevice ().getDrumPadBank ().getItem (this.selectedPad);\n"
-        "                if (selectedDrumPad != null && selectedDrumPad.doesExist ())\n"
-        "                    selectedDrumPad.select ();\n"
-        "            }\n"
+        "            if (isSelected && followSelection && this.surface.getViewManager ().isActive (Views.DRUM))\n"
+        "                this.updateTrackState ();\n"
         "        });\n",
         "Drum view per-track selected pad observer")
+    replace_once(drum_view,
+        "            model.getDrumDevice ().getDrumPadBank ().addSelectionObserver ( (index, isSelected) -> {\n"
+        "                if (isSelected)\n"
+        "                    this.selectedPad = index;\n"
+        "            });\n",
+        "            model.getDrumDevice ().getDrumPadBank ().addSelectionObserver ((index, isSelected) -> {\n"
+        "                if (isSelected && this.surface.getViewManager ().isActive (Views.DRUM))\n"
+        "                    this.selectedPad = index;\n"
+        "            });\n",
+        "Drum pad observer active-view guard")
+    replace_once(drum_view,
+        "    public void onActivate ()\n"
+        "    {\n"
+        "        super.onActivate ();",
+        "    public void onActivate ()\n"
+        "    {\n"
+        "        super.onActivate ();\n"
+        "        if (followSelection)\n"
+        "            this.updateTrackState ();",
+        "Drum view activation restores selected track")
+    replace_once(drum_view,
+        "    public void onDeactivate ()\n"
+        "    {\n"
+        "        super.onDeactivate ();",
+        "    public void onDeactivate ()\n"
+        "    {\n"
+        "        if (this.activeTrackPosition >= 0)\n"
+        "            this.trackSelectedPads.save (this.activeTrackPosition, Integer.valueOf (this.selectedPad));\n"
+        "        this.activeTrackPosition = -1;\n"
+        "        super.onDeactivate ();",
+        "Drum view deactivation saves selected track")
+    replace_once(drum_view,
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
+        "    private void updateTrackState ()\n"
+        "    {\n"
+        "        final int trackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
+        "            .map (ITrack::getPosition).orElse (-1);\n"
+        "        if (trackPosition < 0 || trackPosition == this.activeTrackPosition)\n"
+        "            return;\n"
+        "        if (this.activeTrackPosition >= 0)\n"
+        "            this.trackSelectedPads.save (this.activeTrackPosition, Integer.valueOf (this.selectedPad));\n"
+        "        this.activeTrackPosition = trackPosition;\n"
+        "        final Integer savedPad = this.trackSelectedPads.restore (trackPosition);\n"
+        "        if (savedPad == null)\n"
+        "        {\n"
+        "            this.selectedPad = this.getDrumDevice ().getDrumPadBank ().getSelectedItem ()\n"
+        "                .map (item -> item.getIndex ()).orElse (Integer.valueOf (0)).intValue ();\n"
+        "            return;\n"
+        "        }\n"
+        "        this.selectedPad = Math.max (0, Math.min (127, savedPad.intValue ()));\n"
+        "        final IDrumPad selectedDrumPad = this.getDrumDevice ().getDrumPadBank ().getItem (this.selectedPad);\n"
+        "        if (selectedDrumPad != null && selectedDrumPad.doesExist ())\n"
+        "            selectedDrumPad.select ();\n"
+        "    }\n\n"
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
+        "Drum view resolves current selected track and saves the previous active track")
+
