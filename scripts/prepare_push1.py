@@ -2741,7 +2741,7 @@ replace_once(drum_view,
     "            }\n"
     "            else\n"
     "            {\n"
-    "                this.selectedPad = Math.max (0, Math.min (127, savedPad.intValue ())));\n"
+    "                this.selectedPad = Math.max (0, Math.min (127, savedPad.intValue ()));\n"
     "                final IDrumPad selectedDrumPad = this.getDrumDevice ().getDrumPadBank ().getItem (this.selectedPad);\n"
     "                if (selectedDrumPad != null && selectedDrumPad.doesExist ())\n"
     "                    selectedDrumPad.select ();\n"
