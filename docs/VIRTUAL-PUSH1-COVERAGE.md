@@ -100,9 +100,9 @@ Ordinary feature work should be validated by this virtual bench and its CI regre
 
 ## Merge protection requirement
 
-The workflow's final check is named `quality-gate` and runs on pushes to `custom` and pull requests targeting it. GitHub's branch metadata currently reports `protected: true`. The connected integration cannot read the detailed branch-protection endpoint (GitHub returns HTTP 403), so the exact required status checks and bypass permissions cannot be independently verified here. Confirm in repository Settings that `quality-gate` is required for `custom` and that no role can bypass it before treating the gate as fully server-enforced.
+The workflow's final check is named `quality-gate` and runs on pushes to `custom` and pull requests targeting it. The active repository ruleset `protection` (ID `27227660`) applies to the default branch and its retrieved configuration confirms that pull requests are required, `quality-gate` is a strict required status check, branch deletion and non-fast-forward updates are blocked, and no bypass actors are configured (`current_user_can_bypass: never`). The detailed branch-protection endpoint itself returns HTTP 403 to the connected integration; the readable ruleset endpoint is the evidence for the enforcement facts above. The ruleset does not require an approving review (`required_approving_review_count: 0`).
 
 
-## Chords 2 coverage note
+## Feature-to-test traceability\n\n[FEATURE-TRACEABILITY.md](FEATURE-TRACEABILITY.md) maps every user-facing manual section to the production-path CI evidence and states the exact partial/conditional Device and Device Chains capabilities. Keep this crosswalk synchronized whenever the manual, API capability audit or virtual coverage changes.\n\n## Chords 2 coverage note
 
 The Chords 2 registration and MIDI-safe octave-boundary behavior are covered by Python source-contract tests; the assembled Java source is compiled by the normal Linux and Intel macOS CI jobs. The existing virtual Push 1 suite continues to exercise packaged-view lifecycle and general MIDI dispatch, but it does not yet assert every chord row's exact emitted pitch set. A dedicated chord-tone MIDI-output oracle and a live Bitwig 4.3.10 / physical Push 1 audition remain explicit qualification work; virtual success must not be presented as proof of hardware feel.
