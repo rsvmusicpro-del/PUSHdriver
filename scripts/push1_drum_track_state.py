@@ -17,7 +17,7 @@ def apply(root, replace_once):
         "        tb.addSelectionObserver ((final int index, final boolean isSelected) -> {\n"
         "            this.clearPressedKeys ();\n"
         "            // Inactive views retain observers; they must not alter shared pad mapping.\n"
-        "            if (this.surface.getViewManager ().getActive () != this)\n"
+        "            if (this.surface.getViewManager ().getActiveID () != Views.DRUM64)\n"
         "                return;\n"
         "            final int trackPosition = tb.getItem (index).getPosition ();\n"
         "            if (trackPosition < 0)\n"
