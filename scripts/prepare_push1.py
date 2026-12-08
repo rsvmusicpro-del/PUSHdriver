@@ -590,24 +590,24 @@ replace_once(source_path,
     "Push per-track scale-state owner")
 replace_once(source_path,
     "        trackBank.addSelectionObserver ( (index, isSelected) -> this.handleTrackChange (isSelected));",
-    "        trackBank.addSelectionObserver ((index, isSelected) -> {\\n"
-    "            if (isSelected)\\n"
-    "            {\\n"
-    "                final int position = trackBank.getSelectedItem () == null ? -1 : trackBank.getSelectedItem ().getPosition ();\\n"
-    "                this.trackScaleState.onTrackSelected (\\"instrument\\", position, this.scales);\\n"
-    "            }\\n"
-    "            this.handleTrackChange (isSelected);\\n"
+    "        trackBank.addSelectionObserver ((index, isSelected) -> {\n"
+    "            if (isSelected)\n"
+    "            {\n"
+    "                final int position = trackBank.getSelectedItem () == null ? -1 : trackBank.getSelectedItem ().getPosition ();\n"
+    "                this.trackScaleState.onTrackSelected (\"instrument\", position, this.scales);\n"
+    "            }\n"
+    "            this.handleTrackChange (isSelected);\n"
     "        });",
     "Instrument track note-grid state restoration")
 replace_once(source_path,
     "            effectTrackBank.addSelectionObserver ( (index, isSelected) -> this.handleTrackChange (isSelected));",
-    "            effectTrackBank.addSelectionObserver ((index, isSelected) -> {\\n"
-    "                if (isSelected)\\n"
-    "                {\\n"
-    "                    final int position = effectTrackBank.getSelectedItem () == null ? -1 : effectTrackBank.getSelectedItem ().getPosition ();\\n"
-    "                    this.trackScaleState.onTrackSelected (\\"effect\\", position, this.scales);\\n"
-    "                }\\n"
-    "                this.handleTrackChange (isSelected);\\n"
+    "            effectTrackBank.addSelectionObserver ((index, isSelected) -> {\n"
+    "                if (isSelected)\n"
+    "                {\n"
+    "                    final int position = effectTrackBank.getSelectedItem () == null ? -1 : effectTrackBank.getSelectedItem ().getPosition ();\n"
+    "                    this.trackScaleState.onTrackSelected (\"effect\", position, this.scales);\n"
+    "                }\n"
+    "                this.handleTrackChange (isSelected);\n"
     "            });",
     "Effect track note-grid state restoration")
 
