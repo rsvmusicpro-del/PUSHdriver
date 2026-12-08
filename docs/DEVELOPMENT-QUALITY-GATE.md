@@ -11,8 +11,9 @@ The required aggregate check is the `quality-gate` job. It depends on both platf
 - Both platform jobs run `scripts/check_push1_led_safety.py`, which rejects project-maintained Device/Chains/Browser mode overrides and verifies that the pinned upstream Device selector row does not use RGB/blink palette identifiers.
 - After source assembly, both platform jobs run `scripts/check_source_ownership.py`. It rejects project-owned mode classes, requires exact allowlists for source overrides and upstream patch targets, checks shadow type identity, verifies the assembled Device class inventory against pinned upstream, and rejects duplicate public fully-qualified Java types.
 - The inventory covers setup/configuration, modes, views, sequencer/drum/pad handlers, commands and controller surfaces. New source overlays or patch targets fail CI until explicitly reviewed.
+- Both platform jobs use the same `scripts/verify_push1_assembly_reproducible.py` implementation after the initial source assembly; there is no platform-specific shell copy of the snapshot/hash algorithm.
 - `build`: assembles the pinned Push 1 source, checks deterministic assembly, builds and verifies the extension, runs the unified virtual simulation suite, validates the local runner and publishes the `.bwextension` artifact.
-- `macos-intel-validation`: builds, package-verifies and runs the same virtual simulation suite on Intel macOS.
+- `macos-intel-validation`: performs the same source-assembly, static-guard, build, package-verification and virtual-simulation checks on Intel macOS.
 - `quality-gate`: succeeds only when both jobs succeed.
 
 The single local command for the same main test suite is:
