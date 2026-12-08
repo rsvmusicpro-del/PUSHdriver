@@ -244,7 +244,11 @@ public final class VirtualPush1RuntimeTest
                             new Class<?> [] { IMidiAccess.class }, (p, m, a) -> switch (m.getName ())
                             {
                                 case "createOutput" -> midi.output ();
-                                case "createInput" -> midi.input ();
+                                case "createInput" -> {
+                                    require (Arrays.asList (a).contains ("A0????"),
+                                        "Push 1 MIDI input did not subscribe to polyphonic aftertouch (A0)");
+                                    yield midi.input ();
+                                }
                                 default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
                             });
                     case "createModel":
