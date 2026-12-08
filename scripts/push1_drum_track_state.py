@@ -109,8 +109,13 @@ def apply(root, replace_once):
         "Drum view per-track state imports")
     replace_once(drum_view,
         "    protected int              selectedPad;\n",
-        "    protected int              selectedPad;\n    private int              activeTrackPosition = -1;\n    private final TrackStateStore<Integer> trackSelectedPads = new TrackStateStore<> ();\n",
+        "    protected int              selectedPad;\n    private int              activeTrackPosition = -1;\n    private final boolean            followSelection;\n    private final TrackStateStore<Integer> trackSelectedPads = new TrackStateStore<> ();\n",
         "Drum view per-track selected pad storage")
+    replace_once(drum_view,
+        "        super (name, surface, model, clipRows, clipCols, useDawColors);\n",
+        "        super (name, surface, model, clipRows, clipCols, useDawColors);\n"
+        "        this.followSelection = followSelection;\n",
+        "Drum view retains follow-selection configuration")
     replace_once(drum_view,
         "        tb.addSelectionObserver ((index, isSelected) -> {\n"
         "            this.keyManager.clearPressedKeys ();\n"
