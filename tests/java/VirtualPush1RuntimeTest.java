@@ -584,6 +584,11 @@ public final class VirtualPush1RuntimeTest
                 "Production PushControllerSetup LCD output did not preserve physical module " + module);
         require (midi.capturedOutput ().stream ().anyMatch (message -> message.startsWith ("sendSysex ")),
             "Production setup did not emit any Push 1 SysEx feedback");
+        final String defaultPadSensitivity = "F0 47 7F 15 5D 00 20 "
+            + "00 00 0B 0E 00 00 0D 02 "
+            + "00 00 00 01 04 0C 00 08 00 00 00 01 0D 04 0C 00 00 00 00 00 0E 0A 06 00 F7";
+        require (midi.capturedOutput ().contains ("sendSysex [" + defaultPadSensitivity + "]"),
+            "Push 1 default velocity curve and pad threshold were not sent as the expected firmware SysEx");
 
         // Session pads must launch the selected track/slot through the real
         // SessionView, while Scene Play pads launch and select their scene.
