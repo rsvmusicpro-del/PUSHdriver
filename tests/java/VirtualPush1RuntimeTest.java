@@ -1352,10 +1352,15 @@ public final class VirtualPush1RuntimeTest
             "Classic Sequencer playhead hid the selected long-note continuation color; state="
                 + classicContinuation.getState () + ", color=" + classicSelectedColor);
 
-        sequencerView.onLeft (ButtonEvent.DOWN);
-        sequencerView.onRight (ButtonEvent.DOWN);
-        require (musicalModel.pageBackCount () == 1 && musicalModel.pageForwardCount () == 1,
-            "Sequencer page navigation did not reach the note clip model");
+        // Physical In/Out MIDI controls must use the same forward/backward
+        // direction as Browser and Device, not their screen-side button position.
+        musicalModel.setEditPage (3);
+        midi.device ().tapButton (VirtualPush1Device.IN);
+        require (musicalModel.editPage () == 4 && musicalModel.pageForwardCount () == 1,
+            "Sequencer In (CC 62) must advance to the next clip page");
+        midi.device ().tapButton (VirtualPush1Device.OUT);
+        require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == 1,
+            "Sequencer Out (CC 63) must return to the previous clip page");
         musicalModel.setEditPage (0);
         sequencerView.onLeft (ButtonEvent.DOWN);
         require (musicalModel.editPage () == 0, "Sequencer clip page moved before its first page");
