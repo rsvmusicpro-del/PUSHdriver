@@ -1820,6 +1820,12 @@ public final class VirtualPush1RuntimeTest
             "Drum view produced an invalid drum note row");
 
         navigationContext = true;
+        // The earlier setup phase ran without navigation context. Synchronize
+        // the cursor and activate Drum once with the real track bank selected.
+        mixerModel.selectedTrack = 0;
+        trackIndex = 0;
+        viewManager.setActive (Views.PLAY);
+        viewManager.setActive (Views.DRUM);
         viewManager.setActive (Views.DRUM64);
         final Drum64View drum64View = (Drum64View) viewManager.get (Views.DRUM64);
         drum64View.updateNoteMapping ();
