@@ -1454,6 +1454,26 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         sequencerView.updateControlSurface ();
 
+        // An empty Bitwig clip adapter still exists as an API object. The
+        // base sequencer renderer reads the current step once; PUSHdriver's
+        // additional playhead overlay and page gesture must not read it again.
+        final boolean wasPlaying = state.playing;
+        state.playing = true;
+        musicalModel.setClipExists (false);
+        final int emptyDrawReads = musicalModel.currentStepReadCount ();
+        sequencerView.drawGrid ();
+        require (musicalModel.currentStepReadCount () == emptyDrawReads + 1,
+            "Classic Sequencer queried the empty clip playhead more than once during grid rendering");
+        final int emptyGestureReads = musicalModel.currentStepReadCount ();
+        final java.lang.reflect.Method loopGesture = SequencerView.class.getDeclaredMethod ("handleLoopArea", int.class, int.class);
+        loopGesture.setAccessible (true);
+        loopGesture.invoke (sequencerView, 0, 127);
+        loopGesture.invoke (sequencerView, 0, 0);
+        require (musicalModel.currentStepReadCount () == emptyGestureReads,
+            "Classic Sequencer queried the empty clip playhead during a page gesture");
+        musicalModel.setClipExists (true);
+        state.playing = wasPlaying;
+
         // Physical MIDI pad taps must still create and remove a classic sequencer note.
         final int classicPadNote = sequencerView.getKeyManager ().map (3);
         final NotePosition classicPadPosition = new NotePosition (0, 1, classicPadNote);
@@ -2346,6 +2366,8 @@ public final class VirtualPush1RuntimeTest
         private final Map<String, Double> durations = new java.util.HashMap<> ();
         private final boolean [] canHold = { false };
         private final int [] currentStep = { 5 };
+        private final boolean [] clipExists = { true };
+        private final int [] currentStepReads = { 0 };
         private final int [] editPage = { 0 };
         private final int [] pageBack = { 0 };
         private final int [] pageForward = { 0 };
@@ -2370,11 +2392,11 @@ public final class VirtualPush1RuntimeTest
                 (proxy, method, args) -> {
                     switch (method.getName ())
                     {
-                        case "doesExist": return true;
+                        case "doesExist": return this.clipExists[0];
                         case "getName": return "Virtual Push note clip";
                         case "getColor": return ColorEx.BLUE;
                         case "getNumRows", "getNumSteps": return 128;
-                        case "getCurrentStep": return this.currentStep[0];
+                        case "getCurrentStep": this.currentStepReads[0]++; return this.currentStep[0];
                         case "getStepLength": return this.stepLength[0];
                         case "setStepLength": this.stepLength[0] = ((Number) args[0]).doubleValue (); return null;
                         case "getLoopStart": return this.loopStart[0];
@@ -2549,6 +2571,8 @@ public final class VirtualPush1RuntimeTest
         void setEditPage (final int value) { this.editPage[0] = Math.max (0, Math.min (7, value)); }
         double stepLength () { return this.stepLength[0]; }
         void setCurrentStep (final int value) { this.currentStep[0] = value; }
+        void setClipExists (final boolean value) { this.clipExists[0] = value; }
+        int currentStepReadCount () { return this.currentStepReads[0]; }
     }
 
     private static final class NewClipModel
