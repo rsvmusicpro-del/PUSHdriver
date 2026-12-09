@@ -111,6 +111,7 @@ public final class VirtualPush1RuntimeTest
     private static int lightsUpdated;
     private static final List<String> MODEL_ACTIONS = new java.util.ArrayList<> ();
     private static boolean navigationContext;
+    private static boolean virtualTrackBankIndicated;
     private static int deviceIndex = 4;
     private static int sceneIndex = 4;
     private static int trackIndex = 4;
@@ -173,6 +174,7 @@ public final class VirtualPush1RuntimeTest
 
         lightsCreated = 0;
         lightsUpdated = 0;
+        virtualTrackBankIndicated = false;
         virtualCursorDeviceEnabled = true;
         virtualCursorDeviceExpanded = false;
         virtualCursorDeviceParametersVisible = false;
@@ -301,6 +303,7 @@ public final class VirtualPush1RuntimeTest
         final PushControllerSetup setup = new PushControllerSetup (host, factory, global, document);
         setup.init ();
         setup.startup ();
+        require (virtualTrackBankIndicated, "PushControllerSetup did not enable the primary track-bank indication");
         require (trackBankProxy (mixerModel).getSceneBank ().getPageSize () == 8,
             "Virtual Bitwig track bank must expose its eight-slot clip-launcher page, not the 64-scene global bank");
 
@@ -3458,6 +3461,12 @@ public final class VirtualPush1RuntimeTest
                         case "selectNextPage": trackIndex = Math.min (15, trackIndex + 8); break;
                         default: break;
                     }
+                    return null;
+                }
+                if (method.getName ().equals ("setIndication"))
+                {
+                    virtualTrackBankIndicated = (boolean) args[0];
+                    MODEL_ACTIONS.add ("track.setIndication:" + virtualTrackBankIndicated);
                     return null;
                 }
                 if (method.getName ().equals ("getPageSize"))
