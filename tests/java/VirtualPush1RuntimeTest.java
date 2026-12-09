@@ -3883,12 +3883,12 @@ public final class VirtualPush1RuntimeTest
                         return Proxy.newProxyInstance (IScene.class.getClassLoader (),
                             new Class<?> [] { IScene.class }, (p, m, a) -> switch (m.getName ())
                             {
-                                case "doesExist": return true;
-                                case "getIndex", "getPosition": return index;
-                                case "getName": return "Scene " + (index + 1);
-                                case "isSelected": return false;
-                                case "select", "launch": return null;
-                                default: return defaultValue (m);
+                                case "doesExist": yield true;
+                                case "getIndex", "getPosition": yield index;
+                                case "getName": yield "Scene " + (index + 1);
+                                case "isSelected": yield false;
+                                case "select", "launch": yield null;
+                                default: yield defaultValue (m);
                             });
                     }
                     case "scrollTo": {
