@@ -114,6 +114,9 @@ public final class VirtualPush1RuntimeTest
     private static boolean navigationContext;
     private static boolean virtualTrackBankIndicated;
     private static boolean virtualMasterTrackObserverRegistered;
+    private static boolean virtualTrackBankObserverRegistered;
+    private static int virtualTrackBankObserverNotifications;
+    private static IModel virtualModel;
     private static int deviceIndex = 4;
     private static int sceneIndex = 4;
     private static int trackIndex = 4;
@@ -178,6 +181,9 @@ public final class VirtualPush1RuntimeTest
         lightsUpdated = 0;
         virtualTrackBankIndicated = false;
         virtualMasterTrackObserverRegistered = false;
+        virtualTrackBankObserverRegistered = false;
+        virtualTrackBankObserverNotifications = 0;
+        virtualModel = null;
         virtualCursorDeviceEnabled = true;
         virtualCursorDeviceExpanded = false;
         virtualCursorDeviceParametersVisible = false;
@@ -273,11 +279,14 @@ public final class VirtualPush1RuntimeTest
                         final Object scales = callArgs[3];
                         scaleModel[0] = (Scales) scales;
                         final ITrackBank trackBank = trackBankProxy (mixerModel);
+                        final ITrackBank effectTrackBank = trackBankProxy (mixerModel);
+                        final ITrackBank [] currentTrackBank = { trackBank };
+                        final List<IValueObserver<ITrackBank>> trackBankObservers = new java.util.ArrayList<> ();
                         final ISceneBank sceneBank = mixerModel.sceneBank ();
                         final IParameterBank parameterBank = parameterBankProxy ();
                         final ICursorDevice cursorDevice = cursorDeviceProxy (parameterBank, state);
                         final IMasterTrack masterTrack = masterTrackProxy (mixerModel);
-                        return Proxy.newProxyInstance (IModel.class.getClassLoader (),
+                        virtualModel = (IModel) Proxy.newProxyInstance (IModel.class.getClassLoader (),
                             new Class<?> [] { IModel.class }, (p, m, a) -> switch (m.getName ())
                             {
                                 case "getHost" -> host;
@@ -285,7 +294,25 @@ public final class VirtualPush1RuntimeTest
                                 case "getValueChanger" -> valueChanger;
                                 case "getColorManager" -> colorManager;
                                 case "getScales" -> scales;
-                                case "getCurrentTrackBank", "getTrackBank", "getEffectTrackBank" -> trackBank;
+                                case "getCurrentTrackBank" -> currentTrackBank[0];
+                                case "getTrackBank" -> trackBank;
+                                case "getEffectTrackBank" -> effectTrackBank;
+                                case "toggleCurrentTrackBank" -> {
+                                    currentTrackBank[0] = currentTrackBank[0] == trackBank ? effectTrackBank : trackBank;
+                                    for (final IValueObserver<ITrackBank> observer : List.copyOf (trackBankObservers))
+                                    {
+                                        virtualTrackBankObserverNotifications++;
+                                        observer.update (currentTrackBank[0]);
+                                    }
+                                    yield null;
+                                }
+                                case "isEffectTrackBankActive" -> currentTrackBank[0] == effectTrackBank;
+                                case "addTrackBankObserver" -> {
+                                    trackBankObservers.add ((IValueObserver<ITrackBank>) a[0]);
+                                    virtualTrackBankObserverRegistered = true;
+                                    yield null;
+                                }
+                                case "removeTrackBankObserver" -> { trackBankObservers.remove (a[0]); yield null; }
                                 case "getSceneBank" -> sceneBank;
                                 case "getCursorDevice" -> cursorDevice;
                                 case "getMasterTrack" -> masterTrack;
@@ -299,6 +326,7 @@ public final class VirtualPush1RuntimeTest
                                 case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
                                 default -> defaultValue (m);
                             });
+                        return virtualModel;
                     default: return defaultValue (method);
                 }
             });
@@ -310,6 +338,15 @@ public final class VirtualPush1RuntimeTest
         setup.startup ();
         require (virtualTrackBankIndicated, "PushControllerSetup did not enable the primary track-bank indication");
         require (virtualMasterTrackObserverRegistered, "PushControllerSetup did not register the master-track selection observer");
+        require (virtualTrackBankObserverRegistered, "Track mode did not register its current-track-bank observer");
+        final ITrackBank initialTrackBank = virtualModel.getCurrentTrackBank ();
+        virtualModel.toggleCurrentTrackBank ();
+        require (virtualModel.isEffectTrackBankActive (), "Current track-bank toggle did not select the effect bank");
+        require (virtualModel.getCurrentTrackBank () != initialTrackBank, "Current track-bank toggle did not publish the new bank");
+        require (virtualTrackBankObserverNotifications > 0, "Current track-bank change did not notify registered observers");
+        virtualModel.toggleCurrentTrackBank ();
+        require (!virtualModel.isEffectTrackBankActive () && virtualModel.getCurrentTrackBank () == initialTrackBank,
+            "Second current track-bank toggle did not restore the primary bank");
         require (trackBankProxy (mixerModel).getSceneBank ().getPageSize () == 8,
             "Virtual Bitwig track bank must expose its eight-slot clip-launcher page, not the 64-scene global bank");
 
