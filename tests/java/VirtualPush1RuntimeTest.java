@@ -4382,6 +4382,7 @@ public final class VirtualPush1RuntimeTest
             int removals;
         }
 
+        private final boolean [] activated = new boolean [8];
         private final boolean [] muted = new boolean [8];
         private final boolean [] solo = new boolean [8];
         private final boolean [] trackPlaying = new boolean [8];
@@ -4600,6 +4601,9 @@ public final class VirtualPush1RuntimeTest
                         case "getPanStr" -> Integer.toString (this.pans[index].value);
                         case "getSendBank" -> sendBank;
                         case "getColor" -> ColorEx.BLUE;
+                        case "isActivated" -> this.activated[index];
+                        case "setIsActivated" -> { this.activated[index] = (boolean) a[0]; yield null; }
+                        case "toggleIsActivated" -> { this.activated[index] = !this.activated[index]; yield null; }
                         case "isMute" -> this.muted[index];
                         case "setMute" -> { this.muted[index] = (boolean) a[0]; yield null; }
                         case "toggleMute" -> { this.muted[index] = !this.muted[index]; yield null; }
