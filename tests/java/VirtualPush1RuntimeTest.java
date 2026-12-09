@@ -4439,6 +4439,7 @@ public final class VirtualPush1RuntimeTest
 
         MixerModel ()
         {
+            Arrays.fill (this.activated, true);
             for (int scene = 0; scene < this.scenes.length; scene++)
             {
                 final int sceneIndex = scene;
@@ -4587,7 +4588,7 @@ public final class VirtualPush1RuntimeTest
                     ITrack.class.getClassLoader (), new Class<?> [] { ITrack.class },
                     (p, m, a) -> switch (m.getName ())
                     {
-                        case "doesExist", "isActivated", "canHoldNotes", "canHoldAudioData" -> true;
+                        case "doesExist", "canHoldNotes", "canHoldAudioData" -> true;
                         case "getIndex", "getPosition" -> index;
                         case "getName" -> a == null || a.length == 0 ? "Virtual Track " + (index + 1)
                             : ("Virtual Track " + (index + 1)).substring (0, Math.min (("Virtual Track " + (index + 1)).length (), (int) a[0]));
