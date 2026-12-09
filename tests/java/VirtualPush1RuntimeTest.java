@@ -3428,11 +3428,57 @@ public final class VirtualPush1RuntimeTest
     private static ICursorDevice cursorDeviceProxy (final IParameterBank parameters, final State state,
         final MusicalModel musicalModel)
     {
+        final boolean [] deviceBankSkipDisabledItems = { false };
+        final boolean [] deviceBankObserversEnabled = { true };
+        final List<de.mossgrabers.framework.observer.IItemSelectionObserver> deviceBankSelectionObservers = new java.util.ArrayList<> ();
+        final List<de.mossgrabers.framework.observer.IBankPageObserver> deviceBankPageObservers = new java.util.ArrayList<> ();
         final IDeviceBank devices = (IDeviceBank) Proxy.newProxyInstance (
             IDeviceBank.class.getClassLoader (), new Class<?> [] { IDeviceBank.class },
             (proxy, method, args) -> {
                 if (method.getName ().equals ("getPageSize"))
                     return 8;
+                if (method.getName ().equals ("getItemCount"))
+                    return 16;
+                if (method.getName ().equals ("hasExistingItems"))
+                    return true;
+                if (method.getName ().equals ("getSelectedItem"))
+                    return Optional.empty ();
+                if (method.getName ().equals ("getSelectedItems"))
+                    return List.of ();
+                if (method.getName ().equals ("getScrollPosition"))
+                    return deviceIndex;
+                if (method.getName ().equals ("getPositionOfLastItem"))
+                    return Math.min (15, deviceIndex + 7);
+                if (method.getName ().equals ("addSelectionObserver"))
+                {
+                    deviceBankSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("removeSelectionObserver"))
+                {
+                    deviceBankSelectionObservers.remove (args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("addPageObserver"))
+                {
+                    deviceBankPageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("removePageObserver"))
+                {
+                    deviceBankPageObservers.remove (args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("setSkipDisabledItems"))
+                {
+                    deviceBankSkipDisabledItems[0] = (boolean) args[0];
+                    return null;
+                }
+                if (method.getName ().equals ("enableObservers"))
+                {
+                    deviceBankObserversEnabled[0] = (boolean) args[0];
+                    return null;
+                }
                 if (method.getName ().equals ("canScrollBackwards"))
                     return Boolean.valueOf (deviceIndex > 0);
                 if (method.getName ().equals ("canScrollForwards"))
