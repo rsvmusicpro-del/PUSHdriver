@@ -3194,7 +3194,16 @@ public final class VirtualPush1RuntimeTest
                         case "doesExist": return this.trackExists[0];
                         case "canHoldNotes": return true;
                         case "canHoldAudioData": return false;
-                        case "swapWithPrevious", "swapWithNext": MODEL_ACTIONS.add ("cursorTrack." + method.getName ()); return null;
+                        case "hasPrevious": return trackIndex > 0;
+                        case "hasNext": return trackIndex < 7;
+                        case "swapWithPrevious":
+                            if (trackIndex > 0) trackIndex--;
+                            MODEL_ACTIONS.add ("cursorTrack.swapWithPrevious");
+                            return null;
+                        case "swapWithNext":
+                            if (trackIndex < 7) trackIndex++;
+                            MODEL_ACTIONS.add ("cursorTrack.swapWithNext");
+                            return null;
                         case "getIndex", "getPosition": return trackIndex;
                         case "getName": return "Virtual Cursor Track";
                         case "getSlotBank": return this.slotBank;
