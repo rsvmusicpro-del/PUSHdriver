@@ -3473,11 +3473,61 @@ public final class VirtualPush1RuntimeTest
                 }
                 return defaultValue (method);
             });
+        final boolean [] pageSkipDisabledItems = { false };
+        final boolean [] pageObserversEnabled = { true };
+        final List<de.mossgrabers.framework.observer.IItemSelectionObserver> pageSelectionObservers = new java.util.ArrayList<> ();
+        final List<de.mossgrabers.framework.observer.IBankPageObserver> pageObservers = new java.util.ArrayList<> ();
         final IParameterPageBank pages = (IParameterPageBank) Proxy.newProxyInstance (
             IParameterPageBank.class.getClassLoader (), new Class<?> [] { IParameterPageBank.class },
             (proxy, method, args) -> {
                 if (method.getName ().equals ("getPageSize"))
                     return 8;
+                if (method.getName ().equals ("getItemCount"))
+                    return virtualParameterPages.length;
+                if (method.getName ().equals ("hasExistingItems"))
+                    return true;
+                if (method.getName ().equals ("getSelectedItem"))
+                    return Optional.of (virtualParameterPages[parameterPageIndex]);
+                if (method.getName ().equals ("getSelectedItems"))
+                    return List.of (virtualParameterPages[parameterPageIndex]);
+                if (method.getName ().equals ("getSelectedItemPosition"))
+                    return parameterPageIndex;
+                if (method.getName ().equals ("getSelectedItemIndex"))
+                    return 0;
+                if (method.getName ().equals ("getScrollPosition"))
+                    return parameterPageIndex;
+                if (method.getName ().equals ("getPositionOfLastItem"))
+                    return Math.min (3, parameterPageIndex + 7);
+                if (method.getName ().equals ("addSelectionObserver"))
+                {
+                    pageSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("removeSelectionObserver"))
+                {
+                    pageSelectionObservers.remove (args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("addPageObserver"))
+                {
+                    pageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("removePageObserver"))
+                {
+                    pageObservers.remove (args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("setSkipDisabledItems"))
+                {
+                    pageSkipDisabledItems[0] = (boolean) args[0];
+                    return null;
+                }
+                if (method.getName ().equals ("enableObservers"))
+                {
+                    pageObserversEnabled[0] = (boolean) args[0];
+                    return null;
+                }
                 if (method.getName ().equals ("canScrollPageBackwards"))
                     return Boolean.valueOf (parameterPageIndex > 0);
                 if (method.getName ().equals ("canScrollPageForwards"))
