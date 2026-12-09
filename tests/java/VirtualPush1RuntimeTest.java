@@ -122,6 +122,7 @@ public final class VirtualPush1RuntimeTest
     private static boolean virtualCursorDeviceNested;
     private static boolean virtualCursorDeviceHasLayers;
     private static boolean virtualDeviceParametersExist;
+    private static boolean virtualCursorDeviceWindowOpen;
     private static String [] virtualSlotChains = { "Chain 1", "Chain 2", "Chain 3", "Chain 4", "Chain 5", "Chain 6", "Chain 7", "Chain 8" };
     private static String [] virtualDeviceBankNames = { "Device 0", "Device 1", "Device 2", "Device 3", "Device 4", "Device 5", "Device 6", "Device 7" };
     private static boolean virtualParentNestedAfterSelect;
@@ -167,6 +168,7 @@ public final class VirtualPush1RuntimeTest
 
         lightsCreated = 0;
         lightsUpdated = 0;
+        virtualCursorDeviceWindowOpen = false;
         final State state = new State ();
         final BrowserModel browserModel = new BrowserModel ();
         final NewClipModel newClipModel = new NewClipModel ();
@@ -877,6 +879,7 @@ public final class VirtualPush1RuntimeTest
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 6, "Ableton Device Window action");
         requireAction ("cursorDevice.toggleWindowOpen", "Bottom-row Window action was not dispatched");
+        require (virtualCursorDeviceWindowOpen, "Bottom-row Window action did not update the API-17 device window state");
 
         // Banks switches between device selectors and parameter-page selectors;
         // the selector buttons remain on the physical top row in both contexts.
@@ -3278,7 +3281,9 @@ public final class VirtualPush1RuntimeTest
                     case "toggleExpanded":
                         MODEL_ACTIONS.add ("cursorDevice.toggleExpanded");
                         return null;
+                    case "isWindowOpen": return Boolean.valueOf (virtualCursorDeviceWindowOpen);
                     case "toggleWindowOpen":
+                        virtualCursorDeviceWindowOpen = !virtualCursorDeviceWindowOpen;
                         MODEL_ACTIONS.add ("cursorDevice.toggleWindowOpen");
                         return null;
                     case "toggleParameterPageSectionVisible":
