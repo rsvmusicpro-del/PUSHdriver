@@ -162,6 +162,7 @@ public final class VirtualPush1RuntimeTest
     {
         // Protocol and device-contract checks are subtests of the same virtual
         // Push bench entry point; none opens a separate hardware/test path.
+        assertUnmodeledApi17CallFailsFast ();
         VirtualPush1MidiBench.main (new String [0]);
         VirtualPush1DeviceTest.main (new String [0]);
         VirtualPush1DisplayLayoutTest.main (new String [0]);
@@ -217,7 +218,7 @@ public final class VirtualPush1RuntimeTest
                     case "println": case "showNotification": case "releaseUsbDevices": return null;
                     case "getInstrumentMetadata": return List.of (deviceMetadata ("Virtual Instrument"));
                     case "getAudioEffectMetadata": return List.of (deviceMetadata ("Virtual Effect"));
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return defaultValue (method);
                 }
             });
 
@@ -240,7 +241,7 @@ public final class VirtualPush1RuntimeTest
                     case "isMetronomeTicksOn": return state.metronomeTicks;
                     case "toggleMetronomeTicks": state.metronomeTicks = !state.metronomeTicks; return null;
                     case "setMetronomeTicks": state.metronomeTicks = (boolean) callArgs[0]; return null;
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return defaultValue (method);
                 }
             });
 
@@ -259,7 +260,7 @@ public final class VirtualPush1RuntimeTest
                                         "Push 1 MIDI input did not subscribe to polyphonic aftertouch (A0)");
                                     yield midi.input ();
                                 }
-                                default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                                default -> defaultValue (m);
                             });
                     case "createModel":
                         final Object valueChanger = callArgs[2];
@@ -289,9 +290,9 @@ public final class VirtualPush1RuntimeTest
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
                                 case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
-                                default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                                default -> defaultValue (m);
                             });
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return defaultValue (method);
                 }
             });
 
@@ -1143,7 +1144,7 @@ public final class VirtualPush1RuntimeTest
                         if (argument instanceof String text)
                             browserDisplayText.add (text);
                 return method.getReturnType ().isInstance (proxy) ? proxy
-                    : defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    : defaultValue (method);
             });
         browserMode.updateDisplay1 (browserDisplay);
         require (browserDisplayText.stream ().anyMatch (text -> text.startsWith (String.valueOf (Push1Display.SELECT_ARROW))),
@@ -1178,7 +1179,7 @@ public final class VirtualPush1RuntimeTest
         // renderer must blank missing slots rather than indexing past the array.
         final IGraphicDisplay browserGraphicDisplay = (IGraphicDisplay) Proxy.newProxyInstance (
             IGraphicDisplay.class.getClassLoader (), new Class<?> [] { IGraphicDisplay.class },
-            (proxy, method, displayArgs) -> defaultValue (method.getReturnType (), method.getGenericReturnType ()));
+            (proxy, method, displayArgs) -> defaultValue (method));
         browserModel.setInfoText ("");
         browserMode.updateDisplay1 (browserDisplay);
         browserMode.updateDisplay2 (browserGraphicDisplay);
@@ -2654,7 +2655,7 @@ public final class VirtualPush1RuntimeTest
                 case "getName" -> "";
                 case "getPosition" -> 0.0;
                 case "getColor" -> ColorEx.BLACK;
-                default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                default -> defaultValue (method);
             });
 
         private final IMarkerBank bank = (IMarkerBank) Proxy.newProxyInstance (
@@ -2665,7 +2666,7 @@ public final class VirtualPush1RuntimeTest
                 case "getPageSize" -> 8;
                 case "getScrollPosition" -> 0;
                 case "canScrollPageBackwards", "canScrollPageForwards" -> false;
-                default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                default -> defaultValue (method);
             });
 
         IMarkerBank bank () { return this.bank; }
@@ -2764,7 +2765,7 @@ public final class VirtualPush1RuntimeTest
                         case "getLoopEnd": return this.loopStart[0] + this.loopLength[0];
                         case "getLength": return 32.0;
                         case "getStart": return 0.0;
-                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default: return defaultValue (method);
                     }
                 });
 
@@ -2785,7 +2786,7 @@ public final class VirtualPush1RuntimeTest
                             case "getName": return "Drum pad " + index;
                             case "getVolume": return 1.0;
                             case "select": this.selectedPad[0] = index; return null;
-                            default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                            default: return defaultValue (method);
                         }
                     });
             }
@@ -2806,7 +2807,7 @@ public final class VirtualPush1RuntimeTest
                         case "hasSoloedPads", "hasMutedPads": return false;
                         case "setIndication": this.indication[0] = (boolean) args[0]; return null;
                         case "clearMute", "clearSolo": return null;
-                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default: return defaultValue (method);
                     }
                 });
             this.drumDevice = (IDrumDevice) Proxy.newProxyInstance (
@@ -2817,7 +2818,7 @@ public final class VirtualPush1RuntimeTest
                     case "getDrumPadBank": yield this.drumPadBank;
                     case "getPosition": yield 0;
                     case "getName": yield "Virtual Drum Machine";
-                    default: yield defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: yield defaultValue (method);
                 });
         }
 
@@ -2864,7 +2865,7 @@ public final class VirtualPush1RuntimeTest
                     case "getRecurrenceMask", "getRepeatCount" -> 0;
                     case "getFormattedRepeatCount" -> "0";
                     case "createCopy" -> this.stepInfo (position);
-                    default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default -> defaultValue (method);
                 });
         }
 
@@ -2920,7 +2921,7 @@ public final class VirtualPush1RuntimeTest
                         case "getName" -> "Clip slot " + index;
                         case "hasContent" -> !this.available[index];
                         case "isPlaying", "isRecording", "isPlayingQueued", "isRecordingQueued", "isStopQueued" -> false;
-                        default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default -> defaultValue (method);
                     });
             }
             this.slotBank = (ISlotBank) Proxy.newProxyInstance (
@@ -2940,7 +2941,7 @@ public final class VirtualPush1RuntimeTest
                                     return Optional.of (this.slots[index]);
                             }
                             return Optional.empty ();
-                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default: return defaultValue (method);
                     }
                 });
             this.cursorTrack = (ICursorTrack) Proxy.newProxyInstance (
@@ -2954,7 +2955,7 @@ public final class VirtualPush1RuntimeTest
                         case "getColor": return ColorEx.BLUE;
                         case "isPlaying": return this.trackPlaying[0];
                         case "stop": this.trackPlaying[0] = false; this.stopCount[0]++; return null;
-                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default: return defaultValue (method);
                     }
                 });
         }
@@ -3055,7 +3056,7 @@ public final class VirtualPush1RuntimeTest
                                 this.filterCursors[column] = this.clampFilterCursor (column, this.filterCursors[column] + 8);
                                 return null;
                             case "resetFilter": this.filterCursors[column] = 0; return null;
-                            default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                            default: return defaultValue (method);
                         }
                     });
             }
@@ -3114,7 +3115,7 @@ public final class VirtualPush1RuntimeTest
                         case "getNumResults": return this.resultItemCount[0];
                         case "getNumFilterColumnEntries": return 16;
                         case "getInfoText": return this.infoText[0];
-                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default: return defaultValue (method);
                     }
                 });
         }
@@ -3193,7 +3194,7 @@ public final class VirtualPush1RuntimeTest
                         case "isSelected": return selected.get ();
                         case "getHitCount": return 12 + index;
                         case "setSelected": case "select": return null;
-                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default: return defaultValue (method);
                     }
                 });
         }
@@ -3229,7 +3230,7 @@ public final class VirtualPush1RuntimeTest
                                 MODEL_ACTIONS.add ("device.select:" + targetIndex);
                                 yield null;
                             }
-                            default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                            default -> defaultValue (m);
                         });
                 }
                 if (List.of ("selectPreviousItem", "selectNextItem", "selectPreviousPage", "selectNextPage").contains (method.getName ()))
@@ -3245,7 +3246,7 @@ public final class VirtualPush1RuntimeTest
                     }
                     return null;
                 }
-                return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                return defaultValue (method);
             });
         final IParameterPageBank pages = (IParameterPageBank) Proxy.newProxyInstance (
             IParameterPageBank.class.getClassLoader (), new Class<?> [] { IParameterPageBank.class },
@@ -3271,7 +3272,7 @@ public final class VirtualPush1RuntimeTest
                         ? Math.max (0, parameterPageIndex - 1) : Math.min (3, parameterPageIndex + 1);
                     return null;
                 }
-                return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                return defaultValue (method);
             });
         return (ICursorDevice) Proxy.newProxyInstance (ICursorDevice.class.getClassLoader (),
             new Class<?> [] { ICursorDevice.class }, (proxy, method, args) -> {
@@ -3366,7 +3367,7 @@ public final class VirtualPush1RuntimeTest
                             throw new AssertionError ("Unsupported pinning state was read");
                         return Boolean.valueOf (virtualCursorDevicePinned);
                     default:
-                        return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        return defaultValue (method);
                 }
             });
     }
@@ -3406,10 +3407,10 @@ public final class VirtualPush1RuntimeTest
                                 MODEL_ACTIONS.add ("parameter.changeValue:" + parameterIndex + ":" + a[0]);
                                 yield null;
                             }
-                            default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                            default -> defaultValue (m);
                         });
                 }
-                return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                return defaultValue (method);
             });
     }
 
@@ -3437,8 +3438,8 @@ public final class VirtualPush1RuntimeTest
                 if (method.getName ().equals ("getItem"))
                     return Proxy.newProxyInstance (IScene.class.getClassLoader (),
                         new Class<?> [] { IScene.class },
-                        (p, m, a) -> defaultValue (m.getReturnType (), m.getGenericReturnType ()));
-                return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        (p, m, a) -> defaultValue (m));
+                return defaultValue (method);
             });
     }
 
@@ -3480,7 +3481,7 @@ public final class VirtualPush1RuntimeTest
                     return (int) args[0] >= 0 && (int) args[0] < 4;
                 if (method.getName ().equals ("getEditSendName"))
                     return "Send " + ((int) args[0] + 1);
-                return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                return defaultValue (method);
             });
     }
 
@@ -3499,14 +3500,12 @@ public final class VirtualPush1RuntimeTest
             {
                 this.parameter = (IParameter) Proxy.newProxyInstance (
                     IParameter.class.getClassLoader (), new Class<?> [] { IParameter.class },
-                    (proxy, method, args) -> this.invoke (name, method.getName (), args,
-                        method.getReturnType (), method.getGenericReturnType ()));
+                    (proxy, method, args) -> this.invoke (name, method, args));
             }
 
-            Object invoke (final String name, final String method, final Object [] args,
-                final Class<?> returnType, final Type genericType)
+            Object invoke (final String name, final java.lang.reflect.Method method, final Object [] args)
             {
-                switch (method)
+                switch (method.getName ())
                 {
                     case "doesExist": return true;
                     case "getName": return args != null && args.length > 0
@@ -3533,7 +3532,7 @@ public final class VirtualPush1RuntimeTest
                         this.value = Math.max (0, Math.min (127, this.value + (int) Math.round (((Number) args[0]).doubleValue () * 127))); return null;
                     case "resetValue": this.value = 64; return null;
                     case "isSelected": return false;
-                    default: return defaultValue (returnType, genericType);
+                    default: return defaultValue (method);
                 }
             }
         }
@@ -3625,7 +3624,7 @@ public final class VirtualPush1RuntimeTest
                         case "select" -> { this.selectedScene = sceneIndex; yield null; }
                         case "launch" -> { this.selectedScene = sceneIndex; this.sceneLaunches[sceneIndex]++; yield null; }
                         case "remove" -> { this.sceneExists[sceneIndex] = false; yield null; }
-                        default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                        default -> defaultValue (m);
                     });
             }
             this.sceneBank = (ISceneBank) Proxy.newProxyInstance (
@@ -3644,7 +3643,7 @@ public final class VirtualPush1RuntimeTest
                     case "canScrollPageBackwards" -> sceneIndex >= 8;
                     case "canScrollPageForwards" -> sceneIndex <= 7;
                     case "stop" -> { this.trackPlayingStopAll (); yield null; }
-                    default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                    default -> defaultValue (m);
                 });
             for (int i = 0; i < this.tracks.length; i++)
             {
@@ -3693,7 +3692,7 @@ public final class VirtualPush1RuntimeTest
                             case "duplicate" -> { slotState.hasContent = true; yield null; }
                             case "paste" -> { slotState.pastes++; slotState.hasContent = true; yield null; }
                             case "setColor" -> null;
-                            default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                            default -> defaultValue (m);
                         });
                 }
                 this.slotBanks[index] = (ISlotBank) Proxy.newProxyInstance (
@@ -3713,7 +3712,7 @@ public final class VirtualPush1RuntimeTest
                             }
                             yield Optional.ofNullable (empty);
                         }
-                        default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                        default -> defaultValue (m);
                     });
                 final ISendBank sendBank = (ISendBank) Proxy.newProxyInstance (
                     ISendBank.class.getClassLoader (), new Class<?> [] { ISendBank.class },
@@ -3722,7 +3721,7 @@ public final class VirtualPush1RuntimeTest
                         case "getPageSize", "getItemCount", "size" -> 4;
                         case "getItem" -> sendItems[Math.max (0, Math.min (3, (int) a[0]))];
                         case "getSelectedItem" -> Optional.of (sendItems[0]);
-                        default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                        default -> defaultValue (m);
                     });
                 this.tracks[i] = (ITrack) Proxy.newProxyInstance (
                     ITrack.class.getClassLoader (), new Class<?> [] { ITrack.class },
@@ -3760,7 +3759,7 @@ public final class VirtualPush1RuntimeTest
                         case "getSceneBank" -> sceneBankProxy ();
                         case "getSlotBank" -> this.slotBanks[index];
                         case "getVu", "getVuLeft", "getVuRight", "getVuPeakLeft", "getVuPeakRight" -> 0;
-                        default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                        default -> defaultValue (m);
                     });
             }
         }
@@ -3802,7 +3801,7 @@ public final class VirtualPush1RuntimeTest
             {
                 case "name" -> name;
                 case "fullName" -> name;
-                default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                default -> defaultValue (method);
             });
     }
 
@@ -3820,7 +3819,7 @@ public final class VirtualPush1RuntimeTest
                         initial = "Stop";
                     return settingProxy (method.getReturnType (), initial);
                 }
-                return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                return defaultValue (method);
             });
     }
 
@@ -3831,7 +3830,7 @@ public final class VirtualPush1RuntimeTest
         return Proxy.newProxyInstance (type.getClassLoader (), new Class<?> [] { type },
             (proxy, method, args) -> {
                 if (method.getName ().equals ("get") || method.getName ().equals ("getValue"))
-                    return value[0] == null ? defaultValue (method.getReturnType (), method.getGenericReturnType ()) : value[0];
+                    return value[0] == null ? defaultValue (method) : value[0];
                 if (method.getName ().equals ("addValueObserver"))
                 {
                     @SuppressWarnings ("unchecked")
@@ -3849,7 +3848,7 @@ public final class VirtualPush1RuntimeTest
                     }
                     return null;
                 }
-                return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                return defaultValue (method);
             });
     }
 
@@ -3873,7 +3872,7 @@ public final class VirtualPush1RuntimeTest
                     lights.forEach (IHwLight::update);
                     yield null;
                 }
-                default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                default -> defaultValue (method);
             });
     }
 
@@ -3897,7 +3896,7 @@ public final class VirtualPush1RuntimeTest
                             return null;
                         case "forceFlush": last[0] = Integer.MIN_VALUE; return null;
                         case "turnOff": last[0] = 0; consumer.accept (0); return null;
-                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default: return defaultValue (method);
                     }
                 });
         }
@@ -3910,7 +3909,7 @@ public final class VirtualPush1RuntimeTest
                         final Consumer<Object> output = (Consumer<Object>) consumer;
                         output.accept (supplier.get ());
                     }
-                    return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    return defaultValue (method);
                 });
         return (IHwLight) defaultValue (IHwLight.class, IHwLight.class);
     }
@@ -3994,7 +3993,7 @@ public final class VirtualPush1RuntimeTest
                     case "getLight": return light[0];
                     case "isBound": return command[0] != null;
                     case "toString": return "Virtual Push hardware button";
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return defaultValue (method);
                 }
             });
         return self[0];
@@ -4057,9 +4056,38 @@ public final class VirtualPush1RuntimeTest
                         return null;
                     case "isTouched": case "isLongTouched": case "shouldAdaptSensitivity": return false;
                     case "toString": return "Virtual Push continuous control";
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return defaultValue (method);
                 }
             }));
+    }
+
+    /** A Bitwig API method must never be accepted by the generic Java-default path. */
+    private static void assertUnmodeledApi17CallFailsFast ()
+    {
+        final java.lang.reflect.Method apiMethod = Arrays.stream (IHost.class.getMethods ())
+            .filter (method -> method.getDeclaringClass ().getName ().startsWith ("com.bitwig.extension."))
+            .findFirst ().orElseThrow (() -> new AssertionError ("IHost exposes no Bitwig API method"));
+        try
+        {
+            defaultValue (apiMethod);
+            throw new AssertionError ("Generic runtime fallback accepted a Bitwig API 17 call");
+        }
+        catch (final AssertionError expected)
+        {
+            require (expected.getMessage () != null && expected.getMessage ().startsWith ("Unmodeled Bitwig API 17 call:"),
+                "Unexpected failure while checking strict API-17 runtime fallback: " + expected);
+        }
+    }
+
+    /**
+     * Resolve an explicit runtime contract before permitting any framework fallback.
+     * Bitwig API 17 calls are never allowed to inherit a Java-default value silently.
+     */
+    private static Object defaultValue (final java.lang.reflect.Method method)
+    {
+        if (method.getDeclaringClass ().getName ().startsWith ("com.bitwig.extension."))
+            throw new AssertionError ("Unmodeled Bitwig API 17 call: " + method.toGenericString ());
+        return defaultValue (method.getReturnType (), method.getGenericReturnType ());
     }
 
     private static Object defaultValue (final Class<?> type, final Type genericType)
@@ -4093,7 +4121,7 @@ public final class VirtualPush1RuntimeTest
                         return 8;
                     if (method.getName ().equals ("getSelectedItem"))
                         return Optional.empty ();
-                    return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    return defaultValue (method);
                 });
         return null;
     }
