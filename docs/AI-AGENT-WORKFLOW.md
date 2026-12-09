@@ -5,6 +5,12 @@
 
 The workflow is supervised, not unrestricted: completion means a verified pull request is ready for human review. It does not mean a PR is merged, a release is published, or live hardware has been qualified.
 
+## Plain-language request intake and automation
+
+The repository issue form `.github/ISSUE_TEMPLATE/pushdriver-idea.yml` accepts a plain-language feature or bug request, expected behavior and explicit authorization for supervised implementation on a task branch. It applies the `agent-request` label. The custom agent profile is `.github/agents/pushdriver-builder.agent.md`; when GitHub Copilot coding agent is enabled for the repository/account, the owner can assign that agent to the issue to prepare a reviewable PR. Availability and assignment are controlled by GitHub account/repository settings, not by this repository's Actions YAML.
+
+The Actions automation is deliberately limited to deterministic engineering verification: `build-pushdriver.yml` is the canonical reusable build/test/package matrix, and `autonomous-quality-gate.yml` invokes that same workflow weekly or by manual dispatch. It does not autonomously write source code, assign a Copilot agent, merge PRs, publish releases or change repository settings. This separation avoids broad write permissions and avoids presenting a CI job as an implementation agent.
+
 ## Roles
 
 ### PUSHdriver Builder — delivery owner
