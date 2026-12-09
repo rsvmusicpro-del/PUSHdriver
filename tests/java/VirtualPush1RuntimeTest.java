@@ -4611,6 +4611,22 @@ public final class VirtualPush1RuntimeTest
                         case "setRecArm" -> { this.recArmed[index] = (boolean) a[0]; yield null; }
                         case "toggleRecArm" -> { this.recArmed[index] = !this.recArmed[index]; yield null; }
                         case "isPlaying" -> this.trackPlaying[index];
+                        case "launchLastClipImmediately" -> {
+                            for (int slotIndex = this.slotStates[index].length - 1; slotIndex >= 0; slotIndex--)
+                            {
+                                final SlotState slot = this.slotStates[index][slotIndex];
+                                if (slot.hasContent)
+                                {
+                                    slot.playing = true;
+                                    slot.launchedImmediately = true;
+                                    slot.launches++;
+                                    slot.immediateLaunches++;
+                                    this.trackPlaying[index] = true;
+                                    break;
+                                }
+                            }
+                            yield null;
+                        }
                         case "stop" -> { this.trackPlaying[index] = false; for (final SlotState slot : this.slotStates[index]) { slot.playing = false; slot.recording = false; } yield null; }
                         case "returnToArrangement" -> { this.trackPlaying[index] = false; yield null; }
                         // A track owns an eight-slot scene page. The model-level scene bank
