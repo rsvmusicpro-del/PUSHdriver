@@ -3456,7 +3456,7 @@ public final class VirtualPush1RuntimeTest
     {
         final ITrack delegateTrack = mixer.track (0);
         final InvocationHandler delegate = Proxy.getInvocationHandler (delegateTrack);
-        final List<de.mossgrabers.framework.observer.IItemSelectionObserver> observers = new ArrayList<> ();
+        final List<de.mossgrabers.framework.observer.IItemSelectionObserver> observers = new java.util.ArrayList<> ();
         final boolean [] selected = { false };
         return (IMasterTrack) Proxy.newProxyInstance (IMasterTrack.class.getClassLoader (),
             new Class<?> [] { IMasterTrack.class }, (proxy, method, args) -> {
