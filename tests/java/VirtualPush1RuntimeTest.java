@@ -3182,6 +3182,7 @@ public final class VirtualPush1RuntimeTest
         private final int [] selectedSlot = { 1 };
         private final boolean [] trackPlaying = { true };
         private final boolean [] trackExists = { false };
+        private final boolean [] trackActivated = { true };
         private final ColorEx [] cursorTrackColor = { ColorEx.BLUE };
         private final boolean [] otherTrackPlaying = { true };
         private final int [] stopCount = { 0 };
@@ -3281,6 +3282,9 @@ public final class VirtualPush1RuntimeTest
                     switch (method.getName ())
                     {
                         case "doesExist": return this.trackExists[0];
+                        case "isActivated": return this.trackActivated[0];
+                        case "setIsActivated": this.trackActivated[0] = (boolean) args[0]; return null;
+                        case "toggleIsActivated": this.trackActivated[0] = !this.trackActivated[0]; return null;
                         case "canHoldNotes": return true;
                         case "canHoldAudioData": return false;
                         case "hasPrevious": return trackIndex > 0;
