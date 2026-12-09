@@ -113,6 +113,7 @@ public final class VirtualPush1RuntimeTest
     private static final List<String> MODEL_ACTIONS = new java.util.ArrayList<> ();
     private static boolean navigationContext;
     private static boolean virtualTrackBankIndicated;
+    private static boolean virtualMasterTrackObserverRegistered;
     private static int deviceIndex = 4;
     private static int sceneIndex = 4;
     private static int trackIndex = 4;
@@ -176,6 +177,7 @@ public final class VirtualPush1RuntimeTest
         lightsCreated = 0;
         lightsUpdated = 0;
         virtualTrackBankIndicated = false;
+        virtualMasterTrackObserverRegistered = false;
         virtualCursorDeviceEnabled = true;
         virtualCursorDeviceExpanded = false;
         virtualCursorDeviceParametersVisible = false;
@@ -307,6 +309,7 @@ public final class VirtualPush1RuntimeTest
         setup.init ();
         setup.startup ();
         require (virtualTrackBankIndicated, "PushControllerSetup did not enable the primary track-bank indication");
+        require (virtualMasterTrackObserverRegistered, "PushControllerSetup did not register the master-track selection observer");
         require (trackBankProxy (mixerModel).getSceneBank ().getPageSize () == 8,
             "Virtual Bitwig track bank must expose its eight-slot clip-launcher page, not the 64-scene global bank");
 
@@ -3461,6 +3464,7 @@ public final class VirtualPush1RuntimeTest
                 {
                     case "addSelectionObserver":
                         observers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                        virtualMasterTrackObserverRegistered = true;
                         return null;
                     case "doesExist": return true;
                     case "getName": return "Master";
