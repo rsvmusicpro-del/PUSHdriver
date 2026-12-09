@@ -4079,6 +4079,11 @@ public final class VirtualPush1RuntimeTest
                     mixer.addTrackSelectionObserver ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
                     return null;
                 }
+                if (method.getName ().equals ("removeSelectionObserver"))
+                {
+                    mixer.removeTrackSelectionObserver ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                    return null;
+                }
                 if (method.getName ().equals ("addPageObserver"))
                 {
                     pageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]);
@@ -4209,6 +4214,11 @@ public final class VirtualPush1RuntimeTest
         void addTrackSelectionObserver (final de.mossgrabers.framework.observer.IItemSelectionObserver observer)
         {
             this.trackSelectionObservers.add (observer);
+        }
+
+        void removeTrackSelectionObserver (final de.mossgrabers.framework.observer.IItemSelectionObserver observer)
+        {
+            this.trackSelectionObservers.remove (observer);
         }
 
         void selectTrack (final int nextTrack)
