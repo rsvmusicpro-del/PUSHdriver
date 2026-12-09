@@ -3183,6 +3183,9 @@ public final class VirtualPush1RuntimeTest
         private final boolean [] trackPlaying = { true };
         private final boolean [] trackExists = { false };
         private final boolean [] trackActivated = { true };
+        private final boolean [] trackMuted = { false };
+        private final boolean [] trackSolo = { false };
+        private final boolean [] trackRecArmed = { false };
         private final ColorEx [] cursorTrackColor = { ColorEx.BLUE };
         private final boolean [] otherTrackPlaying = { true };
         private final int [] stopCount = { 0 };
@@ -3285,6 +3288,16 @@ public final class VirtualPush1RuntimeTest
                         case "isActivated": return this.trackActivated[0];
                         case "setIsActivated": this.trackActivated[0] = (boolean) args[0]; return null;
                         case "toggleIsActivated": this.trackActivated[0] = !this.trackActivated[0]; return null;
+                        case "isMute": return this.trackMuted[0];
+                        case "setMute": this.trackMuted[0] = (boolean) args[0]; return null;
+                        case "toggleMute": this.trackMuted[0] = !this.trackMuted[0]; return null;
+                        case "isSolo": return this.trackSolo[0];
+                        case "setSolo": this.trackSolo[0] = (boolean) args[0]; return null;
+                        case "toggleSolo": this.trackSolo[0] = !this.trackSolo[0]; return null;
+                        case "isRecArm": return this.trackRecArmed[0];
+                        case "setRecArm": this.trackRecArmed[0] = (boolean) args[0]; return null;
+                        case "toggleRecArm": this.trackRecArmed[0] = !this.trackRecArmed[0]; return null;
+                        case "isGroup", "isGroupExpanded", "hasParent", "isMonitor", "isAutoMonitor", "hasDrumDevice": return false;
                         case "canHoldNotes": return true;
                         case "canHoldAudioData": return false;
                         case "hasPrevious": return trackIndex > 0;
