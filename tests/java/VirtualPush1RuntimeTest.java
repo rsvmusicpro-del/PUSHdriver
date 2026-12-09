@@ -3208,29 +3208,34 @@ public final class VirtualPush1RuntimeTest
                         case "hasContent" -> !this.available[index];
                         case "isPlaying" -> this.trackPlaying[0] && this.selectedSlot[0] == index;
                         case "isRecording", "isPlayingQueued", "isRecordingQueued", "isStopQueued" -> false;
-                        case "launch", "launchImmediately":
+                        case "launch", "launchImmediately" -> {
                             this.available[index] = false;
                             this.selectedSlot[0] = index;
                             this.trackPlaying[0] = true;
-                            return null;
-                        case "testAndClearLaunchedImmediately": return false;
-                        case "startRecording":
+                            yield null;
+                        }
+                        case "testAndClearLaunchedImmediately" -> false;
+                        case "startRecording" -> {
                             this.available[index] = false;
                             this.selectedSlot[0] = index;
                             this.trackPlaying[0] = true;
-                            return null;
-                        case "remove":
+                            yield null;
+                        }
+                        case "remove" -> {
                             this.available[index] = true;
                             this.trackPlaying[0] = false;
-                            return null;
-                        case "duplicate":
+                            yield null;
+                        }
+                        case "duplicate" -> {
                             this.available[index] = false;
                             this.createCount[0]++;
-                            return null;
-                        case "paste":
+                            yield null;
+                        }
+                        case "paste" -> {
                             this.available[index] = !((ISlot) args[0]).hasContent ();
-                            return null;
-                        case "setColor": return null;
+                            yield null;
+                        }
+                        case "setColor" -> null;
                         default -> defaultValue (method);
                     });
             }
