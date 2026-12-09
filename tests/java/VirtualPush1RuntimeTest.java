@@ -4064,9 +4064,18 @@ public final class VirtualPush1RuntimeTest
     /** A Bitwig API method must never be accepted by the generic Java-default path. */
     private static void assertUnmodeledApi17CallFailsFast ()
     {
-        final java.lang.reflect.Method apiMethod = Arrays.stream (IHost.class.getMethods ())
+        final Class<?> apiType;
+        try
+        {
+            apiType = Class.forName ("com.bitwig.extension.controller.api.ControllerHost");
+        }
+        catch (final ClassNotFoundException exception)
+        {
+            throw new AssertionError ("Bitwig API 17 ControllerHost type is unavailable", exception);
+        }
+        final java.lang.reflect.Method apiMethod = Arrays.stream (apiType.getMethods ())
             .filter (method -> method.getDeclaringClass ().getName ().startsWith ("com.bitwig.extension."))
-            .findFirst ().orElseThrow (() -> new AssertionError ("IHost exposes no Bitwig API method"));
+            .findFirst ().orElseThrow (() -> new AssertionError ("ControllerHost exposes no Bitwig API method"));
         try
         {
             defaultValue (apiMethod);
