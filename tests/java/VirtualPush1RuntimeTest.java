@@ -121,6 +121,7 @@ public final class VirtualPush1RuntimeTest
     private static boolean virtualMasterTrackObserverRegistered;
     private static boolean virtualTrackBankObserverRegistered;
     private static boolean virtualTrackBankNoteObserverRegistered;
+    private static boolean virtualDrumPadSelectionObserverRegistered;
     private static int virtualTrackBankObserverNotifications;
     private static IModel virtualModel;
     private static int deviceIndex = 4;
@@ -193,6 +194,7 @@ public final class VirtualPush1RuntimeTest
         virtualMasterTrackObserverRegistered = false;
         virtualTrackBankObserverRegistered = false;
         virtualTrackBankNoteObserverRegistered = false;
+        virtualDrumPadSelectionObserverRegistered = false;
         virtualTrackBankObserverNotifications = 0;
         virtualModel = null;
         virtualCursorDeviceHasDrumPads = false;
@@ -373,6 +375,12 @@ public final class VirtualPush1RuntimeTest
         require (virtualLayerBank.getSelectedItem ().isEmpty (), "Empty virtual layer bank exposed a selected item");
         require (virtualTrackBankObserverRegistered, "Track mode did not register its current-track-bank observer");
         require (virtualTrackBankNoteObserverRegistered, "Play view did not register its current-track-bank note observer");
+        require (virtualDrumPadSelectionObserverRegistered, "Drum view did not register its drum-pad selection observer");
+        final IDrumPadBank virtualDrumPadBank = musicalModel.drumDevice ().getDrumPadBank ();
+        virtualDrumPadBank.selectItemAtPosition (1);
+        require (((IDrumPad) virtualDrumPadBank.getSelectedItem ().orElseThrow ()).getIndex () == 1,
+            "Drum-pad bank selection did not update its shared selected item");
+        virtualDrumPadBank.selectItemAtPosition (0);
         final ITrackBank initialTrackBank = virtualModel.getCurrentTrackBank ();
         virtualModel.toggleCurrentTrackBank ();
         require (virtualModel.isEffectTrackBankActive (), "Current track-bank toggle did not select the effect bank");
@@ -2924,6 +2932,7 @@ public final class VirtualPush1RuntimeTest
                         case "getSelectedItems": return List.of (this.drumPads[this.selectedPad[0]]);
                         case "addSelectionObserver":
                             this.padSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                            virtualDrumPadSelectionObserverRegistered = true;
                             return null;
                         case "removeSelectionObserver": this.padSelectionObservers.remove (args[0]); return null;
                         case "addPageObserver":
