@@ -4136,6 +4136,10 @@ public final class VirtualPush1RuntimeTest
                             default -> defaultValue (m);
                         });
                 }
+                final boolean [] slotSkipDisabledItems = { false };
+                final boolean [] slotObserversEnabled = { true };
+                final List<de.mossgrabers.framework.observer.IItemSelectionObserver> slotSelectionObservers = new java.util.ArrayList<> ();
+                final List<de.mossgrabers.framework.observer.IBankPageObserver> slotPageObservers = new java.util.ArrayList<> ();
                 this.slotBanks[index] = (ISlotBank) Proxy.newProxyInstance (
                     ISlotBank.class.getClassLoader (), new Class<?> [] { ISlotBank.class },
                     (p, m, a) -> switch (m.getName ())
@@ -4143,6 +4147,17 @@ public final class VirtualPush1RuntimeTest
                         case "getPageSize", "getItemCount", "size" -> 8;
                         case "getItem" -> slotItems[Math.max (0, Math.min (7, (int) a[0]))];
                         case "getSelectedItem" -> Optional.of (slotItems[0]);
+                        case "getSelectedItems" -> List.of (slotItems[0]);
+                        case "hasExistingItems" -> true;
+                        case "getPositionOfLastItem" -> 7;
+                        case "getScrollPosition" -> 0;
+                        case "canScrollBackwards", "canScrollForwards", "canScrollPageBackwards", "canScrollPageForwards" -> false;
+                        case "addSelectionObserver" -> { slotSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) a[0]); yield null; }
+                        case "removeSelectionObserver" -> { slotSelectionObservers.remove (a[0]); yield null; }
+                        case "addPageObserver" -> { slotPageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) a[0]); yield null; }
+                        case "removePageObserver" -> { slotPageObservers.remove (a[0]); yield null; }
+                        case "setSkipDisabledItems" -> { slotSkipDisabledItems[0] = (boolean) a[0]; yield null; }
+                        case "enableObservers" -> { slotObserversEnabled[0] = (boolean) a[0]; yield null; }
                         case "getEmptySlot" -> {
                             final int start = Math.max (0, Math.min (7, (int) a[0]));
                             ISlot empty = null;
@@ -4155,6 +4170,10 @@ public final class VirtualPush1RuntimeTest
                         }
                         default -> defaultValue (m);
                     });
+                final boolean [] sendSkipDisabledItems = { false };
+                final boolean [] sendObserversEnabled = { true };
+                final List<de.mossgrabers.framework.observer.IItemSelectionObserver> sendSelectionObservers = new java.util.ArrayList<> ();
+                final List<de.mossgrabers.framework.observer.IBankPageObserver> sendPageObservers = new java.util.ArrayList<> ();
                 final ISendBank sendBank = (ISendBank) Proxy.newProxyInstance (
                     ISendBank.class.getClassLoader (), new Class<?> [] { ISendBank.class },
                     (p, m, a) -> switch (m.getName ())
@@ -4162,6 +4181,17 @@ public final class VirtualPush1RuntimeTest
                         case "getPageSize", "getItemCount", "size" -> 4;
                         case "getItem" -> sendItems[Math.max (0, Math.min (3, (int) a[0]))];
                         case "getSelectedItem" -> Optional.of (sendItems[0]);
+                        case "getSelectedItems" -> List.of (sendItems[0]);
+                        case "hasExistingItems" -> true;
+                        case "getPositionOfLastItem" -> 3;
+                        case "getScrollPosition" -> 0;
+                        case "canScrollBackwards", "canScrollForwards", "canScrollPageBackwards", "canScrollPageForwards" -> false;
+                        case "addSelectionObserver" -> { sendSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) a[0]); yield null; }
+                        case "removeSelectionObserver" -> { sendSelectionObservers.remove (a[0]); yield null; }
+                        case "addPageObserver" -> { sendPageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) a[0]); yield null; }
+                        case "removePageObserver" -> { sendPageObservers.remove (a[0]); yield null; }
+                        case "setSkipDisabledItems" -> { sendSkipDisabledItems[0] = (boolean) a[0]; yield null; }
+                        case "enableObservers" -> { sendObserversEnabled[0] = (boolean) a[0]; yield null; }
                         default -> defaultValue (m);
                     });
                 this.tracks[i] = (ITrack) Proxy.newProxyInstance (
