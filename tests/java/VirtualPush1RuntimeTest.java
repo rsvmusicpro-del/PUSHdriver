@@ -3518,8 +3518,16 @@ public final class VirtualPush1RuntimeTest
                 case "resetCueMix" -> { cueMix.parameter.resetValue (); yield null; }
                 case "touchCueVolume" -> { cueVolume.parameter.touchValue ((boolean) args[0]); yield null; }
                 case "touchCueMix" -> { cueMix.parameter.touchValue ((boolean) args[0]); yield null; }
-                case "hasSolo" -> Arrays.stream (mixer.solo).anyMatch (Boolean::booleanValue);
-                case "hasMute" -> Arrays.stream (mixer.muted).anyMatch (Boolean::booleanValue);
+                case "hasSolo" -> {
+                    boolean found = false;
+                    for (final boolean solo : mixer.solo) found |= solo;
+                    yield found;
+                }
+                case "hasMute" -> {
+                    boolean found = false;
+                    for (final boolean muted : mixer.muted) found |= muted;
+                    yield found;
+                }
                 case "clearSolo" -> { Arrays.fill (mixer.solo, false); yield null; }
                 case "clearMute" -> { Arrays.fill (mixer.muted, false); yield null; }
                 case "isDirty" -> false;
