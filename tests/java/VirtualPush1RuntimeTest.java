@@ -247,6 +247,7 @@ public final class VirtualPush1RuntimeTest
                 }
             });
 
+        final MixerModel.ParameterState metronomeVolume = new MixerModel.ParameterState ("Metronome Volume");
         final ITransport transport = (ITransport) Proxy.newProxyInstance (ITransport.class.getClassLoader (),
             new Class<?> [] { ITransport.class }, (proxy, method, callArgs) -> {
                 switch (method.getName ())
@@ -266,6 +267,11 @@ public final class VirtualPush1RuntimeTest
                     case "isMetronomeTicksOn": return state.metronomeTicks;
                     case "toggleMetronomeTicks": state.metronomeTicks = !state.metronomeTicks; return null;
                     case "setMetronomeTicks": state.metronomeTicks = (boolean) callArgs[0]; return null;
+                    case "getMetronomeVolumeParameter": return metronomeVolume.parameter;
+                    case "getMetronomeVolume": return metronomeVolume.value;
+                    case "getMetronomeVolumeStr": return Integer.toString (metronomeVolume.value);
+                    case "changeMetronomeVolume": metronomeVolume.parameter.changeValue ((int) callArgs[0]); return null;
+                    case "setMetronomeVolume": metronomeVolume.parameter.setValue ((int) callArgs[0]); return null;
                     case "getAutomationWriteModes": return AutomationMode.values ();
                     case "getAutomationWriteMode": return state.automationMode;
                     case "setAutomationWriteMode": state.automationMode = (AutomationMode) callArgs[0]; return null;
@@ -411,6 +417,10 @@ public final class VirtualPush1RuntimeTest
         require (virtualTransport.isWritingArrangerAutomation (), "Arranger automation toggle did not update state");
         virtualTransport.toggleWriteClipLauncherAutomation ();
         require (virtualTransport.isWritingClipLauncherAutomation (), "Clip-launcher automation toggle did not update state");
+        virtualTransport.setMetronomeVolume (39);
+        require (virtualTransport.getMetronomeVolume () == 39, "Transport metronome-volume setter did not update shared parameter state");
+        virtualTransport.getMetronomeVolumeParameter ().resetValue ();
+        require (virtualTransport.getMetronomeVolume () == 64, "Transport metronome-volume parameter reset did not restore its default value");
         virtualTransport.toggleWriteArrangerAutomation ();
         virtualTransport.toggleWriteClipLauncherAutomation ();
         final IParameter shuffleAmount = virtualModel.getGroove ().getParameter (GrooveParameterID.SHUFFLE_AMOUNT);
