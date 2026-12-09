@@ -318,7 +318,7 @@ public final class VirtualPush1RuntimeTest
                         final List<IValueObserver<ITrackBank>> trackBankObservers = new java.util.ArrayList<> ();
                         final ISceneBank sceneBank = mixerModel.sceneBank ();
                         final IParameterBank parameterBank = parameterBankProxy ();
-                        final ICursorDevice cursorDevice = cursorDeviceProxy (parameterBank, state);
+                        final ICursorDevice cursorDevice = cursorDeviceProxy (parameterBank, state, musicalModel);
                         final IMasterTrack masterTrack = masterTrackProxy (mixerModel);
                         final IProject project = projectProxy (mixerModel);
                         final IGroove groove = grooveProxy ();
@@ -3425,7 +3425,8 @@ public final class VirtualPush1RuntimeTest
         }
     }
 
-    private static ICursorDevice cursorDeviceProxy (final IParameterBank parameters, final State state)
+    private static ICursorDevice cursorDeviceProxy (final IParameterBank parameters, final State state,
+        final MusicalModel musicalModel)
     {
         final IDeviceBank devices = (IDeviceBank) Proxy.newProxyInstance (
             IDeviceBank.class.getClassLoader (), new Class<?> [] { IDeviceBank.class },
@@ -3563,6 +3564,7 @@ public final class VirtualPush1RuntimeTest
                     case "hasLayers": return Boolean.valueOf (virtualCursorDeviceHasLayers);
                     case "hasDrumPads": return Boolean.valueOf (virtualCursorDeviceHasDrumPads);
                     case "getLayerBank": return layerBank;
+                    case "getDrumPadBank": return musicalModel.drumDevice ().getDrumPadBank ();
                     case "addHasDrumPadsObserver":
                         drumPadObservers.add ((IValueObserver<Boolean>) args[0]);
                         return null;
