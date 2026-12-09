@@ -3863,6 +3863,8 @@ public final class VirtualPush1RuntimeTest
     private static ITrackBank trackBankProxy (final MixerModel mixer)
     {
         final List<de.mossgrabers.framework.observer.INoteObserver> noteObservers = new java.util.ArrayList<> ();
+        final boolean [] skipDisabledItems = { false };
+        final boolean [] observersEnabled = { true };
         return (ITrackBank) Proxy.newProxyInstance (ITrackBank.class.getClassLoader (),
             new Class<?> [] { ITrackBank.class }, (proxy, method, args) -> {
                 if (List.of ("selectPreviousItem", "selectNextItem", "selectPreviousPage", "selectNextPage").contains (method.getName ()))
@@ -3899,6 +3901,16 @@ public final class VirtualPush1RuntimeTest
                 {
                     noteObservers.add ((de.mossgrabers.framework.observer.INoteObserver) args[0]);
                     virtualTrackBankNoteObserverRegistered = true;
+                    return null;
+                }
+                if (method.getName ().equals ("setSkipDisabledItems"))
+                {
+                    skipDisabledItems[0] = (boolean) args[0];
+                    return null;
+                }
+                if (method.getName ().equals ("enableObservers"))
+                {
+                    observersEnabled[0] = (boolean) args[0];
                     return null;
                 }
                 if (method.getName ().equals ("getSelectedItem"))
