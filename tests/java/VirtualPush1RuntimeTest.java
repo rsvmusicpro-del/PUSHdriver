@@ -344,6 +344,10 @@ public final class VirtualPush1RuntimeTest
         setup.startup ();
         require (virtualTrackBankIndicated, "PushControllerSetup did not enable the primary track-bank indication");
         require (virtualMasterTrackObserverRegistered, "PushControllerSetup did not register the master-track selection observer");
+        final ILayerBank virtualLayerBank = virtualModel.getCursorDevice ().getLayerBank ();
+        require (virtualLayerBank.getPageSize () == 8 && virtualLayerBank.getItemCount () == 0,
+            "Virtual cursor-device layer bank did not preserve the empty eight-slot bank contract");
+        require (virtualLayerBank.getSelectedItem ().isEmpty (), "Empty virtual layer bank exposed a selected item");
         require (virtualTrackBankObserverRegistered, "Track mode did not register its current-track-bank observer");
         final ITrackBank initialTrackBank = virtualModel.getCurrentTrackBank ();
         virtualModel.toggleCurrentTrackBank ();
@@ -3336,6 +3340,7 @@ public final class VirtualPush1RuntimeTest
                 return defaultValue (method);
             });
         final List<IValueObserver<Boolean>> drumPadObservers = new java.util.ArrayList<> ();
+        final ILayerBank layerBank = layerBankProxy ();
         return (ICursorDevice) Proxy.newProxyInstance (ICursorDevice.class.getClassLoader (),
             new Class<?> [] { ICursorDevice.class }, (proxy, method, args) -> {
                 switch (method.getName ())
@@ -3347,7 +3352,7 @@ public final class VirtualPush1RuntimeTest
                     case "isNested": return Boolean.valueOf (virtualCursorDeviceNested);
                     case "hasLayers": return Boolean.valueOf (virtualCursorDeviceHasLayers);
                     case "hasDrumPads": return Boolean.valueOf (virtualCursorDeviceHasDrumPads);
-                    case "getLayerBank": return layerBankProxy ();
+                    case "getLayerBank": return layerBank;
                     case "addHasDrumPadsObserver":
                         drumPadObservers.add ((IValueObserver<Boolean>) args[0]);
                         return null;
