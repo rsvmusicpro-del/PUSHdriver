@@ -4118,6 +4118,24 @@ public final class VirtualPush1RuntimeTest
                 }
                 if (method.getName ().equals ("getPageSize"))
                     return 8;
+                if (method.getName ().equals ("getItemCount"))
+                    return 16;
+                if (method.getName ().equals ("hasExistingItems"))
+                    return true;
+                if (method.getName ().equals ("getScrollPosition"))
+                    return trackIndex;
+                if (method.getName ().equals ("getPositionOfLastItem"))
+                    return Math.min (15, trackIndex + 7);
+                if (method.getName ().equals ("getSelectedItems"))
+                    return navigationContext ? List.of (mixer.track (Math.floorMod (trackIndex, 8))) : List.of ();
+                if (method.getName ().equals ("canScrollBackwards"))
+                    return trackIndex > 0;
+                if (method.getName ().equals ("canScrollForwards"))
+                    return trackIndex < 15;
+                if (method.getName ().equals ("canScrollPageBackwards"))
+                    return trackIndex > 0;
+                if (method.getName ().equals ("canScrollPageForwards"))
+                    return trackIndex < 8;
                 if (method.getName ().equals ("getSelectedChannelColorEntry"))
                     return "DAW_COLOR_RED";
                 if (method.getName ().equals ("stop"))
@@ -4164,6 +4182,16 @@ public final class VirtualPush1RuntimeTest
                     return sceneBankProxy (); // ITrackBank exposes the 8-slot clip-launcher page, not the global 64-scene bank.
                 if (method.getName ().equals ("getItem"))
                     return mixer.track (Math.max (0, Math.min (7, (int) args[0])));
+                if (method.getName ().equals ("scrollTo"))
+                {
+                    trackIndex = Math.max (0, Math.min (15, (int) args[0]));
+                    return null;
+                }
+                if (method.getName ().equals ("selectItemAtPosition"))
+                {
+                    trackIndex = Math.max (0, Math.min (15, (int) args[0]));
+                    return null;
+                }
                 if (method.getName ().equals ("canEditSend"))
                     return (int) args[0] >= 0 && (int) args[0] < 4;
                 if (method.getName ().equals ("getEditSendName"))
