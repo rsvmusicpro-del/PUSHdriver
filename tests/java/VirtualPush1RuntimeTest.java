@@ -878,12 +878,21 @@ public final class VirtualPush1RuntimeTest
         }
 
         // The RGB bottom row is the action row in Ableton's Push implementation.
+        require (virtualCursorDeviceEnabled, "Virtual cursor device must start enabled");
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Ableton Device On action");
         requireAction ("cursorDevice.toggleEnabledState", "Bottom-row Device On action was not dispatched");
+        require (!virtualCursorDeviceEnabled, "Bottom-row Device On action did not update API-17 enabled state");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Ableton Device On restore");
+        require (virtualCursorDeviceEnabled, "Second Device On action did not restore API-17 enabled state");
+
+        require (!virtualCursorDeviceExpanded, "Virtual cursor device must start collapsed");
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 2, "Ableton Device Expand action");
         requireAction ("cursorDevice.toggleExpanded", "Bottom-row Expand action was not dispatched");
+        require (virtualCursorDeviceExpanded, "Bottom-row Expand action did not update API-17 expanded state");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 2, "Ableton Device Expand restore");
+        require (!virtualCursorDeviceExpanded, "Second Expand action did not restore API-17 collapsed state");
         require (!virtualCursorDeviceWindowOpen, "Virtual cursor device window must start closed");
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 6, "Ableton Device Window action");
