@@ -4060,30 +4060,32 @@ public final class VirtualPush1RuntimeTest
             }));
     }
 
-    /** A Bitwig API method must never be accepted by the generic Java-default path. */
-    private static void assertUnmodeledApi17CallFailsFast ()
+    /** Bitwig API and DrivenByMoss DAW-wrapper methods must never inherit generic defaults. */
+    private static void assertUnmodeledApi17CallFailsFast () throws Exception
     {
-        final Class<?> apiType;
-        try
-        {
-            apiType = Class.forName ("com.bitwig.extension.controller.api.ControllerHost");
-        }
-        catch (final ClassNotFoundException exception)
-        {
-            throw new AssertionError ("Bitwig API 17 ControllerHost type is unavailable", exception);
-        }
+        final Class<?> apiType = Class.forName ("com.bitwig.extension.controller.api.ControllerHost");
         final java.lang.reflect.Method apiMethod = Arrays.stream (apiType.getMethods ())
             .filter (method -> method.getDeclaringClass ().getName ().startsWith ("com.bitwig.extension."))
             .findFirst ().orElseThrow (() -> new AssertionError ("ControllerHost exposes no Bitwig API method"));
+        assertContractFallbackRejected (apiMethod);
+
+        // ISpecificDevice is the pinned DrivenByMoss adapter contract for Bitwig
+        // device-window state; it was the source of the original silent-default gap.
+        final Class<?> specificDeviceType = Class.forName ("de.mossgrabers.framework.daw.data.ISpecificDevice");
+        assertContractFallbackRejected (specificDeviceType.getMethod ("isWindowOpen"));
+    }
+
+    private static void assertContractFallbackRejected (final java.lang.reflect.Method method)
+    {
         try
         {
-            defaultValue (apiMethod);
-            throw new AssertionError ("Generic runtime fallback accepted a Bitwig API 17 call");
+            defaultValue (method);
+            throw new AssertionError ("Generic runtime fallback accepted host contract " + method.toGenericString ());
         }
         catch (final AssertionError expected)
         {
-            require (expected.getMessage () != null && expected.getMessage ().startsWith ("Unmodeled Bitwig API 17 call:"),
-                "Unexpected failure while checking strict API-17 runtime fallback: " + expected);
+            require (expected.getMessage () != null && expected.getMessage ().startsWith ("Unmodeled host API contract call:"),
+                "Unexpected failure while checking strict host contract fallback: " + expected);
         }
     }
 
@@ -4093,8 +4095,10 @@ public final class VirtualPush1RuntimeTest
      */
     private static Object defaultValue (final java.lang.reflect.Method method)
     {
-        if (method.getDeclaringClass ().getName ().startsWith ("com.bitwig.extension."))
-            throw new AssertionError ("Unmodeled Bitwig API 17 call: " + method.toGenericString ());
+        final String declaringType = method.getDeclaringClass ().getName ();
+        if (declaringType.startsWith ("com.bitwig.extension.")
+            || declaringType.startsWith ("de.mossgrabers.framework.daw."))
+            throw new AssertionError ("Unmodeled host API contract call: " + method.toGenericString ());
         return defaultValue (method.getReturnType (), method.getGenericReturnType ());
     }
 
