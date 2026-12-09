@@ -35,6 +35,7 @@ import de.mossgrabers.framework.daw.data.IDrumPad;
 import de.mossgrabers.framework.daw.data.IMarker;
 import de.mossgrabers.framework.daw.data.bank.IMarkerBank;
 import de.mossgrabers.framework.daw.data.bank.IDrumPadBank;
+import de.mossgrabers.framework.daw.data.bank.ILayerBank;
 import de.mossgrabers.framework.daw.clip.INoteClip;
 import de.mossgrabers.framework.daw.clip.IStepInfo;
 import de.mossgrabers.framework.daw.clip.NotePosition;
@@ -128,6 +129,7 @@ public final class VirtualPush1RuntimeTest
     private static int virtualCursorDevicePosition = 4;
     private static boolean virtualCursorDeviceNested;
     private static boolean virtualCursorDeviceHasLayers;
+    private static boolean virtualCursorDeviceHasDrumPads;
     private static boolean virtualDeviceParametersExist;
     private static boolean virtualCursorDeviceEnabled = true;
     private static boolean virtualCursorDeviceExpanded;
@@ -185,6 +187,7 @@ public final class VirtualPush1RuntimeTest
         virtualTrackBankObserverRegistered = false;
         virtualTrackBankObserverNotifications = 0;
         virtualModel = null;
+        virtualCursorDeviceHasDrumPads = false;
         virtualCursorDeviceEnabled = true;
         virtualCursorDeviceExpanded = false;
         virtualCursorDeviceParametersVisible = false;
@@ -3332,6 +3335,7 @@ public final class VirtualPush1RuntimeTest
                 }
                 return defaultValue (method);
             });
+        final List<IValueObserver<Boolean>> drumPadObservers = new java.util.ArrayList<> ();
         return (ICursorDevice) Proxy.newProxyInstance (ICursorDevice.class.getClassLoader (),
             new Class<?> [] { ICursorDevice.class }, (proxy, method, args) -> {
                 switch (method.getName ())
@@ -3342,6 +3346,14 @@ public final class VirtualPush1RuntimeTest
                     case "getName": return virtualCursorDeviceName;
                     case "isNested": return Boolean.valueOf (virtualCursorDeviceNested);
                     case "hasLayers": return Boolean.valueOf (virtualCursorDeviceHasLayers);
+                    case "hasDrumPads": return Boolean.valueOf (virtualCursorDeviceHasDrumPads);
+                    case "getLayerBank": return layerBankProxy ();
+                    case "addHasDrumPadsObserver":
+                        drumPadObservers.add ((IValueObserver<Boolean>) args[0]);
+                        return null;
+                    case "removeHasDrumPadsObserver":
+                        drumPadObservers.remove (args[0]);
+                        return null;
                     case "selectParent":
                         MODEL_ACTIONS.add ("cursorDevice.selectParent");
                         if (!virtualSuppressParentCursorUpdate)
@@ -3498,6 +3510,44 @@ public final class VirtualPush1RuntimeTest
                         new Class<?> [] { IScene.class },
                         (p, m, a) -> defaultValue (m));
                 return defaultValue (method);
+            });
+    }
+
+    /** Empty but fully contracted layer bank used by the virtual cursor device. */
+    private static ILayerBank layerBankProxy ()
+    {
+        final List<de.mossgrabers.framework.observer.IItemSelectionObserver> selectionObservers = new java.util.ArrayList<> ();
+        final List<de.mossgrabers.framework.observer.IBankPageObserver> pageObservers = new java.util.ArrayList<> ();
+        final boolean [] indication = { false };
+        final boolean [] observersEnabled = { true };
+        final boolean [] skipDisabled = { false };
+        return (ILayerBank) Proxy.newProxyInstance (ILayerBank.class.getClassLoader (),
+            new Class<?> [] { ILayerBank.class }, (proxy, method, args) -> switch (method.getName ())
+            {
+                case "getPageSize" -> 8;
+                case "getItemCount" -> 0;
+                case "hasExistingItems" -> false;
+                case "getItem" -> null;
+                case "getSelectedItem" -> Optional.empty ();
+                case "getSelectedItems" -> List.of ();
+                case "addSelectionObserver" -> { selectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]); yield null; }
+                case "removeSelectionObserver" -> { selectionObservers.remove (args[0]); yield null; }
+                case "addPageObserver" -> { pageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]); yield null; }
+                case "removePageObserver" -> { pageObservers.remove (args[0]); yield null; }
+                case "canScrollBackwards", "canScrollForwards", "canScrollPageBackwards", "canScrollPageForwards" -> false;
+                case "scrollBackwards", "scrollForwards", "scrollTo", "selectItemAtPosition",
+                    "selectNextItem", "selectPreviousItem", "selectNextPage", "selectPreviousPage" -> null;
+                case "getScrollPosition" -> 0;
+                case "getPositionOfLastItem" -> -1;
+                case "setSkipDisabledItems" -> { skipDisabled[0] = (boolean) args[0]; yield null; }
+                case "enableObservers" -> { observersEnabled[0] = (boolean) args[0]; yield null; }
+                case "getSelectedChannelColorEntry" -> "DAW_COLOR_RED";
+                case "stop" -> null;
+                case "getSceneBank" -> sceneBankProxy ();
+                case "setIndication" -> { indication[0] = (boolean) args[0]; yield null; }
+                case "canEditSend" -> false;
+                case "getEditSendName" -> "Send " + ((int) args[0] + 1);
+                default -> defaultValue (method);
             });
     }
 
