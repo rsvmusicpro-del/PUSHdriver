@@ -2795,6 +2795,10 @@ public final class VirtualPush1RuntimeTest
         private final int [] pageForward = { 0 };
         private final int [] selectedPad = { 0 };
         private final int [] scrollPosition = { 36 };
+        private final boolean [] padMuted = new boolean [64];
+        private final boolean [] padSolo = new boolean [64];
+        private final List<de.mossgrabers.framework.observer.IItemSelectionObserver> padSelectionObservers = new java.util.ArrayList<> ();
+        private final List<de.mossgrabers.framework.observer.IBankPageObserver> padPageObservers = new java.util.ArrayList<> ();
         private final boolean [] indication = { false };
         private final double [] stepLength = { 0.25 };
         private final double [] loopStart = { 0.0 };
@@ -2886,7 +2890,13 @@ public final class VirtualPush1RuntimeTest
                         switch (method.getName ())
                         {
                             case "doesExist", "isActivated": return true;
-                            case "isMute", "isSolo", "isPlaying": return false;
+                            case "isMute": return this.padMuted[index];
+                            case "isSolo": return this.padSolo[index];
+                            case "setMute": this.padMuted[index] = (boolean) args[0]; return null;
+                            case "setSolo": this.padSolo[index] = (boolean) args[0]; return null;
+                            case "toggleMute": this.padMuted[index] = !this.padMuted[index]; return null;
+                            case "toggleSolo": this.padSolo[index] = !this.padSolo[index]; return null;
+                            case "isPlaying": return false;
                             case "isSelected": return this.selectedPad[0] == index;
                             case "getColor": return ColorEx.BLUE;
                             case "getIndex": return index;
@@ -2907,14 +2917,71 @@ public final class VirtualPush1RuntimeTest
                         case "getItem": return this.drumPads[Math.max (0, Math.min (63, (int) args[0]))];
                         case "getPageSize": return 16;
                         case "getItemCount", "size": return this.drumPads.length;
+                        case "hasExistingItems": return true;
                         case "getScrollPosition": return this.scrollPosition[0];
-                        case "scrollTo": this.scrollPosition[0] = (int) args[0]; return null;
-                        case "scrollForwards": this.scrollPosition[0]++; return null;
-                        case "scrollBackwards": this.scrollPosition[0] = Math.max (0, this.scrollPosition[0] - 1); return null;
+                        case "getPositionOfLastItem": return Math.min (63, this.scrollPosition[0] + 15);
                         case "getSelectedItem": return Optional.of (this.drumPads[this.selectedPad[0]]);
-                        case "hasSoloedPads", "hasMutedPads": return false;
+                        case "getSelectedItems": return List.of (this.drumPads[this.selectedPad[0]]);
+                        case "addSelectionObserver":
+                            this.padSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                            return null;
+                        case "removeSelectionObserver": this.padSelectionObservers.remove (args[0]); return null;
+                        case "addPageObserver":
+                            this.padPageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]);
+                            return null;
+                        case "removePageObserver": this.padPageObservers.remove (args[0]); return null;
+                        case "canScrollBackwards": return this.scrollPosition[0] > 0;
+                        case "canScrollForwards": return this.scrollPosition[0] < 63;
+                        case "canScrollPageBackwards": return this.scrollPosition[0] >= 16;
+                        case "canScrollPageForwards": return this.scrollPosition[0] < 48;
+                        case "scrollTo": {
+                            final int requested = (int) args[0];
+                            this.scrollPosition[0] = Math.max (0, Math.min (48,
+                                args.length > 1 && (boolean) args[1] ? requested / 16 * 16 : requested));
+                            this.padPageObservers.forEach (de.mossgrabers.framework.observer.IBankPageObserver::pageAdjusted);
+                            return null;
+                        }
+                        case "scrollForwards":
+                            this.scrollPosition[0] = Math.min (63, this.scrollPosition[0] + 1);
+                            return null;
+                        case "scrollBackwards":
+                            this.scrollPosition[0] = Math.max (0, this.scrollPosition[0] - 1);
+                            return null;
+                        case "selectItemAtPosition": {
+                            final int requested = (int) args[0];
+                            if (requested >= 0 && requested < this.drumPads.length)
+                            {
+                                final int previous = this.selectedPad[0];
+                                this.selectedPad[0] = requested;
+                                if (previous != requested)
+                                {
+                                    this.padSelectionObservers.forEach (observer -> observer.call (previous, false));
+                                    this.padSelectionObservers.forEach (observer -> observer.call (requested, true));
+                                }
+                            }
+                            return null;
+                        }
+                        case "selectNextItem": return this.selectDrumPad (this.selectedPad[0] + 1);
+                        case "selectPreviousItem": return this.selectDrumPad (this.selectedPad[0] - 1);
+                        case "selectNextPage": {
+                            this.scrollPosition[0] = Math.min (48, this.scrollPosition[0] / 16 * 16 + 16);
+                            return this.selectDrumPad (this.scrollPosition[0]);
+                        }
+                        case "selectPreviousPage": {
+                            this.scrollPosition[0] = Math.max (0, this.scrollPosition[0] / 16 * 16 - 16);
+                            return this.selectDrumPad (Math.min (63, this.scrollPosition[0] + 15));
+                        }
+                        case "setSkipDisabledItems", "enableObservers": return null;
+                        case "getSelectedChannelColorEntry": return "DAW_COLOR_RED";
+                        case "stop": return null;
+                        case "getSceneBank": return sceneBankProxy ();
+                        case "canEditSend": return false;
+                        case "getEditSendName": return "Send " + ((int) args[0] + 1);
+                        case "hasSoloedPads": return Arrays.stream (this.padSolo).anyMatch (value -> value);
+                        case "hasMutedPads": return Arrays.stream (this.padMuted).anyMatch (value -> value);
                         case "setIndication": this.indication[0] = (boolean) args[0]; return null;
-                        case "clearMute", "clearSolo": return null;
+                        case "clearMute": Arrays.fill (this.padMuted, false); return null;
+                        case "clearSolo": Arrays.fill (this.padSolo, false); return null;
                         default: return defaultValue (method);
                     }
                 });
@@ -2928,6 +2995,20 @@ public final class VirtualPush1RuntimeTest
                     case "getName": yield "Virtual Drum Machine";
                     default: yield defaultValue (method);
                 });
+        }
+
+        private Object selectDrumPad (final int requested)
+        {
+            if (requested < 0 || requested >= this.drumPads.length)
+                return null;
+            final int previous = this.selectedPad[0];
+            this.selectedPad[0] = requested;
+            if (previous != requested)
+            {
+                this.padSelectionObservers.forEach (observer -> observer.call (previous, false));
+                this.padSelectionObservers.forEach (observer -> observer.call (requested, true));
+            }
+            return null;
         }
 
         private StepState stepState (final NotePosition position)
