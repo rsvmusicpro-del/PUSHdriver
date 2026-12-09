@@ -360,6 +360,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
                                 case "getNoteClip" -> musicalModel.noteClip ();
+                                case "ensureClip" -> { musicalModel.clipExists[0] = true; MODEL_ACTIONS.add ("model.ensureClip"); yield null; }
                                 case "canSelectedTrackHoldNotes" -> musicalModel.canHoldNotes ();
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
@@ -374,7 +375,9 @@ public final class VirtualPush1RuntimeTest
         final ISettingsUI global = settingsUI ();
         final ISettingsUI document = settingsUI ();
         final PushControllerSetup setup = new PushControllerSetup (host, factory, global, document);
+        musicalModel.clipExists[0] = false;
         setup.init ();
+        require (musicalModel.noteClip ().doesExist (), "PushControllerSetup.ensureClip did not create the virtual note clip");
         setup.startup ();
         require (virtualTrackBankIndicated, "PushControllerSetup did not enable the primary track-bank indication");
         require (virtualMasterTrackObserverRegistered, "PushControllerSetup did not register the master-track selection observer");
