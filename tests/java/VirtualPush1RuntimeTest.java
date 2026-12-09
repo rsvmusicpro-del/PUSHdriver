@@ -350,6 +350,15 @@ public final class VirtualPush1RuntimeTest
         virtualModel.toggleCurrentTrackBank ();
         require (!virtualModel.isEffectTrackBankActive () && virtualModel.getCurrentTrackBank () == initialTrackBank,
             "Second current track-bank toggle did not restore the primary bank");
+        final IProject virtualProject = virtualModel.getProject ();
+        virtualProject.setCueVolume (42);
+        require (virtualProject.getCueVolume () == 42, "Project cue-volume setter did not update shared parameter state");
+        virtualProject.resetCueVolume ();
+        require (virtualProject.getCueVolume () == 64, "Project cue-volume reset did not restore its default value");
+        virtualProject.setCueMix (23);
+        require (virtualProject.getCueMix () == 23, "Project cue-mix setter did not update shared parameter state");
+        virtualProject.resetCueMix ();
+        require (virtualProject.getCueMix () == 64, "Project cue-mix reset did not restore its default value");
         require (trackBankProxy (mixerModel).getSceneBank ().getPageSize () == 8,
             "Virtual Bitwig track bank must expose its eight-slot clip-launcher page, not the 64-scene global bank");
 
