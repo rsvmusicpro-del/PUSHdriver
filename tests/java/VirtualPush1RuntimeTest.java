@@ -3149,13 +3149,28 @@ public final class VirtualPush1RuntimeTest
                         default -> defaultValue (method);
                     });
             }
+            final boolean [] skipDisabledItems = { false };
+            final boolean [] observersEnabled = { true };
+            final List<de.mossgrabers.framework.observer.IItemSelectionObserver> selectionObservers = new java.util.ArrayList<> ();
+            final List<de.mossgrabers.framework.observer.IBankPageObserver> pageObservers = new java.util.ArrayList<> ();
             this.slotBank = (ISlotBank) Proxy.newProxyInstance (
                 ISlotBank.class.getClassLoader (), new Class<?> [] { ISlotBank.class },
                 (proxy, method, args) -> {
                     switch (method.getName ())
                     {
-                        case "getPageSize", "size": return this.slots.length;
+                        case "getPageSize", "size", "getItemCount": return this.slots.length;
+                        case "hasExistingItems": return true;
                         case "getSelectedItem": return Optional.of (this.slots[this.selectedSlot[0]]);
+                        case "getSelectedItems": return List.of (this.slots[this.selectedSlot[0]]);
+                        case "getScrollPosition": return 0;
+                        case "getPositionOfLastItem": return this.slots.length - 1;
+                        case "addSelectionObserver": selectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]); return null;
+                        case "removeSelectionObserver": selectionObservers.remove (args[0]); return null;
+                        case "addPageObserver": pageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]); return null;
+                        case "removePageObserver": pageObservers.remove (args[0]); return null;
+                        case "setSkipDisabledItems": skipDisabledItems[0] = (boolean) args[0]; return null;
+                        case "enableObservers": observersEnabled[0] = (boolean) args[0]; return null;
+                        case "canScrollBackwards", "canScrollForwards", "canScrollPageBackwards", "canScrollPageForwards": return false;
                         case "getItem": return this.slots[(int) args[0]];
                         case "getEmptySlot":
                             final int start = Math.max (0, Math.min (this.slots.length - 1, (int) args[0]));
