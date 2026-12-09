@@ -60,6 +60,7 @@ The tested Push 1 Device action row now models shared API-17 state for `isEnable
 - Bitwig API-17 and DrivenByMoss DAW-wrapper methods reaching a `defaultValue(Method)` path are rejected with their exact declaring type, name, parameters and return type.
 - The guard is checked by a permanent regression assertion using a reflected `IHost` API method.
 - The existing Device action state models remain explicit and stateful.
+- The first runtime-discovered DAW-wrapper gap, `IChannelBank.setIndication(boolean)`, now stores the requested indication state and is asserted after the real `PushControllerSetup` startup path.
 - Next migration steps: use the fresh CI failure signatures to add a documented contract for each production-reachable API-17 method, then convert remaining type-only or hand-written fallbacks to method-aware contracts. Framework test doubles outside the DAW wrapper package should receive their own explicit allowlists rather than being mistaken for Bitwig API behavior.
 - Completion criterion remains a zero-unclassified-signature API-17 registry plus applicable behavioral conformance tests; this change does not claim that threshold has been met.
 
