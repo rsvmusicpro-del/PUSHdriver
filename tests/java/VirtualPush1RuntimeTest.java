@@ -23,6 +23,7 @@ import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.IProject;
 import de.mossgrabers.framework.daw.IGroove;
+import de.mossgrabers.framework.daw.IApplication;
 import de.mossgrabers.framework.daw.GrooveParameterID;
 import de.mossgrabers.framework.daw.ITransport;
 import de.mossgrabers.framework.daw.constants.AutomationMode;
@@ -321,6 +322,7 @@ public final class VirtualPush1RuntimeTest
                         final IMasterTrack masterTrack = masterTrackProxy (mixerModel);
                         final IProject project = projectProxy (mixerModel);
                         final IGroove groove = grooveProxy ();
+                        final IApplication application = applicationProxy ();
                         virtualModel = (IModel) Proxy.newProxyInstance (IModel.class.getClassLoader (),
                             new Class<?> [] { IModel.class }, (p, m, a) -> switch (m.getName ())
                             {
@@ -353,6 +355,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getMasterTrack" -> masterTrack;
                                 case "getProject" -> project;
                                 case "getGroove" -> groove;
+                                case "getApplication" -> application;
                                 case "getMarkerBank" -> markerModel.bank ();
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
@@ -423,6 +426,9 @@ public final class VirtualPush1RuntimeTest
         require (virtualTransport.getMetronomeVolume () == 64, "Transport metronome-volume parameter reset did not restore its default value");
         virtualTransport.toggleWriteArrangerAutomation ();
         virtualTransport.toggleWriteClipLauncherAutomation ();
+        final IParameter zoomParameter = virtualModel.getApplication ().getZoomParameter ();
+        zoomParameter.setValue (31);
+        require (zoomParameter.getValue () == 31, "Application zoom parameter did not preserve shared state");
         final IParameter shuffleAmount = virtualModel.getGroove ().getParameter (GrooveParameterID.SHUFFLE_AMOUNT);
         require (shuffleAmount != null && shuffleAmount.doesExist (), "Groove mode did not receive an explicit shuffle-amount parameter");
         shuffleAmount.setValue (37);
@@ -3670,6 +3676,54 @@ public final class VirtualPush1RuntimeTest
     }
 
     /** Empty but fully contracted layer bank used by the virtual cursor device. */
+    /** Application-level actions and parameters used by the production master-volume mode. */
+    private static IApplication applicationProxy ()
+    {
+        final MixerModel.ParameterState zoom = new MixerModel.ParameterState ("Application Zoom");
+        final MixerModel.ParameterState trackHeight = new MixerModel.ParameterState ("Track Height");
+        final String [] panelLayout = { IApplication.PANEL_LAYOUT_ARRANGE };
+        final boolean [] engineActive = { true };
+        final boolean [] observersEnabled = { true };
+        final String [] layouts = { IApplication.PANEL_LAYOUT_ARRANGE, IApplication.PANEL_LAYOUT_MIX,
+            IApplication.PANEL_LAYOUT_EDIT, IApplication.PANEL_LAYOUT_PLAY };
+        return (IApplication) Proxy.newProxyInstance (IApplication.class.getClassLoader (),
+            new Class<?> [] { IApplication.class }, (proxy, method, args) -> switch (method.getName ())
+            {
+                case "getZoomParameter" -> zoom.parameter;
+                case "getTrackHeightParameter" -> trackHeight.parameter;
+                case "enableObservers" -> { observersEnabled[0] = (boolean) args[0]; yield null; }
+                case "getPanelLayout" -> panelLayout[0];
+                case "isArrangeLayout" -> IApplication.PANEL_LAYOUT_ARRANGE.equals (panelLayout[0]);
+                case "isMixerLayout" -> IApplication.PANEL_LAYOUT_MIX.equals (panelLayout[0]);
+                case "isEditLayout" -> IApplication.PANEL_LAYOUT_EDIT.equals (panelLayout[0]);
+                case "isPlayLayout" -> IApplication.PANEL_LAYOUT_PLAY.equals (panelLayout[0]);
+                case "setPanelLayout" -> { panelLayout[0] = (String) args[0]; yield null; }
+                case "previousPanelLayout", "nextPanelLayout" -> {
+                    int index = Arrays.asList (layouts).indexOf (panelLayout[0]);
+                    index = method.getName ().equals ("nextPanelLayout")
+                        ? (index + 1 + layouts.length) % layouts.length : (index - 1 + layouts.length) % layouts.length;
+                    panelLayout[0] = layouts[index];
+                    yield null;
+                }
+                case "canUndo", "canRedo" -> false;
+                case "isEngineActive" -> engineActive[0];
+                case "setEngineActive" -> { engineActive[0] = (boolean) args[0]; yield null; }
+                case "toggleEngineActive" -> { engineActive[0] = !engineActive[0]; yield null; }
+                case "zoomIn" -> { zoom.parameter.inc (1.0 / 127.0); yield null; }
+                case "zoomOut" -> { zoom.parameter.inc (-1.0 / 127.0); yield null; }
+                case "incTrackHeight" -> { trackHeight.parameter.inc (1.0 / 127.0); yield null; }
+                case "decTrackHeight" -> { trackHeight.parameter.inc (-1.0 / 127.0); yield null; }
+                case "addAudioTrack", "addEffectTrack", "addInstrumentTrack", "undo", "redo", "duplicate",
+                    "deleteSelection", "arrowKeyLeft", "arrowKeyUp", "arrowKeyRight", "arrowKeyDown",
+                    "enter", "escape", "toggleNoteEditor", "toggleAutomationEditor", "toggleDevices",
+                    "toggleInspector", "toggleMixer", "toggleFullScreen", "toggleBrowserVisibility" -> {
+                    MODEL_ACTIONS.add ("application." + method.getName ());
+                    yield null;
+                }
+                default -> defaultValue (method);
+            });
+    }
+
     /** Stateful groove parameter bank used by the production Groove mode. */
     private static IGroove grooveProxy ()
     {
