@@ -3833,11 +3833,16 @@ public final class VirtualPush1RuntimeTest
 
     private static ISceneBank sceneBankProxy ()
     {
+        final List<de.mossgrabers.framework.observer.IItemSelectionObserver> selectionObservers = new java.util.ArrayList<> ();
+        final List<de.mossgrabers.framework.observer.IBankPageObserver> pageObservers = new java.util.ArrayList<> ();
+        final boolean [] skipDisabledItems = { false };
+        final boolean [] observersEnabled = { true };
         return (ISceneBank) Proxy.newProxyInstance (ISceneBank.class.getClassLoader (),
             new Class<?> [] { ISceneBank.class }, (proxy, method, args) -> {
                 if (List.of ("scrollBackwards", "scrollForwards", "selectPreviousPage", "selectNextPage").contains (method.getName ()))
                 {
                     MODEL_ACTIONS.add ("scene." + method.getName ());
+                    final int previousPage = sceneIndex / 8;
                     switch (method.getName ())
                     {
                         case "scrollBackwards": sceneIndex = Math.max (0, sceneIndex - 1); break;
@@ -3846,17 +3851,59 @@ public final class VirtualPush1RuntimeTest
                         case "selectNextPage": sceneIndex = Math.min (15, sceneIndex + 8); break;
                         default: break;
                     }
+                    if (sceneIndex / 8 != previousPage)
+                        pageObservers.forEach (de.mossgrabers.framework.observer.IBankPageObserver::pageAdjusted);
                     return null;
                 }
-                if (method.getName ().equals ("getPageSize"))
-                    return 8;
-                if (method.getName ().equals ("getSelectedItem"))
-                    return Optional.empty ();
-                if (method.getName ().equals ("getItem"))
-                    return Proxy.newProxyInstance (IScene.class.getClassLoader (),
-                        new Class<?> [] { IScene.class },
-                        (p, m, a) -> defaultValue (m));
-                return defaultValue (method);
+                switch (method.getName ())
+                {
+                    case "getPageSize": return 8;
+                    case "getItemCount": return 16;
+                    case "hasExistingItems": return true;
+                    case "getSelectedItem": return Optional.empty ();
+                    case "getSelectedItems": return List.of ();
+                    case "getScrollPosition": return sceneIndex;
+                    case "getPositionOfLastItem": return Math.min (15, sceneIndex + 7);
+                    case "canScrollBackwards": return sceneIndex > 0;
+                    case "canScrollForwards": return sceneIndex < 15;
+                    case "canScrollPageBackwards": return sceneIndex > 0;
+                    case "canScrollPageForwards": return sceneIndex < 8;
+                    case "addSelectionObserver":
+                        selectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                        return null;
+                    case "removeSelectionObserver": selectionObservers.remove (args[0]); return null;
+                    case "addPageObserver":
+                        pageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]);
+                        return null;
+                    case "removePageObserver": pageObservers.remove (args[0]); return null;
+                    case "setSkipDisabledItems": skipDisabledItems[0] = (boolean) args[0]; return null;
+                    case "enableObservers": observersEnabled[0] = (boolean) args[0]; return null;
+                    case "getItem": {
+                        final int index = Math.max (0, Math.min (15, (int) args[0]));
+                        return Proxy.newProxyInstance (IScene.class.getClassLoader (),
+                            new Class<?> [] { IScene.class }, (p, m, a) -> switch (m.getName ())
+                            {
+                                case "doesExist": return true;
+                                case "getIndex", "getPosition": return index;
+                                case "getName": return "Scene " + (index + 1);
+                                case "isSelected": return false;
+                                case "select", "launch": return null;
+                                default: return defaultValue (m);
+                            });
+                    }
+                    case "scrollTo": {
+                        final int requested = (int) args[0];
+                        final int previousPage = sceneIndex / 8;
+                        sceneIndex = Math.max (0, Math.min (15, requested));
+                        if (sceneIndex / 8 != previousPage)
+                            pageObservers.forEach (de.mossgrabers.framework.observer.IBankPageObserver::pageAdjusted);
+                        return null;
+                    }
+                    case "selectItemAtPosition": sceneIndex = Math.max (0, Math.min (15, (int) args[0])); return null;
+                    case "selectNextItem": sceneIndex = Math.min (15, sceneIndex + 1); return null;
+                    case "selectPreviousItem": sceneIndex = Math.max (0, sceneIndex - 1); return null;
+                    default: return defaultValue (method);
+                }
             });
     }
 
