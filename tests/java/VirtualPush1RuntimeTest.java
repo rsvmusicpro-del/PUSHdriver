@@ -3186,6 +3186,7 @@ public final class VirtualPush1RuntimeTest
         private final boolean [] trackMuted = { false };
         private final boolean [] trackSolo = { false };
         private final boolean [] trackRecArmed = { false };
+        private final boolean [] trackPinned = { false };
         private final ColorEx [] cursorTrackColor = { ColorEx.BLUE };
         private final boolean [] otherTrackPlaying = { true };
         private final int [] stopCount = { 0 };
@@ -3294,6 +3295,8 @@ public final class VirtualPush1RuntimeTest
                         case "isSolo": return this.trackSolo[0];
                         case "setSolo": this.trackSolo[0] = (boolean) args[0]; return null;
                         case "toggleSolo": this.trackSolo[0] = !this.trackSolo[0]; return null;
+                        case "isPinned": return this.trackPinned[0];
+                        case "togglePinned": this.trackPinned[0] = !this.trackPinned[0]; return null;
                         case "isRecArm": return this.trackRecArmed[0];
                         case "setRecArm": this.trackRecArmed[0] = (boolean) args[0]; return null;
                         case "toggleRecArm": this.trackRecArmed[0] = !this.trackRecArmed[0]; return null;
