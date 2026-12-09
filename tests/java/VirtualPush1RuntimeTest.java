@@ -3182,6 +3182,7 @@ public final class VirtualPush1RuntimeTest
         private final int [] selectedSlot = { 1 };
         private final boolean [] trackPlaying = { true };
         private final boolean [] trackExists = { false };
+        private final ColorEx [] cursorTrackColor = { ColorEx.BLUE };
         private final boolean [] otherTrackPlaying = { true };
         private final int [] stopCount = { 0 };
         private final int [] createCount = { 0 };
@@ -3295,7 +3296,8 @@ public final class VirtualPush1RuntimeTest
                         case "getIndex", "getPosition": return trackIndex;
                         case "getName": return "Virtual Cursor Track";
                         case "getSlotBank": return this.slotBank;
-                        case "getColor": return ColorEx.BLUE;
+                        case "getColor": return this.cursorTrackColor[0];
+                        case "setColor": this.cursorTrackColor[0] = (ColorEx) args[0]; return null;
                         case "isPlaying": return this.trackPlaying[0];
                         case "stop": this.trackPlaying[0] = false; this.stopCount[0]++; return null;
                         default: return defaultValue (method);
