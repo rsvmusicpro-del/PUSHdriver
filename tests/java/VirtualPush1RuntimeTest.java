@@ -354,6 +354,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getCursorDevice" -> cursorDevice;
                                 case "getMasterTrack" -> masterTrack;
                                 case "getProject" -> project;
+                                case "hasRecordingState" -> false;
                                 case "getGroove" -> groove;
                                 case "getApplication" -> application;
                                 case "getMarkerBank" -> markerModel.bank ();
@@ -386,6 +387,7 @@ public final class VirtualPush1RuntimeTest
             "Virtual cursor-device layer bank did not preserve the empty eight-slot bank contract");
         require (virtualLayerBank.getSelectedItem ().isEmpty (), "Empty virtual layer bank exposed a selected item");
         require (virtualTrackBankObserverRegistered, "Track mode did not register its current-track-bank observer");
+        require (!virtualModel.hasRecordingState (), "Virtual host must report no active recording state by default");
         require (virtualTrackBankNoteObserverRegistered, "Play view did not register its current-track-bank note observer");
         require (virtualDrumPadSelectionObserverRegistered, "Drum view did not register its drum-pad selection observer");
         final IDrumPadBank virtualDrumPadBank = musicalModel.drumDevice ().getDrumPadBank ();
