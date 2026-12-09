@@ -418,6 +418,8 @@ public final class VirtualPush1RuntimeTest
         musicalModel.clipExists[0] = false;
         setup.init ();
         require (musicalModel.noteClip ().doesExist (), "PushControllerSetup.ensureClip did not create the virtual note clip");
+        require (!musicalModel.noteClip ().canScrollStepsBackwards () && musicalModel.noteClip ().canScrollStepsForwards (),
+            "Virtual note-clip page boundary state is inconsistent at the first page");
         setup.startup ();
         require (virtualTrackBankIndicated, "PushControllerSetup did not enable the primary track-bank indication");
         require (virtualMasterTrackObserverRegistered, "PushControllerSetup did not register the master-track selection observer");
@@ -2917,6 +2919,8 @@ public final class VirtualPush1RuntimeTest
                         case "scrollToPage": this.editPage[0] = (int) args[0]; return null;
                         case "scrollStepsPageBackwards": this.pageBack[0]++; this.editPage[0] = Math.max (0, this.editPage[0] - 1); return null;
                         case "scrollStepsPageForward": this.pageForward[0]++; this.editPage[0] = Math.min (7, this.editPage[0] + 1); return null;
+                        case "canScrollStepsBackwards": return this.editPage[0] > 0;
+                        case "canScrollStepsForwards": return this.editPage[0] < 7;
                         case "getStep": return this.stepInfo ((NotePosition) args[0]);
                         case "toggleStep":
                         {
