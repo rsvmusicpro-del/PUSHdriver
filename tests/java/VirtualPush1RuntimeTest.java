@@ -3175,6 +3175,8 @@ public final class VirtualPush1RuntimeTest
                     switch (method.getName ())
                     {
                         case "doesExist": return this.trackExists[0];
+                        case "canHoldNotes": return true;
+                        case "canHoldAudioData": return false;
                         case "getPosition": return trackIndex;
                         case "getSlotBank": return this.slotBank;
                         case "getColor": return ColorEx.BLUE;
