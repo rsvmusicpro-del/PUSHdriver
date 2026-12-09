@@ -10,26 +10,15 @@ def apply(root, replace_once):
     drum64_view = root / "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java"
     replace_once(drum64_view,
         "    private final int          yblocks;\n",
-        "    private final int          yblocks;\n    private int              activeTrackPosition = -1;\n    private final TrackStateStore<Drum64TrackState> trackStates = new TrackStateStore<> ();\n",
+        "    private final int          yblocks;\n    private int              activeTrackPosition = -1;\n    private long             trackSelectionGeneration;\n    private final TrackStateStore<Drum64TrackState> trackStates = new TrackStateStore<> ();\n",
         "Drum64 per-track state storage")
     replace_once(drum64_view,
         "        tb.addSelectionObserver ( (final int index, final boolean isSelected) -> this.clearPressedKeys ());\n",
         "        tb.addSelectionObserver ((final int index, final boolean isSelected) -> {\n"
         "            this.clearPressedKeys ();\n"
         "            // Inactive views retain observers; they must not alter shared pad mapping.\n"
-        "            if (!this.surface.getViewManager ().isActive (Views.DRUM64))\n"
-        "                return;\n"
-        "            final int trackPosition = tb.getItem (index).getPosition ();\n"
-        "            if (trackPosition < 0)\n"
-        "                return;\n"
-        "            if (!isSelected)\n"
-        "            {\n"
-        "                this.trackStates.save (trackPosition, new Drum64TrackState (this.drumOctave, this.selectedPad));\n"
-        "                return;\n"
-        "            }\n"
-        "            this.restoreTrackState (trackPosition);\n"
-        "            this.activeTrackPosition = trackPosition;\n"
-        "            this.updateNoteMapping ();\n"
+        "            if (isSelected && this.surface.getViewManager ().isActive (Views.DRUM64))\n"
+        "                this.scheduleTrackStateUpdate ();\n"
         "        });\n",
         "Drum64 per-track state observer")
     replace_once(drum64_view,
@@ -41,12 +30,10 @@ def apply(root, replace_once):
         "    }",
         "    public void onActivate ()\n"
         "    {\n"
-        "        final int trackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
-        "            .map (ITrack::getPosition).orElse (-1);\n"
-        "        this.activeTrackPosition = trackPosition;\n"
-        "        if (trackPosition >= 0)\n"
-        "            this.restoreTrackState (trackPosition);\n"
         "        super.onActivate ();\n"
+        "        this.trackSelectionGeneration++;\n"
+        "        this.updateTrackState ();\n"
+        "        this.scheduleTrackStateUpdate ();\n"
         "        this.getDrumPadBank ().setIndication (true);\n"
         "    }",
         "Drum64 active-track state restoration on activation")
@@ -59,6 +46,7 @@ def apply(root, replace_once):
         "    }",
         "    public void onDeactivate ()\n"
         "    {\n"
+        "        this.trackSelectionGeneration++;\n"
         "        if (this.activeTrackPosition >= 0)\n"
         "            this.trackStates.save (this.activeTrackPosition, new Drum64TrackState (this.drumOctave, this.selectedPad));\n"
         "        this.activeTrackPosition = -1;\n"
@@ -68,6 +56,27 @@ def apply(root, replace_once):
         "Drum64 active-track state snapshot on deactivation")
     replace_once(drum64_view,
         "    private String getDrumRangeText ()\n",
+        "    private void scheduleTrackStateUpdate ()\n"
+        "    {\n"
+        "        final long generation = ++this.trackSelectionGeneration;\n"
+        "        this.surface.scheduleTask (() -> {\n"
+        "            if (generation == this.trackSelectionGeneration && this.surface.getViewManager ().isActive (Views.DRUM64))\n"
+        "                this.updateTrackState ();\n"
+        "        }, 1);\n"
+        "    }\n\n"
+
+        "    private void updateTrackState ()\n"
+        "    {\n"
+        "        final int trackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
+        "            .map (ITrack::getPosition).orElse (-1);\n"
+        "        if (trackPosition < 0 || trackPosition == this.activeTrackPosition)\n"
+        "            return;\n"
+        "        if (this.activeTrackPosition >= 0)\n"
+        "            this.trackStates.save (this.activeTrackPosition, new Drum64TrackState (this.drumOctave, this.selectedPad));\n"
+        "        this.restoreTrackState (trackPosition);\n"
+        "        this.activeTrackPosition = trackPosition;\n"
+        "        this.updateNoteMapping ();\n"
+        "    }\n\n"
         "    private void restoreTrackState (final int trackPosition)\n"
         "    {\n"
         "        final Drum64TrackState state = this.trackStates.restore (trackPosition);\n"
@@ -77,7 +86,7 @@ def apply(root, replace_once):
         "        this.offsetY = DRUM_START_KEY + this.drumOctave * BLOCK_SIZE;\n"
         "        final IDrumPadBank pads = this.getDrumPadBank ();\n"
         "        final int currentBankPosition = pads.getItem (0).getPosition ();\n"
-        "        final int targetBankPosition = nextOctave * BLOCK_SIZE;\n"
+        "        final int targetBankPosition = DRUM_START_KEY + nextOctave * BLOCK_SIZE;\n"
         "        final int bankPositionDelta = targetBankPosition - currentBankPosition;\n"
         "        for (int i = 0; i < Math.abs (bankPositionDelta); i++)\n"
         "        {\n"
@@ -108,40 +117,125 @@ def apply(root, replace_once):
     drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
     replace_once(drum_view,
         "import java.util.List;\n",
-        "import de.mossgrabers.framework.view.TrackStateStore;\nimport java.util.List;\n",
+        "import de.mossgrabers.framework.view.TrackStateStore;\nimport de.mossgrabers.framework.view.Views;\nimport java.util.List;\n",
         "Drum view per-track state imports")
     replace_once(drum_view,
         "    protected int              selectedPad;\n",
-        "    protected int              selectedPad;\n    private final TrackStateStore<Integer> trackSelectedPads = new TrackStateStore<> ();\n",
+        "    protected int              selectedPad;\n    private int              activeTrackPosition = -1;\n    private long             trackSelectionGeneration;\n    private final boolean            followSelection;\n    private final TrackStateStore<Integer> trackSelectedPads = new TrackStateStore<> ();\n",
         "Drum view per-track selected pad storage")
+    replace_once(drum_view,
+        "        super (name, surface, model, clipRows, clipCols, useDawColors);\n",
+        "        super (name, surface, model, clipRows, clipCols, useDawColors);\n"
+        "        this.followSelection = followSelection;\n",
+        "Drum view retains follow-selection configuration")
     replace_once(drum_view,
         "        tb.addSelectionObserver ( (index, isSelected) -> this.keyManager.clearPressedKeys ());\n",
         "        tb.addSelectionObserver ((index, isSelected) -> {\n"
         "            this.keyManager.clearPressedKeys ();\n"
-        "            if (!followSelection)\n"
-        "                return;\n"
-        "            final int trackPosition = tb.getItem (index).getPosition ();\n"
-        "            if (trackPosition < 0)\n"
-        "                return;\n"
-        "            if (!isSelected)\n"
-        "            {\n"
-        "                this.trackSelectedPads.save (trackPosition, Integer.valueOf (this.selectedPad));\n"
-        "                return;\n"
-        "            }\n"
-        "            final Integer savedPad = this.trackSelectedPads.restore (trackPosition);\n"
-        "            if (savedPad == null)\n"
-        "            {\n"
-        "                // First visit: adopt the pad already selected on this track. Do not\n"
-        "                // force pad 0 and overwrite the device's existing selection.\n"
-        "                this.selectedPad = this.getDrumDevice ().getDrumPadBank ().getSelectedItem ()\n"
-        "                    .map (item -> item.getPosition ()).orElse (Integer.valueOf (0)).intValue ();\n"
-        "            }\n"
-        "            else\n"
-        "            {\n"
-        "                this.selectedPad = Math.max (0, Math.min (127, savedPad.intValue ()));\n"
-        "                final IDrumPad selectedDrumPad = this.getDrumDevice ().getDrumPadBank ().getItem (this.selectedPad);\n"
-        "                if (selectedDrumPad != null && selectedDrumPad.doesExist ())\n"
-        "                    selectedDrumPad.select ();\n"
-        "            }\n"
+        "            if (isSelected && followSelection && this.surface.getViewManager ().isActive (Views.DRUM))\n"
+        "                this.scheduleTrackStateUpdate ();\n"
         "        });\n",
         "Drum view per-track selected pad observer")
+    replace_once(drum_view,
+        "            model.getDrumDevice ().getDrumPadBank ().addSelectionObserver ( (index, isSelected) -> {\n"
+        "                if (isSelected)\n"
+        "                    this.selectedPad = index;\n"
+        "            });\n",
+        "            model.getDrumDevice ().getDrumPadBank ().addSelectionObserver ((index, isSelected) -> {\n"
+        "                final int currentTrackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
+        "                    .map (ITrack::getPosition).orElse (-1);\n"
+        "                final boolean isCurrentPad = this.getDrumDevice ().getDrumPadBank ().getSelectedItem ()\n"
+        "                    .map (item -> item.getIndex () == index).orElse (false);\n"
+        "                if (isSelected && this.surface.getViewManager ().isActive (Views.DRUM)\n"
+        "                    && currentTrackPosition == this.activeTrackPosition && isCurrentPad)\n"
+        "                    this.selectedPad = index;\n"
+        "            });\n",
+        "Drum pad observer active-view guard")
+    replace_once(drum_view,
+        "    public void onActivate ()\n"
+        "    {\n"
+        "        super.onActivate ();",
+        "    public void onActivate ()\n"
+        "    {\n"
+        "        super.onActivate ();\n"
+        "        if (followSelection)\n"
+        "        {\n"
+        "            this.trackSelectionGeneration++;\n"
+        "            this.updateTrackState ();\n"
+        "            this.scheduleTrackStateUpdate ();\n"
+        "        }",
+        "Drum view activation restores selected track")
+    replace_once(drum_view,
+        "    public void onDeactivate ()\n"
+        "    {\n"
+        "        super.onDeactivate ();",
+        "    public void onDeactivate ()\n"
+        "    {\n"
+        "        this.trackSelectionGeneration++;\n"
+        "        if (this.activeTrackPosition >= 0)\n"
+        "            this.trackSelectedPads.save (this.activeTrackPosition, Integer.valueOf (this.selectedPad));\n"
+        "        this.activeTrackPosition = -1;\n"
+        "        super.onDeactivate ();",
+        "Drum view deactivation saves selected track")
+    replace_once(drum_view,
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
+                "    private void scheduleTrackStateUpdate ()\n"
+        "    {\n"
+        "        final long generation = ++this.trackSelectionGeneration;\n"
+        "        this.surface.scheduleTask (() -> {\n"
+        "            if (generation == this.trackSelectionGeneration && followSelection\n"
+        "                && this.surface.getViewManager ().isActive (Views.DRUM))\n"
+        "                this.updateTrackState ();\n"
+        "        }, 1);\n"
+        "    }\n\n"
+        "    private void updateTrackState ()\n"
+        "    {\n"
+        "        final int trackPosition = this.model.getCurrentTrackBank ().getSelectedItem ()\n"
+        "            .map (ITrack::getPosition).orElse (-1);\n"
+        "        if (trackPosition < 0 || trackPosition == this.activeTrackPosition)\n"
+        "            return;\n"
+        "        if (this.activeTrackPosition >= 0)\n"
+        "            this.trackSelectedPads.save (this.activeTrackPosition, Integer.valueOf (this.selectedPad));\n"
+        "        this.activeTrackPosition = trackPosition;\n"
+        "        final Integer savedPad = this.trackSelectedPads.restore (trackPosition);\n"
+        "        if (savedPad == null)\n"
+        "        {\n"
+        "            this.selectedPad = this.getDrumDevice ().getDrumPadBank ().getSelectedItem ()\n"
+        "                .map (item -> item.getIndex ()).orElse (Integer.valueOf (0)).intValue ();\n"
+        "            return;\n"
+        "        }\n"
+        "        this.selectedPad = Math.max (0, Math.min (127, savedPad.intValue ()));\n"
+        "        final IDrumPad selectedDrumPad = this.getDrumDevice ().getDrumPadBank ().getItem (this.selectedPad);\n"
+        "        if (selectedDrumPad != null && selectedDrumPad.doesExist ())\n"
+        "            selectedDrumPad.select ();\n"
+        "    }\n\n"
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
+        "Drum view resolves current selected track and saves the previous active track")
+
+    # The upstream controller handler recalls the preferred view/mode directly
+    # inside the selection observer. Defer it until the selected-track cache has
+    # settled, and coalesce rapid A -> B -> C notifications to the final track.
+    push_setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
+    replace_once(push_setup,
+        "    private final PushTrackScaleState trackScaleState = new PushTrackScaleState ();\n",
+        "    private final PushTrackScaleState trackScaleState = new PushTrackScaleState ();\n    private long trackChangeGeneration;\n",
+        "Push setup track-change generation")
+    replace_once(push_setup,
+        "    @Override\n"
+        "    protected void createSurface ()\n",
+        "    @Override\n"
+        "    protected void handleTrackChange (final boolean isSelected)\n"
+        "    {\n"
+        "        if (!isSelected)\n"
+        "            return;\n"
+        "        final long generation = ++this.trackChangeGeneration;\n"
+        "        this.getSurface ().scheduleTask (() -> {\n"
+        "            if (generation != this.trackChangeGeneration)\n"
+        "                return;\n"
+        "            this.updateView ();\n"
+        "            this.updateMode ();\n"
+        "        }, 1);\n"
+        "    }\n\n"
+        "    @Override\n"
+        "    protected void createSurface ()\n",
+        "Push setup defers track-dependent view and mode restoration")

@@ -1,0 +1,65 @@
+# Bitwig Extension API 17 simulator completeness plan
+
+## Target
+
+The simulator target is the complete public type and method surface shipped in
+Bitwig's exact Maven dependency `com.bitwig:extension-api:17`, not only the
+subset currently reached by PUSHdriver's production code.
+
+"Complete" means more than making Java proxies for interfaces. Every public API
+method must eventually have an explicit contract model for its inputs, return
+value, state transitions, callbacks, capability requirements and lifecycle
+rules. An unmodeled call must never silently become `null`, `false`, zero, an
+empty collection or a no-op.
+
+## Implemented first gate
+
+`tests/java/BitwigApi17SurfaceInventoryTest.java` reads the exact API 17 JAR
+resolved by Maven, inventories every public `com.bitwig.extension.*` type, public method
+(including inherited methods), public field/constant and public constructor,
+and verifies that every public interface can be represented by a strict
+dynamic proxy. The inventory is written to `target/api17-surface.tsv`, published as the
+`bitwig-api17-surface-inventory` workflow artifact, and its SHA-256 digest and
+counts are printed in CI.
+
+The strict proxy used by this inventory throws on every API invocation other
+than the Java object methods. It is intentionally not presented as a behavior
+simulator. It proves that the complete interface surface is discoverable and
+proxyable, while making the absence of a behavioral contract explicit.
+
+## Required completion gates
+
+1. **Surface inventory:** enumerate all public types, interfaces, methods,
+   overloads, inherited methods, fields/constants, constructors, enums and
+   annotations from the exact API 17 artifact. Detect an API artifact/version mismatch.
+2. **Contract registry:** assign every public method a stable signature ID and
+   one explicit status: stateful model, deterministic pure behavior,
+   capability-gated unsupported behavior, intentionally host-only behavior,
+   or not yet modeled. CI must fail on an unclassified signature.
+3. **Stateful host model:** implement shared object identity, observable state,
+   banks/cursors, selection, transport, project lifecycle, asynchronous
+   callbacks, cancellation, invalidation and error semantics for the full API.
+4. **Capability model:** represent every API 17 capability and its supported,
+   unsupported and dynamically changing states. Do not advertise a capability
+   merely because it appears in the enum.
+5. **Behavioral conformance tests:** exercise each modeled method, including
+   boundary values, null/empty results, invalid indices, callback ordering,
+   delayed delivery, re-entrancy, stale objects and lifecycle transitions.
+6. **Cross-check:** compare the simulator contracts with the API 17 Javadocs
+   and verify host-dependent semantics against Bitwig Studio 4.3.10 where
+   documentation alone is insufficient.
+
+## Important boundary
+
+The current inventory gate is the beginning of this work, not its completion.
+A strict proxy that throws for an unimplemented call is safer than a silent
+default, but it does not simulate that method's behavior. The existing
+PUSHdriver-specific virtual host remains useful and must be preserved while
+being migrated to explicit contract handlers. The project must not claim
+"complete API 17 simulation" until the contract registry has zero unclassified
+methods and all applicable behavioral tests pass.
+
+The API includes host features unrelated to a Push controller. They still
+belong in the public API inventory and contract registry; whether a behavior
+can be represented deterministically without a live Bitwig process must be
+stated per method, not silently omitted.
