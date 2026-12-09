@@ -4,7 +4,7 @@ Every evolution intended for `custom` must pass the complete virtual Push 1 benc
 
 ## What CI already enforces
 
-`.github/workflows/build-pushdriver.yml` is triggered by every push to `custom`, every pull request targeting `custom`, and manual dispatch. It has no path filters, so a documentation-only or source-only change still triggers the workflow.
+`.github/workflows/build-pushdriver.yml` is triggered by every push to `custom`, every pull request targeting `custom`, manual dispatch and reusable-workflow calls. It has no path filters, so a documentation-only or source-only change still triggers the workflow. `.github/workflows/autonomous-quality-gate.yml` is a second entry point: it invokes the same reusable Linux + Intel macOS matrix weekly (Monday 04:23 UTC) and on manual dispatch. It does not duplicate test commands or grant write permissions.
 
 The required aggregate check is the `quality-gate` job. It depends on both platform jobs and fails unless both are successful:
 

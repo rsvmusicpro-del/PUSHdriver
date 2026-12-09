@@ -16,6 +16,8 @@ Consequently, a passing run establishes that the listed PUSHdriver production pa
 
 For every newly introduced API-17 call path, the acceptance work should identify the exact interface and method signature, model supported and unsupported capability cases, test null/empty/stale results and delayed callbacks where applicable, and add a live-host qualification when semantics depend on Bitwig internals. A complete API-symbol inventory and fail-fast handling for unmodeled calls remain future work; the current bench must not be described as API 17-complete.
 
+The separate [API-17 simulator completeness plan](BITWIG-API17-SIMULATOR-COMPLETENESS.md) distinguishes the exact-JAR surface inventory from behavioral simulation. In particular, the current runtime proxy still has generic Java-default fallbacks; its tested scenarios are not a complete Bitwig API emulator.
+
 ## Capability matrix
 
 | API / workflow domain | PUSHdriver status | Evidence in this repository | Remaining qualification |

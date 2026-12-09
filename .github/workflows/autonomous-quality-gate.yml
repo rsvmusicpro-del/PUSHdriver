@@ -1,0 +1,26 @@
+name: PUSHdriver autonomous quality gate
+
+on:
+  # Weekly drift detection and a manual one-click full validation entry point.
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why this full validation is being requested
+        required: false
+        default: "Owner-requested autonomous validation"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pushdriver-autonomous-quality-gate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  full-quality-gate:
+    name: Reuse the canonical Linux + Intel macOS build and test matrix
+    uses: ./.github/workflows/build-pushdriver.yml
+    permissions:
+      contents: read

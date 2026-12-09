@@ -49,6 +49,12 @@ proxyable, while making the absence of a behavioral contract explicit.
    and verify host-dependent semantics against Bitwig Studio 4.3.10 where
    documentation alone is insufficient.
 
+## Current runtime-model gap
+
+The API inventory above is strict, but the selected production runtime collaborators are not yet strict. In `tests/java/VirtualPush1RuntimeTest.java`, `defaultValue(...)` still supplies Java defaults (`false`, zero, empty collections or `null`) and recursively creates generic proxies for methods without explicit handlers. This can make an unmodeled call look like a valid empty/negative host response. The runtime therefore remains a selective behavioral model, not a complete API 17 simulator. The contract registry and fail-on-unclassified-call gate described above are not yet implemented.
+
+The tested Push 1 Device action row now models shared API-17 state for `isEnabled()`/`toggleEnabledState()`, `isExpanded()`/`toggleExpanded()`, `isParameterPageSectionVisible()`/`toggleParameterPageSectionVisible()`, `isPinned()`/`togglePinned()`, and `ISpecificDevice.isWindowOpen()`/`toggleWindowOpen()`. Each toggle is driven through the production MIDI binding, asserted against the state getter, and toggled back to its initial value. This closes a concrete simulator fidelity gap where toggle methods previously logged an action while getters continued returning a constant Java default or hard-coded value. It is still a targeted correction, not evidence that the broader default-value fallback has been eliminated.
+
 ## Important boundary
 
 The current inventory gate is the beginning of this work, not its completion.

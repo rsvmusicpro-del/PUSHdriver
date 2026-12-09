@@ -122,6 +122,11 @@ public final class VirtualPush1RuntimeTest
     private static boolean virtualCursorDeviceNested;
     private static boolean virtualCursorDeviceHasLayers;
     private static boolean virtualDeviceParametersExist;
+    private static boolean virtualCursorDeviceEnabled = true;
+    private static boolean virtualCursorDeviceExpanded;
+    private static boolean virtualCursorDeviceParametersVisible;
+    private static boolean virtualCursorDevicePinned;
+    private static boolean virtualCursorDeviceWindowOpen;
     private static String [] virtualSlotChains = { "Chain 1", "Chain 2", "Chain 3", "Chain 4", "Chain 5", "Chain 6", "Chain 7", "Chain 8" };
     private static String [] virtualDeviceBankNames = { "Device 0", "Device 1", "Device 2", "Device 3", "Device 4", "Device 5", "Device 6", "Device 7" };
     private static boolean virtualParentNestedAfterSelect;
@@ -167,6 +172,11 @@ public final class VirtualPush1RuntimeTest
 
         lightsCreated = 0;
         lightsUpdated = 0;
+        virtualCursorDeviceEnabled = true;
+        virtualCursorDeviceExpanded = false;
+        virtualCursorDeviceParametersVisible = false;
+        virtualCursorDevicePinned = false;
+        virtualCursorDeviceWindowOpen = false;
         final State state = new State ();
         final BrowserModel browserModel = new BrowserModel ();
         final NewClipModel newClipModel = new NewClipModel ();
@@ -868,15 +878,63 @@ public final class VirtualPush1RuntimeTest
         }
 
         // The RGB bottom row is the action row in Ableton's Push implementation.
+        require (virtualCursorDeviceEnabled, "Virtual cursor device must start enabled");
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Ableton Device On action");
         requireAction ("cursorDevice.toggleEnabledState", "Bottom-row Device On action was not dispatched");
+        require (!virtualCursorDeviceEnabled, "Bottom-row Device On action did not update API-17 enabled state");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Ableton Device On restore");
+        require (virtualCursorDeviceEnabled, "Second Device On action did not restore API-17 enabled state");
+
+        require (!virtualCursorDeviceExpanded, "Virtual cursor device must start collapsed");
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 2, "Ableton Device Expand action");
         requireAction ("cursorDevice.toggleExpanded", "Bottom-row Expand action was not dispatched");
+        require (virtualCursorDeviceExpanded, "Bottom-row Expand action did not update API-17 expanded state");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 2, "Ableton Device Expand restore");
+        require (!virtualCursorDeviceExpanded, "Second Expand action did not restore API-17 collapsed state");
+        require (!virtualCursorDeviceWindowOpen, "Virtual cursor device window must start closed");
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 6, "Ableton Device Window action");
         requireAction ("cursorDevice.toggleWindowOpen", "Bottom-row Window action was not dispatched");
+        require (virtualCursorDeviceWindowOpen, "Bottom-row Window action did not update the API-17 device window state");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 6, "Ableton Device Window close action");
+        require (!virtualCursorDeviceWindowOpen, "Second Window action did not close the API-17 device window");
+
+        // Every Device action has a matching observable API-17 state. Exercise
+        // the complete action row through production MIDI bindings, then toggle
+        // each state back to its initial value to avoid contaminating later tests.
+        require (virtualCursorDeviceEnabled, "Virtual cursor device must start enabled");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Ableton Device On toggle");
+        requireAction ("cursorDevice.toggleEnabledState", "Device On action did not reach API 17");
+        require (!virtualCursorDeviceEnabled, "Device On action did not disable the cursor device");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST, "Ableton Device On restore");
+        require (virtualCursorDeviceEnabled, "Second Device On action did not re-enable the cursor device");
+
+        require (!virtualCursorDeviceParametersVisible, "Parameter section must start hidden in the virtual host");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 1, "Ableton Device Parameters toggle");
+        requireAction ("cursorDevice.toggleParameterPageSectionVisible", "Parameters action did not reach API 17");
+        require (virtualCursorDeviceParametersVisible, "Parameters action did not show the parameter section");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 1, "Ableton Device Parameters restore");
+        require (!virtualCursorDeviceParametersVisible, "Second Parameters action did not hide the parameter section");
+
+        require (!virtualCursorDeviceExpanded, "Virtual cursor device must start collapsed");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 2, "Ableton Device Expand toggle");
+        requireAction ("cursorDevice.toggleExpanded", "Expand action did not reach API 17");
+        require (virtualCursorDeviceExpanded, "Expand action did not expand the cursor device");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 2, "Ableton Device Expand restore");
+        require (!virtualCursorDeviceExpanded, "Second Expand action did not collapse the cursor device");
+
+        require (!virtualCursorDevicePinned, "Virtual cursor device must start unpinned");
+        MODEL_ACTIONS.clear ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 5, "Ableton Device Pin toggle");
+        requireAction ("cursorDevice.togglePinned", "Pin action did not reach API 17");
+        require (virtualCursorDevicePinned, "Pin action did not pin the cursor device");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 5, "Ableton Device Pin restore");
+        require (!virtualCursorDevicePinned, "Second Pin action did not unpin the cursor device");
 
         // Banks switches between device selectors and parameter-page selectors;
         // the selector buttons remain on the physical top row in both contexts.
@@ -3272,33 +3330,41 @@ public final class VirtualPush1RuntimeTest
                                 };
                             }));
                         return null;
+                    case "isEnabled": return Boolean.valueOf (virtualCursorDeviceEnabled);
                     case "toggleEnabledState":
+                        virtualCursorDeviceEnabled = !virtualCursorDeviceEnabled;
                         MODEL_ACTIONS.add ("cursorDevice.toggleEnabledState");
                         return null;
+                    case "isExpanded": return Boolean.valueOf (virtualCursorDeviceExpanded);
                     case "toggleExpanded":
+                        virtualCursorDeviceExpanded = !virtualCursorDeviceExpanded;
                         MODEL_ACTIONS.add ("cursorDevice.toggleExpanded");
                         return null;
+                    case "isWindowOpen": return Boolean.valueOf (virtualCursorDeviceWindowOpen);
                     case "toggleWindowOpen":
+                        virtualCursorDeviceWindowOpen = !virtualCursorDeviceWindowOpen;
                         MODEL_ACTIONS.add ("cursorDevice.toggleWindowOpen");
                         return null;
                     case "toggleParameterPageSectionVisible":
                         if (!SUPPORTED_CAPABILITIES.contains (Capability.HAS_PARAMETER_PAGE_SECTION))
                             throw new AssertionError ("Unsupported parameter-page-section capability was invoked");
+                        virtualCursorDeviceParametersVisible = !virtualCursorDeviceParametersVisible;
                         MODEL_ACTIONS.add ("cursorDevice.toggleParameterPageSectionVisible");
                         return null;
                     case "isParameterPageSectionVisible":
                         if (!SUPPORTED_CAPABILITIES.contains (Capability.HAS_PARAMETER_PAGE_SECTION))
                             throw new AssertionError ("Unsupported parameter-page-section state was read");
-                        return Boolean.TRUE;
+                        return Boolean.valueOf (virtualCursorDeviceParametersVisible);
                     case "togglePinned":
                         if (!SUPPORTED_CAPABILITIES.contains (Capability.HAS_PINNING))
                             throw new AssertionError ("Unsupported pinning capability was invoked");
+                        virtualCursorDevicePinned = !virtualCursorDevicePinned;
                         MODEL_ACTIONS.add ("cursorDevice.togglePinned");
                         return null;
                     case "isPinned":
                         if (!SUPPORTED_CAPABILITIES.contains (Capability.HAS_PINNING))
                             throw new AssertionError ("Unsupported pinning state was read");
-                        return Boolean.TRUE;
+                        return Boolean.valueOf (virtualCursorDevicePinned);
                     default:
                         return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                 }
