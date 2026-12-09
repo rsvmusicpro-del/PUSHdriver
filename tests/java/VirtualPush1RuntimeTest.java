@@ -21,6 +21,7 @@ import de.mossgrabers.framework.controller.hardware.IHwSurfaceFactory;
 import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.IModel;
+import de.mossgrabers.framework.daw.IProject;
 import de.mossgrabers.framework.daw.ITransport;
 import de.mossgrabers.framework.daw.data.bank.ITrackBank;
 import de.mossgrabers.framework.daw.data.bank.IDeviceBank;
@@ -286,6 +287,7 @@ public final class VirtualPush1RuntimeTest
                         final IParameterBank parameterBank = parameterBankProxy ();
                         final ICursorDevice cursorDevice = cursorDeviceProxy (parameterBank, state);
                         final IMasterTrack masterTrack = masterTrackProxy (mixerModel);
+                        final IProject project = projectProxy (mixerModel);
                         virtualModel = (IModel) Proxy.newProxyInstance (IModel.class.getClassLoader (),
                             new Class<?> [] { IModel.class }, (p, m, a) -> switch (m.getName ())
                             {
@@ -316,6 +318,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getSceneBank" -> sceneBank;
                                 case "getCursorDevice" -> cursorDevice;
                                 case "getMasterTrack" -> masterTrack;
+                                case "getProject" -> project;
                                 case "getMarkerBank" -> markerModel.bank ();
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
@@ -3486,6 +3489,45 @@ public final class VirtualPush1RuntimeTest
                         new Class<?> [] { IScene.class },
                         (p, m, a) -> defaultValue (m));
                 return defaultValue (method);
+            });
+    }
+
+    private static IProject projectProxy (final MixerModel mixer)
+    {
+        final MixerModel.ParameterState cueVolume = new MixerModel.ParameterState ("Cue Volume");
+        final MixerModel.ParameterState cueMix = new MixerModel.ParameterState ("Cue Mix");
+        final boolean [] observersEnabled = { true };
+        return (IProject) Proxy.newProxyInstance (IProject.class.getClassLoader (),
+            new Class<?> [] { IProject.class }, (proxy, method, args) -> switch (method.getName ())
+            {
+                case "getName" -> "Virtual Project";
+                case "enableObservers" -> { observersEnabled[0] = (boolean) args[0]; yield null; }
+                case "getCueVolumeParameter" -> cueVolume.parameter;
+                case "getCueMixParameter" -> cueMix.parameter;
+                case "getCueVolume" -> cueVolume.value;
+                case "getCueMix" -> cueMix.value;
+                case "getCueVolumeStr" -> args == null || args.length == 0 ? Integer.toString (cueVolume.value)
+                    : Integer.toString (cueVolume.value).substring (0, Math.min (Integer.toString (cueVolume.value).length (), (int) args[0]));
+                case "getCueMixStr" -> args == null || args.length == 0 ? Integer.toString (cueMix.value)
+                    : Integer.toString (cueMix.value).substring (0, Math.min (Integer.toString (cueMix.value).length (), (int) args[0]));
+                case "changeCueVolume" -> { cueVolume.parameter.changeValue ((int) args[0]); yield null; }
+                case "changeCueMix" -> { cueMix.parameter.changeValue ((int) args[0]); yield null; }
+                case "setCueVolume" -> { cueVolume.parameter.setValue ((int) args[0]); yield null; }
+                case "setCueMix" -> { cueMix.parameter.setValue ((int) args[0]); yield null; }
+                case "resetCueVolume" -> { cueVolume.parameter.resetValue (); yield null; }
+                case "resetCueMix" -> { cueMix.parameter.resetValue (); yield null; }
+                case "touchCueVolume" -> { cueVolume.parameter.touchValue ((boolean) args[0]); yield null; }
+                case "touchCueMix" -> { cueMix.parameter.touchValue ((boolean) args[0]); yield null; }
+                case "hasSolo" -> Arrays.stream (mixer.solo).anyMatch (Boolean::booleanValue);
+                case "hasMute" -> Arrays.stream (mixer.muted).anyMatch (Boolean::booleanValue);
+                case "clearSolo" -> { Arrays.fill (mixer.solo, false); yield null; }
+                case "clearMute" -> { Arrays.fill (mixer.muted, false); yield null; }
+                case "isDirty" -> false;
+                case "previous", "next", "createScene", "createSceneFromPlayingLauncherClips", "save", "load" -> {
+                    MODEL_ACTIONS.add ("project." + method.getName ());
+                    yield null;
+                }
+                default -> defaultValue (method);
             });
     }
 
