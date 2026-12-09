@@ -25,6 +25,7 @@ import de.mossgrabers.framework.daw.IProject;
 import de.mossgrabers.framework.daw.IGroove;
 import de.mossgrabers.framework.daw.GrooveParameterID;
 import de.mossgrabers.framework.daw.ITransport;
+import de.mossgrabers.framework.daw.constants.AutomationMode;
 import de.mossgrabers.framework.daw.data.bank.ITrackBank;
 import de.mossgrabers.framework.daw.data.bank.IDeviceBank;
 import de.mossgrabers.framework.daw.data.bank.IParameterPageBank;
@@ -157,6 +158,9 @@ public final class VirtualPush1RuntimeTest
         boolean launcherOverdub;
         boolean metronome;
         boolean metronomeTicks;
+        AutomationMode automationMode = AutomationMode.READ;
+        boolean writingArrangerAutomation;
+        boolean writingClipLauncherAutomation;
         final ArrayDeque<ScheduledTask> scheduled = new ArrayDeque<> ();
         final List<String> errors = new java.util.ArrayList<> ();
         // Monotonic virtual time for hardware-button hold semantics. This is
@@ -258,6 +262,19 @@ public final class VirtualPush1RuntimeTest
                     case "isMetronomeTicksOn": return state.metronomeTicks;
                     case "toggleMetronomeTicks": state.metronomeTicks = !state.metronomeTicks; return null;
                     case "setMetronomeTicks": state.metronomeTicks = (boolean) callArgs[0]; return null;
+                    case "getAutomationWriteModes": return AutomationMode.values ();
+                    case "getAutomationWriteMode": return state.automationMode;
+                    case "setAutomationWriteMode": state.automationMode = (AutomationMode) callArgs[0]; return null;
+                    case "nextAutomationWriteMode": {
+                        final AutomationMode [] modes = AutomationMode.values ();
+                        state.automationMode = modes[(state.automationMode.ordinal () + 1) % modes.length];
+                        return null;
+                    }
+                    case "isWritingArrangerAutomation": return state.writingArrangerAutomation;
+                    case "isWritingClipLauncherAutomation": return state.writingClipLauncherAutomation;
+                    case "toggleWriteArrangerAutomation": state.writingArrangerAutomation = !state.writingArrangerAutomation; return null;
+                    case "toggleWriteClipLauncherAutomation": state.writingClipLauncherAutomation = !state.writingClipLauncherAutomation; return null;
+                    case "resetAutomationOverrides": return null;
                     default: return defaultValue (method);
                 }
             });
@@ -370,6 +387,21 @@ public final class VirtualPush1RuntimeTest
         require (virtualProject.getCueMix () == 23, "Project cue-mix setter did not update shared parameter state");
         virtualProject.resetCueMix ();
         require (virtualProject.getCueMix () == 64, "Project cue-mix reset did not restore its default value");
+        final ITransport virtualTransport = virtualModel.getTransport ();
+        require (Arrays.equals (virtualTransport.getAutomationWriteModes (), AutomationMode.values ()),
+            "Transport did not expose the explicit automation mode list");
+        virtualTransport.setAutomationWriteMode (AutomationMode.TOUCH);
+        require (virtualTransport.getAutomationWriteMode () == AutomationMode.TOUCH,
+            "Transport automation-mode setter did not update shared state");
+        virtualTransport.nextAutomationWriteMode ();
+        require (virtualTransport.getAutomationWriteMode () == AutomationMode.LATCH,
+            "Transport next-automation-mode transition did not advance to the next supported mode");
+        virtualTransport.toggleWriteArrangerAutomation ();
+        require (virtualTransport.isWritingArrangerAutomation (), "Arranger automation toggle did not update state");
+        virtualTransport.toggleWriteClipLauncherAutomation ();
+        require (virtualTransport.isWritingClipLauncherAutomation (), "Clip-launcher automation toggle did not update state");
+        virtualTransport.toggleWriteArrangerAutomation ();
+        virtualTransport.toggleWriteClipLauncherAutomation ();
         final IParameter shuffleAmount = virtualModel.getGroove ().getParameter (GrooveParameterID.SHUFFLE_AMOUNT);
         require (shuffleAmount != null && shuffleAmount.doesExist (), "Groove mode did not receive an explicit shuffle-amount parameter");
         shuffleAmount.setValue (37);
