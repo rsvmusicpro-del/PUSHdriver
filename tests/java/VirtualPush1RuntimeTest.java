@@ -163,6 +163,10 @@ public final class VirtualPush1RuntimeTest
         boolean metronomeTicks;
         double tempo = 120.0;
         boolean tempoIndicated;
+        double positionBeats;
+        double loopStartBeats;
+        double loopLengthBeats = 16.0;
+        boolean loopEnabled;
         AutomationMode automationMode = AutomationMode.READ;
         boolean writingArrangerAutomation;
         boolean writingClipLauncherAutomation;
@@ -290,6 +294,19 @@ public final class VirtualPush1RuntimeTest
                     case "formatTempoNoFraction": return String.format (java.util.Locale.ROOT, "%.0f", (double) callArgs[0]);
                     case "scaleTempo": return (((double) callArgs[0] - 20.0) / 979.0) * (int) callArgs[1];
                     case "setTempoIndication": state.tempoIndicated = (boolean) callArgs[0]; return null;
+                    case "getBeatText": return formatBeatPosition (state.positionBeats);
+                    case "getPositionText": {
+                        final double seconds = state.positionBeats * 60.0 / state.tempo;
+                        return String.format (java.util.Locale.ROOT, "%02d:%02d.%02d",
+                            (int) (seconds / 60.0), (int) (seconds % 60.0), (int) Math.round ((seconds % 1.0) * 100.0));
+                    }
+                    case "setPosition": state.positionBeats = Math.max (0.0, (double) callArgs[0]); return null;
+                    case "setPositionToEnd": state.positionBeats = 256.0; return null;
+                    case "changePosition": state.positionBeats = Math.max (0.0, state.positionBeats + ((boolean) callArgs[0] ? 1.0 : -1.0) * ((boolean) callArgs[1] ? 0.25 : 4.0)); return null;
+                    case "getLoopStartBeatText": return formatBeatPosition (state.loopStartBeats);
+                    case "getLoopLengthBeatText": return formatBeatPosition (state.loopLengthBeats);
+                    case "setLoop": state.loopEnabled = (boolean) callArgs[0]; return null;
+                    case "isLoop": return state.loopEnabled;
                     case "tapTempo": return null;
                     case "getCrossfadeParameter": return crossfade.parameter;
                     case "getCrossfade": return crossfade.value;
@@ -458,6 +475,11 @@ public final class VirtualPush1RuntimeTest
         require (Math.abs (virtualTransport.getTempo () - 120.9) < 0.0001, "Transport slow tempo change did not update tempo state");
         virtualTransport.getTempoParameter ().setValue (88);
         require (virtualTransport.getTempoParameter ().getValue () == 88, "Transport tempo parameter did not preserve its value");
+        virtualTransport.setPosition (8.0);
+        require (virtualTransport.getBeatText ().startsWith ("003.1"), "Transport beat formatter did not reflect the virtual playback position");
+        require (!virtualTransport.getPositionText ().isBlank (), "Transport time-position formatter returned an empty value");
+        virtualTransport.setLoop (true);
+        require (virtualTransport.isLoop (), "Transport loop toggle state was not preserved");
         virtualTransport.setCrossfade (72);
         require (virtualTransport.getCrossfade () == 72, "Transport crossfade setter did not update shared state");
         virtualTransport.getCrossfadeParameter ().resetValue ();
@@ -3766,6 +3788,14 @@ public final class VirtualPush1RuntimeTest
                         return defaultValue (method);
                 }
             });
+    }
+
+    private static String formatBeatPosition (final double beats)
+    {
+        final int bar = (int) Math.floor (beats / 4.0) + 1;
+        final int beat = (int) Math.floor (beats % 4.0) + 1;
+        final int tick = (int) Math.round ((beats - Math.floor (beats)) * 960.0);
+        return String.format (java.util.Locale.ROOT, "%03d.%d.%03d", bar, beat, tick);
     }
 
     private static IParameterBank parameterBankProxy ()
