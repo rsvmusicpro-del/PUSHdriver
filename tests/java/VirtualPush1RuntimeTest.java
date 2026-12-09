@@ -3609,6 +3609,13 @@ public final class VirtualPush1RuntimeTest
 
     private static IParameterBank parameterBankProxy ()
     {
+        final MixerModel.ParameterState [] parameters = new MixerModel.ParameterState [8];
+        for (int i = 0; i < parameters.length; i++)
+            parameters[i] = new MixerModel.ParameterState ("Device Parameter " + (i + 1));
+        final List<de.mossgrabers.framework.observer.IItemSelectionObserver> selectionObservers = new java.util.ArrayList<> ();
+        final List<de.mossgrabers.framework.observer.IBankPageObserver> pageObservers = new java.util.ArrayList<> ();
+        final boolean [] skipDisabledItems = { false };
+        final boolean [] observersEnabled = { true };
         return (IParameterBank) Proxy.newProxyInstance (IParameterBank.class.getClassLoader (),
             new Class<?> [] { IParameterBank.class }, (proxy, method, args) -> {
                 if (List.of ("scrollBackwards", "scrollForwards", "selectPreviousPage", "selectNextPage").contains (method.getName ()))
@@ -3626,24 +3633,83 @@ public final class VirtualPush1RuntimeTest
                 }
                 if (method.getName ().equals ("getPageSize"))
                     return 8;
-                if (method.getName ().equals ("getItem"))
+                if (method.getName ().equals ("getItemCount"))
+                    return 8;
+                if (method.getName ().equals ("hasExistingItems"))
+                    return virtualDeviceParametersExist;
+                if (method.getName ().equals ("getSelectedItem"))
+                    return Optional.empty ();
+                if (method.getName ().equals ("getSelectedItems"))
+                    return List.of ();
+                if (method.getName ().equals ("getScrollPosition"))
+                    return parameterPageIndex * 8;
+                if (method.getName ().equals ("getPositionOfLastItem"))
+                    return parameterPageIndex * 8 + 7;
+                if (method.getName ().equals ("canScrollBackwards"))
+                    return parameterPageIndex > 0;
+                if (method.getName ().equals ("canScrollForwards"))
+                    return parameterPageIndex < 3;
+                if (method.getName ().equals ("canScrollPageBackwards"))
+                    return parameterPageIndex > 0;
+                if (method.getName ().equals ("canScrollPageForwards"))
+                    return parameterPageIndex < 3;
+                if (method.getName ().equals ("addSelectionObserver"))
                 {
-                    final int parameterIndex = (int) args[0];
-                    return Proxy.newProxyInstance (IParameter.class.getClassLoader (),
-                        new Class<?> [] { IParameter.class },
-                        (p, m, a) -> switch (m.getName ())
-                        {
-                            case "doesExist" -> Boolean.valueOf (virtualDeviceParametersExist);
-                            case "touchValue" -> {
-                                MODEL_ACTIONS.add ("parameter.touch:" + parameterIndex + ":" + a[0]);
-                                yield null;
-                            }
-                            case "changeValue" -> {
-                                MODEL_ACTIONS.add ("parameter.changeValue:" + parameterIndex + ":" + a[0]);
-                                yield null;
-                            }
-                            default -> defaultValue (m);
-                        });
+                    selectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("removeSelectionObserver"))
+                {
+                    selectionObservers.remove (args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("addPageObserver"))
+                {
+                    pageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("removePageObserver"))
+                {
+                    pageObservers.remove (args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("setSkipDisabledItems"))
+                {
+                    skipDisabledItems[0] = (boolean) args[0];
+                    return null;
+                }
+                if (method.getName ().equals ("enableObservers"))
+                {
+                    observersEnabled[0] = (boolean) args[0];
+                    return null;
+                }
+                if (method.getName ().equals ("getItem"))
+                    return parameters[Math.max (0, Math.min (7, (int) args[0]))].parameter;
+                if (method.getName ().equals ("scrollTo"))
+                {
+                    parameterPageIndex = Math.max (0, Math.min (3, (int) args[0] / 8));
+                    pageObservers.forEach (de.mossgrabers.framework.observer.IBankPageObserver::pageAdjusted);
+                    return null;
+                }
+                if (method.getName ().equals ("scrollBackwards"))
+                {
+                    parameterPageIndex = Math.max (0, parameterPageIndex - 1);
+                    return null;
+                }
+                if (method.getName ().equals ("scrollForwards"))
+                {
+                    parameterPageIndex = Math.min (3, parameterPageIndex + 1);
+                    return null;
+                }
+                if (method.getName ().equals ("selectPreviousPage"))
+                {
+                    parameterPageIndex = Math.max (0, parameterPageIndex - 1);
+                    return null;
+                }
+                if (method.getName ().equals ("selectNextPage"))
+                {
+                    parameterPageIndex = Math.min (3, parameterPageIndex + 1);
+                    return null;
                 }
                 return defaultValue (method);
             });
