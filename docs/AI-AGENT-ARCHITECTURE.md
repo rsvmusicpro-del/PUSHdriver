@@ -106,7 +106,7 @@ A repository administrator must independently:
 - Require appropriate independent reviews and least-privilege GitHub Actions permissions.
 - Keep secrets, environment approvals and release credentials unavailable to autonomous feature branches unless explicitly justified and approved.
 
-The project context currently records `custom` as unprotected. Agent instructions do not enforce server-side branch protection; only repository settings can do that.
+The current GitHub branch metadata reports `custom` as protected and requires the `quality-gate` status check. Agent instructions do not configure or override server-side branch protection; verify the live ruleset before relying on it.
 
 
 ## Idea-to-delivery and completion
