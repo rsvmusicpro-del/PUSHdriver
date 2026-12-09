@@ -22,6 +22,8 @@ import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.IProject;
+import de.mossgrabers.framework.daw.IGroove;
+import de.mossgrabers.framework.daw.GrooveParameterID;
 import de.mossgrabers.framework.daw.ITransport;
 import de.mossgrabers.framework.daw.data.bank.ITrackBank;
 import de.mossgrabers.framework.daw.data.bank.IDeviceBank;
@@ -291,6 +293,7 @@ public final class VirtualPush1RuntimeTest
                         final ICursorDevice cursorDevice = cursorDeviceProxy (parameterBank, state);
                         final IMasterTrack masterTrack = masterTrackProxy (mixerModel);
                         final IProject project = projectProxy (mixerModel);
+                        final IGroove groove = grooveProxy ();
                         virtualModel = (IModel) Proxy.newProxyInstance (IModel.class.getClassLoader (),
                             new Class<?> [] { IModel.class }, (p, m, a) -> switch (m.getName ())
                             {
@@ -322,6 +325,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getCursorDevice" -> cursorDevice;
                                 case "getMasterTrack" -> masterTrack;
                                 case "getProject" -> project;
+                                case "getGroove" -> groove;
                                 case "getMarkerBank" -> markerModel.bank ();
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
@@ -3519,6 +3523,28 @@ public final class VirtualPush1RuntimeTest
     }
 
     /** Empty but fully contracted layer bank used by the virtual cursor device. */
+    /** Stateful groove parameter bank used by the production Groove mode. */
+    private static IGroove grooveProxy ()
+    {
+        final Map<GrooveParameterID, MixerModel.ParameterState> parameters = new java.util.EnumMap<> (GrooveParameterID.class);
+        for (final GrooveParameterID id : GrooveParameterID.values ())
+            parameters.put (id, new MixerModel.ParameterState ("Groove " + id.name ()));
+        final boolean [] indication = { false };
+        final boolean [] observersEnabled = { true };
+        return (IGroove) Proxy.newProxyInstance (IGroove.class.getClassLoader (),
+            new Class<?> [] { IGroove.class }, (proxy, method, args) -> switch (method.getName ())
+            {
+                case "getParameter" -> {
+                    final GrooveParameterID id = (GrooveParameterID) args[0];
+                    final MixerModel.ParameterState parameter = parameters.get (id);
+                    yield parameter == null ? null : parameter.parameter;
+                }
+                case "setIndication" -> { indication[0] = (boolean) args[0]; yield null; }
+                case "enableObservers" -> { observersEnabled[0] = (boolean) args[0]; yield null; }
+                default -> defaultValue (method);
+            });
+    }
+
     private static ILayerBank layerBankProxy ()
     {
         final List<de.mossgrabers.framework.observer.IItemSelectionObserver> selectionObservers = new java.util.ArrayList<> ();
