@@ -161,6 +161,8 @@ public final class VirtualPush1RuntimeTest
         boolean launcherOverdub;
         boolean metronome;
         boolean metronomeTicks;
+        double tempo = 120.0;
+        boolean tempoIndicated;
         AutomationMode automationMode = AutomationMode.READ;
         boolean writingArrangerAutomation;
         boolean writingClipLauncherAutomation;
@@ -250,6 +252,7 @@ public final class VirtualPush1RuntimeTest
 
         final MixerModel.ParameterState metronomeVolume = new MixerModel.ParameterState ("Metronome Volume");
         final MixerModel.ParameterState crossfade = new MixerModel.ParameterState ("Crossfade");
+        final MixerModel.ParameterState tempoParameter = new MixerModel.ParameterState ("Tempo");
         final ITransport transport = (ITransport) Proxy.newProxyInstance (ITransport.class.getClassLoader (),
             new Class<?> [] { ITransport.class }, (proxy, method, callArgs) -> {
                 switch (method.getName ())
@@ -274,6 +277,20 @@ public final class VirtualPush1RuntimeTest
                     case "getMetronomeVolumeStr": return Integer.toString (metronomeVolume.value);
                     case "changeMetronomeVolume": metronomeVolume.parameter.changeValue ((int) callArgs[0]); return null;
                     case "setMetronomeVolume": metronomeVolume.parameter.setValue ((int) callArgs[0]); return null;
+                    case "getTempoParameter": return tempoParameter.parameter;
+                    case "getTempo": return state.tempo;
+                    case "setTempo": state.tempo = Math.max (20.0, Math.min (999.0, (double) callArgs[0])); tempoParameter.parameter.setValue ((int) Math.round (state.tempo)); return null;
+                    case "changeTempo": {
+                        final double amount = (boolean) callArgs[1] ? 0.1 : 1.0;
+                        state.tempo = Math.max (20.0, Math.min (999.0, state.tempo + ((boolean) callArgs[0] ? amount : -amount)));
+                        tempoParameter.parameter.setValue ((int) Math.round (state.tempo));
+                        return null;
+                    }
+                    case "formatTempo": return String.format (java.util.Locale.ROOT, "%.2f", (double) callArgs[0]);
+                    case "formatTempoNoFraction": return String.format (java.util.Locale.ROOT, "%.0f", (double) callArgs[0]);
+                    case "scaleTempo": return (((double) callArgs[0] - 20.0) / 979.0) * (int) callArgs[1];
+                    case "setTempoIndication": state.tempoIndicated = (boolean) callArgs[0]; return null;
+                    case "tapTempo": return null;
                     case "getCrossfadeParameter": return crossfade.parameter;
                     case "getCrossfade": return crossfade.value;
                     case "setCrossfade": crossfade.parameter.setValue ((int) callArgs[0]); return null;
@@ -434,6 +451,13 @@ public final class VirtualPush1RuntimeTest
         require (virtualTransport.getMetronomeVolume () == 39, "Transport metronome-volume setter did not update shared parameter state");
         virtualTransport.getMetronomeVolumeParameter ().resetValue ();
         require (virtualTransport.getMetronomeVolume () == 64, "Transport metronome-volume parameter reset did not restore its default value");
+        virtualTransport.setTempo (120.0);
+        virtualTransport.changeTempo (true, false);
+        require (virtualTransport.getTempo () == 121.0, "Transport fast tempo change did not update tempo state");
+        virtualTransport.changeTempo (false, true);
+        require (Math.abs (virtualTransport.getTempo () - 120.9) < 0.0001, "Transport slow tempo change did not update tempo state");
+        virtualTransport.getTempoParameter ().setValue (88);
+        require (virtualTransport.getTempoParameter ().getValue () == 88, "Transport tempo parameter did not preserve its value");
         virtualTransport.setCrossfade (72);
         require (virtualTransport.getCrossfade () == 72, "Transport crossfade setter did not update shared state");
         virtualTransport.getCrossfadeParameter ().resetValue ();
