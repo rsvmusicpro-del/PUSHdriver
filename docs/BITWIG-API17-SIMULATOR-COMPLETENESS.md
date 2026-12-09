@@ -62,6 +62,7 @@ The tested Push 1 Device action row now models shared API-17 state for `isEnable
 - The existing Device action state models remain explicit and stateful.
 - The first runtime-discovered DAW-wrapper gap, `IChannelBank.setIndication(boolean)`, now stores the requested indication state and is asserted after the real `PushControllerSetup` startup path.
 - The next startup dependency, `IModel.getMasterTrack()` / `IMasterTrack.addSelectionObserver(...)`, now returns a stable virtual master-track proxy, delegates shared track properties to the track model and records observer registration; startup asserts that registration.
+- `IModel.getCurrentTrackBank()`, `getTrackBank()`, `getEffectTrackBank()`, `toggleCurrentTrackBank()`, `isEffectTrackBankActive()`, `addTrackBankObserver(...)` and `removeTrackBankObserver(...)` now share a stateful primary/effect-bank model. Observer callbacks are delivered on bank changes, and a regression toggles away and back while asserting identity, active-bank state and notification.
 - Next migration steps: use the fresh CI failure signatures to add a documented contract for each production-reachable API-17 method, then convert remaining type-only or hand-written fallbacks to method-aware contracts. Framework test doubles outside the DAW wrapper package should receive their own explicit allowlists rather than being mistaken for Bitwig API behavior.
 - Completion criterion remains a zero-unclassified-signature API-17 registry plus applicable behavioral conformance tests; this change does not claim that threshold has been met.
 
