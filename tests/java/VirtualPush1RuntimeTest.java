@@ -28,6 +28,7 @@ import de.mossgrabers.framework.daw.data.bank.IParameterPageBank;
 import de.mossgrabers.framework.daw.data.IDeviceMetadata;
 import de.mossgrabers.framework.daw.data.ICursorDevice;
 import de.mossgrabers.framework.daw.data.ITrack;
+import de.mossgrabers.framework.daw.data.IMasterTrack;
 import de.mossgrabers.framework.daw.data.IDrumDevice;
 import de.mossgrabers.framework.daw.data.IDrumPad;
 import de.mossgrabers.framework.daw.data.IMarker;
@@ -273,6 +274,7 @@ public final class VirtualPush1RuntimeTest
                         final ISceneBank sceneBank = mixerModel.sceneBank ();
                         final IParameterBank parameterBank = parameterBankProxy ();
                         final ICursorDevice cursorDevice = cursorDeviceProxy (parameterBank, state);
+                        final IMasterTrack masterTrack = masterTrackProxy (mixerModel);
                         return Proxy.newProxyInstance (IModel.class.getClassLoader (),
                             new Class<?> [] { IModel.class }, (p, m, a) -> switch (m.getName ())
                             {
@@ -284,6 +286,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getCurrentTrackBank", "getTrackBank", "getEffectTrackBank" -> trackBank;
                                 case "getSceneBank" -> sceneBank;
                                 case "getCursorDevice" -> cursorDevice;
+                                case "getMasterTrack" -> masterTrack;
                                 case "getMarkerBank" -> markerModel.bank ();
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
@@ -3443,6 +3446,32 @@ public final class VirtualPush1RuntimeTest
                         new Class<?> [] { IScene.class },
                         (p, m, a) -> defaultValue (m));
                 return defaultValue (method);
+            });
+    }
+
+    private static IMasterTrack masterTrackProxy (final MixerModel mixer)
+    {
+        final ITrack delegateTrack = mixer.track (0);
+        final InvocationHandler delegate = Proxy.getInvocationHandler (delegateTrack);
+        final List<de.mossgrabers.framework.observer.IItemSelectionObserver> observers = new ArrayList<> ();
+        final boolean [] selected = { false };
+        return (IMasterTrack) Proxy.newProxyInstance (IMasterTrack.class.getClassLoader (),
+            new Class<?> [] { IMasterTrack.class }, (proxy, method, args) -> {
+                switch (method.getName ())
+                {
+                    case "addSelectionObserver":
+                        observers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                        return null;
+                    case "doesExist": return true;
+                    case "getName": return "Master";
+                    case "getIndex", "getPosition": return -1;
+                    case "isSelected": return selected[0];
+                    case "select":
+                        selected[0] = true;
+                        observers.forEach (observer -> observer.call (-1, true));
+                        return null;
+                    default: return delegate.invoke (delegateTrack, method, args);
+                }
             });
     }
 
