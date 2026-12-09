@@ -175,7 +175,7 @@ Les couleurs sont les indices de palette natifs du Push 1, pas des valeurs RGB d
 La vue Chains affiche les chaînes de slots exposées par l’appareil sélectionné.
 - Le bouton **Chains** ouvre ou ferme cette vue lorsque l’appareil expose des chaînes de slots.
 - La rangée supérieure permet de sélectionner un slot de chaîne disponible ; la sélection revient ensuite au mode Device parameters.
-- La navigation précédente/suivante d’un curseur de chaîne sélectionnée n’est pas implémentée : l’API 17 ne fournit pas ici de contrat suffisamment fiable.
+- La sélection d’un slot place le curseur API 17 sur le premier appareil de ce slot. Une fois revenu en mode Device, les flèches gauche/droite parcourent la banque des appareils frères de ce slot ; elles ne pilotent pas la navigation In/Out pendant que la vue Chains est active.
 - **Up** peut demander le retour vers l’appareil ou l’objet parent, mais sa destination dépend du contexte hôte et n’est pas validée de bout en bout.
 - In/Out reste inactif dans Chains afin d’éviter de déplacer une sélection ambiguë.
 
