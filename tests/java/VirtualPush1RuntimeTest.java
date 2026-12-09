@@ -3192,7 +3192,8 @@ public final class VirtualPush1RuntimeTest
                         case "doesExist": return this.trackExists[0];
                         case "canHoldNotes": return true;
                         case "canHoldAudioData": return false;
-                        case "getPosition": return trackIndex;
+                        case "getIndex", "getPosition": return trackIndex;
+                        case "getName": return "Virtual Cursor Track";
                         case "getSlotBank": return this.slotBank;
                         case "getColor": return ColorEx.BLUE;
                         case "isPlaying": return this.trackPlaying[0];
