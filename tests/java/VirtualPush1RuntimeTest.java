@@ -370,6 +370,10 @@ public final class VirtualPush1RuntimeTest
         require (virtualProject.getCueMix () == 23, "Project cue-mix setter did not update shared parameter state");
         virtualProject.resetCueMix ();
         require (virtualProject.getCueMix () == 64, "Project cue-mix reset did not restore its default value");
+        final IParameter shuffleAmount = virtualModel.getGroove ().getParameter (GrooveParameterID.SHUFFLE_AMOUNT);
+        require (shuffleAmount != null && shuffleAmount.doesExist (), "Groove mode did not receive an explicit shuffle-amount parameter");
+        shuffleAmount.setValue (37);
+        require (shuffleAmount.getValue () == 37, "Groove parameter setter did not update shared host state");
         require (trackBankProxy (mixerModel).getSceneBank ().getPageSize () == 8,
             "Virtual Bitwig track bank must expose its eight-slot clip-launcher page, not the 64-scene global bank");
 
