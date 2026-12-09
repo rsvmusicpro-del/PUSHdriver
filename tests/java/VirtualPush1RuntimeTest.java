@@ -3659,8 +3659,7 @@ public final class VirtualPush1RuntimeTest
                     sendItems[send] = (ISend) Proxy.newProxyInstance (ISend.class.getClassLoader (),
                         new Class<?> [] { ISend.class }, (p, m, a) -> {
                             if (m.getName ().equals ("getColor")) return ColorEx.BLUE;
-                            return this.sends[index][sendIndex].invoke ("Send " + (sendIndex + 1),
-                                m.getName (), a, m.getReturnType (), m.getGenericReturnType ());
+                            return this.sends[index][sendIndex].invoke ("Send " + (sendIndex + 1), m, a);
                         });
                 }
                 final ISlot [] slotItems = new ISlot [8];
