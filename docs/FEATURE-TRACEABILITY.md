@@ -49,6 +49,7 @@ external qualification; no CI result proves those behaviors.
 ## Source of truth
 
 - [Bitwig 4.3.10 / API 17 capability audit](BITWIG-4.3.10-API17-CAPABILITY-AUDIT.md)
+- [API 17 simulator completeness plan](BITWIG-API17-SIMULATOR-COMPLETENESS.md)
 - [Virtual Push 1 coverage matrix](VIRTUAL-PUSH1-COVERAGE.md)
 - [Development quality gate](DEVELOPMENT-QUALITY-GATE.md)
 - [Push 1 behavior contract](PUSH1-BEHAVIOR.md)
