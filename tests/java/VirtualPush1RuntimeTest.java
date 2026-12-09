@@ -2977,8 +2977,16 @@ public final class VirtualPush1RuntimeTest
                         case "getSceneBank": return sceneBankProxy ();
                         case "canEditSend": return false;
                         case "getEditSendName": return "Send " + ((int) args[0] + 1);
-                        case "hasSoloedPads": return Arrays.stream (this.padSolo).anyMatch (value -> value);
-                        case "hasMutedPads": return Arrays.stream (this.padMuted).anyMatch (value -> value);
+                        case "hasSoloedPads": {
+                            for (final boolean solo : this.padSolo)
+                                if (solo) return true;
+                            return false;
+                        }
+                        case "hasMutedPads": {
+                            for (final boolean muted : this.padMuted)
+                                if (muted) return true;
+                            return false;
+                        }
                         case "setIndication": this.indication[0] = (boolean) args[0]; return null;
                         case "clearMute": Arrays.fill (this.padMuted, false); return null;
                         case "clearSolo": Arrays.fill (this.padSolo, false); return null;
