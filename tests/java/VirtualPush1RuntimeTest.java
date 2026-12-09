@@ -876,6 +876,7 @@ public final class VirtualPush1RuntimeTest
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 2, "Ableton Device Expand action");
         requireAction ("cursorDevice.toggleExpanded", "Bottom-row Expand action was not dispatched");
+        require (!virtualCursorDeviceWindowOpen, "Virtual cursor device window must start closed");
         MODEL_ACTIONS.clear ();
         requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + 6, "Ableton Device Window action");
         requireAction ("cursorDevice.toggleWindowOpen", "Bottom-row Window action was not dispatched");
