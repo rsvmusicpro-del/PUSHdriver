@@ -3206,7 +3206,31 @@ public final class VirtualPush1RuntimeTest
                         case "getIndex", "getPosition" -> index;
                         case "getName" -> "Clip slot " + index;
                         case "hasContent" -> !this.available[index];
-                        case "isPlaying", "isRecording", "isPlayingQueued", "isRecordingQueued", "isStopQueued" -> false;
+                        case "isPlaying" -> this.trackPlaying[0] && this.selectedSlot[0] == index;
+                        case "isRecording", "isPlayingQueued", "isRecordingQueued", "isStopQueued" -> false;
+                        case "launch", "launchImmediately":
+                            this.available[index] = false;
+                            this.selectedSlot[0] = index;
+                            this.trackPlaying[0] = true;
+                            return null;
+                        case "testAndClearLaunchedImmediately": return false;
+                        case "startRecording":
+                            this.available[index] = false;
+                            this.selectedSlot[0] = index;
+                            this.trackPlaying[0] = true;
+                            return null;
+                        case "remove":
+                            this.available[index] = true;
+                            this.trackPlaying[0] = false;
+                            return null;
+                        case "duplicate":
+                            this.available[index] = false;
+                            this.createCount[0]++;
+                            return null;
+                        case "paste":
+                            this.available[index] = !((ISlot) args[0]).hasContent ();
+                            return null;
+                        case "setColor": return null;
                         default -> defaultValue (method);
                     });
             }
