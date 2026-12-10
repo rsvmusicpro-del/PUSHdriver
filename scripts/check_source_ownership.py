@@ -127,8 +127,81 @@ def duplicate_button_ids(source):
  return sorted(", ".join(names) for names in counts.values() if len(names)>1)
 
 
+def mask_java_comments_and_literals(source):
+ """Blank Java comments and literals while preserving offsets and newlines."""
+ chars = list(source)
+ state = "code"
+ index = 0
+ while index < len(source):
+  char = source[index]
+  following = source[index + 1] if index + 1 < len(source) else ""
+  if state == "code":
+   if source.startswith('"""', index):
+    for offset in range(3): chars[index + offset] = " "
+    index += 3
+    state = "text_block"
+    continue
+   if char == "/" and following == "/":
+    chars[index] = chars[index + 1] = " "
+    index += 2
+    state = "line_comment"
+    continue
+   if char == "/" and following == "*":
+    chars[index] = chars[index + 1] = " "
+    index += 2
+    state = "block_comment"
+    continue
+   if char == '"':
+    chars[index] = " "
+    index += 1
+    state = "string"
+    continue
+   if char == "'":
+    chars[index] = " "
+    index += 1
+    state = "character"
+    continue
+  elif state == "line_comment":
+   if char == "\n":
+    state = "code"
+   else:
+    chars[index] = " "
+  elif state == "block_comment":
+   if char == "*" and following == "/":
+    chars[index] = chars[index + 1] = " "
+    index += 2
+    state = "code"
+    continue
+   if char != "\n":
+    chars[index] = " "
+  elif state in ("string", "character"):
+   if char == "\\":
+    chars[index] = " "
+    if index + 1 < len(source) and source[index + 1] != "\n":
+     chars[index + 1] = " "
+    index += 2
+    continue
+   if (state == "string" and char == '"') or (state == "character" and char == "'"):
+    chars[index] = " "
+    state = "code"
+   elif char != "\n":
+    chars[index] = " "
+  elif state == "text_block":
+   if source.startswith('"""', index):
+    for offset in range(3): chars[index + offset] = " "
+    index += 3
+    state = "code"
+    continue
+   if char != "\n":
+    chars[index] = " "
+  index += 1
+ return "".join(chars)
+
+
 def method_inventory(source):
- return sorted(re.findall(r"\b(?:public|protected|private)\s+(?:(?:static|final|abstract|synchronized|native)\s+)*[\w<>, ?\[\].]+\s+(\w+)\s*\(",source))
+ """Return declared method names, ignoring comments and Java literal contents."""
+ code = mask_java_comments_and_literals(source)
+ return sorted(re.findall(r"\b(?:public|protected|private)\s+(?:(?:static|final|abstract|synchronized|native)\s+)*[\w<>, ?\[\].]+\s+(\w+)\s*\(", code))
 
 
 def validate_mode_method_inventory(project_source, upstream_source, path):
