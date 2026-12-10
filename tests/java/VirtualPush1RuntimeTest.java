@@ -2139,6 +2139,25 @@ public final class VirtualPush1RuntimeTest
         sequencerView.onGridNote (94, 0);
         require (musicalModel.editPage () == 2,
             "Selecting the current playhead page did not restore the live page");
+        // A two-page loop gesture must wait for both releases. Releasing
+        // the first pad first must not degrade the gesture into page selection.
+        final double pageLength = 8 * musicalModel.stepLength ();
+        musicalModel.noteClip ().setLoopStart (0.0);
+        musicalModel.noteClip ().setLoopLength (16.0);
+        sequencerView.onGridNote (94, 100); // page 2
+        sequencerView.onGridNote (96, 100); // page 4
+        sequencerView.onGridNote (94, 0);   // release first pad first
+        require (musicalModel.editPage () == 2
+                && musicalModel.noteClip ().getLoopStart () == 0.0
+                && musicalModel.noteClip ().getLoopLength () == 16.0,
+            "Sequencer committed a two-page loop before both pads were released");
+        sequencerView.onGridNote (96, 0);
+        require (musicalModel.noteClip ().getLoopStart () == 2 * pageLength
+                && musicalModel.noteClip ().getLoopLength () == 3 * pageLength,
+            "Sequencer two-pad gesture did not set the expected page range");
+        require (musicalModel.editPage () == 2,
+            "Two-pad loop gesture unexpectedly changed the selected edit page");
+
         musicalModel.setCurrentStep (24);
         sequencerView.drawGrid ();
         setup.flush ();
