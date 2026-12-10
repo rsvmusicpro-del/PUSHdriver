@@ -120,6 +120,50 @@ class SourceOwnershipTests(unittest.TestCase):
                 )
             self.assertEqual(MODULE.validate_upstream_controller_inventory(upstream, assembled), [])
 
+    def test_upstream_method_surface_drift_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            upstream = root / "upstream"
+            assembled = root / "assembled"
+            package = "de/mossgrabers/controller/ableton/push"
+            source = upstream / "src/main/java" / package / "command" / "ExistingCommand.java"
+            target = assembled / package / "command" / "ExistingCommand.java"
+            source.parent.mkdir(parents=True)
+            target.parent.mkdir(parents=True)
+            source.write_text(
+                "package example; public class ExistingCommand { public void run() {} }\\n",
+                encoding="utf-8",
+            )
+            target.write_text(
+                "package example; public class ExistingCommand { public void run() {} public void shadow() {} }\\n",
+                encoding="utf-8",
+            )
+            errors = MODULE.validate_upstream_controller_method_inventory(upstream, assembled)
+        self.assertTrue(any("Unreviewed upstream Push method-surface drift" in error for error in errors))
+
+    def test_allowlisted_upstream_patches_may_change_method_surface(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            upstream = root / "upstream"
+            assembled = root / "assembled"
+            package = "de/mossgrabers/controller/ableton/push"
+            source = upstream / "src/main/java" / package / "mode" / "NoteMode.java"
+            target = assembled / package / "mode" / "NoteMode.java"
+            source.parent.mkdir(parents=True)
+            target.parent.mkdir(parents=True)
+            source.write_text(
+                "package example; public class NoteMode { public void run() {} }\\n",
+                encoding="utf-8",
+            )
+            target.write_text(
+                "package example; public class NoteMode { public void run() {} public void pushAdaptation() {} }\\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                MODULE.validate_upstream_controller_method_inventory(upstream, assembled),
+                [],
+            )
+
     def test_device_chains_selection_rejects_negative_indices(self):
         source = "if (index < 0 || index >= slotChains.length)"
         self.assertEqual(MODULE.validate_device_chains_guard(source + " return index >= 0 && index < slotChains.length ? existsColor : offColor;"), [])
