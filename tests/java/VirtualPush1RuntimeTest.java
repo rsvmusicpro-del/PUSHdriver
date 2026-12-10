@@ -1452,6 +1452,14 @@ public final class VirtualPush1RuntimeTest
         require (midi.noteRepeat ().isFreeRunning (), "Note Repeat free-running state did not toggle");
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 7, "Note Repeat shuffle");
         require (midi.noteRepeat ().isShuffle (), "Note Repeat shuffle state did not toggle");
+        final double initialRepeatPeriod = midi.noteRepeat ().getPeriod ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 1, "Note Repeat period selection");
+        require (midi.noteRepeat ().getPeriod () != initialRepeatPeriod,
+            "Note Repeat period configuration was not propagated to the late-created service");
+        final double initialRepeatLength = midi.noteRepeat ().getNoteLength ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 3, "Note Repeat length selection");
+        require (midi.noteRepeat ().getNoteLength () != initialRepeatLength,
+            "Note Repeat gate-length configuration was not propagated to the late-created service");
         modes.setActive (Modes.TRACK);
 
         // The main Repeat command must bind to the optional API service even
