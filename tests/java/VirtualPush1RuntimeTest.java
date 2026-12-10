@@ -38,6 +38,8 @@ import de.mossgrabers.framework.daw.clip.IStepInfo;
 import de.mossgrabers.framework.daw.clip.NotePosition;
 import de.mossgrabers.framework.daw.clip.StepState;
 import de.mossgrabers.framework.daw.constants.Resolution;
+import de.mossgrabers.controller.ableton.push.view.Chords2View;
+import de.mossgrabers.controller.ableton.push.view.ChordsView;
 import de.mossgrabers.controller.ableton.push.view.SequencerView;
 import de.mossgrabers.controller.ableton.push.view.PolySequencerView;
 import de.mossgrabers.framework.featuregroup.AbstractView;
@@ -2142,6 +2144,47 @@ public final class VirtualPush1RuntimeTest
         setup.flush ();
         drainScheduled (state, 1);
         hardware.flush ();
+        // Chords 2 must preserve the upstream chord extensions while raising
+        // only the played root by one octave. Compare the actual MIDI chord-tone
+        // messages emitted through the production view bindings.
+        final ChordsView chordsView = (ChordsView) viewManager.get (Views.CHORDS);
+        final Chords2View chords2View = (Chords2View) viewManager.get (Views.CHORDS_2);
+        scaleModel[0].setChromatic (true);
+        scaleModel[0].setScaleOffsetByName ("C");
+        viewManager.setActive (Views.CHORDS);
+        drainScheduled (state, 8);
+        final int standardRoot = chordsView.getKeyManager ().map (36);
+        require (standardRoot >= 0 && standardRoot <= 115,
+            "Reference Chords root is outside the MIDI-safe octave-shift range: " + standardRoot);
+        final int standardStart = midi.rawInputOutput ().size ();
+        midi.device ().pressPad (0, 0, 100);
+        midi.device ().releasePad (0, 0);
+        final List<int []> standardOutput = midi.rawInputOutput ();
+        final int [][] standardChordEvents = standardOutput.subList (standardStart, standardOutput.size ()).toArray (int [][]::new);
+        require (standardChordEvents.length > 0, "Reference Chords view emitted no chord-tone MIDI events");
+
+        viewManager.setActive (Views.CHORDS_2);
+        drainScheduled (state, 8);
+        final int raisedRoot = chords2View.getKeyManager ().map (36);
+        require (raisedRoot == standardRoot + 12,
+            "Chords 2 did not raise the played root by exactly one octave: base="
+                + standardRoot + " raised=" + raisedRoot);
+        final int invertedStart = midi.rawInputOutput ().size ();
+        midi.device ().pressPad (0, 0, 100);
+        midi.device ().releasePad (0, 0);
+        final List<int []> invertedOutput = midi.rawInputOutput ();
+        final int [][] invertedChordEvents = invertedOutput.subList (invertedStart, invertedOutput.size ()).toArray (int [][]::new);
+        require (Arrays.deepEquals (standardChordEvents, invertedChordEvents),
+            "Chords 2 changed the upstream scale-derived chord extensions instead of raising only the root");
+
+        // Non-Push notes can reach the view through generic MIDI dispatch. They
+        // must be rejected before the inherited eight-row chord lookup.
+        final int beforeInvalidNotes = midi.rawInputOutput ().size ();
+        chords2View.onGridNote (35, 100);
+        chords2View.onGridNote (100, 100);
+        require (midi.rawInputOutput ().size () == beforeInvalidNotes,
+            "Chords 2 emitted MIDI for notes outside the physical Push 1 pad range");
+
         // Render every Push 1 view through the production ViewManager and
         // LCD output path. The setup command matrix below executes bindings;
         // this pass additionally forces each view to compose its live display.
@@ -2149,6 +2192,7 @@ public final class VirtualPush1RuntimeTest
         {
             Views.PLAY,
             Views.CHORDS,
+            Views.CHORDS_2,
             Views.PIANO,
             Views.PRG_CHANGE,
             Views.CLIP_LENGTH,
