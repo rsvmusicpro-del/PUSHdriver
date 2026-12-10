@@ -13,6 +13,7 @@ This pass reviews the complete project-owned override layer and the source trans
 - **LCD text fitting:** replaced `IntStream`/lambda traversal with direct code-point loops in the recurring fixed-width text formatter and right-block overlay. Unicode replacement, tab/newline normalization and the Push firmware ellipsis code remain unchanged.
 - **Parameter bars:** ordinary value bars now render directly into the final builder instead of allocating an eight-element array and joining it on each update. Modulation formatting retains the existing cell-array path because it must alter individual cells.
 - **Custom glyph inspection:** pixel reads now inspect the immutable glyph table directly; the public bitmap accessor remains defensive-copying.
+- **Note Repeat service discovery:** the optional default MIDI input / Note Repeat service is refreshed on mode activation and relevant input events, not during every LCD/graphic-display or LED-color refresh. The virtual bench asserts that display flushing performs no extra default-input lookups.
 
 ## Work deliberately not attempted
 
