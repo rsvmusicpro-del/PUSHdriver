@@ -2811,7 +2811,6 @@ public final class VirtualPush1RuntimeTest
         private final int [] toggleCount = { 0 };
         private final int [] transpose = { 0 };
         private int clearRowCalls;
-        private int setStepCalls;
         private NotePosition lastToggle;
         private final INoteClip noteClip;
         private final IDrumPad [] drumPads = new IDrumPad [64];
@@ -2853,7 +2852,6 @@ public final class VirtualPush1RuntimeTest
                         }
                         case "setStep":
                         {
-                            this.setStepCalls++;
                             final NotePosition position = (NotePosition) args[0];
                             final String key = this.key (position);
                             this.steps.put (key, StepState.START);
