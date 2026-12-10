@@ -7,8 +7,9 @@ import de.mossgrabers.framework.controller.ButtonID;
 import de.mossgrabers.framework.daw.IModel;
 
 /**
- * Chords view with the root voiced above the unchanged scale-derived chord tones.
- * The upstream chord qualities, scene actions and velocity handling are reused.
+ * Chords view with the root voiced above its scale-derived chord tones.
+ * The voicing adapts at the top of the MIDI range to keep every note in bounds.
+ * Upstream chord qualities, scene actions and velocity handling are reused.
  */
 public final class Chords2View extends ChordsView
 {
