@@ -2171,6 +2171,25 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.editPage () == 2,
             "Two-pad loop gesture unexpectedly changed the selected edit page");
 
+        // Repeat the same production-view gesture with the opposite release
+        // order. DrivenByMoss' default handler commits on the first release;
+        // PUSHdriver must keep owning the gesture until the final release.
+        musicalModel.noteClip ().setLoopStart (0.0);
+        musicalModel.noteClip ().setLoopLength (16.0);
+        sequencerView.onGridNote (94, 100); // page 2
+        sequencerView.onGridNote (96, 100); // page 4
+        sequencerView.onGridNote (96, 0);   // release second pad first
+        require (musicalModel.editPage () == 2
+                && musicalModel.noteClip ().getLoopStart () == 0.0
+                && musicalModel.noteClip ().getLoopLength () == 16.0,
+            "Reverse-order gesture committed before the final page-pad release");
+        sequencerView.onGridNote (94, 0);
+        require (musicalModel.noteClip ().getLoopStart () == 2 * pageLength
+                && musicalModel.noteClip ().getLoopLength () == 3 * pageLength,
+            "Reverse-order two-pad gesture did not produce the same loop range");
+        require (musicalModel.editPage () == 2,
+            "Reverse-order loop gesture changed the selected edit page");
+
         musicalModel.setCurrentStep (24);
         sequencerView.drawGrid ();
         setup.flush ();
