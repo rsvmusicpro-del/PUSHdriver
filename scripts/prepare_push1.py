@@ -35,6 +35,20 @@ resources = root / "src/main/resources/META-INF/services"
 java.mkdir(parents=True, exist_ok=True)
 resources.mkdir(parents=True, exist_ok=True)
 
+# Preserve the upstream LGPL-3.0 and GPL-3.0 license texts in every packaged
+# extension, with an explicit notice identifying the incorporated framework.
+meta_inf = root / "src/main/resources/META-INF"
+meta_inf.mkdir(parents=True, exist_ok=True)
+shutil.copy2(upstream / "LICENSE", meta_inf / "LICENSE")
+shutil.copy2(root / "licenses/GPL-3.0.txt", meta_inf / "GPL-3.0.txt")
+(meta_inf / "NOTICE").write_text(
+    "PUSHdriver contains code derived from DrivenByMoss 19.2.2 by Jürgen Moßgraber.\n"
+    "The derived framework is licensed under GNU LGPL version 3.0.\n"
+    "See META-INF/LICENSE and META-INF/GPL-3.0.txt in this extension.\n"
+    "Corresponding source and project modifications: https://github.com/rsvmusicpro-del/PUSHdriver\n",
+    encoding="utf-8",
+)
+
 def copy_tree(source: str, destination: str) -> None:
     shutil.copytree(upstream / source, root / destination, dirs_exist_ok=True)
 
