@@ -120,6 +120,24 @@ class SourceOwnershipTests(unittest.TestCase):
                 )
             self.assertEqual(MODULE.validate_upstream_controller_inventory(upstream, assembled), [])
 
+    def test_method_inventory_ignores_comments_and_literals(self):
+        source = '''
+            // public void fakeLine() {}
+            /* protected void fakeBlock() {} */
+            class Example {
+                private String example = "public void fakeString() {}";
+                private String text = """
+                    public void fakeTextBlock() {}
+                    """;
+                public void realMethod() {}
+                protected void anotherRealMethod() {}
+            }
+        '''
+        self.assertEqual(
+            MODULE.method_inventory(source),
+            ["anotherRealMethod", "realMethod"],
+        )
+
     def test_upstream_method_surface_drift_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
