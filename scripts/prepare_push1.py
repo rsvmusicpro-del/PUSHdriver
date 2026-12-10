@@ -1095,14 +1095,21 @@ replace_once(note_repeat,
     "            final ColorManager colorManager = this.model.getColorManager ();",
     "NoteRepeatMode per-action LED input guards")
 
-replace_once(note_repeat,
-    "            final ArpeggiatorMode mode = this.noteRepeat.getMode ();",
-    "            final ArpeggiatorMode mode = this.noteRepeat == null ? this.surface.getConfiguration ().getNoteRepeatMode () : this.noteRepeat.getMode ();",
-    "NoteRepeatMode LCD mode display uses stored configuration without MIDI input")
-replace_once(note_repeat,
-    "            final int octaves = this.noteRepeat.getOctaves ();",
-    "            final int octaves = this.noteRepeat == null ? this.surface.getConfiguration ().getNoteRepeatOctave () : this.noteRepeat.getOctaves ();",
-    "NoteRepeatMode LCD octave display uses stored configuration without MIDI input")
+# The text LCD remains available before Bitwig creates the optional Note Repeat service.
+# Replace only the first occurrence (the text display); the graphic display returns
+# immediately when the service is absent and can keep the upstream direct access.
+note_repeat_source = note_repeat.read_text()
+mode_getter = "            final ArpeggiatorMode mode = this.noteRepeat.getMode ();"
+if mode_getter not in note_repeat_source:
+    raise SystemExit("NoteRepeatMode: expected text-display mode getter")
+note_repeat_source = note_repeat_source.replace(mode_getter,
+    "            final ArpeggiatorMode mode = this.noteRepeat == null ? this.surface.getConfiguration ().getNoteRepeatMode () : this.noteRepeat.getMode ();", 1)
+octave_getter = "            final int octaves = this.noteRepeat.getOctaves ();"
+if octave_getter not in note_repeat_source:
+    raise SystemExit("NoteRepeatMode: expected text-display octave getter")
+note_repeat_source = note_repeat_source.replace(octave_getter,
+    "            final int octaves = this.noteRepeat == null ? this.surface.getConfiguration ().getNoteRepeatOctave () : this.noteRepeat.getOctaves ();", 1)
+note_repeat.write_text(note_repeat_source)
 
 replace_once(note_repeat,
     "        return this.noteRepeat == null ? -1 : Resolution.getMatch (this.noteRepeat.getPeriod ());",
