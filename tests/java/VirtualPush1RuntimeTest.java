@@ -2246,7 +2246,12 @@ public final class VirtualPush1RuntimeTest
         // Raindrops inherits generic MIDI note arithmetic from DrivenByMoss.
         // Verify out-of-grid notes and invalid velocities cannot mutate the clip.
         final RaindropsView raindropsView = (RaindropsView) viewManager.get (Views.RAINDROPS);
+        final boolean previousCanHoldNotes = musicalModel.canHoldNotes ();
+        musicalModel.setCanHoldNotes (true);
         viewManager.setActive (Views.RAINDROPS);
+        drainScheduled (state, 6);
+        raindropsView.updateControlSurface ();
+        require (raindropsView.isActive (), "Raindrops view did not become active on a note-capable track");
         // Start from a known-empty mapped row so the valid pad must generate
         // a fresh sequence rather than depending on earlier test scenarios.
         musicalModel.noteClip ().clearRow (0, raindropsView.getKeyManager ().map (0));
@@ -2265,6 +2270,8 @@ public final class VirtualPush1RuntimeTest
                 && musicalModel.lastToggle != null
                 && musicalModel.lastToggle.getNote () == raindropsView.getKeyManager ().map (0),
             "Raindrops did not write the valid pad's mapped note into the clip");
+        musicalModel.setCanHoldNotes (previousCanHoldNotes);
+        raindropsView.updateControlSurface ();
 
         // Render every Push 1 view through the production ViewManager and
         // LCD output path. The setup command matrix below executes bindings;
