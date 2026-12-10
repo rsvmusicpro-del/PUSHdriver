@@ -42,17 +42,22 @@ public final class Push1DisplayText
         if (width <= 0)
             return "";
 
-        final StringBuilder normalized = new StringBuilder ();
+        // Avoid IntStream/lambda allocation in this formatter: it is used
+        // repeatedly while composing the Push 1's four LCD rows.
+        final StringBuilder normalized = new StringBuilder (value == null ? 0 : value.length ());
         if (value != null)
         {
-            value.codePoints ().forEach (codePoint -> {
+            for (int offset = 0; offset < value.length ();)
+            {
+                final int codePoint = value.codePointAt (offset);
+                offset += Character.charCount (codePoint);
                 if (codePoint == 0x2026)
                     normalized.append ((char) ELLIPSIS_CHARACTER_CODE);
                 else if (codePoint == '\n' || codePoint == '\r' || codePoint == '\t')
                     normalized.append (' ');
                 else
                     normalized.append (codePoint <= 0x7F ? (char) codePoint : '?');
-            });
+            }
         }
 
         String text = normalized.toString ();
@@ -94,16 +99,20 @@ public final class Push1DisplayText
         final StringBuilder prefix = new StringBuilder (prefixWidth);
         if (line != null)
         {
-            line.codePoints ().limit (prefixWidth).forEach (codePoint -> {
-                if (codePoint == '\n' || codePoint == '\r' || codePoint == '\t')
-                    prefix.append (' ');
-                else
-                    prefix.append (codePoint <= 0x7F ? (char) codePoint : '?');
-            });
+            int offset = 0;
+            int cells = 0;
+            while (offset < line.length () && cells < prefixWidth)
+            {
+                final int codePoint = line.codePointAt (offset);
+                offset += Character.charCount (codePoint);
+                prefix.append (codePoint == '\n' || codePoint == '\r' || codePoint == '\t'
+                    ? ' ' : codePoint <= 0x7F ? (char) codePoint : '?');
+                cells++;
+            }
         }
         while (prefix.length () < prefixWidth)
             prefix.append (' ');
-        return prefix + Push1DisplayLayout.fitBlock (value);
+        return prefix.toString () + Push1DisplayLayout.fitBlock (value);
     }
 
 
