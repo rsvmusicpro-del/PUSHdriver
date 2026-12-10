@@ -1897,6 +1897,11 @@ public final class VirtualPush1RuntimeTest
         navigationContext = true;
         // ITrackBank.getSelectedItem exposes the page-local track index.
         final int observerTrackIndex = Math.floorMod (trackIndex, 8);
+        require (viewManager.getActive () == polySequencerView,
+            "Virtual view manager did not expose the active Poly Sequencer instance");
+        final Optional<ITrack> selectedObserverTrack = modelReference[0].getCurrentTrackBank ().getSelectedItem ();
+        require (selectedObserverTrack.isPresent () && selectedObserverTrack.get ().getIndex () == observerTrackIndex,
+            "Virtual current track bank did not expose the note observer's selected track");
         for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
             polyNoteObserver.call (observerTrackIndex, mappedRoot, 100);
         require (polySequencerView.getKeyManager ().isKeyPressed (36),
