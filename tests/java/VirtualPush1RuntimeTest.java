@@ -2331,10 +2331,14 @@ public final class VirtualPush1RuntimeTest
             .getDeclaredField ("pressedKeys");
         drum64PressedKeysField.setAccessible (true);
         final int [] drum64PressedKeys = (int []) drum64PressedKeysField.get (drum64View);
-        final int [] pressedKeysBeforeInvalidObserver = drum64PressedKeys.clone ();
         final boolean previousDrum64NavigationContext = navigationContext;
         navigationContext = true;
         final int drum64ObserverTrack = Math.floorMod (trackIndex, 8);
+        drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, 60, 100);
+        require (drum64PressedKeys[60] == 100, "Drum64 did not reflect a valid host note-on callback");
+        drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, 60, 0);
+        require (drum64PressedKeys[60] == 0, "Drum64 did not reflect a valid host note-off callback");
+        final int [] pressedKeysBeforeInvalidObserver = drum64PressedKeys.clone ();
         drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, -1, 100);
         drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, 128, 100);
         navigationContext = previousDrum64NavigationContext;
