@@ -2322,6 +2322,25 @@ public final class VirtualPush1RuntimeTest
                 "Drum64 pad note " + note + " mapped to " + selectedPadField.getInt (drum64View)
                     + " instead of " + expectedPad);
         }
+        // API-17 track-note observers are another external boundary: malformed
+        // note numbers must not index the fixed 128-entry Drum64 pressed-key array.
+        final java.lang.reflect.Method drum64NoteObserver = drum64View.getClass ().getSuperclass ()
+            .getDeclaredMethod ("updateNote", int.class, int.class, int.class);
+        drum64NoteObserver.setAccessible (true);
+        final java.lang.reflect.Field drum64PressedKeysField = drum64View.getClass ().getSuperclass ()
+            .getDeclaredField ("pressedKeys");
+        drum64PressedKeysField.setAccessible (true);
+        final int [] drum64PressedKeys = (int []) drum64PressedKeysField.get (drum64View);
+        final int [] pressedKeysBeforeInvalidObserver = drum64PressedKeys.clone ();
+        final boolean previousDrum64NavigationContext = navigationContext;
+        navigationContext = true;
+        final int drum64ObserverTrack = Math.floorMod (trackIndex, 8);
+        drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, -1, 100);
+        drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, 128, 100);
+        navigationContext = previousDrum64NavigationContext;
+        require (java.util.Arrays.equals (drum64PressedKeys, pressedKeysBeforeInvalidObserver),
+            "Drum64 host note observer accepted MIDI notes outside 0..127");
+
         // Invalid MIDI pad addresses must not alter Drum64 selection or index its state arrays.
         final int selectedPadBeforeInvalidDrum64 = selectedPadField.getInt (drum64View);
         drum64View.onGridNote (35, 100);
