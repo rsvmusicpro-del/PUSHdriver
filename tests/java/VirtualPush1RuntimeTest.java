@@ -41,6 +41,7 @@ import de.mossgrabers.framework.daw.constants.Resolution;
 import de.mossgrabers.controller.ableton.push.view.Chords2View;
 import de.mossgrabers.controller.ableton.push.view.ChordsView;
 import de.mossgrabers.controller.ableton.push.view.PrgChangeView;
+import de.mossgrabers.controller.ableton.push.view.RaindropsView;
 import de.mossgrabers.controller.ableton.push.view.SequencerView;
 import de.mossgrabers.controller.ableton.push.view.PolySequencerView;
 import de.mossgrabers.framework.featuregroup.AbstractView;
@@ -2242,6 +2243,21 @@ public final class VirtualPush1RuntimeTest
                     new int [] { MidiConstants.CMD_PROGRAM_CHANGE, 64, 0 }),
             "Program Change view did not map the alternate bank's first pad to program 64");
 
+        // Raindrops inherits generic MIDI note arithmetic from DrivenByMoss.
+        // Verify out-of-grid notes and invalid velocities cannot mutate the clip.
+        final RaindropsView raindropsView = (RaindropsView) viewManager.get (Views.RAINDROPS);
+        viewManager.setActive (Views.RAINDROPS);
+        final int clearRowsBeforeInvalidRaindrops = musicalModel.clearRowCalls;
+        raindropsView.onGridNote (35, 100);
+        raindropsView.onGridNote (100, 100);
+        raindropsView.onGridNote (36, 0);
+        raindropsView.onGridNote (36, 128);
+        require (musicalModel.clearRowCalls == clearRowsBeforeInvalidRaindrops,
+            "Raindrops mutated the note clip for an invalid Push pad or velocity");
+        raindropsView.onGridNote (36, 100);
+        require (musicalModel.clearRowCalls == clearRowsBeforeInvalidRaindrops + 1,
+            "Raindrops rejected a valid first Push 1 pad note");
+
         // Render every Push 1 view through the production ViewManager and
         // LCD output path. The setup command matrix below executes bindings;
         // this pass additionally forces each view to compose its live display.
@@ -2794,6 +2810,8 @@ public final class VirtualPush1RuntimeTest
         private final double [] loopLength = { 16.0 };
         private final int [] toggleCount = { 0 };
         private final int [] transpose = { 0 };
+        private int clearRowCalls;
+        private int setStepCalls;
         private NotePosition lastToggle;
         private final INoteClip noteClip;
         private final IDrumPad [] drumPads = new IDrumPad [64];
@@ -2835,6 +2853,7 @@ public final class VirtualPush1RuntimeTest
                         }
                         case "setStep":
                         {
+                            this.setStepCalls++;
                             final NotePosition position = (NotePosition) args[0];
                             final String key = this.key (position);
                             this.steps.put (key, StepState.START);
@@ -2857,6 +2876,7 @@ public final class VirtualPush1RuntimeTest
                             return null;
                         case "clearRow":
                         {
+                            this.clearRowCalls++;
                             final int note = (int) args[1];
                             this.steps.keySet ().removeIf (key -> key.endsWith (":" + note));
                             return null;
