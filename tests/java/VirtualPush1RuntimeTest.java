@@ -1461,11 +1461,14 @@ public final class VirtualPush1RuntimeTest
         require (midi.noteRepeat ().getNoteLength () != initialRepeatLength,
             "Note Repeat gate-length configuration was not propagated to the late-created service");
         final ArpeggiatorMode initialArpeggiatorMode = midi.noteRepeat ().getMode ();
-        midi.device ().turnEncoderBy (5, 1);
+        // NoteRepeatMode deliberately throttles encoder changes to SCROLL_RATE.
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (5, 1);
         require (midi.noteRepeat ().getMode () != initialArpeggiatorMode,
             "Note Repeat arpeggiator-mode configuration was not propagated to the late-created service");
         final int initialRepeatOctaves = midi.noteRepeat ().getOctaves ();
-        midi.device ().turnEncoderBy (6, 1);
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (6, 1);
         require (midi.noteRepeat ().getOctaves () != initialRepeatOctaves,
             "Note Repeat octave configuration was not propagated to the late-created service");
         modes.setActive (Modes.TRACK);
