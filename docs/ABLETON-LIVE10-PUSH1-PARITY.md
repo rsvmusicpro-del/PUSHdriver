@@ -102,7 +102,8 @@ No item is called Live 10 parity merely because a class or menu exists.
    invalid-input regression. Remaining drum work is live-host validation of
    timing, loop selection and real drum-device behavior.
 2. Complete a gesture-to-API-17 trace for Automation, Fixed Length, Groove,
-   Quantize, Note Repeat/Fill, Clip properties and Master.
+   Quantize, remaining Note Repeat track-state/timing behavior, Clip properties
+   and Master.
 3. Extend the API-17 test collaborators to fail fast on unmodelled calls
    exercised by these scenarios; do not describe this as full API emulation.
 4. Keep each newly covered feature in `FEATURE-TRACEABILITY.md` and
