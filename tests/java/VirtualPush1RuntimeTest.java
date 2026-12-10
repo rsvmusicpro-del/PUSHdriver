@@ -2247,6 +2247,9 @@ public final class VirtualPush1RuntimeTest
         // Verify out-of-grid notes and invalid velocities cannot mutate the clip.
         final RaindropsView raindropsView = (RaindropsView) viewManager.get (Views.RAINDROPS);
         viewManager.setActive (Views.RAINDROPS);
+        // Start from a known-empty mapped row so the valid pad must generate
+        // a fresh sequence rather than depending on earlier test scenarios.
+        musicalModel.noteClip ().clearRow (0, raindropsView.getKeyManager ().map (0));
         final int clearRowsBeforeInvalidRaindrops = musicalModel.clearRowCalls;
         final int stepsBeforeValidRaindrops = musicalModel.setStepCalls;
         raindropsView.onGridNote (35, 100);
