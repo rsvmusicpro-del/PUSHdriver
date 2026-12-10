@@ -1892,6 +1892,7 @@ public final class VirtualPush1RuntimeTest
         viewManager.setActive (Views.DRUM4);
         drum4View.updateNoteMapping ();
         drainScheduled (state, 6);
+        drum4View.updateControlSurface ();
         require (drum4View.isActive (), "Drum 4 view did not become active");
         final int drum4ToggleStart = musicalModel.toggleCount ();
         final int [] drum4PadIndices = { 0, 7, 32, 39, 8, 40 };
@@ -1919,6 +1920,7 @@ public final class VirtualPush1RuntimeTest
         viewManager.setActive (Views.DRUM8);
         drum8View.updateNoteMapping ();
         drainScheduled (state, 6);
+        drum8View.updateControlSurface ();
         require (drum8View.isActive (), "Drum 8 view did not become active");
         final int drum8ToggleStart = musicalModel.toggleCount ();
         final int [] drum8PadIndices = { 0, 7, 8, 56, 63 };
