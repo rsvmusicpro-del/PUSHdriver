@@ -47,6 +47,10 @@ This is CI/package evidence only. It is not a local independent rebuild, a live 
 5. The existing project-owned sequencer view overlays can drift from upstream and remain subject to exact ownership allowlists and production-path regression tests.
 6. In/Out behavior and Device Chains navigation have documented constraints; use the feature traceability matrix rather than claiming Ableton parity by assumption.
 
+## Packaging license-notice correction
+
+The audit found that the source assembly copied the upstream Java/resource tree but did not explicitly place the upstream LGPL license text, the GPL-3.0 text referenced by LGPL-3.0 combined-work terms, or a framework attribution notice into the resulting extension archive. The implementation branch now copies these three files into the JAR's `META-INF/` directory and the extension test checks their presence and key contents. This is a packaging-notice safeguard, not a legal opinion or a complete LGPL compliance determination. The corresponding source, modification, relinking and installation-information obligations still require a release-level review.
+
 ## Provenance and licensing
 
 The build assembles and distributes compiled code derived from the pinned DrivenByMoss source. Therefore the package is independent of a separately installed DrivenByMoss extension at runtime, but it is not independent of DrivenByMoss source provenance. The repository records LGPL-3.0 as the upstream license. Before any release, verify that the distributed binary, corresponding source, notices, modifications and relinking/replacement obligations satisfy the applicable LGPL-3.0 terms. Do not remove upstream notices or imply that the inherited framework was independently authored.
