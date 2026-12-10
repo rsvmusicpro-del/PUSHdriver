@@ -1,0 +1,122 @@
+# Push 1 / Live 10 functional parity audit
+
+**Baseline:** PUSHdriver `custom` at `bbd8b6108b423a23bd681422b4a6b93e22548e38`  
+**Target:** original Ableton Push 1, Bitwig Studio 4.3.10, Controller Extension API 17, Java 17  
+**Upstream pin:** DrivenByMoss 19.2.2, `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`
+
+## Purpose and evidence rules
+
+This document complements, and does not replace, `FEATURE-TRACEABILITY.md`,
+`BITWIG-4.3.10-API17-CAPABILITY-AUDIT.md` and
+`VIRTUAL-PUSH1-COVERAGE.md`. It expands the crosswalk to the requested Push 1
+functional surface, including Live 10 workflows and Push-specific controls.
+
+Statuses are deliberately separate:
+
+- **Production source assembled**: the pinned upstream Push controller tree is
+  copied by `scripts/prepare_push1.py`; this alone is not proof of working
+  host behavior.
+- **Covered in virtual CI**: the existing feature crosswalk or coverage matrix
+  identifies a production-path scenario. This proves only the modeled
+  controller/API-17 contract.
+- **Partial / conditional**: the documented behavior exists only for a
+  subset, a capability, or a specific device topology.
+- **Not yet traceably verified**: the upstream source is included, but the
+  current project evidence does not establish a complete PUSHdriver
+  production-path regression for the full behavior.
+- **External qualification**: requires Bitwig Studio 4.3.10 and/or original
+  Push 1 hardware.
+
+No item is called Live 10 parity merely because a class or menu exists.
+
+## Source and assembly findings
+
+1. `UPSTREAM.md` pins DrivenByMoss 19.2.2 at commit
+   `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`, under LGPL-3.0.
+2. `scripts/prepare_push1.py` verifies that exact submodule commit and copies
+   the complete upstream `framework`, Bitwig framework, Push extension
+   adapter, and Push controller source trees before applying project-owned
+   Push 1 patches. Push 2 display/HID and unrelated USB-HID adapter paths are
+   removed from the assembled product.
+3. The pinned Push source tree contains dedicated Push 1 implementations for
+   Drum4, Drum8, Drum64, Piano, Chords, Poly Sequencer, Program Change,
+   Raindrops, Classic Sequencer, Note Repeat, Fixed Length, Groove,
+   Quantize, Automation, Session, Device, Browser, Track, Clip, Crossfade,
+   Master and User workflows.
+4. The project-owned overrides and deterministic tests are authoritative
+   for PUSHdriver-specific behavior. Upstream source presence is not treated
+   as a substitute for regression evidence.
+5. The current CI evidence is a Java 17 build/package plus virtual Push/API-17
+   proxy tests on Linux and Intel macOS. It is not a live-host or hardware test.
+
+## Functional crosswalk
+
+| Push 1 area | Live 10 / hardware intent | DrivenByMoss reference | PUSHdriver evidence at baseline | Next acceptance gate |
+|---|---|---|---|---|
+| Session grid | Launch clips/scenes; select without launch; navigate track/scene banks; stop clips | SessionMode, SessionView, session commands | Covered in virtual CI for tested clip/scene launch, selection, duplication/deletion, stop and bank limits | Live launch quantization, recording and scene-follow behavior |
+| Note / Piano | Real-time 8×8 note playing; octave and scale layouts; velocity and pressure | NoteMode, PianoView, PlayView, ChordsView | Note/scale mapping and Chords 2 root-octave behavior covered; exact analog pad response is external | Test all note layouts, per-track state retention and live instrument routing |
+| Scale | Root, scale, in-key mapping and fixed layout behavior | ScalesMode, ScaleLayoutMode | Scale mapping has production-path tests; full preference/layout combinations are not separately certified | Exhaustive scale/root/layout and octave boundary regression |
+| Drum 4 / Drum 8 / Drum 64 | 4×4/8×8 pad performance, pad-bank navigation, loop selector/velocity layouts | Drum4View, Drum8View, Drum64View, DrumView | Drum/Drum64 paths are represented in current coverage; do not infer every Drum4/Drum8 interaction from Drum64 coverage | Separate production-path tests for each view, bank boundaries, solo/mute/empty pads |
+| Classic step sequencer | Insert/delete steps; velocity; note length; page and resolution; playhead; mute/solo | SequencerView, AbstractSequencerView | Covered for tested insertion/edit, duration, resolution, clip bounds and playhead/page-follow | Add explicit per-step velocity, mute/solo, triplet and long-clip regression where not already covered |
+| Poly sequencer | Multi-note steps, persistent note selection, note removal and duration editing | PolySequencerView, AbstractPolySequencerView | Covered for persistent 32-note selection, additive steps and duration editing | Live note audition/recording and observer lifecycle qualification |
+| Raindrops | Alternative generative/visual note layout supplied by the Push controller implementation | RaindropsView | Generic all-view runtime coverage plus a dedicated production-view regression: reject notes outside MIDI 36–99 and velocities outside 1–127 before clip mutation; confirm a valid first pad clears only its mapped row and writes the mapped note into the clip | Live-host qualification remains necessary for clip timing, resolution and playback behavior |
+| Program Change | Select/send program changes from the pad view | PrgChangeView | Dedicated virtual production-path regression now checks first/last pads in bank 0, Scene2 bank-select CC32, re-assertion of the current program, and the alternate bank's first program | Verify behavior against a real external MIDI instrument/device and confirm bank semantics with intended hardware/software |
+| Note Repeat / Fill | Retrigger held pads at rhythmic rates; configure period/length; momentary/latched behavior | NoteRepeatMode, NoteRepeatSceneHelper | Source included; project has explicit null-safe/lazy note-repeat service patches | Test period, gate/length, Fill, track-state retention and unavailable service paths |
+| Accent | Force or configure fixed velocity for live/sequence entry | AccentMode, AccentCommand | Source included; complete velocity-path parity is not separately stated in the current crosswalk | Verify note velocity on play, step entry and repeat, including press/hold release |
+| Fixed Length / New Clip | Select clip length and create clips of selected length | FixedMode, FixedLengthCommand | Fixed-mode source and project patches are present; current traceability focuses on New Clip slot selection rather than every length option | Test all offered lengths, temporary create gesture, empty slot and clip-loop boundaries |
+| Quantize / Record Quantize | Quantize selected clip/individual drum; choose grid/amount; record quantization | QuantizeMode, PushQuantizeCommand | QuantizeMode is patched in assembly; API-17 capability audit covers tested transport/clip paths but not complete Live parity | Confirm exact supported API-17 note-clip quantize operations; test grid, amount, record quantize and unsupported capability |
+| Groove / Swing | Apply groove/swing to clips or repeated notes | GrooveMode and note-repeat controls | Source included; current feature matrix does not certify full groove pool/edit workflow | Determine API-17 groove model exposure; document any Bitwig master-groove mismatch and test only supported semantics |
+| Automation | Toggle automation write; launcher automation; reset overrides; choose automation mode | PushAutomationCommand, AutomationSelectionMode | Upstream Push source is included; current project crosswalk does not prove the full command/gesture matrix | Trace each gesture to API-17 transport/automation methods and add virtual tests for available states |
+| Transport | Play/stop, record, repeat, punch in/out, overdub, metronome, tap tempo | PushControllerSetup and Push trigger commands | Play/stop/record, launcher overdub and metronome paths covered; full gesture parity remains conditional | Test double-tap, punch, repeat, tap tempo, metronome settings and transport edge states |
+| Clip editing | Loop, play range, shuffle/accent, duplicate clip content, quantize | ClipMode, ClipCommand | Session clip operations are covered; clip property parity is not complete in current crosswalk | Map each Clip property to API-17 support and test available properties separately |
+| Track / mixer | Track select, mute, solo, stop, volume, pan, sends, crossfader | TrackMode, VolumeMode, PanMode, SendMode, CrossfadeMode, TrackDetailsMode | Track banking, volume/pan/send and transport covered in virtual tests | Verify send pages, send enable/disable, crossfader assignment and track hierarchy in live projects |
+| Master | Master volume, pan/cue, project/panel functions where supported | MasterMode, MastertrackCommand | Master volume path is present in upstream tree; complete master mixer mapping is not separately claimed by current matrix | Test each API-17 master parameter and omit unsupported Ableton-only controls |
+| Device / layers / chains | Device selection, parameter banks, enable, layer navigation, chain selection | DeviceParamsMode, DeviceChainsMode, DeviceLayer* modes | Parameter pages and named FX-slot selection/navigation have virtual coverage; other actions are capability-dependent | Live validation for dynamic device graphs, layer topology and plug-in windows |
+| Browser | Filter columns, results, preset load/replace, preview, navigation | DeviceBrowserMode | Filter/result navigation, boundaries, reset and preview capability covered in virtual CI | Live catalogue, content types, loading and preview timing |
+| User mode / hardware setup | User remapping mode and Push hardware preferences | UserMode, SetupMode, ConfigurationMode | Source and settings paths are present; hardware preference parity is not exhaustively certified | Verify persistent preferences and actual Push 1 pad sensitivity/threshold behavior |
+| LCD / LEDs | Four LCD modules, glyphs, contextual labels, pad/button colors and state feedback | Push1Display, PushColorManager, PushControlSurface | 4×68 LCD protocol, glyphs, RGB feedback and palette guards covered virtually | Physical readability, brightness, firmware and display timing |
+| Touchstrip / footswitches | Pitch bend/CC/ribbon and sustain/assignable footswitches | TouchstripCommand, controller bindings | Protocol and selected footswitch paths modeled; physical sensor response external | Verify pitch-bend range, CC mode, ribbon endpoints, footswitch 1/2 assignments on hardware |
+
+## API 17 adaptation rules
+
+- Bitwig is not Live: a Push gesture is reproduced only when the corresponding
+  Bitwig API-17 model operation exists and has equivalent semantics.
+- Do not claim Ableton's groove-pool, automation, clip-loop, punch, device
+  hierarchy or browser semantics unless an exact API-17 call path and
+  production-path regression exist.
+- For unsupported host functions, retain the hardware interaction where
+  useful only if it can produce a truthful, non-destructive alternative;
+  otherwise show unavailable feedback and document the limitation.
+- Do not emulate an Ableton function by silently changing unrelated Bitwig
+  state.
+- Any asynchronous API call must be checked for callback timing, stale
+  cursor/bank state and controller deactivation. The existing Poly Sequencer
+  observer-lifecycle limitation remains open because the pinned API-17 surface
+  does not expose a matching unregister operation.
+
+## Required next development slices
+
+1. Add behavior-specific scenarios for Drum4 and Drum8 beyond generic view
+   registration/LED coverage; Program Change now has a dedicated MIDI-output
+   assertion for bank/program boundaries. Raindrops has a dedicated clip-write
+   and invalid-input regression, with live-host qualification still open.
+2. Complete a gesture-to-API-17 trace for Automation, Fixed Length, Groove,
+   Quantize, Note Repeat/Fill, Clip properties and Master.
+3. Extend the API-17 test collaborators to fail fast on unmodelled calls
+   exercised by these scenarios; do not describe this as full API emulation.
+4. Keep each newly covered feature in `FEATURE-TRACEABILITY.md` and
+   `VIRTUAL-PUSH1-COVERAGE.md`, with explicit virtual/live/hardware labels.
+5. Run the existing full quality gate and require live Bitwig 4.3.10 + original
+   Push 1 acceptance before declaring hardware qualification.
+
+## References
+
+- [Ableton Live 10 French manual (PDF)](https://cdn-resources.ableton.com/resources/e7/8d/e78d96b8-b50a-4d12-ba48-c51778baf7b2/l10manual_fr.pdf)
+- [Ableton Push 1 reference chapter](https://www.ableton.com/fr/manual/using-push-1/)
+- [Ableton Push User Manual landing page](https://help.ableton.com/hc/en-us/articles/206328564-Push-User-Manual)
+- [DrivenByMoss Push documentation](https://github.com/git-moss/DrivenByMoss-Documentation/blob/master/Ableton/Ableton-Push.md)
+- [DrivenByMoss pinned source revision](https://github.com/git-moss/DrivenByMoss/tree/013620c1330cdcf896e96ef8fdc8a2123e4fce6a)
+- [Bitwig Controller Extensions](https://github.com/bitwig/bitwig-extensions)
+- [PUSHdriver API-17 capability audit](BITWIG-4.3.10-API17-CAPABILITY-AUDIT.md)
+- [PUSHdriver feature traceability](FEATURE-TRACEABILITY.md)
+- [PUSHdriver virtual coverage](VIRTUAL-PUSH1-COVERAGE.md)
