@@ -60,7 +60,15 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
         final int columnCount = Math.max (0, browser.getFilterColumnCount ());
         final int visibleCount = getVisibleBrowserColumnCount (visible, columnCount);
         final int maxOffset = Math.max (0, visibleCount - 7);
-        final int currentOffset = getVisibleBrowserColumnOffset (browser, visible, columnCount);
+        // Read the host selection once and use that same object/index for
+        // both viewport arithmetic and the first navigation decision. This
+        // avoids a redundant host query and prevents two different refresh
+        // generations from being mixed in one button gesture.
+        IBrowserColumn selected = browser.getSelectedFilterColumn ();
+        if (selected == null)
+            return;
+        int selectedIndex = selected.getIndex ();
+        final int currentOffset = getVisibleBrowserColumnOffset (selectedIndex, visible, columnCount);
         if (currentOffset < 0)
             return;
         final int targetOffset = moveIn ? Math.min (maxOffset, currentOffset + 1) : Math.max (0, currentOffset - 1);
@@ -83,14 +91,9 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
         if (targetColumn < 0)
             return;
 
-        IBrowserColumn selected = browser.getSelectedFilterColumn ();
-        if (selected == null)
-            return;
-        // Browser selection can become stale while Bitwig refreshes its
-        // columns. Bound the number of moves and stop if the host makes no
-        // progress; never let a navigation callback spin indefinitely.
+        // Bound the number of moves and stop if the host makes no progress;
+        // never let a navigation callback spin indefinitely.
         final int maxAttempts = columnCount;
-        int selectedIndex = selected.getIndex ();
         for (int attempt = 0; selectedIndex != targetColumn && attempt < maxAttempts; attempt++)
         {
             if (selectedIndex < 0 || selectedIndex >= columnCount)
@@ -124,10 +127,18 @@ public class PageLeftCommand extends AbstractTriggerCommand<PushControlSurface, 
 
     private static int getVisibleBrowserColumnOffset (final IBrowser browser, final boolean [] visible, final int columnCount)
     {
-        final IBrowserColumn selected = browser.getSelectedFilterColumn ();
-        if (selected == null)
-            return -1;
-        final int selectedIndex = selected.getIndex ();
+        return getVisibleBrowserColumnOffset (browser.getSelectedFilterColumn (), visible, columnCount);
+    }
+
+
+    private static int getVisibleBrowserColumnOffset (final IBrowserColumn selected, final boolean [] visible, final int columnCount)
+    {
+        return selected == null ? -1 : getVisibleBrowserColumnOffset (selected.getIndex (), visible, columnCount);
+    }
+
+
+    private static int getVisibleBrowserColumnOffset (final int selectedIndex, final boolean [] visible, final int columnCount)
+    {
         // A selected but hidden column has no valid position in the Push 1
         // viewport. Treat it as transient/inconsistent host state rather than
         // mapping it to the preceding visible column and paging in the wrong direction.

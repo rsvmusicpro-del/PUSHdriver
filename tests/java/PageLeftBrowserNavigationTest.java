@@ -38,15 +38,12 @@ public final class PageLeftBrowserNavigationTest
     /** Simulate a host refresh changing the selected index between successive reads. */
     private static void verifySelectionSnapshotPreventsWrongDirection (final boolean [] visible)
     {
-        final int [] indexReads = { 0 }, nextCalls = { 0 }, previousCalls = { 0 };
+        final int [] selectedIndex = { 0 }, selectedReads = { 0 }, nextCalls = { 0 }, previousCalls = { 0 };
         final IBrowserColumn selectedColumn = (IBrowserColumn) Proxy.newProxyInstance (
                 IBrowserColumn.class.getClassLoader (), new Class<?> [] { IBrowserColumn.class },
                 (proxy, method, arguments) -> {
                     if ("getIndex".equals (method.getName ()))
-                    {
-                        indexReads[0]++;
-                        return indexReads[0] < 3 ? 0 : 1;
-                    }
+                        return selectedIndex[0];
                     final Class<?> resultType = method.getReturnType ();
                     if (resultType == boolean.class) return false;
                     if (resultType == int.class) return 0;
@@ -57,8 +54,17 @@ public final class PageLeftBrowserNavigationTest
                 IBrowser.class.getClassLoader (), new Class<?> [] { IBrowser.class },
                 (proxy, method, arguments) -> {
                     if ("getFilterColumnCount".equals (method.getName ())) return 8;
-                    if ("getSelectedFilterColumn".equals (method.getName ())) return selectedColumn;
-                    if ("selectNextFilterColumn".equals (method.getName ())) { nextCalls[0]++; return null; }
+                    if ("getSelectedFilterColumn".equals (method.getName ()))
+                    {
+                        selectedReads[0]++;
+                        return selectedColumn;
+                    }
+                    if ("selectNextFilterColumn".equals (method.getName ()))
+                    {
+                        nextCalls[0]++;
+                        selectedIndex[0] = 1;
+                        return null;
+                    }
                     if ("selectPreviousFilterColumn".equals (method.getName ())) { previousCalls[0]++; return null; }
                     final Class<?> resultType = method.getReturnType ();
                     if (resultType == boolean.class) return false;
@@ -67,9 +73,12 @@ public final class PageLeftBrowserNavigationTest
                     return null;
                 });
         PageLeftCommand.moveBrowserColumn (browser, visible, true);
-        require (nextCalls[0] == 1, "the current selection snapshot must advance toward the target");
+        require (selectedReads[0] == 2,
+            "one Browser gesture must reuse its initial selected-column snapshot instead of querying it twice");
+        require (nextCalls[0] == 1, "the current selection snapshot must advance toward the target exactly once");
         require (previousCalls[0] == 0, "a transient index change must not issue a command in the wrong direction");
     }
+
 
     /** A hidden selected column has no viewport offset and must not trigger paging. */
     private static void verifyHiddenSelectionIsNotMappedToViewport (final boolean [] ignored)
