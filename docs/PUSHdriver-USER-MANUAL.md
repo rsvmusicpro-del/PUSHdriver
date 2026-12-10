@@ -95,6 +95,12 @@ La vue Session présente les pistes et emplacements de clips sous forme de grill
 - **Shift + Stop** : arrête tous les clips.
 - Les banques Session sont organisées en groupes de pistes et de scènes ; la navigation par pages permet de parcourir les banques.
 
+### Fixed Length (bouton FIXED LENGTH)
+Le mode Fixed Length sépare la durée temporaire de création du réglage par défaut :
+- **Rangée supérieure (ROW1)** : choisit la durée du prochain clip créé, temporairement, parmi 1, 2, 4, 8, 16, 32, 64 ou 128 temps en 4/4.
+- **Rangée inférieure (ROW2)** : choisit la longueur de clip par défaut persistante.
+- Utiliser ROW1 ne modifie pas le réglage persistant de ROW2.
+
 ### Mode Clip (bouton CLIP)
 Le mode Clip édite le clip courant lorsqu'il existe :
 - Encodeurs 1 et 2 : début et fin de la plage de lecture.
@@ -267,6 +273,12 @@ Les vues Note et Drum sont les vues de jeu du Push. La grille transmet les notes
 - Les banques de pads sont parcourues par blocs ; Drum64 prend en charge une organisation 4 × 4 par bloc et la couverture virtuelle vérifie le mapping des 64 adresses de notes.
 - L’affichage et les couleurs dépendent du périphérique et des informations de pads exposées par Bitwig.
 
+Les vues disponibles comprennent **Drum 4**, **Drum 8**, **Drum64** et **Raindrops** :
+- **Drum 4** : programmation des pas sur les deux moitiés de quatre lanes.
+- **Drum 8** : programmation des pas sur les huit lanes.
+- **Drum64** : navigation et adressage des 64 pads par blocs 4 × 4.
+- **Raindrops** : accepte les notes de pads Push 1 dans la plage MIDI 36–99 et les vélocités 1–127 avant d'écrire la séquence correspondante dans le clip de notes.
+
 Les sons et la réponse audio sont gérés par Bitwig et les plug-ins chargés.
 
 ---
@@ -306,7 +318,7 @@ La vue Poly Sequencer est organisée en deux zones :
 - **Quatre rangées inférieures** : clavier de 32 notes, sensible à la gamme et à l’octave.
 - **Quatre rangées supérieures** : grille des pas du séquenceur.
 
-### Sélection persistante de notes
+### Sélection persistante et programmation multi-note
 1. Jouer une note sur un pad inférieur : elle est jouée et ajoutée à la sélection de programmation.
 2. Relâcher le pad : la note reste dans la sélection.
 3. **Select + pad inférieur** : ajoute ou retire cette note de la sélection sans la jouer.
