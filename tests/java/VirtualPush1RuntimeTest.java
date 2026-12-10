@@ -1623,6 +1623,13 @@ public final class VirtualPush1RuntimeTest
         midi.setNoteRepeatAvailable (true);
         require (midi.input ().getDefaultNoteInput ().getNoteRepeat () == midi.noteRepeat (),
             "Late-created Note Repeat service was not exposed by the MIDI input");
+        // Display/LED refreshes must consume the cached optional service,
+        // not query Bitwig's default note input repeatedly on the render path.
+        final int noteInputQueriesBeforeDisplay = midi.getDefaultNoteInputQueries ();
+        setup.flush ();
+        hardware.flush ();
+        require (midi.getDefaultNoteInputQueries () == noteInputQueriesBeforeDisplay,
+            "Note Repeat display refresh performed redundant default-input service lookups");
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 4, "Note Repeat latch after service creation");
         require (midi.noteRepeat ().isLatchActive (), "Late-created Note Repeat service was not resolved by the active mode");
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 5, "Note Repeat pressure velocity");
