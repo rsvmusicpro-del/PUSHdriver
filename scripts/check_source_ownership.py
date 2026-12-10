@@ -222,6 +222,23 @@ def validate_device_chains_guard(source):
   errors.append(f"Device Chains LED guard missing; observed selector lines: {observed}")
  return errors
 
+def validate_poly_note_observer_routing(source):
+ code = mask_java_comments_and_literals(source)
+ errors=[]
+ registrations = re.findall(r"\\baddNoteObserver\\s*\\(", code)
+ if len(registrations) != 1:
+  errors.append(f"Poly Sequencer must register exactly one persistent note observer; found {len(registrations)}.")
+ guarded = re.search(
+  r"tb\\.addNoteObserver\\s*\\(\\s*\\(trackIndex,\\s*note,\\s*velocity\\)\\s*->\\s*\\{\\s*"
+  r"if\\s*\\(this\\.surface\\.getViewManager\\s*\\(\\)\\.getActive\\s*\\(\\)\\s*==\\s*this\\)\\s*"
+  r"this\\.keyManager\\.call\\s*\\(trackIndex,\\s*note,\\s*velocity\\)\\s*;\\s*\\}\\s*\\)\\s*;",
+  code,
+ )
+ if not guarded:
+  errors.append("Poly note observer must route note feedback only to the currently active view.")
+ return errors
+
+
 def validate_in_out_contract(setup, left, right, control, virtual, hardware, runtime):
  errors=[]
  checks=[
@@ -364,6 +381,11 @@ def main():
   errors += validate_unique_types(list(ASSEMBLED.rglob("*.java")))
   errors += validate_upstream_controller_inventory(UPSTREAM, ASSEMBLED)
   errors += validate_upstream_controller_method_inventory(UPSTREAM, ASSEMBLED)
+  poly_observer_file=ASSEMBLED/"de/mossgrabers/framework/view/sequencer/AbstractPolySequencerView.java"
+  if poly_observer_file.is_file():
+   errors += validate_poly_note_observer_routing(poly_observer_file.read_text(encoding="utf-8"))
+  else:
+   errors.append("Assembled AbstractPolySequencerView missing; active-view observer routing cannot be verified.")
   chains_file=ASSEMBLED/"de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java"
   if chains_file.is_file():
    errors += validate_device_chains_guard(chains_file.read_text(encoding="utf-8"))
