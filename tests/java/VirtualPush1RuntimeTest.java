@@ -1895,18 +1895,20 @@ public final class VirtualPush1RuntimeTest
             "Virtual track bank did not capture the Poly Sequencer note observer");
         final boolean previousNavigationContext = navigationContext;
         navigationContext = true;
+        // ITrackBank.getSelectedItem exposes the page-local track index.
+        final int observerTrackIndex = Math.floorMod (trackIndex, 8);
         for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
-            polyNoteObserver.call (trackIndex, mappedRoot, 100);
+            polyNoteObserver.call (observerTrackIndex, mappedRoot, 100);
         require (polySequencerView.getKeyManager ().isKeyPressed (36),
             "Active Poly Sequencer did not receive the API-17 track note observer");
         for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
-            polyNoteObserver.call (trackIndex, mappedRoot, 0);
+            polyNoteObserver.call (observerTrackIndex, mappedRoot, 0);
         require (!polySequencerView.getKeyManager ().isKeyPressed (36),
             "Active Poly Sequencer did not receive the API-17 note-off observer");
 
         viewManager.setActive (Views.SEQUENCER);
         for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
-            polyNoteObserver.call (trackIndex, mappedRoot, 100);
+            polyNoteObserver.call (observerTrackIndex, mappedRoot, 100);
         require (!polySequencerView.getKeyManager ().isKeyPressed (36),
             "Inactive Poly Sequencer accepted an API-17 note observer callback");
         viewManager.setActive (Views.POLY_SEQUENCER);
