@@ -2135,6 +2135,19 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         require (musicalModel.editPage () == 3,
             "Sequencer auto-follow overrode a manually selected page");
+
+        // A single page tap away from the playhead locks that page; tapping
+        // the live page again restores follow without requiring the arrows.
+        sequencerView.onGridNote (96, 100); // page 4
+        sequencerView.onGridNote (96, 0);
+        require (musicalModel.editPage () == 4,
+            "Single page-pad tap did not select the requested edit page");
+        sequencerView.drawGrid ();
+        setup.flush ();
+        drainScheduled (state, 6);
+        require (musicalModel.editPage () == 4,
+            "Single page-pad selection did not lock the display against playhead follow");
+
         sequencerView.onGridNote (94, 100);
         sequencerView.onGridNote (94, 0);
         require (musicalModel.editPage () == 2,
