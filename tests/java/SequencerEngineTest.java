@@ -18,6 +18,7 @@ public final class SequencerEngineTest
         testFailedActivationRollback ();
         testPush1PadGrid ();
         testClassicPageFollowPolicy ();
+        testClassicPagePadGestures ();
         testPolyGridAndScaleRules ();
         System.out.println ("SequencerEngineTest: all checks passed.");
     }
@@ -212,6 +213,53 @@ public final class SequencerEngineTest
         require (!ClassicSequencerEngine.isStepOnPage (24, 2, 8),
                 "visible page membership rejects the next page");
     }
+
+    private static void testClassicPagePadGestures ()
+    {
+        final ClassicSequencerEngine engine = new ClassicSequencerEngine ();
+        engine.activate ();
+
+        require (engine.onPagePadEvent (2, 100) == null, "first page press waits for release");
+        require (engine.onPagePadEvent (5, 100) == null, "second page press joins the gesture");
+        require (engine.onPagePadEvent (2, 0) == null, "releasing the first pad does not finish a two-pad gesture");
+        ClassicSequencerEngine.PageGesture gesture = engine.onPagePadEvent (5, 0);
+        require (gesture != null && gesture.isLoopGesture ()
+                && gesture.firstPage () == 2 && gesture.secondPage () == 5,
+                "two-pad gesture completes after both releases, first pad released first");
+
+        require (engine.onPagePadEvent (1, 100) == null, "reverse-order gesture first press");
+        require (engine.onPagePadEvent (4, 100) == null, "reverse-order gesture second press");
+        require (engine.onPagePadEvent (4, 0) == null, "second pad release waits for first");
+        gesture = engine.onPagePadEvent (1, 0);
+        require (gesture != null && gesture.firstPage () == 1 && gesture.secondPage () == 4,
+                "two-pad gesture is independent of release order");
+
+        require (engine.onPagePadEvent (3, 100) == null, "single page press waits for release");
+        gesture = engine.onPagePadEvent (3, 0);
+        require (gesture != null && !gesture.isLoopGesture () && gesture.firstPage () == 3,
+                "single pad release selects exactly one page");
+
+        engine.onPagePadEvent (0, 100);
+        engine.onPagePadEvent (1, 100);
+        engine.onPagePadEvent (2, 100);
+        engine.onPagePadEvent (0, 0);
+        engine.onPagePadEvent (1, 0);
+        require (engine.onPagePadEvent (2, 0) == null, "three-pad chord fails closed");
+
+        engine.onPagePadEvent (6, 100);
+        engine.onManualPageNavigation ();
+        require (engine.onPagePadEvent (6, 0) == null, "manual arrow navigation cancels an incomplete page gesture");
+
+        engine.onPagePadEvent (6, 100);
+        engine.deactivate ();
+        engine.activate ();
+        require (engine.onPagePadEvent (6, 0) == null, "deactivation clears held page-pad state");
+        require (engine.onPagePadEvent (6, 100) == null, "fresh activation accepts a new press");
+        gesture = engine.onPagePadEvent (6, 0);
+        require (gesture != null && gesture.firstPage () == 6, "fresh activation completes a clean gesture");
+        engine.deactivate ();
+    }
+
 
     private static void testPolyGridAndScaleRules ()
     {

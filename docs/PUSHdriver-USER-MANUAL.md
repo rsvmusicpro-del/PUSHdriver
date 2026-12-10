@@ -306,9 +306,12 @@ Le séquenceur classique programme des notes dans un clip via la grille.
 ### Suivi du playhead
 Le séquenceur suit automatiquement la page du playhead pendant la lecture lorsqu’un clip de notes existe.
 - Une navigation manuelle gauche/droite désactive le suivi automatique pour éviter que la page ne soit immédiatement remplacée.
-- Sélectionner à nouveau la page où se trouve le playhead rétablit le suivi.
-- Le geste à deux pads sur les indicateurs de page modifie la boucle et conserve le suivi automatique.
+- Un appui simple sur un indicateur de page sélectionne cette page ; choisir la page du playhead rétablit le suivi automatique, choisir une autre page la verrouille à l’écran.
+- Pour définir une boucle, maintenir deux indicateurs de page, puis relâcher les deux. La boucle est appliquée une seule fois après le dernier relâchement, quel que soit l’ordre de relâchement.
+- Un geste ambigu (plus de deux pages maintenues) est ignoré ; quitter la vue réinitialise tout geste incomplet.
 - L’absence de clip ou d’état de pas est gérée sans navigation invalide.
+
+La rangée supérieure de pages appartient au séquenceur classique. Le Poly Sequencer utilise ses huit rangées de pads pour le clavier et la programmation des pas ; PUSHdriver ne détourne donc pas ces pads pour une navigation de pages incompatible avec cette disposition.
 
 ---
 
