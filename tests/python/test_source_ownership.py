@@ -14,6 +14,11 @@ class SourceOwnershipTests(unittest.TestCase):
         errors = MODULE.validate_override_inventory({"de/example/NewMode.java"})
         self.assertTrue(any("Unreviewed project override" in e for e in errors))
 
+    def test_raindrops_push1_view_override_is_reviewed(self):
+        path = "de/mossgrabers/controller/ableton/push/view/RaindropsView.java"
+        self.assertEqual(MODULE.validate_override_inventory(MODULE.OVERRIDE_ALLOWLIST), [])
+        self.assertIn(path, MODULE.OVERRIDE_ALLOWLIST)
+
     def test_mode_override_is_rejected(self):
         path = "de/example/mode/device/DeviceParamsMode.java"
         errors = MODULE.validate_override_inventory(MODULE.OVERRIDE_ALLOWLIST | {path})
