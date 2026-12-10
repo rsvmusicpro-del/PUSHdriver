@@ -168,6 +168,53 @@ def validate_in_out_contract(setup, left, right, control, virtual, hardware, run
  return errors
 
 
+CONTROLLER_SOURCE_AREAS = ("command", "mode", "view")
+# The Push 1 assembly deliberately replaces the upstream split Drum 4/8 views
+# with the shared Push 1 DrumView implementation. Keep these removals explicit.
+INTENTIONAL_UPSTREAM_EXCLUSIONS = {
+    "view/Drum4View.java",
+    "view/Drum8View.java",
+}
+
+
+def validate_upstream_controller_inventory(upstream_root, assembled_root):
+    """Ensure assembly retains every upstream Push command, mode and view source."""
+    errors = []
+    upstream_package = Path(upstream_root) / "src/main/java/de/mossgrabers/controller/ableton/push"
+    assembled_package = Path(assembled_root) / "de/mossgrabers/controller/ableton/push"
+    if not upstream_package.is_dir():
+        return [f"Pinned upstream Push source directory is missing: {upstream_package}"]
+    if not assembled_package.is_dir():
+        return [f"Assembled Push source directory is missing: {assembled_package}"]
+
+    for area in CONTROLLER_SOURCE_AREAS:
+        source_dir = upstream_package / area
+        target_dir = assembled_package / area
+        if not source_dir.is_dir():
+            errors.append(f"Pinned upstream controller {area} directory is missing.")
+            continue
+        upstream_files = {
+            path.relative_to(source_dir).as_posix()
+            for path in source_dir.rglob("*.java")
+        }
+        exclusions = {
+            item.removeprefix(area + "/")
+            for item in INTENTIONAL_UPSTREAM_EXCLUSIONS
+            if item.startswith(area + "/")
+        }
+        expected_files = upstream_files - exclusions
+        assembled_files = (
+            {path.relative_to(target_dir).as_posix() for path in target_dir.rglob("*.java")}
+            if target_dir.is_dir() else set()
+        )
+        missing = sorted(expected_files - assembled_files)
+        if missing:
+            errors.append(
+                f"Upstream Push {area} source omitted by assembly: {missing}"
+            )
+    return errors
+
+
 def validate_unique_types(files):
  owners={}; errors=[]
  for path in files:
@@ -202,6 +249,7 @@ def main():
  if not ASSEMBLED.exists(): errors.append("Assembled Java tree missing; run scripts/prepare_push1.py first.")
  else:
   errors += validate_unique_types(list(ASSEMBLED.rglob("*.java")))
+  errors += validate_upstream_controller_inventory(UPSTREAM, ASSEMBLED)
   chains_file=ASSEMBLED/"de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java"
   if chains_file.is_file():
    errors += validate_device_chains_guard(chains_file.read_text(encoding="utf-8"))
