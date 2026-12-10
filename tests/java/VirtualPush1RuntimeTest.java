@@ -48,6 +48,8 @@ import de.mossgrabers.framework.featuregroup.AbstractView;
 import de.mossgrabers.framework.scale.Scales;
 import de.mossgrabers.framework.view.sequencer.AbstractPolySequencerView;
 import de.mossgrabers.controller.ableton.push.view.DrumView;
+import de.mossgrabers.controller.ableton.push.view.Drum4View;
+import de.mossgrabers.controller.ableton.push.view.Drum8View;
 import de.mossgrabers.controller.ableton.push.view.Drum64View;
 import de.mossgrabers.framework.daw.data.ICursorTrack;
 import de.mossgrabers.framework.daw.data.ISlot;
