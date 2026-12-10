@@ -5,11 +5,82 @@ package de.mossgrabers.controller.ableton.push.engine.sequencer;
 public final class ClassicSequencerEngine extends AbstractSequencerEngine
 {
     private boolean followPlayhead = true;
+    private final boolean [] heldPagePads = new boolean [8];
+    private int heldPageCount;
+    private int firstPressedPage = -1;
+    private int secondPressedPage = -1;
+    private boolean invalidPageGesture;
+
+    /** A completed one-page selection or two-page loop gesture. */
+    public record PageGesture (int firstPage, int secondPage)
+    {
+        public boolean isLoopGesture ()
+        {
+            return this.secondPage >= 0;
+        }
+    }
 
     @Override
     protected void onDeactivated ()
     {
         this.followPlayhead = true;
+        this.resetPageGesture ();
+    }
+
+
+    /**
+     * Collects page-pad press/release events and emits one gesture only after
+     * every pad involved has been released. This removes release-order
+     * dependence from DrivenByMoss' inherited one-pad-at-a-time handler.
+     *
+     * @param page Zero-based page pad
+     * @param velocity MIDI velocity (zero means release)
+     * @return A completed gesture, or null while the gesture is incomplete/invalid
+     */
+    public synchronized PageGesture onPagePadEvent (final int page, final int velocity)
+    {
+        if (!this.isActive () || page < 0 || page >= this.heldPagePads.length
+                || velocity < 0 || velocity > 127)
+            return null;
+
+        if (velocity > 0)
+        {
+            if (this.heldPagePads[page])
+                return null;
+
+            this.heldPagePads[page] = true;
+            this.heldPageCount++;
+            if (this.firstPressedPage < 0)
+                this.firstPressedPage = page;
+            else if (this.secondPressedPage < 0 && this.firstPressedPage != page)
+                this.secondPressedPage = page;
+            else if (this.firstPressedPage != page && this.secondPressedPage != page)
+                this.invalidPageGesture = true;
+            return null;
+        }
+
+        if (!this.heldPagePads[page])
+            return null;
+
+        this.heldPagePads[page] = false;
+        this.heldPageCount--;
+        if (this.heldPageCount != 0)
+            return null;
+
+        final PageGesture result = this.invalidPageGesture || this.firstPressedPage < 0
+                ? null : new PageGesture (this.firstPressedPage, this.secondPressedPage);
+        this.resetPageGesture ();
+        return result;
+    }
+
+
+    private void resetPageGesture ()
+    {
+        java.util.Arrays.fill (this.heldPagePads, false);
+        this.heldPageCount = 0;
+        this.firstPressedPage = -1;
+        this.secondPressedPage = -1;
+        this.invalidPageGesture = false;
     }
 
     public synchronized boolean shouldFollowPlayhead ()
