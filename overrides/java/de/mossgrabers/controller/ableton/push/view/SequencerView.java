@@ -173,7 +173,8 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
     /**
      * A single page tap selects an edit page. Selecting a page other than the
      * playing page locks the view there; selecting the playing page restores
-     * auto-follow. A two-pad gesture changes the loop and keeps auto-follow.
+     * auto-follow. A two-pad gesture changes the loop after both pads are
+     * released, independent of their release order.
      *
      * @param pad The page pad
      * @param velocity The pad velocity
@@ -185,15 +186,35 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
         if (!this.engine.isActive ())
             return;
 
-        final int pressedPage = this.loopPadPressed;
-        super.handleLoopArea (pad, velocity);
+        final ClassicSequencerEngine.PageGesture gesture = this.engine.onPagePadEvent (pad, velocity);
+        if (gesture == null)
+            return;
 
-        // The engine owns page-lock policy; the view supplies current host state.
         final INoteClip clip = this.getClip ();
-        final boolean clipExists = clip.doesExist ();
-        // Empty-slot adapters are valid API objects, but have no playhead.
-        final int currentStep = clipExists ? clip.getCurrentStep () : -1;
-        this.engine.onPageGesture (pressedPage, pad, velocity, clipExists,
+        if (!clip.doesExist ())
+            return;
+
+        if (gesture.isLoopGesture ())
+        {
+            final int start = Math.min (gesture.firstPage (), gesture.secondPage ());
+            final int end = Math.max (gesture.firstPage (), gesture.secondPage ()) + 1;
+            final int lengthOfOnePage = this.getLengthOfOnePage (this.numDisplayCols);
+            if (lengthOfOnePage <= 0)
+                return;
+
+            final double newStart = (double) start * lengthOfOnePage;
+            clip.setLoopStart (newStart);
+            clip.setLoopLength ((end - start) * lengthOfOnePage);
+            clip.setPlayRange (newStart, (double) end * lengthOfOnePage);
+        }
+        else
+            clip.scrollToPage (gesture.firstPage ());
+
+        // The engine owns page-lock policy; the view supplies current host state
+        // only after the completed gesture has been applied to the clip.
+        final int currentStep = clip.getCurrentStep ();
+        this.engine.onPageGesture (gesture.firstPage (), gesture.secondPage () < 0
+                ? gesture.firstPage () : gesture.secondPage (), 0, true,
                 this.numDisplayCols, currentStep);
     }
 
