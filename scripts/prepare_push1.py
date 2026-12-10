@@ -957,11 +957,15 @@ note_repeat_setup = root / "src/main/java/de/mossgrabers/framework/controller/Ab
 replace_once(note_repeat_setup,
     "        final INoteRepeat noteRepeat = defaultNoteInput.getNoteRepeat ();\n"
     "        conf.addSettingObserver (AbstractConfiguration.NOTEREPEAT_ACTIVE, () -> noteRepeat.setActive (conf.isNoteRepeatActive ()));",
+    "        conf.addSettingObserver (AbstractConfiguration.NOTEREPEAT_ACTIVE, () -> {\n"
+    "            final INoteRepeat noteRepeat = defaultNoteInput.getNoteRepeat ();\n"
+    "            if (noteRepeat != null)\n"
+    "                noteRepeat.setActive (conf.isNoteRepeatActive ());\n"
+    "        });\n"
     "        final INoteRepeat noteRepeat = defaultNoteInput.getNoteRepeat ();\n"
-    "        if (noteRepeat == null)\n"
-    "            return;\n"
-    "        conf.addSettingObserver (AbstractConfiguration.NOTEREPEAT_ACTIVE, () -> noteRepeat.setActive (conf.isNoteRepeatActive ()));",
-    "Controller setup optional Note Repeat service guard")
+    "        if (noteRepeat != null)\n"
+    "            noteRepeat.setActive (conf.isNoteRepeatActive ());",
+    "Controller setup dynamically resolves optional Note Repeat service")
 
 # Harden Push 1 note-repeat against MIDI-input initialization and capability gaps.
 note_repeat = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/NoteRepeatMode.java"
