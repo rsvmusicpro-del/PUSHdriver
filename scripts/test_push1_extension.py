@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 
 from run_virtual_push1 import bounded_int, parse_fuzz_seed
@@ -29,6 +30,20 @@ if not extension.is_file() or extension.stat().st_size == 0:
     raise SystemExit(f"Built extension is missing or empty: {extension}")
 if api is None:
     raise SystemExit("Bitwig Extension API 17 JAR was not found in Maven's local repositories")
+
+# LGPLv3 combined-work notices must travel with the installable extension.
+with zipfile.ZipFile(extension) as package:
+    required_notices = ("META-INF/LICENSE", "META-INF/GPL-3.0.txt", "META-INF/NOTICE")
+    missing_notices = [name for name in required_notices if name not in package.namelist()]
+    if missing_notices:
+        raise SystemExit(f"Extension is missing license notices: {missing_notices}")
+    notice = package.read("META-INF/NOTICE").decode("utf-8")
+    if "DrivenByMoss 19.2.2" not in notice or "LGPL version 3.0" not in notice:
+        raise SystemExit("Extension license notice does not identify the upstream framework and license")
+    if b"GNU LESSER GENERAL PUBLIC LICENSE" not in package.read("META-INF/LICENSE"):
+        raise SystemExit("Extension does not contain the upstream LGPL-3.0 license text")
+    if b"GNU GENERAL PUBLIC LICENSE" not in package.read("META-INF/GPL-3.0.txt"):
+        raise SystemExit("Extension does not contain the GPL-3.0 license text")
 
 classpath = os.pathsep.join((str(extension), str(api)))
 test_sources = (
