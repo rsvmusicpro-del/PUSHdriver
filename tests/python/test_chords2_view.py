@@ -31,6 +31,20 @@ class Chords2ViewTests(unittest.TestCase):
             self.assertGreaterEqual(chord_base, 0)
             self.assertLessEqual(chord_base + 11, 127)
 
+    def test_root_on_top_voicing_stays_in_midi_range_for_every_root(self):
+        chord_intervals = (0, 2, 3, 4, 5, 6, 7, 8, 9, 11)
+        for original_root in range(128):
+            if original_root <= 115:
+                played_root = original_root + 12
+                chord_base = original_root
+            else:
+                played_root = original_root
+                chord_base = original_root - 12
+            chord_tones = [chord_base + interval for interval in chord_intervals]
+            self.assertTrue(all(0 <= tone <= 127 for tone in chord_tones), original_root)
+            self.assertLess(max(chord_tones), played_root, original_root)
+            self.assertLessEqual(played_root, 127)
+
     def test_unmapped_pads_and_non_note_tracks_do_not_emit_chords(self):
         self.assertIn("!this.model.canSelectedTrackHoldNotes ()", self.source)
         self.assertIn("final int mappedNote = this.keyManager.map (note)", self.source)
