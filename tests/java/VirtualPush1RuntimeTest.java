@@ -1888,6 +1888,7 @@ public final class VirtualPush1RuntimeTest
         // actual production views with press/release pairs and assert the
         // resulting API-17 note-clip coordinates, not only registration/rendering.
         final Drum4View drum4View = (Drum4View) viewManager.get (Views.DRUM4);
+        viewManager.setPreferredView (mixerModel.selectedTrack, Views.DRUM4);
         viewManager.setActive (Views.DRUM4);
         drum4View.updateNoteMapping ();
         drainScheduled (state, 6);
@@ -1914,6 +1915,7 @@ public final class VirtualPush1RuntimeTest
             "Drum 4 did not write exactly one clip step for each released sequencer pad");
 
         final Drum8View drum8View = (Drum8View) viewManager.get (Views.DRUM8);
+        viewManager.setPreferredView (mixerModel.selectedTrack, Views.DRUM8);
         viewManager.setActive (Views.DRUM8);
         drum8View.updateNoteMapping ();
         drainScheduled (state, 6);
@@ -1938,6 +1940,7 @@ public final class VirtualPush1RuntimeTest
         }
         require (musicalModel.toggleCount () == drum8ToggleStart + drum8PadIndices.length,
             "Drum 8 did not write exactly one clip step for each released sequencer pad");
+        viewManager.setPreferredView (mixerModel.selectedTrack, Views.DRUM);
 
         navigationContext = true;
         viewManager.setActive (Views.DRUM64);
