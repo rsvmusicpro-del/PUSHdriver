@@ -30,6 +30,8 @@ jobs:
 
       - name: Run complete virtual Push 1 quality gate
         run: python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16
+      - name: Audit every documented feature against tests, sources and package
+        run: python3 scripts/audit_push1_features.py --extension target/PUSHdriver-19.2.2.jar --report target/push1-feature-audit.json
 
       - name: Upload generated Push 1 failure traces
         if: failure()
@@ -48,6 +50,14 @@ jobs:
           test -s dist/PUSHdriver.bwextension
           (cd dist && sha256sum PUSHdriver.bwextension > PUSHdriver.bwextension.sha256)
           (cd dist && sha256sum --check PUSHdriver.bwextension.sha256)
+
+      - name: Upload feature audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: push1-feature-audit-report
+          path: target/push1-feature-audit.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Upload Bitwig API 17 public surface inventory
         uses: actions/upload-artifact@v4
@@ -87,6 +97,8 @@ jobs:
 
       - name: Run complete virtual Push 1 quality gate
         run: python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16
+      - name: Audit every documented feature against tests, sources and package
+        run: python3 scripts/audit_push1_features.py --extension target/PUSHdriver-19.2.2.jar --report target/push1-feature-audit.json
 
       - name: Upload generated Push 1 failure traces
         if: failure()

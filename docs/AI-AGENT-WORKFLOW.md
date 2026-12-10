@@ -83,3 +83,37 @@ A mission is complete only when:
 ## Authority boundaries
 
 The agents may create task branches, implement, test, repair in-scope defects and open/update PRs. They must not merge PRs, push directly to `custom`, publish releases, change repository security settings/secrets/branch protection, claim live Bitwig/physical qualification without explicit authorization and evidence. The owner retains product decisions, merge authority and release authority.
+
+
+## Independent PUSHdriver Auditor
+
+The repository includes a separate read-only review profile at
+`.github/agents/pushdriver-auditor.agent.md`. Assign it after implementation
+or to an existing pull request. It must independently inspect the complete
+diff, source ownership, API-17 call paths, every user-facing manual section,
+regression evidence, package contents, dependencies and security/workflow
+changes. It reports confirmed defects separately from coverage gaps and
+external qualification items; it does not modify code, approve its own work or
+merge a pull request.
+
+The deterministic contract inventory is
+`docs/PUSH1-FEATURE-CONTRACT.json`. Every entry maps a manual section and
+traceability row to virtual-test anchors, implementation source files and
+class files required in the built extension. The checker
+`scripts/audit_push1_features.py` runs after the complete virtual quality
+gate on both Linux and Intel macOS. A missing source, test anchor, coverage
+row, manual entry or packaged class fails CI and produces the
+`push1-feature-audit-report` artifact.
+
+The auditor and contract gate distinguish three evidence levels:
+- **Code/package presence:** source exists and its class is inside the generated
+  extension; this alone does not prove correct behavior.
+- **Virtual behavior:** a production MIDI/controller path has a corresponding
+  automated regression; this does not prove the real Bitwig scheduler.
+- **External qualification:** live Bitwig 4.3.10 or physical Push 1 behavior,
+  which must remain explicitly unverified until real evidence is recorded.
+
+The feature contract is an acceptance inventory, not an assertion that every
+Ableton Live feature is supported. Unsupported or API-17-unavailable behavior
+must remain marked partial/conditional or external; the agent must never
+silently convert it to "covered".

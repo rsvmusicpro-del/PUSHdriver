@@ -1,0 +1,499 @@
+{
+  "schema_version": 1,
+  "description": "Contrat d'acceptation des fonctions Push 1 annoncées. Chaque entrée relie le manuel, la matrice de parité, les tests de production, les sources et les classes réellement empaquetées.",
+  "upstream": {
+    "repository": "git-moss/DrivenByMoss",
+    "revision": "013620c1330cdcf896e96ef8fdc8a2123e4fce6a",
+    "api": 17,
+    "java": 17
+  },
+  "documents": {
+    "manual": "docs/PUSHdriver-USER-MANUAL.md",
+    "traceability": "docs/FEATURE-TRACEABILITY.md",
+    "coverage": "docs/VIRTUAL-PUSH1-COVERAGE.md"
+  },
+  "features": [
+    {
+      "id": "installation-package",
+      "manual_section": "## 1. Installation et démarrage",
+      "traceability_anchor": "| 1. Installation and startup |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| Packaged extension |"
+      ],
+      "manual_terms": [
+        "PUSHdriver.bwextension",
+        "Bitwig Studio 4.3.10",
+        "Extension API 17"
+      ],
+      "tests": [
+        {
+          "path": "scripts/verify_push1.py",
+          "anchors": [
+            "required_push1_classes",
+            "META-INF/MANIFEST.MF",
+            "Unresolved runtime class dependencies"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.class",
+        "de/mossgrabers/controller/ableton/push/PushControllerSetup.class"
+      ]
+    },
+    {
+      "id": "physical-controls-protocol",
+      "manual_section": "## 2. Repères physiques",
+      "traceability_anchor": "| 2. Physical controls |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| 8×8 pad matrix",
+        "| Main and small encoders",
+        "| Ribbon",
+        "| LCD |"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1ProtocolExhaustiveTest.java",
+          "anchors": [
+            "pitch bend",
+            "LCD",
+            "RGB"
+          ]
+        },
+        {
+          "path": "tests/java/VirtualPush1DeviceTest.java",
+          "anchors": [
+            "Push 1",
+            "68"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/controller/Push1Display.java",
+        "overrides/java/de/mossgrabers/controller/ableton/push/controller/Push1DisplayProtocol.java",
+        "overrides/java/de/mossgrabers/controller/ableton/push/controller/Push1DisplayLayout.java",
+        "overrides/java/de/mossgrabers/controller/ableton/push/controller/Push1DisplayGlyphs.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/controller/Push1Display.class",
+        "de/mossgrabers/controller/ableton/push/controller/Push1DisplayProtocol.class",
+        "de/mossgrabers/controller/ableton/push/controller/Push1DisplayLayout.class",
+        "de/mossgrabers/controller/ableton/push/controller/Push1DisplayGlyphs.class"
+      ]
+    },
+    {
+      "id": "navigation",
+      "manual_section": "## 3. Navigation générale",
+      "traceability_anchor": "| 3. Navigation |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| Production controller wiring |",
+        "| Device, track, scene and parameter navigation |"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "Device",
+            "Browser",
+            "Session",
+            "In/Out"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/PushControllerSetup.class",
+        "de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.class",
+        "de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.class"
+      ]
+    },
+    {
+      "id": "session-clip-fixed-length",
+      "manual_section": "## 4. Session et gestion des clips",
+      "traceability_anchor": "| 4. Session and clip management |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| New clip workflow and Fixed Length |",
+        "| Session clips and scenes |",
+        "| Mixer, Master and clip parameters |"
+      ],
+      "manual_terms": [
+        "Duplicate + pad",
+        "Delete + pad",
+        "Stop + pad",
+        "Fixed Length",
+        "DOUBLE",
+        "QUANTIZE",
+        "début et fin de la plage de lecture",
+        "début et longueur de boucle"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "Fixed Length",
+            "ClipMode",
+            "DOUBLE",
+            "QUANTIZE",
+            "Session",
+            "Scene Play"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/SessionView.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/FixedMode.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/ClipMode.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PushQuantizeCommand.java",
+        "src/main/java/de/mossgrabers/framework/command/trigger/clip/DoubleCommand.java",
+        "src/main/java/de/mossgrabers/framework/command/trigger/clip/NewCommand.java",
+        "src/main/java/de/mossgrabers/framework/command/trigger/clip/TemporaryNewCommand.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/view/SessionView.class",
+        "de/mossgrabers/controller/ableton/push/mode/FixedMode.class",
+        "de/mossgrabers/controller/ableton/push/mode/track/ClipMode.class",
+        "de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.class",
+        "de/mossgrabers/controller/ableton/push/command/trigger/PushQuantizeCommand.class",
+        "de/mossgrabers/framework/command/trigger/clip/DoubleCommand.class",
+        "de/mossgrabers/framework/command/trigger/clip/NewCommand.class",
+        "de/mossgrabers/framework/command/trigger/clip/TemporaryNewCommand.class",
+        "de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.class"
+      ]
+    },
+    {
+      "id": "track-mixer-master-transport",
+      "manual_section": "## 5. Pistes, mixage et transport",
+      "traceability_anchor": "| 5. Tracks, mixer and transport |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| Transport |",
+        "| Mixer, Master and clip parameters |"
+      ],
+      "manual_terms": [
+        "volume Master",
+        "panoramique Master",
+        "volume Cue",
+        "mix Cue",
+        "moteur audio",
+        "charger un projet",
+        "enregistrer le projet"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "MasterMode",
+            "CUE_VOLUME",
+            "audio engine",
+            "Load",
+            "Save"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/MasterMode.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/MastertrackCommand.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/command/continuous/MastertrackTouchCommand.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/VolumeMode.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/mode/track/MasterMode.class",
+        "de/mossgrabers/controller/ableton/push/command/trigger/MastertrackCommand.class",
+        "de/mossgrabers/controller/ableton/push/command/continuous/MastertrackTouchCommand.class",
+        "de/mossgrabers/controller/ableton/push/mode/track/VolumeMode.class"
+      ]
+    },
+    {
+      "id": "device",
+      "manual_section": "## 6. Mode Device : appareils et paramètres",
+      "traceability_anchor": "| 6. Device |",
+      "traceability_status_any": [
+        "Partial / conditional"
+      ],
+      "coverage_anchors": [
+        "| Device, track, scene and parameter navigation |",
+        "| Device Layer empty slots |"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "Device",
+            "Device Chains"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceParamsMode.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.class",
+        "de/mossgrabers/controller/ableton/push/mode/device/DeviceParamsMode.class",
+        "de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.class"
+      ]
+    },
+    {
+      "id": "device-chains",
+      "manual_section": "## 7. Device Chains",
+      "traceability_anchor": "| 7. Device Chains |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| Device, track, scene and parameter navigation |"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "Device Chains"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.class"
+      ]
+    },
+    {
+      "id": "browser",
+      "manual_section": "## 8. Browser : recherche et sélection",
+      "traceability_anchor": "| 8. Browser |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| Browser semantics |",
+        "| Browser stale-selection progress |"
+      ],
+      "manual_terms": [
+        "filtres",
+        "résultats"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "Browser"
+          ]
+        },
+        {
+          "path": "tests/java/PageLeftBrowserNavigationTest.java",
+          "anchors": [
+            "Browser"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.class"
+      ]
+    },
+    {
+      "id": "note-and-drum",
+      "manual_section": "## 9. Notes, clavier et Drum",
+      "traceability_anchor": "| 9. Note and Drum |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| Drum and sequencer views |",
+        "| Raindrops input and clip writes |"
+      ],
+      "manual_terms": [
+        "Chords 2",
+        "Drum 4",
+        "Drum 8",
+        "Drum64",
+        "Raindrops"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "Chords 2",
+            "Drum 4",
+            "Drum 8",
+            "Drum64",
+            "Raindrops"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/PlayView.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/PianoView.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/ChordsView.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/Drum4View.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/Drum8View.java",
+        "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/RaindropsView.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/view/PlayView.class",
+        "de/mossgrabers/controller/ableton/push/view/PianoView.class",
+        "de/mossgrabers/controller/ableton/push/view/ChordsView.class",
+        "de/mossgrabers/controller/ableton/push/view/Drum4View.class",
+        "de/mossgrabers/controller/ableton/push/view/Drum8View.class",
+        "de/mossgrabers/framework/view/AbstractDrum64View.class",
+        "de/mossgrabers/controller/ableton/push/view/RaindropsView.class"
+      ]
+    },
+    {
+      "id": "note-repeat-and-sequencer",
+      "manual_section": "## 10. Séquenceur pas à pas",
+      "traceability_anchor": "| 10. Note Repeat and sequencer |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| Note Repeat and Fill |",
+        "| Drum and sequencer views |",
+        "| Empty-clip sequencer playhead access |"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "Note Repeat",
+            "Fill Mode",
+            "page-follow"
+          ]
+        },
+        {
+          "path": "tests/java/SequencerEngineTest.java",
+          "anchors": [
+            "Scale"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/NoteRepeatMode.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/mode/QuantizeMode.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PushQuantizeCommand.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/SequencerView.java",
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/PolySequencerView.java",
+        "src/main/java/de/mossgrabers/framework/view/sequencer/ClipLengthView.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/mode/NoteRepeatMode.class",
+        "de/mossgrabers/controller/ableton/push/mode/QuantizeMode.class",
+        "de/mossgrabers/controller/ableton/push/command/trigger/PushQuantizeCommand.class",
+        "de/mossgrabers/controller/ableton/push/view/SequencerView.class",
+        "de/mossgrabers/controller/ableton/push/view/PolySequencerView.class",
+        "de/mossgrabers/framework/view/sequencer/ClipLengthView.class"
+      ]
+    },
+    {
+      "id": "poly-sequencer",
+      "manual_section": "## 11. Poly Sequencer",
+      "traceability_anchor": "| 11. Poly Sequencer |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| Poly Sequencer |"
+      ],
+      "manual_terms": [
+        "sélection persistante",
+        "multi-note",
+        "durée"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "Poly Sequencer"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/view/PolySequencerView.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/view/PolySequencerView.class"
+      ]
+    },
+    {
+      "id": "display-led-simulator",
+      "manual_section": "## 12. LCD, LED et simulateur",
+      "traceability_anchor": "| 12. LCD, LEDs and simulator |",
+      "traceability_status_any": [
+        "Covered in virtual CI"
+      ],
+      "coverage_anchors": [
+        "| LCD |",
+        "| Cross-view display and pad dispatch |",
+        "| Swing desktop simulator |"
+      ],
+      "manual_terms": [
+        "68 caractères",
+        "LED",
+        "LCD",
+        "simulateur"
+      ],
+      "tests": [
+        {
+          "path": "tests/java/VirtualPush1ProtocolExhaustiveTest.java",
+          "anchors": [
+            "LCD",
+            "RGB"
+          ]
+        },
+        {
+          "path": "tests/java/VirtualPush1DisplayLayoutTest.java",
+          "anchors": [
+            "68"
+          ]
+        },
+        {
+          "path": "tests/java/VirtualPush1RuntimeTest.java",
+          "anchors": [
+            "LCD",
+            "LED"
+          ]
+        }
+      ],
+      "sources": [
+        "src/main/java/de/mossgrabers/controller/ableton/push/controller/Push1Display.java",
+        "overrides/java/de/mossgrabers/controller/ableton/push/controller/Push1DisplayProtocol.java",
+        "overrides/java/de/mossgrabers/controller/ableton/push/controller/Push1DisplayLayout.java",
+        "overrides/java/de/mossgrabers/controller/ableton/push/controller/Push1DisplayGlyphs.java"
+      ],
+      "package_classes": [
+        "de/mossgrabers/controller/ableton/push/controller/Push1Display.class",
+        "de/mossgrabers/controller/ableton/push/controller/Push1DisplayProtocol.class",
+        "de/mossgrabers/controller/ableton/push/controller/Push1DisplayLayout.class",
+        "de/mossgrabers/controller/ableton/push/controller/Push1DisplayGlyphs.class"
+      ]
+    }
+  ]
+}
