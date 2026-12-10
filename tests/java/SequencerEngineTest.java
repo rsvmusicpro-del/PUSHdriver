@@ -247,6 +247,10 @@ public final class SequencerEngineTest
         require (engine.onPagePadEvent (2, 0) == null, "three-pad chord fails closed");
 
         engine.onPagePadEvent (6, 100);
+        engine.onManualPageNavigation ();
+        require (engine.onPagePadEvent (6, 0) == null, "manual arrow navigation cancels an incomplete page gesture");
+
+        engine.onPagePadEvent (6, 100);
         engine.deactivate ();
         engine.activate ();
         require (engine.onPagePadEvent (6, 0) == null, "deactivation clears held page-pad state");
