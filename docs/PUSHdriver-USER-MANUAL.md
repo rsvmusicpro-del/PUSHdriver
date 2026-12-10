@@ -265,7 +265,7 @@ Les vues Note et Drum sont les vues de jeu du Push. La grille transmet les notes
 
 ### Vue Chords 2
 - Chords 2 reprend les mêmes qualités d’accords que Chords, mais place toujours la fondamentale jouée au-dessus des notes d’accompagnement : elle monte d’une octave dans la zone normale, puis les notes d’accord descendent d’une octave dans l’extrême aigu pour rester dans la plage MIDI 0–127. Les pads hors grille, les notes non mappées et les pistes qui ne reçoivent pas de notes sont ignorés.
-- Les notes complémentaires de l’accord restent calculées à partir de la fondamentale d’origine : seule la fondamentale jouée est déplacée.
+- Les notes complémentaires restent calculées à partir de la fondamentale d’origine ; dans l’extrême aigu, leur base est abaissée d’une octave pour garder la fondamentale jouée au sommet de l’accord.
 - La vue conserve les qualités d’accord et le comportement de gamme fournis par DrivenByMoss.
 
 ### Vue Drum
