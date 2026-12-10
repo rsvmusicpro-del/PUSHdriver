@@ -1553,6 +1553,47 @@ public final class VirtualPush1RuntimeTest
                 && newClipModel.isTrackPlaying (),
             "New without a cursor track changed playback or created a clip");
         newClipModel.setTrackExists (true);
+
+        // Fixed Length is deliberately aligned to the physical Push 1 rows:
+        // ROW1 creates a temporary-length clip; ROW2 selects the persistent
+        // default length. Exercise every one of the eight hardware positions.
+        final var fixedConfiguration = setup.getSurface ().getConfiguration ();
+        for (int lengthIndex = 0; lengthIndex < 8; lengthIndex++)
+        {
+            midi.device ().tapButton (VirtualPush1Device.FIXED_LENGTH);
+            require (modes.isActive (Modes.FIXED),
+                "Fixed Length button did not open the fixed-length menu");
+            requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + lengthIndex,
+                "Fixed Length ROW2 selection " + lengthIndex);
+            require (fixedConfiguration.getNewClipLength () == lengthIndex,
+                "Fixed Length ROW2 selected the wrong persistent clip length at index " + lengthIndex);
+            require (!modes.isActive (Modes.FIXED),
+                "Fixed Length ROW2 selection did not restore the previous mode");
+        }
+
+        // ROW1 creates a clip with its temporary duration, independently of
+        // the persistent default selected on ROW2. At 4/4, the eight values
+        // map to 1, 2, 4, 8, 16, 32, 64 and 128 quarter-note beats.
+        fixedConfiguration.setNewClipLength (7);
+        final int [] expectedFixedClipLengths = { 1, 2, 4, 8, 16, 32, 64, 128 };
+        for (int lengthIndex = 0; lengthIndex < expectedFixedClipLengths.length; lengthIndex++)
+        {
+            newClipModel.resetScenario ();
+            midi.device ().tapButton (VirtualPush1Device.FIXED_LENGTH);
+            require (modes.isActive (Modes.FIXED),
+                "Fixed Length button did not reopen the menu for ROW1 creation");
+            requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + lengthIndex,
+                "Fixed Length ROW1 temporary clip " + lengthIndex);
+            require (newClipModel.createCount () == 1
+                    && newClipModel.lastLength () == expectedFixedClipLengths[lengthIndex],
+                "Fixed Length ROW1 created the wrong temporary duration at index " + lengthIndex
+                    + ": expected " + expectedFixedClipLengths[lengthIndex]
+                    + ", got " + newClipModel.lastLength ());
+            require (fixedConfiguration.getNewClipLength () == 7,
+                "Fixed Length ROW1 creation changed the persistent default clip length");
+            require (!modes.isActive (Modes.FIXED),
+                "Fixed Length ROW1 creation did not restore the previous mode");
+        }
         modes.setActive (Modes.TRACK);
 
         // Stateful musical model: exercise the production note sequencer,
@@ -3214,6 +3255,7 @@ public final class VirtualPush1RuntimeTest
         int stopCount () { return this.stopCount[0]; }
         int createCount () { return this.createCount[0]; }
         int lastSlotIndex () { return this.lastSlotIndex[0]; }
+        int lastLength () { return this.lastLength[0]; }
         boolean lastOverdub () { return this.lastOverdub[0]; }
 
         void createNoteClip (final Object [] args)
