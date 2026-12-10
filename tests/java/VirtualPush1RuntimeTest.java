@@ -40,6 +40,7 @@ import de.mossgrabers.framework.daw.clip.StepState;
 import de.mossgrabers.framework.daw.constants.Resolution;
 import de.mossgrabers.controller.ableton.push.view.Chords2View;
 import de.mossgrabers.controller.ableton.push.view.ChordsView;
+import de.mossgrabers.controller.ableton.push.view.PrgChangeView;
 import de.mossgrabers.controller.ableton.push.view.SequencerView;
 import de.mossgrabers.controller.ableton.push.view.PolySequencerView;
 import de.mossgrabers.framework.featuregroup.AbstractView;
@@ -61,6 +62,7 @@ import de.mossgrabers.framework.daw.midi.ArpeggiatorMode;
 import de.mossgrabers.framework.daw.midi.IMidiAccess;
 import de.mossgrabers.framework.daw.midi.IMidiInput;
 import de.mossgrabers.framework.daw.midi.IMidiOutput;
+import de.mossgrabers.framework.daw.midi.MidiConstants;
 import de.mossgrabers.framework.scale.Scale;
 import de.mossgrabers.framework.scale.Scales;
 import de.mossgrabers.framework.command.core.ContinuousCommand;
@@ -2201,6 +2203,44 @@ public final class VirtualPush1RuntimeTest
         chords2View.onGridNote (100, 100);
         require (midi.rawInputOutput ().size () == beforeInvalidNotes,
             "Chords 2 emitted MIDI for notes outside the physical Push 1 pad range");
+
+        // Program Change is a Push 1-specific pad view. Verify both
+        // 64-program halves and the bank-select MIDI event on the production
+        // view path; a registered/rendered view alone is not functional proof.
+        final PrgChangeView programChangeView = (PrgChangeView) viewManager.get (Views.PRG_CHANGE);
+        viewManager.setActive (Views.PRG_CHANGE);
+        int programEventStart = midi.rawInputOutput ().size ();
+        programChangeView.onGridNote (36, 100);
+        List<int []> programEvents = midi.rawInputOutput ();
+        require (programEvents.size () == programEventStart + 1
+                && Arrays.equals (programEvents.get (programEventStart),
+                    new int [] { MidiConstants.CMD_PROGRAM_CHANGE, 0, 0 }),
+            "Program Change view did not send program 0 for the first pad");
+        programEventStart = programEvents.size ();
+        programChangeView.onGridNote (99, 100);
+        programEvents = midi.rawInputOutput ();
+        require (programEvents.size () == programEventStart + 1
+                && Arrays.equals (programEvents.get (programEventStart),
+                    new int [] { MidiConstants.CMD_PROGRAM_CHANGE, 63, 0 }),
+            "Program Change view did not map the last pad of bank 0 to program 63");
+
+        programEventStart = programEvents.size ();
+        programChangeView.onButton (ButtonID.SCENE2, ButtonEvent.DOWN, 127);
+        programEvents = midi.rawInputOutput ();
+        require (programEvents.size () == programEventStart + 2
+                && Arrays.equals (programEvents.get (programEventStart),
+                    new int [] { MidiConstants.CMD_CC, 32, 1 })
+                && Arrays.equals (programEvents.get (programEventStart + 1),
+                    new int [] { MidiConstants.CMD_PROGRAM_CHANGE, 63, 0 }),
+            "Program Change view did not select bank 1 and re-assert the current program");
+        programEventStart = programEvents.size ();
+        programChangeView.onButton (ButtonID.SCENE2, ButtonEvent.DOWN, 127);
+        programChangeView.onGridNote (36, 100);
+        programEvents = midi.rawInputOutput ();
+        require (programEvents.size () == programEventStart + 1
+                && Arrays.equals (programEvents.get (programEventStart),
+                    new int [] { MidiConstants.CMD_PROGRAM_CHANGE, 64, 0 }),
+            "Program Change view did not map the alternate bank's first pad to program 64");
 
         // Render every Push 1 view through the production ViewManager and
         // LCD output path. The setup command matrix below executes bindings;
