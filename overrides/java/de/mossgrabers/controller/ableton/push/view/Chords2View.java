@@ -2,6 +2,7 @@
 package de.mossgrabers.controller.ableton.push.view;
 
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
+import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.framework.controller.ButtonID;
 import de.mossgrabers.framework.daw.IModel;
 
@@ -45,6 +46,11 @@ public final class Chords2View extends ChordsView
     @Override
     public void onGridNote (final int note, final int velocity)
     {
+        // AbstractChordView indexes its eight chord rows from the physical Push pad note.
+        // Reject non-Push notes before either the inherited row lookup or Delete handling.
+        if (Push1PadGrid.indexForNote (note) < 0)
+            return;
+
         if (this.isButtonCombination (ButtonID.DELETE))
         {
             final int [] originalMatrix = super.getScaleMatrix ();
