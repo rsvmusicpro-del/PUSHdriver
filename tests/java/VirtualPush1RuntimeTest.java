@@ -1460,6 +1460,14 @@ public final class VirtualPush1RuntimeTest
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 3, "Note Repeat length selection");
         require (midi.noteRepeat ().getNoteLength () != initialRepeatLength,
             "Note Repeat gate-length configuration was not propagated to the late-created service");
+        final ArpeggiatorMode initialArpeggiatorMode = midi.noteRepeat ().getMode ();
+        midi.device ().turnEncoderBy (5, 1);
+        require (midi.noteRepeat ().getMode () != initialArpeggiatorMode,
+            "Note Repeat arpeggiator-mode configuration was not propagated to the late-created service");
+        final int initialRepeatOctaves = midi.noteRepeat ().getOctaves ();
+        midi.device ().turnEncoderBy (6, 1);
+        require (midi.noteRepeat ().getOctaves () != initialRepeatOctaves,
+            "Note Repeat octave configuration was not propagated to the late-created service");
         modes.setActive (Modes.TRACK);
 
         // The main Repeat command must bind to the optional API service even
