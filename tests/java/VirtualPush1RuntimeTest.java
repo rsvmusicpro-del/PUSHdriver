@@ -48,6 +48,8 @@ import de.mossgrabers.framework.featuregroup.AbstractView;
 import de.mossgrabers.framework.scale.Scales;
 import de.mossgrabers.framework.view.sequencer.AbstractPolySequencerView;
 import de.mossgrabers.controller.ableton.push.view.DrumView;
+import de.mossgrabers.controller.ableton.push.view.Drum4View;
+import de.mossgrabers.controller.ableton.push.view.Drum8View;
 import de.mossgrabers.controller.ableton.push.view.Drum64View;
 import de.mossgrabers.framework.daw.data.ICursorTrack;
 import de.mossgrabers.framework.daw.data.ISlot;
@@ -1881,6 +1883,66 @@ public final class VirtualPush1RuntimeTest
                 + ", note=" + musicalModel.lastToggle ().getNote ());
         require (musicalModel.lastToggle ().getNote () >= 0 && musicalModel.lastToggle ().getNote () <= 127,
             "Drum view produced an invalid drum note row");
+
+        // Drum 4 and Drum 8 have distinct lane/step geometries. Exercise their
+        // actual production views with press/release pairs and assert the
+        // resulting API-17 note-clip coordinates, not only registration/rendering.
+        final Drum4View drum4View = (Drum4View) viewManager.get (Views.DRUM4);
+        viewManager.setPreferredView (mixerModel.selectedTrack, Views.DRUM4);
+        viewManager.setActive (Views.DRUM4);
+        drum4View.updateNoteMapping ();
+        drainScheduled (state, 6);
+        drum4View.updateControlSurface ();
+        require (drum4View.isActive (), "Drum 4 view did not become active");
+        final int drum4ToggleStart = musicalModel.toggleCount ();
+        final int [] drum4PadIndices = { 0, 7, 32, 39, 8, 40 };
+        final int [] drum4ExpectedSteps = { 8, 15, 0, 7, 8, 0 };
+        final int [] drum4ExpectedNoteOffsets = { 0, 0, 0, 0, 1, 1 };
+        int drum4BaseNote = -1;
+        for (int i = 0; i < drum4PadIndices.length; i++)
+        {
+            final int padNote = 36 + drum4PadIndices[i];
+            drum4View.onGridNote (padNote, 96);
+            drum4View.onGridNote (padNote, 0);
+            final NotePosition written = musicalModel.lastToggle ();
+            if (i == 0)
+                drum4BaseNote = written.getNote ();
+            require (written.getStep () == drum4ExpectedSteps[i]
+                    && written.getNote () == drum4BaseNote + drum4ExpectedNoteOffsets[i],
+                "Drum 4 pad " + padNote + " mapped to step/note " + written.getStep () + "/" + written.getNote ()
+                    + " instead of " + drum4ExpectedSteps[i] + "/" + (drum4BaseNote + drum4ExpectedNoteOffsets[i]));
+        }
+        require (musicalModel.toggleCount () == drum4ToggleStart + drum4PadIndices.length,
+            "Drum 4 did not write exactly one clip step for each released sequencer pad");
+
+        final Drum8View drum8View = (Drum8View) viewManager.get (Views.DRUM8);
+        viewManager.setPreferredView (mixerModel.selectedTrack, Views.DRUM8);
+        viewManager.setActive (Views.DRUM8);
+        drum8View.updateNoteMapping ();
+        drainScheduled (state, 6);
+        drum8View.updateControlSurface ();
+        require (drum8View.isActive (), "Drum 8 view did not become active");
+        final int drum8ToggleStart = musicalModel.toggleCount ();
+        final int [] drum8PadIndices = { 0, 7, 8, 56, 63 };
+        final int [] drum8ExpectedSteps = { 0, 7, 0, 0, 7 };
+        final int [] drum8ExpectedNoteOffsets = { 0, 0, 1, 7, 7 };
+        int drum8BaseNote = -1;
+        for (int i = 0; i < drum8PadIndices.length; i++)
+        {
+            final int padNote = 36 + drum8PadIndices[i];
+            drum8View.onGridNote (padNote, 96);
+            drum8View.onGridNote (padNote, 0);
+            final NotePosition written = musicalModel.lastToggle ();
+            if (i == 0)
+                drum8BaseNote = written.getNote ();
+            require (written.getStep () == drum8ExpectedSteps[i]
+                    && written.getNote () == drum8BaseNote + drum8ExpectedNoteOffsets[i],
+                "Drum 8 pad " + padNote + " mapped to step/note " + written.getStep () + "/" + written.getNote ()
+                    + " instead of " + drum8ExpectedSteps[i] + "/" + (drum8BaseNote + drum8ExpectedNoteOffsets[i]));
+        }
+        require (musicalModel.toggleCount () == drum8ToggleStart + drum8PadIndices.length,
+            "Drum 8 did not write exactly one clip step for each released sequencer pad");
+        viewManager.setPreferredView (mixerModel.selectedTrack, Views.DRUM);
 
         navigationContext = true;
         viewManager.setActive (Views.DRUM64);
