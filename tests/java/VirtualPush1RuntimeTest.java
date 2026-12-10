@@ -2223,6 +2223,10 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drumView.updateControlSurface ();
         require (drumView.isActive () && musicalModel.canHoldNotes (), "Drum view or note-capable track was not active");
+        // The MIDI boundary is 36..99. Long-press callbacks outside it must be ignored
+        // before ButtonID.get() or clip editing can receive an invalid pad index.
+        drumView.onGridNoteLongPress (35);
+        drumView.onGridNoteLongPress (100);
         drumView.onGridNote (36, 96);
         drumView.onGridNote (36, 0);
         drumView.onGridNote (68, 96);
@@ -2244,6 +2248,8 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drum4View.updateControlSurface ();
         require (drum4View.isActive (), "Drum 4 view did not become active");
+        drum4View.onGridNoteLongPress (35);
+        drum4View.onGridNoteLongPress (100);
         final int drum4ToggleStart = musicalModel.toggleCount ();
         final int [] drum4PadIndices = { 0, 7, 32, 39, 8, 40 };
         final int [] drum4ExpectedSteps = { 8, 15, 0, 7, 8, 0 };
@@ -2272,6 +2278,8 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drum8View.updateControlSurface ();
         require (drum8View.isActive (), "Drum 8 view did not become active");
+        drum8View.onGridNoteLongPress (35);
+        drum8View.onGridNoteLongPress (100);
         final int drum8ToggleStart = musicalModel.toggleCount ();
         final int [] drum8PadIndices = { 0, 7, 8, 56, 63 };
         final int [] drum8ExpectedSteps = { 0, 7, 0, 0, 7 };
@@ -2314,6 +2322,38 @@ public final class VirtualPush1RuntimeTest
                 "Drum64 pad note " + note + " mapped to " + selectedPadField.getInt (drum64View)
                     + " instead of " + expectedPad);
         }
+        // API-17 track-note observers are another external boundary: malformed
+        // note numbers must not index the fixed 128-entry Drum64 pressed-key array.
+        final java.lang.reflect.Method drum64NoteObserver = drum64View.getClass ().getSuperclass ()
+            .getDeclaredMethod ("updateNote", int.class, int.class, int.class);
+        drum64NoteObserver.setAccessible (true);
+        final java.lang.reflect.Field drum64PressedKeysField = drum64View.getClass ().getSuperclass ()
+            .getDeclaredField ("pressedKeys");
+        drum64PressedKeysField.setAccessible (true);
+        final int [] drum64PressedKeys = (int []) drum64PressedKeysField.get (drum64View);
+        final boolean previousDrum64NavigationContext = navigationContext;
+        navigationContext = true;
+        final int drum64ObserverTrack = Math.floorMod (trackIndex, 8);
+        drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, 60, 100);
+        require (drum64PressedKeys[60] == 100, "Drum64 did not reflect a valid host note-on callback");
+        drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, 60, 0);
+        require (drum64PressedKeys[60] == 0, "Drum64 did not reflect a valid host note-off callback");
+        final int [] pressedKeysBeforeInvalidObserver = drum64PressedKeys.clone ();
+        drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, -1, 100);
+        drum64NoteObserver.invoke (drum64View, drum64ObserverTrack, 128, 100);
+        navigationContext = previousDrum64NavigationContext;
+        require (java.util.Arrays.equals (drum64PressedKeys, pressedKeysBeforeInvalidObserver),
+            "Drum64 host note observer accepted MIDI notes outside 0..127");
+
+        // Invalid MIDI pad addresses must not alter Drum64 selection or index its state arrays.
+        final int selectedPadBeforeInvalidDrum64 = selectedPadField.getInt (drum64View);
+        drum64View.onGridNote (35, 100);
+        drum64View.onGridNote (35, 0);
+        drum64View.onGridNote (100, 100);
+        drum64View.onGridNote (100, 0);
+        require (selectedPadField.getInt (drum64View) == selectedPadBeforeInvalidDrum64,
+            "Drum64 accepted an out-of-range Push MIDI note and changed its selected pad");
+
         // Exercise real track-selection callbacks, not just the drum note mapper.
         // Drum view: each track must retain its own selected pad after A -> B -> A.
         final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");

@@ -268,16 +268,17 @@ Les vues Note et Drum sont les vues de jeu du Push. La grille transmet les notes
 - Les notes complémentaires restent calculées à partir de la fondamentale d’origine ; dans l’extrême aigu, leur base est abaissée d’une octave pour garder la fondamentale jouée au sommet de l’accord.
 - La vue conserve les qualités d’accord et le comportement de gamme fournis par DrivenByMoss.
 
-### Vue Drum
-- La grille pilote les pads du périphérique Drum sélectionné.
-- Les banques de pads sont parcourues par blocs ; Drum64 prend en charge une organisation 4 × 4 par bloc et la couverture virtuelle vérifie le mapping des 64 adresses de notes.
-- L’affichage et les couleurs dépendent du périphérique et des informations de pads exposées par Bitwig.
+### Vues Drum : rôles distincts, pas de doublons
 
-Les vues disponibles comprennent **Drum 4**, **Drum 8**, **Drum64** et **Raindrops** :
-- **Drum 4** : programmation des pas sur les deux moitiés de quatre lanes.
-- **Drum 8** : programmation des pas sur les huit lanes.
-- **Drum64** : navigation et adressage des 64 pads par blocs 4 × 4.
-- **Raindrops** : accepte les notes de pads Push 1 dans la plage MIDI 36–99 et les vélocités 1–127 avant d'écrire la séquence correspondante dans le clip de notes.
+Le menu **Note View Select** sépare les vues de séquence (rangée supérieure) des vues de jeu (rangée inférieure). Les intitulés Drum sont proches, mais les vues ne font pas la même chose :
+
+- **Drum** (rangée supérieure) : vue hybride. Les quatre rangées inférieures servent à jouer les sons du périphérique Drum ; les quatre rangées supérieures servent à programmer les pas du clip.
+- **Drum 4** (rangée supérieure) : séquenceur dédié à quatre lanes, réparties sur les deux moitiés de la grille.
+- **Drum 8** (rangée supérieure) : séquenceur dédié à huit lanes.
+- **Drum64** (rangée inférieure) : vue de jeu des 64 pads, organisée en blocs 4 × 4 ; elle sert à sélectionner et jouer les pads, pas à programmer les pas comme Drum 4/8.
+- **Raindrops** (rangée supérieure) : vue alternative générative ; elle accepte les notes Push 1 dans la plage MIDI 36–99 et les vélocités 1–127 avant d'écrire la séquence correspondante dans le clip.
+
+Les banques, couleurs et états de pads dépendent du périphérique et des informations réellement exposées par Bitwig. Les tests virtuels vérifient les adresses et mappings logiciels ; le comportement audio et les banques de pads réelles restent à qualifier dans Bitwig.
 
 Les sons et la réponse audio sont gérés par Bitwig et les plug-ins chargés.
 

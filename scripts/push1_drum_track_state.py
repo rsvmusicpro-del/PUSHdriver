@@ -129,6 +129,19 @@ def apply(root, replace_once):
         "    private String getDrumRangeText ()\n",
         "Drum64 track state value")
     
+    # Host note observers are an external callback boundary. MIDI notes are
+    # 0..127; reject malformed values before indexing the 128-slot feedback array.
+    replace_once(drum64_view,
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\n"
+        "    {\n"
+        "        final Optional<ITrack> sel = this.model.getCurrentTrackBank ().getSelectedItem ();",
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\n"
+        "    {\n"
+        "        if (note < 0 || note >= this.pressedKeys.length)\n"
+        "            return;\n"
+        "        final Optional<ITrack> sel = this.model.getCurrentTrackBank ().getSelectedItem ();",
+        "Drum64 host note observer MIDI bounds")
+
     drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
     replace_once(drum_view,
         "import java.util.List;\n",
