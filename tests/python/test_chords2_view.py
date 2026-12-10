@@ -5,31 +5,49 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class Chords2ViewTests(unittest.TestCase):
+    def setUp(self):
+        self.source = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java").read_text(encoding="utf-8")
+        self.assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
+
     def test_view_reuses_upstream_chords_and_applies_midi_safe_root_octave(self):
-        source = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java").read_text(encoding="utf-8")
-        self.assertIn("extends ChordsView", source)
-        self.assertIn("MAX_SHIFTABLE_ROOT = 127 - OCTAVE", source)
-        self.assertIn("note >= 0 && note <= MAX_SHIFTABLE_ROOT", source)
-        self.assertIn("matrix[i] = note + OCTAVE", source)
+        self.assertIn("extends ChordsView", self.source)
+        self.assertIn("MAX_SHIFTABLE_ROOT = 127 - OCTAVE", self.source)
+        self.assertIn("note >= 0 && note <= MAX_SHIFTABLE_ROOT", self.source)
+        self.assertIn("matrix[i] = note + OCTAVE", self.source)
 
     def test_extensions_are_built_from_unshifted_scale_root(self):
-        source = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java").read_text(encoding="utf-8")
-        assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
-        self.assertIn("protected int getChordBaseNote", source)
-        self.assertIn("super.getScaleMatrix ()", source)
-        self.assertIn("getChordBaseNote (key, note)", assembly)
-        self.assertIn("this.scales.getChord (this.getChordBaseNote (key, note), CHORD_INTERVALS[row])", assembly)
+        self.assertIn("protected int getChordBaseNote", self.source)
+        self.assertIn("super.getScaleMatrix ()", self.source)
+        self.assertIn("getChordBaseNote (key, note)", self.assembly)
+        self.assertIn("this.scales.getChord (this.getChordBaseNote (key, note), CHORD_INTERVALS[row])", self.assembly)
+
+    def test_upper_midi_range_keeps_root_on_top_by_lowering_chord_base(self):
+        self.assertIn("originalRoot > MAX_SHIFTABLE_ROOT ? originalRoot - OCTAVE : originalRoot", self.source)
+        # The highest chord extension is an eleventh (11 semitones): lowering
+        # the base by one octave keeps it below the unshifted upper root.
+        for root in range(116, 128):
+            chord_base = root - 12
+            self.assertLess(chord_base + 11, root)
+            self.assertGreaterEqual(chord_base, 0)
+            self.assertLessEqual(chord_base + 11, 127)
+
+    def test_unmapped_pads_and_non_note_tracks_do_not_emit_chords(self):
+        self.assertIn("!this.model.canSelectedTrackHoldNotes ()", self.source)
+        self.assertIn("final int mappedNote = this.keyManager.map (note)", self.source)
+        self.assertIn("mappedNote < 0 || mappedNote > 127", self.source)
+        self.assertIn("velocity < 0 || velocity > 127", self.source)
 
     def test_delete_uses_original_scale_mapping(self):
-        source = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java").read_text(encoding="utf-8")
-        self.assertIn("final int [] originalMatrix = super.getScaleMatrix ();", source)
-        self.assertIn("clearRow (", source)
+        self.assertIn("final int [] originalMatrix = super.getScaleMatrix ();", self.source)
+        self.assertIn("clearRow (", self.source)
+
+    def test_physical_pad_guard_is_kept(self):
+        self.assertIn("Push1PadGrid.indexForNote (note) < 0", self.source)
 
     def test_view_is_registered_and_is_last_note_selector_entry(self):
-        source = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
-        self.assertIn("Views.CHORDS_2, new Chords2View", source)
-        self.assertIn("Views.CHORDS_2", source)
-        self.assertIn("NOTE_VIEWS.add (CHORDS_2)", source)
+        self.assertIn("Views.CHORDS_2, new Chords2View", self.assembly)
+        self.assertIn("Views.CHORDS_2", self.assembly)
+        self.assertIn("NOTE_VIEWS.add (CHORDS_2)", self.assembly)
 
 
 if __name__ == "__main__":
