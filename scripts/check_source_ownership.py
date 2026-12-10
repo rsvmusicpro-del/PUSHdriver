@@ -225,13 +225,13 @@ def validate_device_chains_guard(source):
 def validate_poly_note_observer_routing(source):
  code = mask_java_comments_and_literals(source)
  errors=[]
- registrations = re.findall(r"\\baddNoteObserver\\s*\\(", code)
+ registrations = re.findall(r"\baddNoteObserver\s*\(", code)
  if len(registrations) != 1:
   errors.append(f"Poly Sequencer must register exactly one persistent note observer; found {len(registrations)}.")
  guarded = re.search(
-  r"tb\\.addNoteObserver\\s*\\(\\s*\\(trackIndex,\\s*note,\\s*velocity\\)\\s*->\\s*\\{\\s*"
-  r"if\\s*\\(this\\.surface\\.getViewManager\\s*\\(\\)\\.getActive\\s*\\(\\)\\s*==\\s*this\\)\\s*"
-  r"this\\.keyManager\\.call\\s*\\(trackIndex,\\s*note,\\s*velocity\\)\\s*;\\s*\\}\\s*\\)\\s*;",
+  r"tb\.addNoteObserver\s*\(\s*\(trackIndex,\s*note,\s*velocity\)\s*->\s*\{\s*"
+  r"if\s*\(this\.surface\.getViewManager\s*\(\)\.getActive\s*\(\)\s*==\s*this\)\s*"
+  r"this\.keyManager\.call\s*\(trackIndex,\s*note,\s*velocity\)\s*;\s*\}\s*\)\s*;",
   code,
  )
  if not guarded:
