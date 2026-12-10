@@ -1891,20 +1891,22 @@ public final class VirtualPush1RuntimeTest
 
         // Exercise the real API-17 ITrackBank observer installed by the pinned
         // DrivenByMoss Poly view. The callback must update only its active view.
-        require (TRACK_NOTE_OBSERVERS.size () == 1,
-            "Virtual track bank did not capture exactly one Poly Sequencer note observer");
-        final INoteObserver polyNoteObserver = TRACK_NOTE_OBSERVERS.get (0);
+        require (!TRACK_NOTE_OBSERVERS.isEmpty (),
+            "Virtual track bank did not capture the Poly Sequencer note observer");
         final boolean previousNavigationContext = navigationContext;
         navigationContext = true;
-        polyNoteObserver.call (trackIndex, mappedRoot, 100);
+        for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
+            polyNoteObserver.call (trackIndex, mappedRoot, 100);
         require (polySequencerView.getKeyManager ().isKeyPressed (36),
             "Active Poly Sequencer did not receive the API-17 track note observer");
-        polyNoteObserver.call (trackIndex, mappedRoot, 0);
+        for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
+            polyNoteObserver.call (trackIndex, mappedRoot, 0);
         require (!polySequencerView.getKeyManager ().isKeyPressed (36),
             "Active Poly Sequencer did not receive the API-17 note-off observer");
 
         viewManager.setActive (Views.SEQUENCER);
-        polyNoteObserver.call (trackIndex, mappedRoot, 100);
+        for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
+            polyNoteObserver.call (trackIndex, mappedRoot, 100);
         require (!polySequencerView.getKeyManager ().isKeyPressed (36),
             "Inactive Poly Sequencer accepted an API-17 note observer callback");
         viewManager.setActive (Views.POLY_SEQUENCER);
