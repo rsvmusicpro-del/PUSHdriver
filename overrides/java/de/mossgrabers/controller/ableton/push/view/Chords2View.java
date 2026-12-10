@@ -15,6 +15,8 @@ public final class Chords2View extends ChordsView
 {
     private static final int OCTAVE = 12;
     private static final int MAX_SHIFTABLE_ROOT = 127 - OCTAVE;
+    /** Unshifted matrix snapshot, refreshed only when the scale mapping changes. */
+    private int [] originalScaleMatrix = new int [0];
 
     public Chords2View (final PushControlSurface surface, final IModel model)
     {
@@ -26,6 +28,9 @@ public final class Chords2View extends ChordsView
     protected int [] getScaleMatrix ()
     {
         final int [] matrix = super.getScaleMatrix ();
+        // getChordBaseNote is queried for every pad event. Retain the source
+        // matrix here instead of cloning it again for every played chord.
+        this.originalScaleMatrix = matrix.clone ();
         for (int i = 0; i < matrix.length; i++)
         {
             final int note = matrix[i];
@@ -43,7 +48,7 @@ public final class Chords2View extends ChordsView
     @Override
     protected int getChordBaseNote (final int key, final int mappedNote)
     {
-        final int [] originalMatrix = super.getScaleMatrix ();
+        final int [] originalMatrix = this.getOriginalScaleMatrix ();
         if (key < 0 || key >= originalMatrix.length)
             return mappedNote;
 
@@ -53,6 +58,15 @@ public final class Chords2View extends ChordsView
 
         return originalRoot > MAX_SHIFTABLE_ROOT ? originalRoot - OCTAVE : originalRoot;
     }
+
+    /** Return the unshifted scale snapshot, initializing it lazily if needed. */
+    private int [] getOriginalScaleMatrix ()
+    {
+        if (this.originalScaleMatrix.length == 0)
+            this.originalScaleMatrix = super.getScaleMatrix ();
+        return this.originalScaleMatrix;
+    }
+
 
     /** {@inheritDoc} */
     @Override
@@ -65,7 +79,7 @@ public final class Chords2View extends ChordsView
 
         if (this.isButtonCombination (ButtonID.DELETE))
         {
-            final int [] originalMatrix = super.getScaleMatrix ();
+            final int [] originalMatrix = this.getOriginalScaleMatrix ();
             if (note < 0 || note >= originalMatrix.length)
                 return;
             final int originalNote = originalMatrix[note];

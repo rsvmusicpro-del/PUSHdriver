@@ -32,7 +32,19 @@ public final class Push1DisplayValueFormatter
      */
     public static String formatValue (final int value, final int maxParam, final String barsNon, final String barsOne, final String barsTwo)
     {
-        return String.join ("", fillFields (value, maxParam, barsNon, barsOne, barsTwo));
+        if (maxParam <= 0)
+            return barsNon.repeat (BAR_CELLS);
+
+        // Render directly into the final string. The former path allocated an
+        // eight-element String[] and joined it for every parameter display.
+        final int noOfBars = toHalfSteps (clamp (value, 0, maxParam), maxParam);
+        final StringBuilder result = new StringBuilder (BAR_CELLS);
+        for (int cell = 0; cell < BAR_CELLS; cell++)
+        {
+            final int remaining = noOfBars - 2 * cell;
+            result.append (remaining >= 2 ? barsTwo : remaining == 1 ? barsOne : barsNon);
+        }
+        return result.toString ();
     }
 
 

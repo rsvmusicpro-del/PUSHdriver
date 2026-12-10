@@ -51,8 +51,10 @@ class Chords2ViewTests(unittest.TestCase):
         self.assertIn("mappedNote < 0 || mappedNote > 127", self.source)
         self.assertIn("velocity < 0 || velocity > 127", self.source)
 
-    def test_delete_uses_original_scale_mapping(self):
-        self.assertIn("final int [] originalMatrix = super.getScaleMatrix ();", self.source)
+    def test_delete_uses_cached_original_scale_mapping(self):
+        self.assertIn("private int [] originalScaleMatrix = new int [0];", self.source)
+        self.assertIn("this.originalScaleMatrix = matrix.clone ();", self.source)
+        self.assertIn("final int [] originalMatrix = this.getOriginalScaleMatrix ();", self.source)
         self.assertIn("clearRow (", self.source)
 
     def test_physical_pad_guard_is_kept(self):

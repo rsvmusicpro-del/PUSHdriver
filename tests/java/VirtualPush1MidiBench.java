@@ -35,6 +35,7 @@ public final class VirtualPush1MidiBench
     private final List<PadInputEvent> padInputEvents = new ArrayList<> ();
     private final List<int[]> rawDeviceInput = new ArrayList<> ();
     private int dispatchedAftertouchEvents;
+    private int defaultNoteInputQueries;
     private final List<String> rawDeviceSysex = new ArrayList<> ();
     private int dispatchedButtonEvents;
     private int dispatchedEncoderEvents;
@@ -66,7 +67,7 @@ public final class VirtualPush1MidiBench
                 {
                     case "setMidiCallback" -> this.shortCallback = (MidiShortCallback) args[0];
                     case "setSysexCallback" -> this.sysexCallback = (MidiSysExCallback) args[0];
-                    case "getDefaultNoteInput" -> { return this.defaultNoteInput; }
+                    case "getDefaultNoteInput" -> { this.defaultNoteInputQueries++; return this.defaultNoteInput; }
                     case "sendRawMidiEvent" -> this.rawInputOutput.add (new int [] {
                         (int) args[0], (int) args[1], (int) args[2] });
                     case "bind" -> {
@@ -136,6 +137,7 @@ public final class VirtualPush1MidiBench
     public List<int []> rawInputOutput ()
     { return this.rawInputOutput.stream ().map (int []::clone).toList (); }
     public INoteRepeat noteRepeat () { return this.noteRepeat; }
+    public int getDefaultNoteInputQueries () { return this.defaultNoteInputQueries; }
     public void setNoteRepeatAvailable (final boolean available) { this.availableNoteRepeat[0] = available ? this.noteRepeat : null; }
     public IMidiOutput output () { return this.midiOutput; }
     public VirtualPush1Device device () { return this.device; }

@@ -1623,6 +1623,18 @@ public final class VirtualPush1RuntimeTest
         midi.setNoteRepeatAvailable (true);
         require (midi.input ().getDefaultNoteInput ().getNoteRepeat () == midi.noteRepeat (),
             "Late-created Note Repeat service was not exposed by the MIDI input");
+        // Display/LED refreshes must consume the cached optional service,
+        // not query Bitwig's default note input repeatedly on the render path.
+        final int noteInputQueriesBeforeDisplay = midi.getDefaultNoteInputQueries ();
+        final Object noteRepeatMode = modes.get (Modes.REPEAT_NOTE);
+        noteRepeatMode.getClass ().getMethod ("updateDisplay1", ITextDisplay.class)
+            .invoke (noteRepeatMode, browserDisplay);
+        noteRepeatMode.getClass ().getMethod ("updateDisplay2", IGraphicDisplay.class)
+            .invoke (noteRepeatMode, browserGraphicDisplay);
+        setup.flush ();
+        hardware.flush ();
+        require (midi.getDefaultNoteInputQueries () == noteInputQueriesBeforeDisplay,
+            "Note Repeat display refresh performed redundant default-input service lookups");
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 4, "Note Repeat latch after service creation");
         require (midi.noteRepeat ().isLatchActive (), "Late-created Note Repeat service was not resolved by the active mode");
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 5, "Note Repeat pressure velocity");
@@ -1854,6 +1866,17 @@ public final class VirtualPush1RuntimeTest
             "Classic Sequencer playhead hid the selected long-note continuation color; state="
                 + classicContinuation.getState () + ", color=" + classicSelectedColor);
 
+        final java.lang.reflect.Method continuationSelection = Class.forName (
+            "de.mossgrabers.framework.view.sequencer.AbstractSequencerView").getDeclaredMethod (
+                "isEditOrContinuation", int.class, int.class, int.class, List.class);
+        continuationSelection.setAccessible (true);
+        require ((boolean) continuationSelection.invoke (
+                sequencerView, 0, 1, durationNote, List.of (durationPosition)),
+            "Classic Sequencer did not recognize the selected long-note continuation");
+        require (!(boolean) continuationSelection.invoke (
+                sequencerView, 0, 1, durationNote + 1, List.of (durationPosition)),
+            "Classic Sequencer incorrectly highlighted a neighboring MIDI note");
+
         // Physical In/Out MIDI controls must use the same forward/backward
         // direction as Browser and Device, not their screen-side button position.
         musicalModel.setEditPage (3);
@@ -1981,6 +2004,18 @@ public final class VirtualPush1RuntimeTest
             polySequencerView, polyContinuation, true, 1, List.of (polyLongPosition));
         require ("COLOR_STEP_SELECTED".equals (polySelectedColor),
             "Poly Sequencer playhead hid the selected long-note continuation color");
+
+        final java.lang.reflect.Method aggregatePolyStep = AbstractPolySequencerView.class.getDeclaredMethod (
+            "getStep", INoteClip.class, int.class);
+        aggregatePolyStep.setAccessible (true);
+        final IStepInfo occupiedAggregate = (IStepInfo) aggregatePolyStep.invoke (
+            polySequencerView, musicalModel.noteClip (), 0);
+        require (occupiedAggregate.getState () == StepState.START,
+            "Poly Sequencer aggregate did not report an occupied multi-note step");
+        final IStepInfo emptyAggregate = (IStepInfo) aggregatePolyStep.invoke (
+            polySequencerView, musicalModel.noteClip (), 63);
+        require (emptyAggregate.getState () == StepState.OFF && emptyAggregate.isMuted (),
+            "Poly Sequencer reused aggregate state leaked from an occupied step into an empty step");
 
         // The API-17 note observer is routed only while Poly Sequencer is
         // active. A note-off delivered after leaving this view must not leave

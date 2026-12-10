@@ -439,26 +439,35 @@ replace_once(sequencer_colors,
         if (isEdit (channel, step, note, editNotes))
             return true;
 
-        final INoteClip clip = this.getClip ();
-        final NotePosition position = new NotePosition (channel, step, note);
+        // A selected note can only highlight the contiguous note that starts
+        // at its own step. Find that start once, rather than rescanning the
+        // same clip interval independently for every selected edit note.
+        int earliestSelectedStep = Integer.MAX_VALUE;
         for (final NotePosition editNote: editNotes)
         {
             if (editNote.getChannel () != channel || editNote.getNote () != note || editNote.getStep () >= step)
                 continue;
+            earliestSelectedStep = Math.min (earliestSelectedStep, editNote.getStep ());
+        }
+        if (earliestSelectedStep == Integer.MAX_VALUE)
+            return false;
 
-            for (int sourceStep = step; sourceStep >= editNote.getStep (); sourceStep--)
+        final INoteClip clip = this.getClip ();
+        final NotePosition position = new NotePosition (channel, step, note);
+        for (int sourceStep = step; sourceStep >= earliestSelectedStep; sourceStep--)
+        {
+            position.setStep (sourceStep);
+            final StepState state = clip.getStep (position).getState ();
+            if (state == StepState.START)
             {
-                position.setStep (sourceStep);
-                final StepState state = clip.getStep (position).getState ();
-                if (state == StepState.START)
-                {
-                    if (sourceStep == editNote.getStep ())
+                for (final NotePosition editNote: editNotes)
+                    if (editNote.getChannel () == channel && editNote.getNote () == note
+                            && editNote.getStep () == sourceStep)
                         return true;
-                    break;
-                }
-                if (state == StepState.OFF)
-                    break;
+                return false;
             }
+            if (state == StepState.OFF)
+                return false;
         }
         return false;
     }""",
@@ -1062,18 +1071,13 @@ replace_once(note_repeat,
     "    public void onSecondRow (final int index, final ButtonEvent event)\n    {\n"
     "        if (event != ButtonEvent.UP)",
     "NoteRepeatMode Groove control independent of MIDI input")
-replace_once(note_repeat,
-    "    public void updateDisplay1 (final ITextDisplay display)\n    {\n",
-    "    public void updateDisplay1 (final ITextDisplay display)\n    {\n"
-    "        this.refreshNoteRepeat ();\n",
-    "NoteRepeatMode LCD configuration without MIDI input")
+# Display rendering uses the cached optional service; resolve it on activation or input events, not every frame.
 replace_once(note_repeat,
     "    public void updateDisplay2 (final IGraphicDisplay display)\n    {\n"
     "        if (this.noteRepeat == null)",
     "    public void updateDisplay2 (final IGraphicDisplay display)\n    {\n"
-    "        this.refreshNoteRepeat ();\n"
     "        if (this.noteRepeat == null)",
-    "NoteRepeatMode graphic-display input refresh")
+    "NoteRepeatMode graphic display uses cached optional service")
 replace_once(note_repeat,
     "    public int getButtonColor (final ButtonID buttonID)\n"
     "    {\n"
@@ -1086,11 +1090,26 @@ replace_once(note_repeat,
     "        int index = this.isButtonRow (0, buttonID);\n"
     "        if (index >= 0)\n"
     "        {\n"
-    "            this.refreshNoteRepeat ();\n"
     "            if (this.noteRepeat == null)\n"
     "                return super.getButtonColor (buttonID);\n\n"
     "            final ColorManager colorManager = this.model.getColorManager ();",
     "NoteRepeatMode per-action LED input guards")
+
+# The text LCD remains available before Bitwig creates the optional Note Repeat service.
+# Replace only the first occurrence (the text display); the graphic display returns
+# immediately when the service is absent and can keep the upstream direct access.
+note_repeat_source = note_repeat.read_text()
+mode_getter = "            final ArpeggiatorMode mode = this.noteRepeat.getMode ();"
+if mode_getter not in note_repeat_source:
+    raise SystemExit("NoteRepeatMode: expected text-display mode getter")
+note_repeat_source = note_repeat_source.replace(mode_getter,
+    "            final ArpeggiatorMode mode = this.noteRepeat == null ? this.surface.getConfiguration ().getNoteRepeatMode () : this.noteRepeat.getMode ();", 1)
+octave_getter = "            final int octaves = this.noteRepeat.getOctaves ();"
+if octave_getter not in note_repeat_source:
+    raise SystemExit("NoteRepeatMode: expected text-display octave getter")
+note_repeat_source = note_repeat_source.replace(octave_getter,
+    "            final int octaves = this.noteRepeat == null ? this.surface.getConfiguration ().getNoteRepeatOctave () : this.noteRepeat.getOctaves ();", 1)
+note_repeat.write_text(note_repeat_source)
 
 replace_once(note_repeat,
     "        return this.noteRepeat == null ? -1 : Resolution.getMatch (this.noteRepeat.getPeriod ());",
