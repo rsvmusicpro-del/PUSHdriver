@@ -233,7 +233,8 @@ def validate_upstream_controller_method_inventory(upstream_root, assembled_root)
             relative = upstream_file.relative_to(upstream_package).as_posix()
             if relative in INTENTIONAL_UPSTREAM_EXCLUSIONS:
                 continue
-            if relative in PATCH_TARGET_ALLOWLIST or relative in OVERRIDE_ALLOWLIST:
+            allowlist_path = f"de/mossgrabers/controller/ableton/push/{relative}"
+            if allowlist_path in PATCH_TARGET_ALLOWLIST or allowlist_path in OVERRIDE_ALLOWLIST:
                 continue
             assembled_file = target_dir / upstream_file.relative_to(source_dir)
             if not assembled_file.is_file():
