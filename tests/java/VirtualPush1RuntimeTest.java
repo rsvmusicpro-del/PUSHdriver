@@ -2248,6 +2248,7 @@ public final class VirtualPush1RuntimeTest
         final RaindropsView raindropsView = (RaindropsView) viewManager.get (Views.RAINDROPS);
         viewManager.setActive (Views.RAINDROPS);
         final int clearRowsBeforeInvalidRaindrops = musicalModel.clearRowCalls;
+        final int stepsBeforeValidRaindrops = musicalModel.setStepCalls;
         raindropsView.onGridNote (35, 100);
         raindropsView.onGridNote (100, 100);
         raindropsView.onGridNote (36, 0);
@@ -2257,6 +2258,10 @@ public final class VirtualPush1RuntimeTest
         raindropsView.onGridNote (36, 100);
         require (musicalModel.clearRowCalls == clearRowsBeforeInvalidRaindrops + 1,
             "Raindrops rejected a valid first Push 1 pad note");
+        require (musicalModel.setStepCalls > stepsBeforeValidRaindrops
+                && musicalModel.lastToggle != null
+                && musicalModel.lastToggle.getNote () == raindropsView.getKeyManager ().map (0),
+            "Raindrops did not write the valid pad's mapped note into the clip");
 
         // Render every Push 1 view through the production ViewManager and
         // LCD output path. The setup command matrix below executes bindings;
@@ -2811,6 +2816,7 @@ public final class VirtualPush1RuntimeTest
         private final int [] toggleCount = { 0 };
         private final int [] transpose = { 0 };
         private int clearRowCalls;
+        private int setStepCalls;
         private NotePosition lastToggle;
         private final INoteClip noteClip;
         private final IDrumPad [] drumPads = new IDrumPad [64];
@@ -2852,6 +2858,7 @@ public final class VirtualPush1RuntimeTest
                         }
                         case "setStep":
                         {
+                            this.setStepCalls++;
                             final NotePosition position = (NotePosition) args[0];
                             final String key = this.key (position);
                             this.steps.put (key, StepState.START);
