@@ -2362,8 +2362,8 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27,
             "Inactive Drum64 observer changed its local state on track selection");
-        require (musicalModel.scrollPosition[0] == 52,
-            "Inactive Drum64 observer scrolled the active view's shared drum bank");
+        require (musicalModel.scrollPosition[0] == 36,
+            "Active classic Drum view did not keep Bitwig's bank aligned with its Scales offset");
         viewManager.setActive (Views.DRUM64);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
