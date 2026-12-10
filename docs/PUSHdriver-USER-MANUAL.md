@@ -236,6 +236,16 @@ Les sons et la réponse audio sont gérés par Bitwig et les plug-ins chargés.
 
 ## 10. Séquenceur pas à pas
 
+### Note Repeat et Fill Mode
+- **Repeat** active/désactive la répétition de notes lorsque le service correspondant est exposé par Bitwig.
+- **Select + Repeat** active/désactive le Fill Mode du transport ; ce raccourci ne doit pas activer/désactiver Note Repeat.
+- **Shift + Repeat** ou un appui long sur Repeat ouvre temporairement le mode de réglage Note Repeat.
+- Dans ce mode, les deux premiers boutons supérieurs règlent la période, les deux suivants la longueur de note (si prise en charge), puis les boutons suivants contrôlent latch, vélocité par pression, synchronisation/free-running et shuffle selon les capacités de l'hôte.
+- Les encodeurs règlent la période, la longueur, le mode d'arpégiateur, les octaves et la quantité de shuffle lorsque ces paramètres sont disponibles.
+- Les réglages non exposés par Bitwig restent indisponibles ; le logiciel ne simule pas un moteur de répétition absent.
+
+Le service Note Repeat peut être fourni par Bitwig après le démarrage du contrôleur. PUSHdriver résout alors le service courant lors des changements de réglage au lieu de conserver une référence initialement absente.
+
 Le séquenceur classique programme des notes dans un clip via la grille.
 - Les rangées représentent les notes disponibles ; les colonnes représentent les pas.
 - Un pad de pas ajoute ou modifie la note correspondante selon l’état du pas.
