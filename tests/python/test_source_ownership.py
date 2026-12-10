@@ -73,6 +73,53 @@ class SourceOwnershipTests(unittest.TestCase):
             {"example/Definition.java", "example/Obsolete.java"},
         )
 
+    def test_upstream_push_command_mode_and_view_sources_must_survive_assembly(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            upstream = root / "upstream"
+            assembled = root / "assembled"
+            package = "de/mossgrabers/controller/ableton/push"
+            for area in MODULE.CONTROLLER_SOURCE_AREAS:
+                (upstream / "src/main/java" / package / area).mkdir(parents=True)
+                (assembled / package / area).mkdir(parents=True)
+                (upstream / "src/main/java" / package / area / "Retained.java").write_text(
+                    "package example; public class Retained {}\\n", encoding="utf-8"
+                )
+                (assembled / package / area / "Retained.java").write_text(
+                    "package example; public class Retained {}\\n", encoding="utf-8"
+                )
+            self.assertEqual(MODULE.validate_upstream_controller_inventory(upstream, assembled), [])
+
+    def test_missing_upstream_command_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            upstream = root / "upstream"
+            assembled = root / "assembled"
+            package = "de/mossgrabers/controller/ableton/push"
+            for area in MODULE.CONTROLLER_SOURCE_AREAS:
+                (upstream / "src/main/java" / package / area).mkdir(parents=True)
+                (assembled / package / area).mkdir(parents=True)
+            (upstream / "src/main/java" / package / "command" / "ExistingCommand.java").write_text(
+                "package example; public class ExistingCommand {}\\n", encoding="utf-8"
+            )
+            errors = MODULE.validate_upstream_controller_inventory(upstream, assembled)
+            self.assertTrue(any("Upstream Push command source omitted" in error for error in errors))
+
+    def test_documented_drum_view_replacements_are_explicit_exceptions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            upstream = root / "upstream"
+            assembled = root / "assembled"
+            package = "de/mossgrabers/controller/ableton/push"
+            for area in MODULE.CONTROLLER_SOURCE_AREAS:
+                (upstream / "src/main/java" / package / area).mkdir(parents=True)
+                (assembled / package / area).mkdir(parents=True)
+            for name in ("Drum4View.java", "Drum8View.java"):
+                (upstream / "src/main/java" / package / "view" / name).write_text(
+                    "package example; public class ReplacedDrumView {}\\n", encoding="utf-8"
+                )
+            self.assertEqual(MODULE.validate_upstream_controller_inventory(upstream, assembled), [])
+
     def test_device_chains_selection_rejects_negative_indices(self):
         source = "if (index < 0 || index >= slotChains.length)"
         self.assertEqual(MODULE.validate_device_chains_guard(source + " return index >= 0 && index < slotChains.length ? existsColor : offColor;"), [])
