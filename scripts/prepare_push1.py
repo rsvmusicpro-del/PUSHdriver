@@ -1096,6 +1096,15 @@ replace_once(note_repeat,
     "NoteRepeatMode per-action LED input guards")
 
 replace_once(note_repeat,
+    "            final ArpeggiatorMode mode = this.noteRepeat.getMode ();",
+    "            final ArpeggiatorMode mode = this.noteRepeat == null ? this.surface.getConfiguration ().getNoteRepeatMode () : this.noteRepeat.getMode ();",
+    "NoteRepeatMode LCD mode display uses stored configuration without MIDI input")
+replace_once(note_repeat,
+    "            final int octaves = this.noteRepeat.getOctaves ();",
+    "            final int octaves = this.noteRepeat == null ? this.surface.getConfiguration ().getNoteRepeatOctave () : this.noteRepeat.getOctaves ();",
+    "NoteRepeatMode LCD octave display uses stored configuration without MIDI input")
+
+replace_once(note_repeat,
     "        return this.noteRepeat == null ? -1 : Resolution.getMatch (this.noteRepeat.getPeriod ());",
     "        return Resolution.getMatch (this.noteRepeat == null ? this.surface.getConfiguration ().getNoteRepeatPeriod ().getValue () : this.noteRepeat.getPeriod ());",
     "NoteRepeatMode period display uses stored configuration without MIDI input")
