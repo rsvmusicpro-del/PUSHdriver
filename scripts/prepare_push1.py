@@ -2775,9 +2775,9 @@ replace_once(note_select,
         Views.DRUM,
         Views.DRUM4,
         Views.DRUM8,
-        null,
         Views.RAINDROPS,
-        Views.CHORDS_2
+        Views.CHORDS_2,
+        null
     };""",
     "Chords 2 after the final existing Note view");
 

@@ -42,9 +42,9 @@ expected_top = """    private static final Views [] VIEWS_TOP =
         Views.DRUM,
         Views.DRUM4,
         Views.DRUM8,
-        null,
         Views.RAINDROPS,
-        Views.CHORDS_2
+        Views.CHORDS_2,
+        null
     };"""
 expected_bottom = """    private static final Views [] VIEWS     =
     {
