@@ -53,6 +53,26 @@ public final class PushTrackScaleState
     }
 
 
+    /**
+     * Reapply the active track's settings without first saving the current
+     * shared Scales model. Used after DrivenByMoss performs its track-change
+     * view reset, which otherwise overwrites the just-restored drum offset.
+     *
+     * @param scales The controller's shared scale model
+     */
+    public void restoreActiveTrack (final Scales scales)
+    {
+        if (scales == null || this.activeBank == null || this.activePosition == null)
+            return;
+        final Map<Integer, State> bankStates = this.states.get (this.activeBank);
+        if (bankStates == null)
+            return;
+        final State active = bankStates.get (this.activePosition);
+        if (active != null)
+            active.restore (scales);
+    }
+
+
     private static final class State
     {
         private final Scale scale;
