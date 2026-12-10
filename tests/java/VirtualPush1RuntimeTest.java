@@ -153,6 +153,7 @@ public final class VirtualPush1RuntimeTest
         boolean launcherOverdub;
         boolean metronome;
         boolean metronomeTicks;
+        boolean fillModeActive;
         final ArrayDeque<ScheduledTask> scheduled = new ArrayDeque<> ();
         final List<String> errors = new java.util.ArrayList<> ();
         // Monotonic virtual time for hardware-button hold semantics. This is
@@ -247,6 +248,9 @@ public final class VirtualPush1RuntimeTest
                     case "isMetronomeTicksOn": return state.metronomeTicks;
                     case "toggleMetronomeTicks": state.metronomeTicks = !state.metronomeTicks; return null;
                     case "setMetronomeTicks": state.metronomeTicks = (boolean) callArgs[0]; return null;
+                    case "isFillModeActive": return state.fillModeActive;
+                    case "setFillModeActive": state.fillModeActive = (boolean) callArgs[0]; return null;
+                    case "toggleFillModeActive": state.fillModeActive = !state.fillModeActive; return null;
                     default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                 }
             });
@@ -1448,7 +1452,49 @@ public final class VirtualPush1RuntimeTest
         require (midi.noteRepeat ().isFreeRunning (), "Note Repeat free-running state did not toggle");
         requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 7, "Note Repeat shuffle");
         require (midi.noteRepeat ().isShuffle (), "Note Repeat shuffle state did not toggle");
+        final double initialRepeatPeriod = midi.noteRepeat ().getPeriod ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 1, "Note Repeat period selection");
+        require (midi.noteRepeat ().getPeriod () != initialRepeatPeriod,
+            "Note Repeat period configuration was not propagated to the late-created service");
+        final double initialRepeatLength = midi.noteRepeat ().getNoteLength ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + 3, "Note Repeat length selection");
+        require (midi.noteRepeat ().getNoteLength () != initialRepeatLength,
+            "Note Repeat gate-length configuration was not propagated to the late-created service");
+        final ArpeggiatorMode initialArpeggiatorMode = midi.noteRepeat ().getMode ();
+        // NoteRepeatMode deliberately throttles encoder changes to SCROLL_RATE.
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (5, 1);
+        require (midi.noteRepeat ().getMode () != initialArpeggiatorMode,
+            "Note Repeat arpeggiator-mode configuration was not propagated to the late-created service");
+        final int initialRepeatOctaves = midi.noteRepeat ().getOctaves ();
+        for (int i = 0; i < 8; i++)
+            midi.device ().turnEncoderBy (6, 1);
+        require (midi.noteRepeat ().getOctaves () != initialRepeatOctaves,
+            "Note Repeat octave configuration was not propagated to the late-created service");
         modes.setActive (Modes.TRACK);
+
+        // The main Repeat command must bind to the optional API service even
+        // when Bitwig creates that service after controller startup.
+        require (!midi.noteRepeat ().isActive (), "Note Repeat should begin inactive");
+        midi.device ().tapButton (VirtualPush1Device.REPEAT);
+        require (midi.noteRepeat ().isActive (),
+            "Repeat button changed configuration but did not activate the late-created Note Repeat service");
+        midi.device ().tapButton (VirtualPush1Device.REPEAT);
+        require (!midi.noteRepeat ().isActive (), "Repeat button did not deactivate the Note Repeat service");
+
+        // Select+Repeat is the Push Fill Mode shortcut; it must affect the
+        // transport, not toggle the Note Repeat service.
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        midi.device ().pressButton (VirtualPush1Device.REPEAT);
+        midi.device ().releaseButton (VirtualPush1Device.REPEAT);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (state.fillModeActive, "Select+Repeat did not enable transport Fill Mode");
+        require (!midi.noteRepeat ().isActive (), "Select+Repeat incorrectly toggled Note Repeat");
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        midi.device ().pressButton (VirtualPush1Device.REPEAT);
+        midi.device ().releaseButton (VirtualPush1Device.REPEAT);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (!state.fillModeActive, "Select+Repeat did not disable transport Fill Mode");
 
         // The Push 1 New override must locate a free slot before stopping the
         // cursor track, stop only that track, and preserve the Shift+New
