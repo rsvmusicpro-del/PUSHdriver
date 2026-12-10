@@ -6,6 +6,10 @@ virtual Push 1 coverage and the API-17 capability audit. "Covered" means the
 named software behavior is exercised by an automated test; it does not mean
 that every Bitwig project/plugin or physical controller behavior is certified.
 
+The broader Live 10 / Push 1 gesture inventory, upstream class crosswalk and
+under-traced feature list are maintained in
+[ABLETON-LIVE10-PUSH1-PARITY.md](ABLETON-LIVE10-PUSH1-PARITY.md).
+
 ## Status definitions
 
 - **Covered in virtual CI** — a production controller path is exercised by the
