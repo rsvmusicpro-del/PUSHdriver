@@ -2155,7 +2155,8 @@ public final class VirtualPush1RuntimeTest
         final int [] standardRoots = new int [8];
         final int [][][] standardChordEvents = new int [8][][];
         viewManager.setActive (Views.CHORDS);
-        drainScheduled (state, 8);
+        chordsView.updateNoteMapping ();
+        drainScheduled (state, 6);
         for (int row = 0; row < 8; row++)
         {
             chordPadNotes[row] = 36 + row * 8;
@@ -2172,7 +2173,8 @@ public final class VirtualPush1RuntimeTest
         }
 
         viewManager.setActive (Views.CHORDS_2);
-        drainScheduled (state, 8);
+        chords2View.updateNoteMapping ();
+        drainScheduled (state, 6);
         for (int row = 0; row < 8; row++)
         {
             final int originalRoot = standardRoots[row];
