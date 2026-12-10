@@ -4,6 +4,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 POLY_VIEW = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/PolySequencerView.java"
 CLASSIC_VIEW = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/SequencerView.java"
+CHORDS2_VIEW = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java"
 ASSEMBLY = ROOT / "scripts/prepare_push1.py"
 
 
@@ -33,6 +34,14 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertIn("tb.addNoteObserver ((trackIndex, note, velocity) ->", source)
         self.assertIn("this.surface.getViewManager ().getActive () == this", source)
         self.assertIn("this.keyManager.call (trackIndex, note, velocity)", source)
+
+    def test_chords2_rejects_non_push_pad_notes_before_upstream_row_indexing(self):
+        source = CHORDS2_VIEW.read_text(encoding="utf-8")
+        guard = source.index("Push1PadGrid.indexForNote (note) < 0")
+        delete = source.index("this.isButtonCombination (ButtonID.DELETE)")
+        inherited = source.index("super.onGridNote (note, velocity)")
+        self.assertLess(guard, delete)
+        self.assertLess(guard, inherited)
 
     def test_each_sequencer_has_a_distinct_feature_engine(self):
         classic = CLASSIC_VIEW.read_text(encoding="utf-8")
