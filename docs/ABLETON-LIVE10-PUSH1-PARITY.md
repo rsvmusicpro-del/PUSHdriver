@@ -96,10 +96,11 @@ No item is called Live 10 parity merely because a class or menu exists.
 
 ## Required next development slices
 
-1. Add behavior-specific scenarios for Drum4 and Drum8 beyond generic view
-   registration/LED coverage; Program Change now has a dedicated MIDI-output
-   assertion for bank/program boundaries. Raindrops has a dedicated clip-write
-   and invalid-input regression, with live-host qualification still open.
+1. Drum4 and Drum8 now have dedicated production-view note-clip coordinate
+   regressions; Program Change has a dedicated MIDI-output assertion for
+   bank/program boundaries. Raindrops has a dedicated clip-write and
+   invalid-input regression. Remaining drum work is live-host validation of
+   timing, loop selection and real drum-device behavior.
 2. Complete a gesture-to-API-17 trace for Automation, Fixed Length, Groove,
    Quantize, Note Repeat/Fill, Clip properties and Master.
 3. Extend the API-17 test collaborators to fail fast on unmodelled calls
