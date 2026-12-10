@@ -1626,6 +1626,11 @@ public final class VirtualPush1RuntimeTest
         // Display/LED refreshes must consume the cached optional service,
         // not query Bitwig's default note input repeatedly on the render path.
         final int noteInputQueriesBeforeDisplay = midi.getDefaultNoteInputQueries ();
+        final Object noteRepeatMode = modes.get (Modes.REPEAT_NOTE);
+        noteRepeatMode.getClass ().getMethod ("updateDisplay1", ITextDisplay.class)
+            .invoke (noteRepeatMode, browserDisplay);
+        noteRepeatMode.getClass ().getMethod ("updateDisplay2", IGraphicDisplay.class)
+            .invoke (noteRepeatMode, browserGraphicDisplay);
         setup.flush ();
         hardware.flush ();
         require (midi.getDefaultNoteInputQueries () == noteInputQueriesBeforeDisplay,
