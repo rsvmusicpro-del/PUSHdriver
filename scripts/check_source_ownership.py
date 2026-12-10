@@ -128,7 +128,7 @@ def duplicate_button_ids(source):
 
 
 def method_inventory(source):
- return sorted(re.findall(r"^\s*(?:public|protected|private)\s+(?:(?:static|final|abstract|synchronized|native)\s+)*[\w<>, ?\[\].]+\s+(\w+)\s*\(",source,re.M))
+ return sorted(re.findall(r"\\b(?:public|protected|private)\\s+(?:(?:static|final|abstract|synchronized|native)\\s+)*[\\w<>, ?\\[\\].]+\\s+(\\w+)\\s*\\(",source))
 
 
 def validate_mode_method_inventory(project_source, upstream_source, path):
