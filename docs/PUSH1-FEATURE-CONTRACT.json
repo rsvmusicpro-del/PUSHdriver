@@ -177,7 +177,8 @@
         "de/mossgrabers/controller/ableton/push/command/trigger/PushQuantizeCommand.class",
         "de/mossgrabers/framework/command/trigger/clip/DoubleCommand.class",
         "de/mossgrabers/framework/command/trigger/clip/NewCommand.class",
-        "de/mossgrabers/framework/command/trigger/clip/TemporaryNewCommand.class"
+        "de/mossgrabers/framework/command/trigger/clip/TemporaryNewCommand.class",
+        "de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.class"
       ]
     },
     {
