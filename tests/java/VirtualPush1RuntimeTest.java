@@ -2144,38 +2144,51 @@ public final class VirtualPush1RuntimeTest
         setup.flush ();
         drainScheduled (state, 1);
         hardware.flush ();
-        // Chords 2 must preserve the upstream chord extensions while raising
-        // only the played root by one octave. Compare the actual MIDI chord-tone
-        // messages emitted through the production view bindings.
+        // Chords 2 must preserve all eight upstream chord-extension rows while
+        // raising only each playable root by one octave. Compare actual chord-tone
+        // MIDI messages emitted through the production view bindings.
         final ChordsView chordsView = (ChordsView) viewManager.get (Views.CHORDS);
         final Chords2View chords2View = (Chords2View) viewManager.get (Views.CHORDS_2);
         scaleModel[0].setChromatic (true);
         scaleModel[0].setScaleOffsetByName ("C");
+        final int [] chordPadNotes = new int [8];
+        final int [] standardRoots = new int [8];
+        final int [][][] standardChordEvents = new int [8][][];
         viewManager.setActive (Views.CHORDS);
         drainScheduled (state, 8);
-        final int standardRoot = chordsView.getKeyManager ().map (36);
-        require (standardRoot >= 0 && standardRoot <= 115,
-            "Reference Chords root is outside the MIDI-safe octave-shift range: " + standardRoot);
-        final int standardStart = midi.rawInputOutput ().size ();
-        midi.device ().pressPad (0, 0, 100);
-        midi.device ().releasePad (0, 0);
-        final List<int []> standardOutput = midi.rawInputOutput ();
-        final int [][] standardChordEvents = standardOutput.subList (standardStart, standardOutput.size ()).toArray (int [][]::new);
-        require (standardChordEvents.length > 0, "Reference Chords view emitted no chord-tone MIDI events");
+        for (int row = 0; row < 8; row++)
+        {
+            chordPadNotes[row] = 36 + row * 8;
+            standardRoots[row] = chordsView.getKeyManager ().map (chordPadNotes[row]);
+            require (standardRoots[row] >= 0 && standardRoots[row] <= 127,
+                "Reference Chords row " + row + " produced an invalid MIDI root: " + standardRoots[row]);
+            final int start = midi.rawInputOutput ().size ();
+            midi.device ().pressPad (row, 0, 100);
+            midi.device ().releasePad (row, 0);
+            final List<int []> output = midi.rawInputOutput ();
+            standardChordEvents[row] = output.subList (start, output.size ()).toArray (int [][]::new);
+            require (standardChordEvents[row].length > 0,
+                "Reference Chords row " + row + " emitted no chord-tone MIDI events");
+        }
 
         viewManager.setActive (Views.CHORDS_2);
         drainScheduled (state, 8);
-        final int raisedRoot = chords2View.getKeyManager ().map (36);
-        require (raisedRoot == standardRoot + 12,
-            "Chords 2 did not raise the played root by exactly one octave: base="
-                + standardRoot + " raised=" + raisedRoot);
-        final int invertedStart = midi.rawInputOutput ().size ();
-        midi.device ().pressPad (0, 0, 100);
-        midi.device ().releasePad (0, 0);
-        final List<int []> invertedOutput = midi.rawInputOutput ();
-        final int [][] invertedChordEvents = invertedOutput.subList (invertedStart, invertedOutput.size ()).toArray (int [][]::new);
-        require (Arrays.deepEquals (standardChordEvents, invertedChordEvents),
-            "Chords 2 changed the upstream scale-derived chord extensions instead of raising only the root");
+        for (int row = 0; row < 8; row++)
+        {
+            final int originalRoot = standardRoots[row];
+            final int expectedRoot = originalRoot <= 115 ? originalRoot + 12 : originalRoot;
+            final int raisedRoot = chords2View.getKeyManager ().map (chordPadNotes[row]);
+            require (raisedRoot == expectedRoot,
+                "Chords 2 row " + row + " violated its MIDI-safe octave rule: base="
+                    + originalRoot + " expected=" + expectedRoot + " actual=" + raisedRoot);
+            final int start = midi.rawInputOutput ().size ();
+            midi.device ().pressPad (row, 0, 100);
+            midi.device ().releasePad (row, 0);
+            final List<int []> output = midi.rawInputOutput ();
+            final int [][] invertedChordEvents = output.subList (start, output.size ()).toArray (int [][]::new);
+            require (Arrays.deepEquals (standardChordEvents[row], invertedChordEvents),
+                "Chords 2 row " + row + " changed the upstream scale-derived chord extensions");
+        }
 
         // Non-Push notes can reach the view through generic MIDI dispatch. They
         // must be rejected before the inherited eight-row chord lookup.
