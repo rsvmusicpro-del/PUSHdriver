@@ -86,9 +86,18 @@ def main() -> int:
             for anchor in test.get("anchors", []):
                 require_text(content, anchor, feature_id + " test " + test["path"], feature_failures)
 
+        package_classes = set(feature.get("package_classes", []))
         for source in feature.get("sources", []):
             if not (ROOT / source).is_file():
                 feature_failures.append(f"implementation source missing: {source}")
+            expected_class = source.replace("src/main/java/", "").replace("overrides/java/", "").removesuffix(".java") + ".class"
+            if expected_class not in package_classes:
+                feature_failures.append(
+                    f"source is not mapped to a required package class: {source} -> {expected_class}"
+                )
+
+        if not feature.get("tests") or not feature.get("sources") or not feature.get("package_classes"):
+            feature_failures.append("feature contract must declare tests, implementation sources and package classes")
 
         results.append({
             "id": feature_id,
