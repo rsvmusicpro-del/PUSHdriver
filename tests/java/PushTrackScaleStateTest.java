@@ -88,6 +88,10 @@ public final class PushTrackScaleStateTest
         scales.incDrumOffset (32);
         state.onTrackSelected ("instrument", 1, scales);
         scales.incDrumOffset (16);
+        // Persist track 1 once by leaving it, then return to it so the
+        // post-reset path exercises an already remembered per-track value.
+        state.onTrackSelected ("instrument", 0, scales);
+        state.onTrackSelected ("instrument", 1, scales);
 
         // Simulate AbstractControllerSetup.updateView() resetting the shared
         // drum offset after the selected track has already been restored.
