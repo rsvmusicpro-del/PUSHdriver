@@ -1071,18 +1071,13 @@ replace_once(note_repeat,
     "    public void onSecondRow (final int index, final ButtonEvent event)\n    {\n"
     "        if (event != ButtonEvent.UP)",
     "NoteRepeatMode Groove control independent of MIDI input")
-replace_once(note_repeat,
-    "    public void updateDisplay1 (final ITextDisplay display)\n    {\n",
-    "    public void updateDisplay1 (final ITextDisplay display)\n    {\n"
-    "        this.refreshNoteRepeat ();\n",
-    "NoteRepeatMode LCD configuration without MIDI input")
+# Display rendering uses the cached optional service; resolve it on activation or input events, not every frame.
 replace_once(note_repeat,
     "    public void updateDisplay2 (final IGraphicDisplay display)\n    {\n"
     "        if (this.noteRepeat == null)",
     "    public void updateDisplay2 (final IGraphicDisplay display)\n    {\n"
-    "        this.refreshNoteRepeat ();\n"
     "        if (this.noteRepeat == null)",
-    "NoteRepeatMode graphic-display input refresh")
+    "NoteRepeatMode graphic display uses cached optional service")
 replace_once(note_repeat,
     "    public int getButtonColor (final ButtonID buttonID)\n"
     "    {\n"
@@ -1095,7 +1090,6 @@ replace_once(note_repeat,
     "        int index = this.isButtonRow (0, buttonID);\n"
     "        if (index >= 0)\n"
     "        {\n"
-    "            this.refreshNoteRepeat ();\n"
     "            if (this.noteRepeat == null)\n"
     "                return super.getButtonColor (buttonID);\n\n"
     "            final ColorManager colorManager = this.model.getColorManager ();",
