@@ -439,26 +439,35 @@ replace_once(sequencer_colors,
         if (isEdit (channel, step, note, editNotes))
             return true;
 
-        final INoteClip clip = this.getClip ();
-        final NotePosition position = new NotePosition (channel, step, note);
+        // A selected note can only highlight the contiguous note that starts
+        // at its own step. Find that start once, rather than rescanning the
+        // same clip interval independently for every selected edit note.
+        int earliestSelectedStep = Integer.MAX_VALUE;
         for (final NotePosition editNote: editNotes)
         {
             if (editNote.getChannel () != channel || editNote.getNote () != note || editNote.getStep () >= step)
                 continue;
+            earliestSelectedStep = Math.min (earliestSelectedStep, editNote.getStep ());
+        }
+        if (earliestSelectedStep == Integer.MAX_VALUE)
+            return false;
 
-            for (int sourceStep = step; sourceStep >= editNote.getStep (); sourceStep--)
+        final INoteClip clip = this.getClip ();
+        final NotePosition position = new NotePosition (channel, step, note);
+        for (int sourceStep = step; sourceStep >= earliestSelectedStep; sourceStep--)
+        {
+            position.setStep (sourceStep);
+            final StepState state = clip.getStep (position).getState ();
+            if (state == StepState.START)
             {
-                position.setStep (sourceStep);
-                final StepState state = clip.getStep (position).getState ();
-                if (state == StepState.START)
-                {
-                    if (sourceStep == editNote.getStep ())
+                for (final NotePosition editNote: editNotes)
+                    if (editNote.getChannel () == channel && editNote.getNote () == note
+                            && editNote.getStep () == sourceStep)
                         return true;
-                    break;
-                }
-                if (state == StepState.OFF)
-                    break;
+                return false;
             }
+            if (state == StepState.OFF)
+                return false;
         }
         return false;
     }""",
