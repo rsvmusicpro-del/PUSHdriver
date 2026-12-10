@@ -95,6 +95,24 @@ La vue Session présente les pistes et emplacements de clips sous forme de grill
 - **Shift + Stop** : arrête tous les clips.
 - Les banques Session sont organisées en groupes de pistes et de scènes ; la navigation par pages permet de parcourir les banques.
 
+### Mode Clip (bouton CLIP)
+Le mode Clip édite le clip courant lorsqu'il existe :
+- Encodeurs 1 et 2 : début et fin de la plage de lecture.
+- Encodeurs 3 et 4 : début et longueur de boucle.
+- Encodeur 5 : activer/désactiver la boucle.
+- Encodeur 7 : activer/désactiver le shuffle.
+- Encodeur 8 : régler l'accent ; **Delete + toucher de l'encodeur 8** réinitialise l'accent.
+- **Shift + encodeur** : réglage fin des paramètres de plage/boucle/accent.
+- Rangée inférieure, bouton 1 : épingler/désépingler un clip de notes lorsque Bitwig expose la capacité de pinning.
+- Rangée inférieure, bouton 8 : ouvrir la sélection de couleur du clip.
+- Appuyer à nouveau sur **CLIP** quitte le mode.
+
+Les boutons dédiés **DOUBLE** et **QUANTIZE** restent disponibles hors du mode Clip :
+- **DOUBLE** : double le contenu du clip de notes sélectionné.
+- **QUANTIZE** : quantifie les notes du clip sélectionné selon le pourcentage de quantification configuré.
+
+Les réglages de plage, boucle et accent sont transmis au modèle de clip Bitwig ; PUSHdriver ne simule pas les fonctions de clip propres à Ableton Live qui ne sont pas exposées par l'API 17.
+
 La couverture runtime vérifie une banque virtuelle de huit pistes × huit emplacements et une banque de 64 scènes. Le lancement réel, la quantification, les transitions et le moteur audio restent ceux de Bitwig Studio.
 
 ### Scènes
@@ -120,6 +138,25 @@ Le runtime virtuel vérifie les huit encodeurs de piste, les déplacements relat
 Les commandes héritées du Push pilotent lecture/arrêt et enregistrement selon les affectations du contrôleur. Le métronome peut être activé/désactivé ; **Shift + Metronome** bascule le clic/tick dans le scénario couvert par les tests.
 
 Le comportement précis dépend de l’état du transport et des fonctions exposées par Bitwig.
+
+### Mode Master (bouton MASTER)
+Le bouton **MASTER** ouvre le mode de la piste Master. Les quatre premiers encodeurs contrôlent :
+- Encodeur 1 : volume Master.
+- Encodeur 2 : panoramique Master.
+- Encodeur 3 : volume Cue, si la capacité Bitwig **CUE_VOLUME** est disponible.
+- Encodeur 4 : mix Cue, si **CUE_VOLUME** est disponible.
+
+Le toucher des encodeurs transmet l'état d'automation à Bitwig ; **Delete + toucher** réinitialise le paramètre correspondant. La rangée supérieure permet :
+- Bouton 1 avec **Record** maintenu : armer/désarmer la piste Master.
+- Bouton 5 : activer/désactiver le moteur audio du projet.
+- Boutons 7 et 8 : projet précédent/suivant.
+
+La rangée inférieure :
+- Bouton 1 : bascule l'état Mute ou Solo selon le réglage de mode du contrôleur.
+- Bouton 7 : charger un projet.
+- Bouton 8 : enregistrer le projet.
+
+Les boutons Load/Save utilisent les opérations de projet de l'API Bitwig ; l'ouverture effective des dialogues et la sauvegarde du projet sont à qualifier dans une session Bitwig réelle. Les fonctions propres à la section Master d'Ableton Live ne sont pas présentées comme disponibles si Bitwig ne fournit pas d'équivalent.
 
 ### Pédales
 - Footswitch 1 (CC 64) est accepté comme entrée MIDI brute de sustain par le filtre B040?? de l’entrée Push; il n’est pas routé via la commande Footswitch configurable.
