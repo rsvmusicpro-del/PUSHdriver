@@ -78,8 +78,7 @@ with ZipFile(jar) as archive:
     if "this.refreshNoteRepeat ();" in button_color_source or "if (this.noteRepeat == null)" not in button_color_source:
         raise SystemExit("NoteRepeat LED rendering must use the cached optional service without querying MIDI input")
     display_start = note_repeat_source.index("public void updateDisplay1")
-    display_end = note_repeat_source.index("public int getButtonColor", display_start)
-    display_source = note_repeat_source[display_start:display_end]
+    display_source = note_repeat_source[display_start:]
     if "this.refreshNoteRepeat ();" in display_source:
         raise SystemExit("NoteRepeat display refresh must not query the optional MIDI service")
 
