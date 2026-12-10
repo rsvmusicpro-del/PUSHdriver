@@ -34,12 +34,23 @@ public final class Chords2View extends ChordsView
         return matrix;
     }
 
-    /** Keep chord extensions in the original octave while the mapped root is raised. */
+    /**
+     * Keep the played root above the chord tones throughout the MIDI range.
+     * Below the upper octave boundary the root is raised; above it the chord
+     * base is lowered instead, so no note is clipped or wrapped.
+     */
     @Override
     protected int getChordBaseNote (final int key, final int mappedNote)
     {
         final int [] originalMatrix = super.getScaleMatrix ();
-        return key >= 0 && key < originalMatrix.length ? originalMatrix[key] : mappedNote;
+        if (key < 0 || key >= originalMatrix.length)
+            return mappedNote;
+
+        final int originalRoot = originalMatrix[key];
+        if (originalRoot < 0 || originalRoot > 127)
+            return mappedNote;
+
+        return originalRoot > MAX_SHIFTABLE_ROOT ? originalRoot - OCTAVE : originalRoot;
     }
 
     /** {@inheritDoc} */
@@ -48,7 +59,7 @@ public final class Chords2View extends ChordsView
     {
         // AbstractChordView indexes its eight chord rows from the physical Push pad note.
         // Reject non-Push notes before either the inherited row lookup or Delete handling.
-        if (Push1PadGrid.indexForNote (note) < 0)
+        if (Push1PadGrid.indexForNote (note) < 0 || !this.model.canSelectedTrackHoldNotes ())
             return;
 
         if (this.isButtonCombination (ButtonID.DELETE))
@@ -63,6 +74,12 @@ public final class Chords2View extends ChordsView
                 this.surface.getConfiguration ().getMidiEditChannel (), originalNote);
             return;
         }
+        // An unmapped pad can occur at the edge of a scale or after a mapping
+        // change. Do not pass -1 into Scales.getChord (or emit malformed MIDI).
+        final int mappedNote = this.keyManager.map (note);
+        if (mappedNote < 0 || mappedNote > 127 || velocity < 0 || velocity > 127)
+            return;
+
         super.onGridNote (note, velocity);
     }
 }
