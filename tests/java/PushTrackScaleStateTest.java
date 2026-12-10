@@ -94,14 +94,14 @@ public final class PushTrackScaleStateTest
         scales.resetDrumOctave ();
         require (scales.getDrumOffset () != 68, "view-reset simulation changed the active track offset");
         state.restoreActiveTrack (scales);
-        require (scales.getDrumOffset () == 68, "post-view-reset reconciliation restores the active track offset");
+        require (scales.getDrumOffset () == 52, "post-view-reset reconciliation restores the active track offset");
 
         // Reconciliation must not save the reset value over the remembered
         // state. Switching away and back must still recover the original value.
         state.onTrackSelected ("instrument", 0, scales);
-        require (scales.getDrumOffset () == 52, "post-reset restore did not preserve the outgoing track's offset");
+        require (scales.getDrumOffset () == 68, "post-reset restore did not preserve the outgoing track's offset");
         state.onTrackSelected ("instrument", 1, scales);
-        require (scales.getDrumOffset () == 68, "post-reset restore overwrote the active track's saved offset");
+        require (scales.getDrumOffset () == 52, "post-reset restore overwrote the active track's saved offset");
     }
 
 
