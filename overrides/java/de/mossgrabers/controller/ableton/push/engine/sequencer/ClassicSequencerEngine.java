@@ -91,7 +91,10 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
     public synchronized void onManualPageNavigation ()
     {
         if (this.isActive ())
+        {
             this.followPlayhead = false;
+            this.resetPageGesture ();
+        }
     }
 
     public synchronized void onPageGesture (final int pressedPage, final int releasedPage, final int velocity,
