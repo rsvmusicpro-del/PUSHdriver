@@ -1141,6 +1141,14 @@ replace_once(marker_mode,
 
 master_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/MasterMode.java"
 replace_once(master_mode,
+    "        this.setParameterProvider (new FixedParameterProvider (masterTrack.getVolumeParameter (), masterTrack.getPanParameter (), project.getCueVolumeParameter (), project.getCueMixParameter (), EmptyParameter.INSTANCE, EmptyParameter.INSTANCE, EmptyParameter.INSTANCE, EmptyParameter.INSTANCE));",
+    "        final boolean hasCueVolumeCapability = this.model.getHost ().supports (Capability.CUE_VOLUME);\n"
+    "        this.setParameterProvider (new FixedParameterProvider (masterTrack.getVolumeParameter (), masterTrack.getPanParameter (),\n"
+    "            hasCueVolumeCapability ? project.getCueVolumeParameter () : EmptyParameter.INSTANCE,\n"
+    "            hasCueVolumeCapability ? project.getCueMixParameter () : EmptyParameter.INSTANCE,\n"
+    "            EmptyParameter.INSTANCE, EmptyParameter.INSTANCE, EmptyParameter.INSTANCE, EmptyParameter.INSTANCE));",
+    "MasterMode cue parameter capability guard")
+replace_once(master_mode,
     "        display.setCell (0, 6, \"Project:\");",
     "        display.setCell (0, 6, \"Load\").setCell (0, 7, \"Save\").setCell (1, 6, \"Project:\");",
     "Push 1 Master mode Load/Save labels")

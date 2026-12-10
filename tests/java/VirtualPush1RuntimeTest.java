@@ -1,5 +1,6 @@
 import de.mossgrabers.controller.ableton.push.PushControllerSetup;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
+import de.mossgrabers.controller.ableton.push.mode.track.MasterMode;
 import de.mossgrabers.controller.ableton.push.command.trigger.PageLeftCommand;
 import de.mossgrabers.controller.ableton.push.controller.Push1DisplayLayout;
 import de.mossgrabers.framework.configuration.ISettingsUI;
@@ -18,6 +19,10 @@ import de.mossgrabers.framework.controller.hardware.IHwLight;
 import de.mossgrabers.framework.controller.hardware.IHwRelativeKnob;
 import de.mossgrabers.framework.controller.valuechanger.RelativeEncoding;
 import de.mossgrabers.framework.controller.hardware.IHwSurfaceFactory;
+import de.mossgrabers.framework.daw.IApplication;
+import de.mossgrabers.framework.daw.IProject;
+import de.mossgrabers.framework.daw.clip.IClip;
+import de.mossgrabers.framework.daw.data.IMasterTrack;
 import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.IModel;
@@ -192,7 +197,10 @@ public final class VirtualPush1RuntimeTest
         final MusicalModel musicalModel = new MusicalModel ();
         final MarkerModel markerModel = new MarkerModel ();
         final MixerModel mixerModel = new MixerModel ();
+        final ClipModel clipModel = new ClipModel ();
+        final MasterModel masterModel = new MasterModel ();
         final Scales [] scaleModel = new Scales [1];
+        final IModel [] modelReference = new IModel [1];
         final VirtualPush1MidiBench midi = new VirtualPush1MidiBench ();
         final IHwSurfaceFactory hardware = surfaceFactory (midi, state);
         final IHost host = (IHost) Proxy.newProxyInstance (IHost.class.getClassLoader (),
@@ -281,7 +289,7 @@ public final class VirtualPush1RuntimeTest
                         final ISceneBank sceneBank = mixerModel.sceneBank ();
                         final IParameterBank parameterBank = parameterBankProxy ();
                         final ICursorDevice cursorDevice = cursorDeviceProxy (parameterBank, state);
-                        return Proxy.newProxyInstance (IModel.class.getClassLoader (),
+                        final IModel model = (IModel) Proxy.newProxyInstance (IModel.class.getClassLoader (),
                             new Class<?> [] { IModel.class }, (p, m, a) -> switch (m.getName ())
                             {
                                 case "getHost" -> host;
@@ -299,9 +307,15 @@ public final class VirtualPush1RuntimeTest
                                 case "canSelectedTrackHoldNotes" -> musicalModel.canHoldNotes ();
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
+                                case "getCursorClip" -> clipModel.clip ();
+                                case "getMasterTrack" -> masterModel.masterTrack ();
+                                case "getProject" -> masterModel.project ();
+                                case "getApplication" -> masterModel.application ();
                                 case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
                                 default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
                             });
+                        modelReference[0] = model;
+                        return model;
                     default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                 }
             });
@@ -542,8 +556,171 @@ public final class VirtualPush1RuntimeTest
 
         midi.device ().tapButton (VirtualPush1Device.VOLUME);
         require (modes.isActive (Modes.VOLUME), "Volume CC did not activate VOLUME mode");
+        clipModel.setExists (true);
         midi.device ().tapButton (VirtualPush1Device.CLIP);
         require (modes.isActive (Modes.CLIP), "Clip CC did not activate CLIP mode");
+
+        // Exercise the real Push 1 ClipMode against a stateful API-17 IClip.
+        // The mode's encoder movement is intentionally rate-limited to eight
+        // events; use a complete burst so every control is exercised.
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (0, 1);
+        require (clipModel.playStartChanges > 0,
+            "Clip encoder 1 did not edit the play-range start");
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (1, 1);
+        require (clipModel.playEndChanges > 0,
+            "Clip encoder 2 did not edit the play-range end");
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (2, 1);
+        require (clipModel.loopStartChanges > 0,
+            "Clip encoder 3 did not edit the loop start");
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (3, 1);
+        require (clipModel.loopLengthChanges > 0,
+            "Clip encoder 4 did not edit the loop length");
+
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (4, 1);
+        require (clipModel.loopEnabled,
+            "Clip encoder 5 did not enable the loop");
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (4, -1);
+        require (!clipModel.loopEnabled,
+            "Clip encoder 5 did not disable the loop");
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (6, 1);
+        require (clipModel.shuffleEnabled,
+            "Clip encoder 7 did not enable shuffle");
+
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (7, 1);
+        require (clipModel.accentChanges > 0,
+            "Clip encoder 8 did not edit clip accent");
+
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (0, 1);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (clipModel.lastPlayStartSlow,
+            "Shift+Clip encoder did not request fine play-start adjustment");
+
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST);
+        require (clipModel.pinned,
+            "Clip ROW2 first button did not toggle note-clip pinning when supported");
+
+        clipModel.accent = 0.25;
+        midi.device ().pressButton (VirtualPush1Device.DELETE);
+        midi.device ().touchEncoder (7, true);
+        midi.device ().touchEncoder (7, false);
+        midi.device ().releaseButton (VirtualPush1Device.DELETE);
+        require (clipModel.accentResetCount == 1,
+            "Delete+Clip accent encoder touch did not reset clip accent");
+
+        // The dedicated Push buttons use the same cursor clip API: DOUBLE
+        // duplicates clip content, while QUANTIZE applies the configured
+        // amount to note starts without changing clip length.
+        midi.device ().tapButton (VirtualPush1Device.DOUBLE);
+        require (clipModel.duplicateContentCount == 1,
+            "Double button did not duplicate the selected clip content");
+        midi.device ().tapButton (VirtualPush1Device.QUANTIZE);
+        require (clipModel.quantizeCount == 1
+                && Math.abs (clipModel.lastQuantizeAmount - setup.getSurface ().getConfiguration ().getQuantizeAmount () / 100.0) < 0.000001,
+            "Quantize button did not apply the configured amount to the selected clip");
+
+        // Clip color is a separate Push view, only opened from the Clip mode's
+        // lower-right button; restore the note view before leaving Clip mode.
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 7);
+        require (Views.COLOR.equals (surface.getViewManager ().getActiveID ()),
+            "Clip ROW2 color action did not open the color-selection view");
+        surface.getViewManager ().setActive (Views.PLAY);
+
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        clipModel.setExists (false);
+        require (!modes.isActive (Modes.CLIP), "Second Clip CC did not restore the previous mode");
+
+        // Master mode is entered through the physical MASTER command and edits
+        // the actual API-17 master-track/project parameters, not a local knob.
+        midi.device ().tapButton (VirtualPush1Device.MASTER);
+        require (modes.isActive (Modes.MASTER), "Master CC did not activate MASTER mode");
+        final int masterVolumeChanges = masterModel.volume.changes;
+        midi.device ().turnEncoderBy (0, 1);
+        require (masterModel.volume.changes > masterVolumeChanges,
+            "Master encoder 1 did not change master volume");
+        final int masterPanChanges = masterModel.pan.changes;
+        midi.device ().turnEncoderBy (1, 1);
+        require (masterModel.pan.changes > masterPanChanges,
+            "Master encoder 2 did not change master pan");
+        final int cueVolumeChanges = masterModel.cueVolume.changes;
+        midi.device ().turnEncoderBy (2, 1);
+        require (masterModel.cueVolume.changes > cueVolumeChanges,
+            "Master encoder 3 did not change cue volume when CUE_VOLUME is supported");
+        final int cueMixChanges = masterModel.cueMix.changes;
+        midi.device ().turnEncoderBy (3, 1);
+        require (masterModel.cueMix.changes > cueMixChanges,
+            "Master encoder 4 did not change cue mix when CUE_VOLUME is supported");
+
+        midi.device ().touchEncoder (0, true);
+        require (masterModel.volume.touched,
+            "Master volume encoder touch did not reach the master track automation API");
+        midi.device ().touchEncoder (0, false);
+        require (!masterModel.volume.touched,
+            "Master volume touch state did not release");
+
+        masterModel.volume.value = 100;
+        masterModel.pan.value = 100;
+        masterModel.cueVolume.value = 100;
+        masterModel.cueMix.value = 100;
+        midi.device ().pressButton (VirtualPush1Device.DELETE);
+        for (int encoder = 0; encoder < 4; encoder++)
+        {
+            midi.device ().touchEncoder (encoder, true);
+            midi.device ().touchEncoder (encoder, false);
+        }
+        midi.device ().releaseButton (VirtualPush1Device.DELETE);
+        require (masterModel.volume.value == 64 && masterModel.pan.value == 64
+                && masterModel.cueVolume.value == 64 && masterModel.cueMix.value == 64,
+            "Delete+Master encoder touch did not reset all supported master/cue parameters");
+
+        final boolean engineBeforeMasterToggle = masterModel.engineActive;
+        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST + 4);
+        require (masterModel.engineActive != engineBeforeMasterToggle,
+            "Master ROW1 engine button did not toggle the Bitwig audio engine");
+        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST + 6);
+        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST + 7);
+        require (masterModel.previousProjectCount == 1 && masterModel.nextProjectCount == 1,
+            "Master ROW1 project navigation did not call previous/next project APIs");
+
+        final boolean mutedBeforeMasterRow = masterModel.muted;
+        final boolean soloBeforeMasterRow = masterModel.solo;
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST);
+        require (masterModel.muted != mutedBeforeMasterRow || masterModel.solo != soloBeforeMasterRow,
+            "Master ROW2 first button did not toggle the configured mute/solo state");
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 6);
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 7);
+        require (masterModel.loadProjectCount == 1 && masterModel.saveProjectCount == 1,
+            "Master ROW2 Load/Save actions did not call the Bitwig project API");
+
+        // Construct a second MasterMode with CUE_VOLUME unavailable. Its cue
+        // encoders must bind to EmptyParameter and never write unsupported host
+        // state, while the supported mode above remains fully functional.
+        SUPPORTED_CAPABILITIES.remove (Capability.CUE_VOLUME);
+        final MasterMode noCueMode = new MasterMode (surface, modelReference[0], false);
+        final int cueVolumeBeforeUnsupported = masterModel.cueVolume.changes;
+        final int cueMixBeforeUnsupported = masterModel.cueMix.changes;
+        noCueMode.onKnobValue (2, 1);
+        noCueMode.onKnobValue (3, 1);
+        require (masterModel.cueVolume.changes == cueVolumeBeforeUnsupported
+                && masterModel.cueMix.changes == cueMixBeforeUnsupported,
+            "Master mode wrote cue parameters when the host does not support CUE_VOLUME");
+        SUPPORTED_CAPABILITIES.add (Capability.CUE_VOLUME);
+
+        midi.device ().pressButton (VirtualPush1Device.RECORD);
+        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST);
+        midi.device ().releaseButton (VirtualPush1Device.RECORD);
+        require (masterModel.recArmed,
+            "Record+Master ROW1 first button did not toggle master record-arm");
+
         midi.device ().tapButton (VirtualPush1Device.TRACK);
         require (modes.isActive (Modes.TRACK), "Track CC did not restore TRACK after CLIP");
 
@@ -1553,6 +1730,47 @@ public final class VirtualPush1RuntimeTest
                 && newClipModel.isTrackPlaying (),
             "New without a cursor track changed playback or created a clip");
         newClipModel.setTrackExists (true);
+
+        // Fixed Length is deliberately aligned to the physical Push 1 rows:
+        // ROW1 creates a temporary-length clip; ROW2 selects the persistent
+        // default length. Exercise every one of the eight hardware positions.
+        final var fixedConfiguration = setup.getSurface ().getConfiguration ();
+        for (int lengthIndex = 0; lengthIndex < 8; lengthIndex++)
+        {
+            midi.device ().tapButton (VirtualPush1Device.FIXED_LENGTH);
+            require (modes.isActive (Modes.FIXED),
+                "Fixed Length button did not open the fixed-length menu");
+            requireButtonMidiDelivery (midi, VirtualPush1Device.BOTTOM_ROW_FIRST + lengthIndex,
+                "Fixed Length ROW2 selection " + lengthIndex);
+            require (fixedConfiguration.getNewClipLength () == lengthIndex,
+                "Fixed Length ROW2 selected the wrong persistent clip length at index " + lengthIndex);
+            require (!modes.isActive (Modes.FIXED),
+                "Fixed Length ROW2 selection did not restore the previous mode");
+        }
+
+        // ROW1 creates a clip with its temporary duration, independently of
+        // the persistent default selected on ROW2. At 4/4, the eight values
+        // map to 1, 2, 4, 8, 16, 32, 64 and 128 quarter-note beats.
+        fixedConfiguration.setNewClipLength (7);
+        final int [] expectedFixedClipLengths = { 1, 2, 4, 8, 16, 32, 64, 128 };
+        for (int lengthIndex = 0; lengthIndex < expectedFixedClipLengths.length; lengthIndex++)
+        {
+            newClipModel.resetScenario ();
+            midi.device ().tapButton (VirtualPush1Device.FIXED_LENGTH);
+            require (modes.isActive (Modes.FIXED),
+                "Fixed Length button did not reopen the menu for ROW1 creation");
+            requireButtonMidiDelivery (midi, VirtualPush1Device.TOP_ROW_FIRST + lengthIndex,
+                "Fixed Length ROW1 temporary clip " + lengthIndex);
+            require (newClipModel.createCount () == 1
+                    && newClipModel.lastLength () == expectedFixedClipLengths[lengthIndex],
+                "Fixed Length ROW1 created the wrong temporary duration at index " + lengthIndex
+                    + ": expected " + expectedFixedClipLengths[lengthIndex]
+                    + ", got " + newClipModel.lastLength ());
+            require (fixedConfiguration.getNewClipLength () == 7,
+                "Fixed Length ROW1 creation changed the persistent default clip length");
+            require (!modes.isActive (Modes.FIXED),
+                "Fixed Length ROW1 creation did not restore the previous mode");
+        }
         modes.setActive (Modes.TRACK);
 
         // Stateful musical model: exercise the production note sequencer,
@@ -3134,6 +3352,187 @@ public final class VirtualPush1RuntimeTest
         int currentStepReadCount () { return this.currentStepReads[0]; }
     }
 
+    /** Stateful clip implementation used to verify the production Push ClipMode. */
+    private static final class ClipModel
+    {
+        private boolean exists;
+        private boolean loopEnabled = true;
+        private boolean shuffleEnabled;
+        private boolean pinned;
+        private double playStart;
+        private double playEnd = 16;
+        private double loopStart;
+        private double loopLength = 16;
+        private double accent = 0.5;
+        private int playStartChanges;
+        private int playEndChanges;
+        private int loopStartChanges;
+        private int loopLengthChanges;
+        private int accentChanges;
+        private int accentResetCount;
+        private int duplicateContentCount;
+        private int quantizeCount;
+        private double lastQuantizeAmount = -1;
+        private boolean lastPlayStartSlow;
+
+        private final INoteClip clip = (INoteClip) Proxy.newProxyInstance (
+            INoteClip.class.getClassLoader (), new Class<?> [] { INoteClip.class },
+            (proxy, method, args) -> {
+                switch (method.getName ())
+                {
+                    case "doesExist": return this.exists;
+                    case "getColor": return ColorEx.BLUE;
+                    case "setColor": return null;
+                    case "getPlayStart": return this.playStart;
+                    case "setPlayStart": this.playStart = ((Number) args[0]).doubleValue (); return null;
+                    case "changePlayStart":
+                        this.playStartChanges++;
+                        this.lastPlayStartSlow = (boolean) args[1];
+                        this.playStart += ((Number) args[0]).intValue () / 100.0;
+                        return null;
+                    case "getPlayEnd": return this.playEnd;
+                    case "setPlayEnd": this.playEnd = ((Number) args[0]).doubleValue (); return null;
+                    case "changePlayEnd":
+                        this.playEndChanges++;
+                        this.playEnd += ((Number) args[0]).intValue () / 100.0;
+                        return null;
+                    case "setPlayRange":
+                        this.playStart = ((Number) args[0]).doubleValue ();
+                        this.playEnd = ((Number) args[1]).doubleValue ();
+                        return null;
+                    case "getLoopStart": return this.loopStart;
+                    case "setLoopStart": this.loopStart = ((Number) args[0]).doubleValue (); return null;
+                    case "changeLoopStart":
+                        this.loopStartChanges++;
+                        this.loopStart += ((Number) args[0]).intValue () / 100.0;
+                        return null;
+                    case "getLoopLength": return this.loopLength;
+                    case "setLoopLength": this.loopLength = ((Number) args[0]).doubleValue (); return null;
+                    case "changeLoopLength":
+                        this.loopLengthChanges++;
+                        this.loopLength += ((Number) args[0]).intValue () / 100.0;
+                        return null;
+                    case "isLoopEnabled": return this.loopEnabled;
+                    case "setLoopEnabled": this.loopEnabled = (boolean) args[0]; return null;
+                    case "isShuffleEnabled": return this.shuffleEnabled;
+                    case "setShuffleEnabled": this.shuffleEnabled = (boolean) args[0]; return null;
+                    case "getFormattedAccent": return Math.round (this.accent * 100) + "%";
+                    case "getAccent": return this.accent;
+                    case "resetAccent": this.accent = 0.5; this.accentResetCount++; return null;
+                    case "changeAccent":
+                        this.accentChanges++;
+                        this.accent = Math.max (0, Math.min (1, this.accent + ((Number) args[0]).intValue () / 1000.0));
+                        return null;
+                    case "isPinned": return this.pinned;
+                    case "togglePinned": this.pinned = !this.pinned; return null;
+                    case "getNumSteps": return 64;
+                    case "duplicate": return null;
+                    case "duplicateContent": this.duplicateContentCount++; return null;
+                    case "quantize":
+                        this.quantizeCount++;
+                        this.lastQuantizeAmount = ((Number) args[0]).doubleValue ();
+                        return null;
+                    case "transpose": return null;
+                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                }
+            });
+
+        IClip clip () { return this.clip; }
+        void setExists (final boolean value) { this.exists = value; }
+    }
+
+    /** Stateful API-17 master track, project cue controls and audio-engine facade. */
+    private static final class MasterModel
+    {
+        final MixerModel.ParameterState volume = new MixerModel.ParameterState ("Master Volume");
+        final MixerModel.ParameterState pan = new MixerModel.ParameterState ("Master Pan");
+        final MixerModel.ParameterState cueVolume = new MixerModel.ParameterState ("Cue Volume");
+        final MixerModel.ParameterState cueMix = new MixerModel.ParameterState ("Cue Mix");
+        boolean muted;
+        boolean solo;
+        boolean recArmed;
+        boolean engineActive = true;
+        boolean selected;
+        int previousProjectCount;
+        int nextProjectCount;
+        int loadProjectCount;
+        int saveProjectCount;
+
+        private final IMasterTrack masterTrack = (IMasterTrack) Proxy.newProxyInstance (
+            IMasterTrack.class.getClassLoader (), new Class<?> [] { IMasterTrack.class },
+            (proxy, method, args) -> {
+                switch (method.getName ())
+                {
+                    case "doesExist", "isActivated": return true;
+                    case "getName": return "Master";
+                    case "getIndex", "getPosition": return 8;
+                    case "getColor": return ColorEx.GRAY;
+                    case "isSelected": return this.selected;
+                    case "select": this.selected = true; return null;
+                    case "getVolumeParameter": return this.volume.parameter;
+                    case "getPanParameter": return this.pan.parameter;
+                    case "getVolume", "getModulatedVolume": return this.volume.value;
+                    case "getPan", "getModulatedPan": return this.pan.value;
+                    case "getVolumeStr": return Integer.toString (this.volume.value);
+                    case "getPanStr": return Integer.toString (this.pan.value);
+                    case "getVu", "getVuLeft", "getVuRight": return 0;
+                    case "resetVolume": this.volume.value = 64; return null;
+                    case "resetPan": this.pan.value = 64; return null;
+                    case "touchVolume": this.volume.touched = (boolean) args[0]; return null;
+                    case "touchPan": this.pan.touched = (boolean) args[0]; return null;
+                    case "setVolumeIndication": case "setPanIndication": return null;
+                    case "isMute": return this.muted;
+                    case "setMute": this.muted = (boolean) args[0]; return null;
+                    case "toggleMute": this.muted = !this.muted; return null;
+                    case "isSolo": return this.solo;
+                    case "setSolo": this.solo = (boolean) args[0]; return null;
+                    case "toggleSolo": this.solo = !this.solo; return null;
+                    case "isRecArm": return this.recArmed;
+                    case "setRecArm": this.recArmed = (boolean) args[0]; return null;
+                    case "toggleRecArm": this.recArmed = !this.recArmed; return null;
+                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                }
+            });
+
+        private final IProject project = (IProject) Proxy.newProxyInstance (
+            IProject.class.getClassLoader (), new Class<?> [] { IProject.class },
+            (proxy, method, args) -> {
+                switch (method.getName ())
+                {
+                    case "getName": return "Virtual Project";
+                    case "previous": this.previousProjectCount++; return null;
+                    case "next": this.nextProjectCount++; return null;
+                    case "load": this.loadProjectCount++; return null;
+                    case "save": this.saveProjectCount++; return null;
+                    case "getCueVolumeParameter": return this.cueVolume.parameter;
+                    case "getCueMixParameter": return this.cueMix.parameter;
+                    case "getCueVolume": return this.cueVolume.value;
+                    case "getCueMix": return this.cueMix.value;
+                    case "getCueVolumeStr": return Integer.toString (this.cueVolume.value);
+                    case "getCueMixStr": return Integer.toString (this.cueMix.value);
+                    case "resetCueVolume": this.cueVolume.value = 64; return null;
+                    case "resetCueMix": this.cueMix.value = 64; return null;
+                    case "touchCueVolume": this.cueVolume.touched = (boolean) args[0]; return null;
+                    case "touchCueMix": this.cueMix.touched = (boolean) args[0]; return null;
+                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                }
+            });
+
+        private final IApplication application = (IApplication) Proxy.newProxyInstance (
+            IApplication.class.getClassLoader (), new Class<?> [] { IApplication.class },
+            (proxy, method, args) -> switch (method.getName ())
+            {
+                case "isEngineActive" -> this.engineActive;
+                case "toggleEngineActive" -> { this.engineActive = !this.engineActive; yield null; }
+                case "setEngineActive" -> { this.engineActive = (boolean) args[0]; yield null; }
+                default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+            });
+
+        IMasterTrack masterTrack () { return this.masterTrack; }
+        IProject project () { return this.project; }
+        IApplication application () { return this.application; }
+    }
+
     private static final class NewClipModel
     {
         private final boolean [] available = new boolean [8];
@@ -3214,6 +3613,7 @@ public final class VirtualPush1RuntimeTest
         int stopCount () { return this.stopCount[0]; }
         int createCount () { return this.createCount[0]; }
         int lastSlotIndex () { return this.lastSlotIndex[0]; }
+        int lastLength () { return this.lastLength[0]; }
         boolean lastOverdub () { return this.lastOverdub[0]; }
 
         void createNoteClip (final Object [] args)
