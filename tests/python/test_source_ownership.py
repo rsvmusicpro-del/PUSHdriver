@@ -269,6 +269,13 @@ class SourceOwnershipTests(unittest.TestCase):
         self.assertTrue(errors)
 
 
+    def test_project_overrides_are_applied_after_upstream_source_selection(self):
+        """The PUSHdriver layer must win when it intentionally replaces an upstream FQCN."""
+        assembly = (SCRIPT.parents[1] / "scripts" / "prepare_push1.py").read_text(encoding="utf-8")
+        upstream_selection = assembly.index('copy_tree("src/main/java/de/mossgrabers/controller/ableton/push"')
+        project_overrides = assembly.index('shutil.copytree(root / "overrides/java", root / "src/main/java", dirs_exist_ok=True)')
+        self.assertLess(upstream_selection, project_overrides)
+
 
 if __name__ == "__main__":
     unittest.main()
