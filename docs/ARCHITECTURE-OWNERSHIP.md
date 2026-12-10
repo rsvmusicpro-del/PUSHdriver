@@ -78,7 +78,7 @@ Do not create engines for individual buttons, encoders, LCD cells, menu rows or 
 ## Current known limits
 
 - The sequencer engines are still a first isolation slice. They do not yet own all sequencer gestures or rendering decisions.
-- The upstream Poly Sequencer installs a note observer without a matching unregister API in the pinned API 17 surface. This requires a separately designed lifetime fix; do not disguise it with a wrapper or duplicate observer.
+- The pinned Poly Sequencer installs one controller-lifetime note observer and API 17 has no matching unregister operation. PUSHdriver's assembly patch gates that callback by identity against the active ViewManager view; a static source-ownership check now protects this routing. The observer still retains the registered view for the controller lifetime, so do not register additional observers per activation or engine.
 - A green virtual bench does not prove live Bitwig scheduling, USB-MIDI behavior or physical Push 1 feel. See `VIRTUAL-PUSH1-COVERAGE.md`.
 - No external sequencer library is approved as a production replacement for the existing Bitwig note-clip contract.
 
