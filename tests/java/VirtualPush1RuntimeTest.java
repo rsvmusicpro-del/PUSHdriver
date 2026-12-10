@@ -90,6 +90,7 @@ import de.mossgrabers.framework.view.Views;
 import de.mossgrabers.framework.utils.ButtonEvent;
 import de.mossgrabers.framework.utils.TestCallback;
 import de.mossgrabers.framework.observer.IValueObserver;
+import de.mossgrabers.framework.observer.INoteObserver;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationHandler;
@@ -122,6 +123,7 @@ public final class VirtualPush1RuntimeTest
     private static int lightsCreated;
     private static int lightsUpdated;
     private static final List<String> MODEL_ACTIONS = new java.util.ArrayList<> ();
+    private static final List<INoteObserver> TRACK_NOTE_OBSERVERS = new java.util.ArrayList<> ();
     private static boolean navigationContext;
     private static int deviceIndex = 4;
     private static int sceneIndex = 4;
@@ -1886,6 +1888,30 @@ public final class VirtualPush1RuntimeTest
         final int mappedRoot = polySequencerView.getKeyManager ().map (36);
         require (mappedRoot >= 0 && Math.floorMod (mappedRoot, 12) == scaleModel[0].getScaleOffset (),
             "Poly Sequencer lower grid did not map its root note from the active Scale");
+
+        // Exercise the real API-17 ITrackBank observer installed by the pinned
+        // DrivenByMoss Poly view. The callback must update only its active view.
+        require (TRACK_NOTE_OBSERVERS.size () == 1,
+            "Virtual track bank did not capture exactly one Poly Sequencer note observer");
+        final INoteObserver polyNoteObserver = TRACK_NOTE_OBSERVERS.get (0);
+        final boolean previousNavigationContext = navigationContext;
+        navigationContext = true;
+        polyNoteObserver.call (trackIndex, mappedRoot, 100);
+        require (polySequencerView.getKeyManager ().isKeyPressed (36),
+            "Active Poly Sequencer did not receive the API-17 track note observer");
+        polyNoteObserver.call (trackIndex, mappedRoot, 0);
+        require (!polySequencerView.getKeyManager ().isKeyPressed (36),
+            "Active Poly Sequencer did not receive the API-17 note-off observer");
+
+        viewManager.setActive (Views.SEQUENCER);
+        polyNoteObserver.call (trackIndex, mappedRoot, 100);
+        require (!polySequencerView.getKeyManager ().isKeyPressed (36),
+            "Inactive Poly Sequencer accepted an API-17 note observer callback");
+        viewManager.setActive (Views.POLY_SEQUENCER);
+        require (!polySequencerView.getKeyManager ().isKeyPressed (36),
+            "Inactive API-17 note callback left stale pressed-key state after re-entry");
+        navigationContext = previousNavigationContext;
+
         final java.lang.reflect.Method polyGridColor = AbstractPolySequencerView.class.getDeclaredMethod (
             "getGridColor", boolean.class, boolean.class, ITrack.class, int.class);
         polyGridColor.setAccessible (true);
@@ -4113,6 +4139,11 @@ public final class VirtualPush1RuntimeTest
                 if (method.getName ().equals ("addSelectionObserver"))
                 {
                     mixer.addTrackSelectionObserver ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]);
+                    return null;
+                }
+                if (method.getName ().equals ("addNoteObserver"))
+                {
+                    TRACK_NOTE_OBSERVERS.add ((INoteObserver) args[0]);
                     return null;
                 }
                 if (method.getName ().equals ("getSelectedItem"))
