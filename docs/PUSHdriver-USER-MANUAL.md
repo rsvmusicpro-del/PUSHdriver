@@ -220,6 +220,11 @@ Les vues Note et Drum sont les vues de jeu du Push. La grille transmet les notes
 - La pression/aftertouch est transmise tant que le pad est maintenu.
 - Les changements de gamme et d’octave modifient la correspondance des pads sans modifier les notes déjà enregistrées dans un clip.
 
+### Vue Chords 2
+- Chords 2 reprend les accords de la vue Chords et place la fondamentale jouée une octave plus haut lorsque la plage MIDI le permet.
+- Les notes complémentaires de l’accord restent calculées à partir de la fondamentale d’origine : seule la fondamentale jouée est déplacée.
+- La vue conserve les qualités d’accord et le comportement de gamme fournis par DrivenByMoss.
+
 ### Vue Drum
 - La grille pilote les pads du périphérique Drum sélectionné.
 - Les banques de pads sont parcourues par blocs ; Drum64 prend en charge une organisation 4 × 4 par bloc et la couverture virtuelle vérifie le mapping des 64 adresses de notes.

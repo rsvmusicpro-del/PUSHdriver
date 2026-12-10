@@ -38,6 +38,8 @@ import de.mossgrabers.framework.daw.clip.IStepInfo;
 import de.mossgrabers.framework.daw.clip.NotePosition;
 import de.mossgrabers.framework.daw.clip.StepState;
 import de.mossgrabers.framework.daw.constants.Resolution;
+import de.mossgrabers.controller.ableton.push.view.Chords2View;
+import de.mossgrabers.controller.ableton.push.view.ChordsView;
 import de.mossgrabers.controller.ableton.push.view.SequencerView;
 import de.mossgrabers.controller.ableton.push.view.PolySequencerView;
 import de.mossgrabers.framework.featuregroup.AbstractView;
@@ -2142,6 +2144,64 @@ public final class VirtualPush1RuntimeTest
         setup.flush ();
         drainScheduled (state, 1);
         hardware.flush ();
+        // Chords 2 must preserve all eight upstream chord-extension rows while
+        // raising only each playable root by one octave. Compare actual chord-tone
+        // MIDI messages emitted through the production view bindings.
+        final ChordsView chordsView = (ChordsView) viewManager.get (Views.CHORDS);
+        final Chords2View chords2View = (Chords2View) viewManager.get (Views.CHORDS_2);
+        scaleModel[0].setChromatic (true);
+        scaleModel[0].setScaleOffsetByName ("C");
+        final int [] chordPadNotes = new int [8];
+        final int [] standardRoots = new int [8];
+        final int [][][] standardChordEvents = new int [8][][];
+        viewManager.setActive (Views.CHORDS);
+        chordsView.updateNoteMapping ();
+        drainScheduled (state, 100);
+        drainScheduled (state, 6);
+        for (int row = 0; row < 8; row++)
+        {
+            chordPadNotes[row] = 36 + row * 8;
+            standardRoots[row] = chordsView.getKeyManager ().map (chordPadNotes[row]);
+            require (standardRoots[row] >= 0 && standardRoots[row] <= 127,
+                "Reference Chords row " + row + " produced an invalid MIDI root: " + standardRoots[row]);
+            final int start = midi.rawInputOutput ().size ();
+            midi.device ().pressPad (row, 0, 100);
+            midi.device ().releasePad (row, 0);
+            final List<int []> output = midi.rawInputOutput ();
+            standardChordEvents[row] = output.subList (start, output.size ()).toArray (int [][]::new);
+            require (standardChordEvents[row].length > 0,
+                "Reference Chords row " + row + " emitted no chord-tone MIDI events");
+        }
+
+        viewManager.setActive (Views.CHORDS_2);
+        chords2View.updateNoteMapping ();
+        drainScheduled (state, 100);
+        drainScheduled (state, 6);
+        for (int row = 0; row < 8; row++)
+        {
+            final int originalRoot = standardRoots[row];
+            final int expectedRoot = originalRoot <= 115 ? originalRoot + 12 : originalRoot;
+            final int raisedRoot = chords2View.getKeyManager ().map (chordPadNotes[row]);
+            require (raisedRoot == expectedRoot,
+                "Chords 2 row " + row + " violated its MIDI-safe octave rule: base="
+                    + originalRoot + " expected=" + expectedRoot + " actual=" + raisedRoot);
+            final int start = midi.rawInputOutput ().size ();
+            midi.device ().pressPad (row, 0, 100);
+            midi.device ().releasePad (row, 0);
+            final List<int []> output = midi.rawInputOutput ();
+            final int [][] invertedChordEvents = output.subList (start, output.size ()).toArray (int [][]::new);
+            require (Arrays.deepEquals (standardChordEvents[row], invertedChordEvents),
+                "Chords 2 row " + row + " changed the upstream scale-derived chord extensions");
+        }
+
+        // Non-Push notes can reach the view through generic MIDI dispatch. They
+        // must be rejected before the inherited eight-row chord lookup.
+        final int beforeInvalidNotes = midi.rawInputOutput ().size ();
+        chords2View.onGridNote (35, 100);
+        chords2View.onGridNote (100, 100);
+        require (midi.rawInputOutput ().size () == beforeInvalidNotes,
+            "Chords 2 emitted MIDI for notes outside the physical Push 1 pad range");
+
         // Render every Push 1 view through the production ViewManager and
         // LCD output path. The setup command matrix below executes bindings;
         // this pass additionally forces each view to compose its live display.
@@ -2149,6 +2209,7 @@ public final class VirtualPush1RuntimeTest
         {
             Views.PLAY,
             Views.CHORDS,
+            Views.CHORDS_2,
             Views.PIANO,
             Views.PRG_CHANGE,
             Views.CLIP_LENGTH,

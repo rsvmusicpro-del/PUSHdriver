@@ -8,7 +8,7 @@ Record the evidence-backed starting point for the Push 1 / Bitwig Studio 4.3.10 
 
 - Repository: `rsvmusicpro-del/PUSHdriver`
 - Integration branch: `custom`
-- Audited head: `765b5d0973eb9e2375bbb30cd65e776f483541d6`
+- Audited head: `e1f203c4ce7cdd35e3a5b384564a89d23879f78b`
 - Audited upstream pin: DrivenByMoss 19.2.2, commit `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`
 - Target: original Ableton Push 1, Bitwig Studio 4.3.10, Controller Extension API 17, Java 17.
 - Source assembly: `scripts/prepare_push1.py`, project overrides under `overrides/java/`, upstream source in the `upstream/` submodule.
@@ -28,13 +28,13 @@ The authoritative current feature crosswalk is `docs/FEATURE-TRACEABILITY.md`. T
 
 ## Latest CI evidence at audit time
 
-Workflow run `48198559795`, for the audited `custom` head, completed successfully on 2026-12-09:
+Workflow run `48520339287`, for the current `custom` head `e1f203c4ce7cdd35e3a5b384564a89d23879f78b`, completed successfully on 2026-12-10:
 
-- Linux `build`: success.
-- Intel macOS validation: success.
-- Aggregate `quality-gate`: success.
-- The build job uploaded `PUSHdriver-bwextension` (5,669,899 bytes) and `bitwig-api17-surface-inventory`.
-- Artifact SHA-256 reported by GitHub for the extension artifact: `b4446056d39d991a4eedfb47af5599c56535cfa82901db0446a0063ed5b08515`.
+- Linux `build`: success; Intel macOS validation: success; aggregate `quality-gate`: success.
+- The full runner passed Python regressions, source/architecture/LED/menu guards, reproducible assembly, Java 17/Maven package build, package verification and the virtual runtime/fuzz suite.
+- Runtime evidence: 224 view/seed scenarios, 57,344 mixed actions, plus 32,768 concurrent MIDI ingress messages with no loss, duplicates or callback overlap.
+- Package verification: 2,100 classes; Push 1-only entry point; complete resources; no unresolved class dependencies.
+- Uploaded `PUSHdriver.bwextension` artifact: 5,684,409 bytes. The uploaded API-17 inventory records 283 public types, 240 interfaces, 4,810 public methods and 135 public fields/constants; manifest SHA-256 `c32c98f840df124fcf01613402397cafb67d966c894205d5d7ed450da99781da`.
 
 This is CI/package evidence only. It is not a local independent rebuild, a live Bitwig 4.3.10 test, or a physical Push 1 test.
 
