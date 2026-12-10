@@ -74,8 +74,38 @@ public final class PushTrackScaleStateTest
         final int beforeInvalidPosition = scales.getOctave ();
         state.onTrackSelected ("instrument", -1, scales);
         require (scales.getOctave () == beforeInvalidPosition, "invalid positions do not mutate scale state");
+        testPostViewResetRestore ();
         testDrumOffsetBoundaries ();
         System.out.println ("PushTrackScaleStateTest passed.");
+    }
+
+
+    private static void testPostViewResetRestore ()
+    {
+        final Scales scales = new Scales (new TwosComplementValueChanger (128, 1), 0, 128, 8, 8);
+        final PushTrackScaleState state = new PushTrackScaleState ();
+        state.onTrackSelected ("instrument", 0, scales);
+        scales.incDrumOffset (32);
+        state.onTrackSelected ("instrument", 1, scales);
+        scales.incDrumOffset (16);
+        // Persist track 1 once by leaving it, then return to it so the
+        // post-reset path exercises an already remembered per-track value.
+        state.onTrackSelected ("instrument", 0, scales);
+        state.onTrackSelected ("instrument", 1, scales);
+
+        // Simulate AbstractControllerSetup.updateView() resetting the shared
+        // drum offset after the selected track has already been restored.
+        scales.resetDrumOctave ();
+        require (scales.getDrumOffset () != 68, "view-reset simulation changed the active track offset");
+        state.restoreActiveTrack (scales);
+        require (scales.getDrumOffset () == 52, "post-view-reset reconciliation restores the active track offset");
+
+        // Reconciliation must not save the reset value over the remembered
+        // state. Switching away and back must still recover the original value.
+        state.onTrackSelected ("instrument", 0, scales);
+        require (scales.getDrumOffset () == 68, "post-reset restore did not preserve the outgoing track's offset");
+        state.onTrackSelected ("instrument", 1, scales);
+        require (scales.getDrumOffset () == 52, "post-reset restore overwrote the active track's saved offset");
     }
 
 
