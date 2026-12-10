@@ -12,6 +12,8 @@ import de.mossgrabers.framework.controller.ButtonID;
 import de.mossgrabers.framework.controller.hardware.IHwButton;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.clip.INoteClip;
+import de.mossgrabers.framework.daw.clip.DefaultStepInfo;
+import de.mossgrabers.framework.daw.clip.IStepInfo;
 import de.mossgrabers.framework.daw.clip.NotePosition;
 import de.mossgrabers.framework.daw.clip.StepState;
 import de.mossgrabers.framework.view.sequencer.AbstractPolySequencerView;
@@ -28,6 +30,11 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
 {
     /** The feature-local Push 1 Poly Sequencer engine. */
     private final PolySequencerEngine engine = new PolySequencerEngine ();
+    // The inherited Poly renderer aggregates 128 pitches for each visible
+    // step. Reuse its tiny scratch objects instead of allocating them on every
+    // refresh; getStep's result is consumed synchronously by the renderer.
+    private final NotePosition aggregatePosition = new NotePosition ();
+    private final DefaultStepInfo aggregateStep = new DefaultStepInfo ();
 
     @Override
     public void onActivate ()
@@ -51,19 +58,42 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         super.onDeactivate ();
     }
 
-    private void synchronizeEngineLifecycle ()
-    {
-        if (this.isActive ())
-            this.engine.activate ();
-        else
-            this.engine.deactivate ();
-    }
-
     @Override
     public void drawGrid ()
     {
-        this.synchronizeEngineLifecycle ();
         super.drawGrid ();
+    }
+
+    /**
+     * Aggregate the visible step without allocating a NotePosition and
+     * DefaultStepInfo for every column on every LCD/LED refresh.
+     *
+     * @param clip The active note clip
+     * @param col The visible step
+     * @return Reused aggregate; callers in AbstractPolySequencerView consume it immediately
+     */
+    @Override
+    protected IStepInfo getStep (final INoteClip clip, final int col)
+    {
+        this.aggregatePosition.setChannel (this.configuration.getMidiEditChannel ());
+        this.aggregatePosition.setStep (col);
+        this.aggregateStep.setState (StepState.OFF);
+        this.aggregateStep.setMuted (true);
+
+        for (int note = 0; note < 128; note++)
+        {
+            this.aggregatePosition.setNote (note);
+            final IStepInfo stepInfo = clip.getStep (this.aggregatePosition);
+            final StepState state = stepInfo.getState ();
+            if (state == StepState.START)
+                this.aggregateStep.setState (StepState.START);
+            else if (state == StepState.CONTINUE && this.aggregateStep.getState () != StepState.START)
+                this.aggregateStep.setState (StepState.CONTINUE);
+
+            if ((state == StepState.START || state == StepState.CONTINUE) && !stepInfo.isMuted ())
+                this.aggregateStep.setMuted (false);
+        }
+        return this.aggregateStep;
     }
 
 
@@ -84,8 +114,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     @Override
     public void onGridNoteLongPress (final int note)
     {
-        this.synchronizeEngineLifecycle ();
-        if (!this.engine.isActive () || !this.engine.isHardwarePadNote (note))
+        if (!this.isActive () || !this.engine.isHardwarePadNote (note))
             return;
 
         final int index = Push1PadGrid.indexForNote (note);
@@ -122,8 +151,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     @Override
     protected boolean handleSequencerAreaButtonCombinations (final INoteClip clip, final int channel, final int step)
     {
-        this.synchronizeEngineLifecycle ();
-        if (!this.engine.isActive ())
+        if (!this.isActive ())
             return true;
 
         final boolean isSelectPressed = this.surface.isSelectPressed ();
