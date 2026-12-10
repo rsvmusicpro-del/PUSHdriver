@@ -75,6 +75,7 @@ public final class PushTrackScaleStateTest
         state.onTrackSelected ("instrument", -1, scales);
         require (scales.getOctave () == beforeInvalidPosition, "invalid positions do not mutate scale state");
         testPostViewResetRestore ();
+        testFirstTrackPostViewResetRestore ();
         testDrumOffsetBoundaries ();
         System.out.println ("PushTrackScaleStateTest passed.");
     }
@@ -106,6 +107,23 @@ public final class PushTrackScaleStateTest
         require (scales.getDrumOffset () == 68, "post-reset restore did not preserve the outgoing track's offset");
         state.onTrackSelected ("instrument", 1, scales);
         require (scales.getDrumOffset () == 52, "post-reset restore overwrote the active track's saved offset");
+    }
+
+
+    private static void testFirstTrackPostViewResetRestore ()
+    {
+        final Scales scales = new Scales (new TwosComplementValueChanger (128, 1), 0, 128, 8, 8);
+        scales.incDrumOffset (16);
+        final PushTrackScaleState state = new PushTrackScaleState ();
+
+        // The first selected track has no outgoing track from which to inherit
+        // a snapshot. Its initial state must still survive DrivenByMoss' view reset.
+        state.onTrackSelected ("instrument", 0, scales);
+        require (scales.getDrumOffset () == 52, "first selected track starts with the captured drum offset");
+        scales.resetDrumOctave ();
+        require (scales.getDrumOffset () != 52, "view reset changes the first track drum offset");
+        state.restoreActiveTrack (scales);
+        require (scales.getDrumOffset () == 52, "first selected track snapshot restores after view reset");
     }
 
 

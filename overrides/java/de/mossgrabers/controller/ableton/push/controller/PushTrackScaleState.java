@@ -48,6 +48,10 @@ public final class PushTrackScaleState
         final Map<Integer, State> bankStates = this.states.computeIfAbsent (bank, ignored -> new HashMap<> ());
         final State next = bankStates.get (position);
         (next == null ? this.initialState : next).restore (scales);
+        // Seed the first selected track as well. The controller's view-change
+        // lifecycle can reset the shared Scales model immediately after this
+        // callback; restoreActiveTrack must already have a snapshot to reapply.
+        bankStates.put (position, new State (scales));
         this.activeBank = bank;
         this.activePosition = Integer.valueOf (position);
     }
