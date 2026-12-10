@@ -215,6 +215,45 @@ def validate_upstream_controller_inventory(upstream_root, assembled_root):
     return errors
 
 
+
+def validate_upstream_controller_method_inventory(upstream_root, assembled_root):
+    """Reject unreviewed method-surface drift in retained upstream Push sources."""
+    errors = []
+    upstream_package = Path(upstream_root) / "src/main/java/de/mossgrabers/controller/ableton/push"
+    assembled_package = Path(assembled_root) / "de/mossgrabers/controller/ableton/push"
+    if not upstream_package.is_dir() or not assembled_package.is_dir():
+        return errors
+
+    for area in CONTROLLER_SOURCE_AREAS:
+        source_dir = upstream_package / area
+        target_dir = assembled_package / area
+        if not source_dir.is_dir() or not target_dir.is_dir():
+            continue
+        for upstream_file in sorted(source_dir.rglob("*.java")):
+            relative = upstream_file.relative_to(upstream_package).as_posix()
+            if relative in INTENTIONAL_UPSTREAM_EXCLUSIONS:
+                continue
+            if relative in PATCH_TARGET_ALLOWLIST or relative in OVERRIDE_ALLOWLIST:
+                continue
+            assembled_file = target_dir / upstream_file.relative_to(source_dir)
+            if not assembled_file.is_file():
+                continue  # The source inventory check reports omissions.
+            try:
+                upstream_methods = method_inventory(upstream_file.read_text(encoding="utf-8"))
+                assembled_methods = method_inventory(assembled_file.read_text(encoding="utf-8"))
+            except OSError as error:
+                errors.append(f"Cannot inspect upstream controller source {relative}: {error}")
+                continue
+            if upstream_methods != assembled_methods:
+                added = sorted(set(assembled_methods) - set(upstream_methods))
+                removed = sorted(set(upstream_methods) - set(assembled_methods))
+                errors.append(
+                    f"Unreviewed upstream Push method-surface drift in {relative}: "
+                    f"added={added}, removed={removed}"
+                )
+    return errors
+
+
 def validate_unique_types(files):
  owners={}; errors=[]
  for path in files:
@@ -250,6 +289,7 @@ def main():
  else:
   errors += validate_unique_types(list(ASSEMBLED.rglob("*.java")))
   errors += validate_upstream_controller_inventory(UPSTREAM, ASSEMBLED)
+  errors += validate_upstream_controller_method_inventory(UPSTREAM, ASSEMBLED)
   chains_file=ASSEMBLED/"de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java"
   if chains_file.is_file():
    errors += validate_device_chains_guard(chains_file.read_text(encoding="utf-8"))
