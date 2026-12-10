@@ -186,6 +186,10 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
         if (!this.engine.isActive ())
             return;
 
+        // Intentionally do not call super.handleLoopArea here. DrivenByMoss
+        // stores only one pressed page and commits on the first release, so its
+        // inherited implementation makes two-pad loop selection release-order
+        // dependent. PUSHdriver owns the complete physical gesture instead.
         final ClassicSequencerEngine.PageGesture gesture = this.engine.onPagePadEvent (pad, velocity);
         if (gesture == null)
             return;
