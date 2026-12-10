@@ -59,7 +59,7 @@ No item is called Live 10 parity merely because a class or menu exists.
 | Drum 4 / Drum 8 / Drum 64 | 4×4/8×8 pad performance, pad-bank navigation, loop selector/velocity layouts | Drum4View, Drum8View, Drum64View, DrumView | Drum/Drum64 paths are represented in current coverage; do not infer every Drum4/Drum8 interaction from Drum64 coverage | Separate production-path tests for each view, bank boundaries, solo/mute/empty pads |
 | Classic step sequencer | Insert/delete steps; velocity; note length; page and resolution; playhead; mute/solo | SequencerView, AbstractSequencerView | Covered for tested insertion/edit, duration, resolution, clip bounds and playhead/page-follow | Add explicit per-step velocity, mute/solo, triplet and long-clip regression where not already covered |
 | Poly sequencer | Multi-note steps, persistent note selection, note removal and duration editing | PolySequencerView, AbstractPolySequencerView | Covered for persistent 32-note selection, additive steps and duration editing | Live note audition/recording and observer lifecycle qualification |
-| Raindrops | Alternative generative/visual note layout supplied by the Push controller implementation | RaindropsView | Registered by the pinned PushControllerSetup and now included in the generic all-view virtual runtime matrix (registration, LCD rows, pad LED routing, all 64 pad press/pressure/release paths and modifier combinations); no dedicated musical note-output oracle yet | Add a dedicated note-output/step-state assertion and live-host qualification |
+| Raindrops | Alternative generative/visual note layout supplied by the Push controller implementation | RaindropsView | Generic all-view runtime coverage plus a dedicated production-view regression: reject notes outside MIDI 36–99 and velocities outside 1–127 before clip mutation; confirm a valid first pad clears only its mapped row and writes the mapped note into the clip | Live-host qualification remains necessary for clip timing, resolution and playback behavior |
 | Program Change | Select/send program changes from the pad view | PrgChangeView | Dedicated virtual production-path regression now checks first/last pads in bank 0, Scene2 bank-select CC32, re-assertion of the current program, and the alternate bank's first program | Verify behavior against a real external MIDI instrument/device and confirm bank semantics with intended hardware/software |
 | Note Repeat / Fill | Retrigger held pads at rhythmic rates; configure period/length; momentary/latched behavior | NoteRepeatMode, NoteRepeatSceneHelper | Source included; project has explicit null-safe/lazy note-repeat service patches | Test period, gate/length, Fill, track-state retention and unavailable service paths |
 | Accent | Force or configure fixed velocity for live/sequence entry | AccentMode, AccentCommand | Source included; complete velocity-path parity is not separately stated in the current crosswalk | Verify note velocity on play, step entry and repeat, including press/hold release |
@@ -96,10 +96,10 @@ No item is called Live 10 parity merely because a class or menu exists.
 
 ## Required next development slices
 
-1. Extend the generic all-view virtual runtime matrix to include Raindrops
-   (now added in this branch); add a dedicated note-output oracle. Add
-   behavior-specific scenarios for Drum4 and Drum8; Program Change now has
-   a dedicated MIDI-output assertion for bank/program boundaries.
+1. Add behavior-specific scenarios for Drum4 and Drum8 beyond generic view
+   registration/LED coverage; Program Change now has a dedicated MIDI-output
+   assertion for bank/program boundaries. Raindrops has a dedicated clip-write
+   and invalid-input regression, with live-host qualification still open.
 2. Complete a gesture-to-API-17 trace for Automation, Fixed Length, Groove,
    Quantize, Note Repeat/Fill, Clip properties and Master.
 3. Extend the API-17 test collaborators to fail fast on unmodelled calls
