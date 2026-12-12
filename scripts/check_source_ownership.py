@@ -222,8 +222,14 @@ def validate_mode_method_inventory(project_source, upstream_source, path):
  return [f"Device mode method inventory differs from upstream in {path}: added={sorted(set(project_methods)-set(upstream_methods))}, removed={sorted(set(upstream_methods)-set(project_methods))}"]
 
 def api_method_inventory(source):
- """Return public/protected method names exposed by a concrete Java type."""
+ """Return externally callable method names exposed by a Java type."""
  code = mask_java_comments_and_literals(source)
+ if re.search(r"\binterface\b", code):
+  # Interface methods are implicitly public and commonly omit the modifier.
+  return sorted(re.findall(
+   r"(?m)^\s*(?:[\w<>, ?\[\].]+)\s+(\w+)\s*\([^;{}]*\)\s*;",
+   code,
+  ))
  return sorted(re.findall(
   r"\b(?:public|protected)\s+(?:(?:static|final|abstract|synchronized|native)\s+)*"
   r"[\w<>, ?\[\].]+\s+(\w+)\s*\(",
