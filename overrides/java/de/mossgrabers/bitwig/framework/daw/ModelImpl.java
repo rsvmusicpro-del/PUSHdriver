@@ -40,6 +40,7 @@ import com.bitwig.extension.controller.api.Device;
 import com.bitwig.extension.controller.api.DeviceBank;
 import com.bitwig.extension.controller.api.DeviceMatcher;
 import com.bitwig.extension.controller.api.MasterTrack;
+import com.bitwig.extension.controller.api.PinnableCursorClip;
 import com.bitwig.extension.controller.api.PinnableCursorDevice;
 import com.bitwig.extension.controller.api.Project;
 import com.bitwig.extension.controller.api.Track;
@@ -112,13 +113,17 @@ public class ModelImpl extends AbstractModel
 
         // Create the Arranger cursors during extension initialization. Bitwig
         // cursor objects are host resources and must not be created from a MIDI
-        // callback after init has completed.
+        // callback after init has completed. Each identity snapshot owns its
+        // cursor track so the different grid sizes cannot interfere when pinned.
         for (final int columns: new int [] { 8, 16, 32, 128 })
         {
             final int rows = 128;
             final String key = columns + "-" + rows;
+            final CursorTrack identityTrack = controllerHost.createCursorTrack (
+                "PUSHdriverArrangerIdentity" + columns, "PUSHdriver Arranger Identity " + columns, 0, 0, true);
+            final PinnableCursorClip identityClip = identityTrack.createLauncherCursorClip (columns, rows);
             this.arrangerCursorClips.put (key, new CursorClipImpl (this.host,
-                controllerHost.createArrangerCursorClip (columns, rows), this.valueChanger, columns, rows));
+                controllerHost.createArrangerCursorClip (columns, rows), this.valueChanger, columns, rows, identityTrack, identityClip));
         }
         this.cursorTrack = new CursorTrackImpl (this, this.host, this.valueChanger, this.bwCursorTrack, this.rootTrackGroup, (ApplicationImpl) this.application, numSends, numScenes);
 
@@ -320,6 +325,15 @@ public class ModelImpl extends AbstractModel
     @Override
     public void setArrangerEditMode (final boolean enable)
     {
+        if (this.arrangerEditMode == enable)
+            return;
+
+        // Finish/cancel pending gestures on both clip contexts before
+        // changing the active note-clip context. Scheduled callbacks become stale.
+        for (final INoteClip clip: this.cursorClips.values ())
+            clip.stopEdit ();
+        for (final INoteClip clip: this.arrangerCursorClips.values ())
+            clip.stopEdit ();
         this.arrangerEditMode = enable;
     }
 

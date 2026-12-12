@@ -17,6 +17,7 @@ import de.mossgrabers.framework.daw.constants.Resolution;
 import de.mossgrabers.framework.daw.constants.TransportConstants;
 import de.mossgrabers.framework.daw.data.empty.EmptyStepInfo;
 
+import com.bitwig.extension.controller.api.BooleanValue;
 import com.bitwig.extension.controller.api.Clip;
 import com.bitwig.extension.controller.api.CursorTrack;
 import com.bitwig.extension.controller.api.NoteOccurrence;
@@ -44,6 +45,13 @@ public class CursorClipImpl implements INoteClip
     private final IStepInfo [] [] [] launcherData;
     private final Clip              clip;
     private final PinnableCursorClip pinnableClip;
+    private final CursorTrack          identityTrack;
+    private final PinnableCursorClip identityClip;
+    private BooleanValue              clipIdentityEquals;
+    private long                      editGeneration;
+    private boolean                   identityChangeInProgress;
+    private boolean                   editGestureActive;
+    private boolean                   editGestureInvalidated;
     private int                      editPage  = 0;
     private double                   stepLength;
     private final List<NotePosition> editSteps = new ArrayList<> ();
@@ -75,10 +83,29 @@ public class CursorClipImpl implements INoteClip
      */
     public CursorClipImpl (final IHost host, final Clip clip, final IValueChanger valueChanger, final int numSteps, final int numRows)
     {
+        this (host, clip, valueChanger, numSteps, numRows, null, null);
+    }
+
+
+    /**
+     * Constructor with an independent, pinnable cursor used to snapshot Arranger clip identity.
+     *
+     * @param host The host
+     * @param clip The live Arranger clip cursor
+     * @param valueChanger The value changer
+     * @param numSteps The number of steps of the clip to monitor
+     * @param numRows The number of note rows of the clip to monitor
+     * @param identityTrack A separate cursor track used only for the identity snapshot
+     * @param identityClip A separate cursor which can remain pinned to the clip at gesture start
+     */
+    public CursorClipImpl (final IHost host, final Clip clip, final IValueChanger valueChanger, final int numSteps, final int numRows, final CursorTrack identityTrack, final PinnableCursorClip identityClip)
+    {
         this.host = host;
         this.valueChanger = valueChanger;
         this.clip = clip;
         this.pinnableClip = clip instanceof PinnableCursorClip ? (PinnableCursorClip) clip : null;
+        this.identityTrack = identityTrack;
+        this.identityClip = identityClip;
 
         this.numSteps = numSteps;
         this.numRows = numRows;
@@ -104,6 +131,16 @@ public class CursorClipImpl implements INoteClip
             this.pinnableClip.isPinned ().markInterested ();
 
         this.clip.getTrack ().canHoldNoteData ().markInterested ();
+
+        // Create the equality observer during extension initialization. The
+        // cursor proxies are host resources and must not be created lazily from
+        // a Push MIDI callback.
+        if (this.identityClip != null)
+        {
+            this.clipIdentityEquals = this.clip.createEqualsValue (this.identityClip);
+            this.clipIdentityEquals.markInterested ();
+            this.clipIdentityEquals.addValueObserver (this::handleClipIdentityChanged);
+        }
     }
 
 
@@ -1083,7 +1120,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void scrollToPage (final int page)
     {
-        if (page < 0)
+        if (page < 0 || !this.canEditNoteData ())
             return;
         this.getClip ().scrollToStep (page * this.numSteps);
         this.editPage = page;
@@ -1094,9 +1131,10 @@ public class CursorClipImpl implements INoteClip
     @Override
     public int getEditPage ()
     {
-        // The Arranger cursor follows the currently selected clip. Bitwig
-        // resets its step viewport for a newly selected clip; mirror that
-        // boundary so a prior clip's local page number is not carried over.
+        // Refresh the pinned identity before exposing a page number; a new
+        // selected clip must not inherit the previous clip's page state.
+        if (this.identityClip != null && this.getClip ().exists ().get ())
+            this.hasCurrentClipIdentity ();
         if (!this.getClip ().canScrollStepsBackwards ().get ())
             this.editPage = 0;
         return this.editPage;
@@ -1129,7 +1167,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public boolean canScrollStepsBackwards ()
     {
-        return this.getClip ().canScrollStepsBackwards ().get ();
+        return this.canEditNoteData () && this.getClip ().canScrollStepsBackwards ().get ();
     }
 
 
@@ -1137,7 +1175,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public boolean canScrollStepsForwards ()
     {
-        return this.getClip ().canScrollStepsForwards ().get ();
+        return this.canEditNoteData () && this.getClip ().canScrollStepsForwards ().get ();
     }
 
 
@@ -1190,9 +1228,18 @@ public class CursorClipImpl implements INoteClip
         if (!this.canEditNoteData ())
             return;
 
+        this.editGestureActive = true;
+        this.editGestureInvalidated = false;
         this.editSteps.addAll (editSteps);
-        for (final NotePosition step: this.editSteps)
-            this.delayedUpdate (step);
+        final long generation = this.editGeneration;
+        // The identity observer can clear editSteps while a callback is being
+        // dispatched. Iterate a snapshot and stop as soon as the gesture is stale.
+        for (final NotePosition step: new ArrayList<> (this.editSteps))
+        {
+            if (generation != this.editGeneration)
+                break;
+            this.delayedUpdate (step, generation);
+        }
     }
 
 
@@ -1200,23 +1247,50 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void stopEdit ()
     {
-        for (final NotePosition editStep: this.editSteps)
-            this.sendClipData (editStep);
+        // Flush only while the live Arranger cursor still identifies the clip
+        // that owns this gesture. Advancing the generation makes every already
+        // scheduled callback harmless, even if it runs after this method.
+        final long generation = this.editGeneration;
+        if (this.canEditNoteData () && generation == this.editGeneration)
+        {
+            // Use a snapshot because an identity change clears the live list.
+            // Re-check the generation after each write so remaining A-gesture
+            // steps can never be redirected to newly selected clip B.
+            for (final NotePosition editStep: new ArrayList<> (this.editSteps))
+            {
+                if (generation != this.editGeneration)
+                    break;
+                this.sendClipData (editStep, generation);
+                if (generation != this.editGeneration)
+                    break;
+            }
+        }
+        this.editGeneration++;
         this.editSteps.clear ();
+        this.editGestureActive = false;
+        this.editGestureInvalidated = false;
     }
 
 
-    private void delayedUpdate (final NotePosition editStep)
+    private void delayedUpdate (final NotePosition editStep, final long generation)
     {
-        if (this.editSteps.isEmpty ())
+        if (generation != this.editGeneration || this.editSteps.isEmpty ())
             return;
-        if (!this.canEditNoteData ())
+        if (!this.canEditNoteData () || generation != this.editGeneration)
         {
-            this.editSteps.clear ();
+            if (generation == this.editGeneration)
+            {
+                if (this.editGestureActive)
+                    this.editGestureInvalidated = true;
+                this.editGeneration++;
+                this.editSteps.clear ();
+                this.clearStepCache ();
+            }
             return;
         }
-        this.sendClipData (editStep);
-        this.host.scheduleTask ( () -> this.delayedUpdate (new NotePosition (editStep.getChannel (), editStep.getStep (), editStep.getNote ())), 100);
+        this.sendClipData (editStep, generation);
+        if (generation == this.editGeneration && !this.editSteps.isEmpty ())
+            this.host.scheduleTask ( () -> this.delayedUpdate (new NotePosition (editStep.getChannel (), editStep.getStep (), editStep.getNote ()), generation), 100);
     }
 
 
@@ -1225,15 +1299,20 @@ public class CursorClipImpl implements INoteClip
      *
      * @param notePosition The position of the note
      */
-    private void sendClipData (final NotePosition notePosition)
+    private void sendClipData (final NotePosition notePosition, final long generation)
     {
-        if (!this.canEditNoteData ())
+        // Re-check the generation after canEditNoteData(): resolving a changed
+        // identity may rebind the pinned cursor and make the new clip editable.
+        // The stale gesture must still be rejected before the first API write.
+        if (generation != this.editGeneration || !this.canEditNoteData () || generation != this.editGeneration)
             return;
         final NoteStep noteInfo = this.getNoteStep (notePosition);
-        if (noteInfo == null)
+        if (noteInfo == null || generation != this.editGeneration)
             return;
 
         final IStepInfo stepInfo = this.getStep (notePosition);
+        if (generation != this.editGeneration)
+            return;
         noteInfo.setIsMuted (stepInfo.isMuted ());
         noteInfo.setDuration (stepInfo.getDuration ());
         noteInfo.setVelocity (stepInfo.getVelocity ());
@@ -1270,7 +1349,7 @@ public class CursorClipImpl implements INoteClip
      */
     private void handleStepData (final NoteStep noteStep)
     {
-        if (!this.canEditNoteData ())
+        if (!this.canReadNoteData ())
             return;
 
         final int channel = noteStep.channel ();
@@ -1348,7 +1427,88 @@ public class CursorClipImpl implements INoteClip
      */
     private boolean canEditNoteData ()
     {
-        return this.getClip ().exists ().get () && this.getClip ().getTrack ().canHoldNoteData ().get ();
+        return this.canReadNoteData () && !this.editGestureInvalidated;
+    }
+
+
+    /**
+     * Whether the selected clip exists, still matches the pinned identity and
+     * belongs to a note-capable track. Used for observer reads even while a
+     * stale physical edit gesture is being rejected.
+     *
+     * @return True if note data can be read from the selected clip
+     */
+    private boolean canReadNoteData ()
+    {
+        return this.getClip ().exists ().get () && this.hasCurrentClipIdentity () && this.getClip ().getTrack ().canHoldNoteData ().get ();
+    }
+
+
+    /**
+     * Check the live Arranger cursor against an independent cursor pinned to the
+     * previously selected clip. Bitwig's ObjectProxy equality is the identity
+     * check; track position or clip parameters are not unique identifiers.
+     *
+     * @return True if the live cursor still addresses the pinned clip
+     */
+    private boolean hasCurrentClipIdentity ()
+    {
+        if (this.identityClip == null)
+            return true;
+
+        if (this.clipIdentityEquals == null)
+            return false;
+
+        if (!this.clipIdentityEquals.get ())
+            this.handleClipIdentityChanged (false);
+        return this.clipIdentityEquals.get ();
+    }
+
+
+    private void bindIdentityToCurrentClip ()
+    {
+        if (!this.getClip ().exists ().get ())
+            return;
+        // The identity cursor has its own track so pinning it cannot change the
+        // controller's live cursor track. Unpin both before following a newly
+        // selected clip, then pin the track and clip to freeze that object.
+        this.identityTrack.isPinned ().set (false);
+        this.identityClip.isPinned ().set (false);
+        this.identityClip.selectClip (this.getClip ());
+        this.identityTrack.isPinned ().set (true);
+        this.identityClip.isPinned ().set (true);
+    }
+
+
+    private void handleClipIdentityChanged (final boolean sameClip)
+    {
+        if (sameClip || this.identityChangeInProgress)
+            return;
+
+        this.identityChangeInProgress = true;
+        try
+        {
+            // Cancel pending writes and discard all step data before rebinding
+            // the identity cursor to the newly selected clip.
+            if (this.editGestureActive)
+                this.editGestureInvalidated = true;
+            this.editGeneration++;
+            this.editSteps.clear ();
+            this.clearStepCache ();
+            this.editPage = 0;
+            this.bindIdentityToCurrentClip ();
+        }
+        finally
+        {
+            this.identityChangeInProgress = false;
+        }
+    }
+
+
+    private void clearStepCache ()
+    {
+        for (final IStepInfo [] [] channel: this.launcherData)
+            Arrays.fill (channel, null);
     }
 
 
@@ -1370,7 +1530,23 @@ public class CursorClipImpl implements INoteClip
      */
     private IStepInfo [] [] [] getStepInfos ()
     {
-        // Note: Keep this in a function in case the issue with arranger clips gets ever fixed
+        // Refresh identity before exposing cached note data: a new selected clip
+        // must never inherit note metadata from the previous clip.
+        if (this.identityClip != null)
+        {
+            if (this.getClip ().exists ().get ())
+                this.hasCurrentClipIdentity ();
+            else
+            {
+                if (this.editGestureActive)
+                    this.editGestureInvalidated = true;
+                if (!this.editSteps.isEmpty ())
+                    this.editGeneration++;
+                this.editSteps.clear ();
+                this.clearStepCache ();
+                this.editPage = 0;
+            }
+        }
         return this.launcherData;
     }
 }

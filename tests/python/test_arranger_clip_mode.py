@@ -69,8 +69,11 @@ class ArrangerClipModeTests(unittest.TestCase):
     def test_arranger_cursor_clip_respects_note_track_and_clip_availability(self):
         cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
         guard = cursor.index("private boolean canEditNoteData ()")
-        self.assertIn("this.getClip ().exists ().get ()", cursor[guard:guard + 260])
-        self.assertIn("this.getClip ().getTrack ().canHoldNoteData ().get ()", cursor[guard:guard + 260])
+        self.assertIn("this.canReadNoteData () && !this.editGestureInvalidated", cursor[guard:guard + 180])
+        read_guard = cursor.index("private boolean canReadNoteData ()")
+        self.assertIn("this.getClip ().exists ().get ()", cursor[read_guard:read_guard + 500])
+        self.assertIn("this.hasCurrentClipIdentity ()", cursor[read_guard:read_guard + 500])
+        self.assertIn("this.getClip ().getTrack ().canHoldNoteData ().get ()", cursor[read_guard:read_guard + 500])
         for method in ("toggleStep", "setStep (final NotePosition notePosition, final int velocity",
                        "clearStep", "clearAll", "clearRow", "moveStepY", "transpose", "duplicate", "duplicateContent", "quantize"):
             start = cursor.index("public void " + method)
@@ -84,12 +87,88 @@ class ArrangerClipModeTests(unittest.TestCase):
             start = cursor.index("public void " + method)
             self.assertIn("if (!this.canEditNoteData ())", cursor[start:start + 180])
         send = cursor[cursor.index("private void sendClipData"):cursor.index("private void handleStepData")]
-        self.assertLess(send.index("if (!this.canEditNoteData ())"), send.index("getNoteStep"))
+        self.assertIn("!this.canEditNoteData ()", send)
+        self.assertLess(send.index("generation != this.editGeneration"), send.index("getNoteStep"))
         delayed = cursor[cursor.index("private void delayedUpdate"):cursor.index("private void sendClipData")]
         self.assertIn("this.editSteps.clear ()", delayed)
-        self.assertLess(delayed.index("if (!this.canEditNoteData ())"), delayed.index("this.sendClipData"))
+        self.assertIn("generation != this.editGeneration", delayed)
+        self.assertLess(delayed.index("if (!this.canEditNoteData () || generation != this.editGeneration)"), delayed.index("this.sendClipData"))
         start_edit = cursor[cursor.index("public void startEdit"):cursor.index("public void stopEdit")]
         self.assertLess(start_edit.index("this.stopEdit ()"), start_edit.index("if (!this.canEditNoteData ())"))
+
+    def test_mode_switch_finishes_or_cancels_pending_arranger_gestures(self):
+        model = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/ModelImpl.java").read_text(encoding="utf-8")
+        setter = model[model.index("public void setArrangerEditMode"):model.index("public void createNoteClip")]
+        self.assertIn("this.cursorClips.values ()", setter)
+        self.assertIn("this.arrangerCursorClips.values ()", setter)
+        self.assertEqual(2, setter.count("clip.stopEdit ()"))
+        self.assertLess(setter.index("clip.stopEdit ()"), setter.index("this.arrangerEditMode = enable"))
+        self.assertIn("if (this.arrangerEditMode == enable)", setter)
+
+    def test_arranger_deferred_edits_are_bound_to_a_pinned_clip_identity(self):
+        cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
+        model = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/ModelImpl.java").read_text(encoding="utf-8")
+
+        self.assertIn("identityClip.selectClip (this.getClip ())", cursor)
+        self.assertIn("this.identityTrack.isPinned ().set (true)", cursor)
+        self.assertIn("this.identityClip.isPinned ().set (true)", cursor)
+        self.assertIn("this.clip.createEqualsValue (this.identityClip)", cursor)
+        self.assertIn("this.clipIdentityEquals.addValueObserver (this::handleClipIdentityChanged)", cursor)
+        constructor = cursor[cursor.index("public CursorClipImpl (final IHost host, final Clip clip"):cursor.index("public void enableObservers")]
+        self.assertIn("this.clip.createEqualsValue (this.identityClip)", constructor)
+        bind_identity = cursor[cursor.index("private void bindIdentityToCurrentClip"):cursor.index("private void handleClipIdentityChanged")]
+        self.assertNotIn("createEqualsValue", bind_identity)
+        self.assertIn("this.editGeneration++", cursor)
+        self.assertIn("this.editGestureActive = true", cursor)
+        self.assertIn("this.editGestureInvalidated = false", cursor)
+        self.assertIn("return this.canReadNoteData () && !this.editGestureInvalidated", cursor)
+        self.assertIn("if (this.editGestureActive)", cursor)
+        self.assertIn("this.editGestureInvalidated = true", cursor)
+        self.assertIn("this.editSteps.clear ()", cursor)
+        self.assertIn("this.clearStepCache ()", cursor)
+        step_observer = cursor[cursor.index("private void handleStepData"):cursor.index("private StepInfoImpl getUpdateableStep")]
+        self.assertIn("if (!this.canReadNoteData ())", step_observer)
+        velocity_update = cursor[cursor.index("public void updateStepVelocity"):cursor.index("public void changeStepVelocitySpread")]
+        self.assertIn("if (!this.canEditNoteData ())", velocity_update)
+        pitch_update = cursor[cursor.index("public void moveStepY"):cursor.index("public void updateStepMuteState")]
+        self.assertIn("if (!this.canEditNoteData ())", pitch_update)
+        self.assertIn("Arrays.fill (channel, null)", cursor)
+        step_cache = cursor[cursor.index("private IStepInfo [] [] [] getStepInfos"):cursor.rindex("}")]
+        self.assertIn("else", step_cache)
+        self.assertIn("this.editSteps.clear ()", step_cache)
+        self.assertIn("this.clearStepCache ()", step_cache)
+        self.assertIn("this.editPage = 0", step_cache)
+        self.assertIn("generation != this.editGeneration", cursor)
+        start_edit = cursor[cursor.index("public void startEdit"):cursor.index("public void stopEdit")]
+        self.assertIn("new ArrayList<> (this.editSteps)", start_edit)
+        self.assertIn("generation != this.editGeneration", start_edit)
+        stop_edit = cursor[cursor.index("public void stopEdit"):cursor.index("private void delayedUpdate")]
+        self.assertIn("new ArrayList<> (this.editSteps)", stop_edit)
+        self.assertIn("generation != this.editGeneration", stop_edit)
+        before_write = stop_edit.index("if (generation != this.editGeneration)")
+        write = stop_edit.index("this.sendClipData")
+        after_write = stop_edit.index("if (generation != this.editGeneration)", write)
+        self.assertLess(before_write, write)
+        self.assertLess(write, after_write)
+        delayed = cursor[cursor.index("private void delayedUpdate"):cursor.index("private void sendClipData")]
+        self.assertLess(delayed.index("generation != this.editGeneration"), delayed.index("this.sendClipData"))
+        send = cursor[cursor.index("private void sendClipData"):cursor.index("private void handleStepData")]
+        self.assertIn("generation != this.editGeneration || !this.canEditNoteData () || generation != this.editGeneration", send)
+        note_step = send.index("final NoteStep noteInfo")
+        step_info = send.index("final IStepInfo stepInfo")
+        setters = send.index("noteInfo.setIsMuted")
+        self.assertLess(send.index("generation != this.editGeneration", note_step), step_info)
+        self.assertLess(send.index("generation != this.editGeneration", step_info), setters)
+        self.assertIn("final CursorTrack identityTrack = controllerHost.createCursorTrack", model)
+        self.assertIn("identityTrack.createLauncherCursorClip (columns, rows)", model)
+        self.assertIn("columns, rows, identityTrack, identityClip", model)
+
+    def test_arranger_clip_change_clears_cached_data_before_identity_rebind(self):
+        cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
+        changed = cursor[cursor.index("private void handleClipIdentityChanged"):cursor.index("private void clearStepCache")]
+        self.assertLess(changed.index("this.editGeneration++"), changed.index("this.bindIdentityToCurrentClip ()"))
+        self.assertLess(changed.index("this.editSteps.clear ()"), changed.index("this.bindIdentityToCurrentClip ()"))
+        self.assertLess(changed.index("this.clearStepCache ()"), changed.index("this.bindIdentityToCurrentClip ()"))
 
     def test_arranger_page_navigation_uses_bitwig_capabilities(self):
         cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
@@ -97,8 +176,15 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertIn("if (!this.canScrollStepsForwards ())", forward)
         self.assertIn("this.getClip ().canScrollStepsForwards ().get ()", cursor)
         self.assertIn("this.getClip ().canScrollStepsBackwards ().get ()", cursor)
+        backwards = cursor[cursor.index("public boolean canScrollStepsBackwards"):cursor.index("public boolean canScrollStepsForwards")]
+        forwards = cursor[cursor.index("public boolean canScrollStepsForwards"):cursor.index("public void duplicate")]
+        self.assertIn("this.canEditNoteData ()", backwards)
+        self.assertIn("this.canEditNoteData ()", forwards)
         page = cursor[cursor.index("public int getEditPage"):cursor.index("public void scrollStepsPageBackwards")]
+        self.assertIn("this.hasCurrentClipIdentity ()", page)
         self.assertIn("this.editPage = 0", page)
+        scroll_to_page = cursor[cursor.index("public void scrollToPage"):cursor.index("public int getEditPage")]
+        self.assertIn("!this.canEditNoteData ()", scroll_to_page)
         self.assertNotIn("return true;", cursor[cursor.index("public boolean canScrollStepsForwards"):cursor.index("public void duplicate")])
 
     def test_arranger_context_and_navigation_controls_are_exposed_on_push(self):
