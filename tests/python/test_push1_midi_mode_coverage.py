@@ -26,7 +26,7 @@ class Push1MidiModeCoverageTests(unittest.TestCase):
         )
         for view in live_note_views:
             with self.subTest(view=view):
-                self.assertRegex(patch, rf'"            Views\\.{view},?\\\\n"')
+                self.assertRegex(patch, rf'"            Views\.{view},?\\n"')
 
     def test_clip_edit_and_utility_views_do_not_receive_note_aftertouch(self):
         source = PREPARE.read_text(encoding="utf-8")
