@@ -125,8 +125,15 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertIn("if (!this.canScrollStepsForwards ())", forward)
         self.assertIn("this.getClip ().canScrollStepsForwards ().get ()", cursor)
         self.assertIn("this.getClip ().canScrollStepsBackwards ().get ()", cursor)
+        backwards = cursor[cursor.index("public boolean canScrollStepsBackwards"):cursor.index("public boolean canScrollStepsForwards")]
+        forwards = cursor[cursor.index("public boolean canScrollStepsForwards"):cursor.index("public void duplicate")]
+        self.assertIn("this.canEditNoteData ()", backwards)
+        self.assertIn("this.canEditNoteData ()", forwards)
         page = cursor[cursor.index("public int getEditPage"):cursor.index("public void scrollStepsPageBackwards")]
+        self.assertIn("this.hasCurrentClipIdentity ()", page)
         self.assertIn("this.editPage = 0", page)
+        scroll_to_page = cursor[cursor.index("public void scrollToPage"):cursor.index("public int getEditPage")]
+        self.assertIn("!this.canEditNoteData ()", scroll_to_page)
         self.assertNotIn("return true;", cursor[cursor.index("public boolean canScrollStepsForwards"):cursor.index("public void duplicate")])
 
     def test_arranger_context_and_navigation_controls_are_exposed_on_push(self):
