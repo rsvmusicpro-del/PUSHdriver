@@ -243,7 +243,7 @@ public final class VirtualPush1RuntimeTest
                     case "println": case "showNotification": case "releaseUsbDevices": return null;
                     case "getInstrumentMetadata": return List.of (deviceMetadata ("Virtual Instrument"));
                     case "getAudioEffectMetadata": return List.of (deviceMetadata ("Virtual Effect"));
-                    default: return unmodeledApi17Call (method, callArgs);
+                    default: return unmodeledApi17Call (proxy, method, callArgs);
                 }
             });
 
@@ -331,7 +331,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getProject" -> masterModel.project ();
                                 case "getApplication" -> masterModel.application ();
                                 case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
-                                default -> unmodeledApi17Call (m, a);
+                                default -> unmodeledApi17Call (p, m, a);
                             });
                         modelReference[0] = model;
                         return model;
@@ -4986,14 +4986,14 @@ public final class VirtualPush1RuntimeTest
      * Smaller leaf proxies retain their deliberate defaults until they have
      * their own explicit contract inventory.
      */
-    private static Object unmodeledApi17Call (final java.lang.reflect.Method method, final Object [] args)
+    private static Object unmodeledApi17Call (final Object proxy, final java.lang.reflect.Method method, final Object [] args)
     {
         if (method.getDeclaringClass () == Object.class)
             return switch (method.getName ())
             {
-                case "toString" -> "Virtual API-17 proxy";
-                case "hashCode" -> System.identityHashCode (method);
-                case "equals" -> Boolean.valueOf (args != null && args.length == 1 && args[0] == method);
+                case "toString" -> "Virtual API-17 proxy for " + method.getDeclaringClass ().getName ();
+                case "hashCode" -> System.identityHashCode (proxy);
+                case "equals" -> Boolean.valueOf (args != null && args.length == 1 && args[0] == proxy);
                 default -> throw new AssertionError ("Unexpected Object method: " + method);
             };
         throw new AssertionError ("Unmodeled Bitwig API-17 call: " + method.toGenericString ()
