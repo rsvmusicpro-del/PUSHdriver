@@ -50,6 +50,8 @@ public class CursorClipImpl implements INoteClip
     private BooleanValue              clipIdentityEquals;
     private long                      editGeneration;
     private boolean                   identityChangeInProgress;
+    private boolean                   editGestureActive;
+    private boolean                   editGestureInvalidated;
     private int                      editPage  = 0;
     private double                   stepLength;
     private final List<NotePosition> editSteps = new ArrayList<> ();
@@ -1226,6 +1228,8 @@ public class CursorClipImpl implements INoteClip
         if (!this.canEditNoteData ())
             return;
 
+        this.editGestureActive = true;
+        this.editGestureInvalidated = false;
         this.editSteps.addAll (editSteps);
         final long generation = this.editGeneration;
         // The identity observer can clear editSteps while a callback is being
@@ -1263,6 +1267,8 @@ public class CursorClipImpl implements INoteClip
         }
         this.editGeneration++;
         this.editSteps.clear ();
+        this.editGestureActive = false;
+        this.editGestureInvalidated = false;
     }
 
 
@@ -1274,6 +1280,8 @@ public class CursorClipImpl implements INoteClip
         {
             if (generation == this.editGeneration)
             {
+                if (this.editGestureActive)
+                    this.editGestureInvalidated = true;
                 this.editGeneration++;
                 this.editSteps.clear ();
                 this.clearStepCache ();
@@ -1341,7 +1349,7 @@ public class CursorClipImpl implements INoteClip
      */
     private void handleStepData (final NoteStep noteStep)
     {
-        if (!this.canEditNoteData ())
+        if (!this.canReadNoteData ())
             return;
 
         final int channel = noteStep.channel ();
@@ -1419,6 +1427,19 @@ public class CursorClipImpl implements INoteClip
      */
     private boolean canEditNoteData ()
     {
+        return this.canReadNoteData () && !this.editGestureInvalidated;
+    }
+
+
+    /**
+     * Whether the selected clip exists, still matches the pinned identity and
+     * belongs to a note-capable track. Used for observer reads even while a
+     * stale physical edit gesture is being rejected.
+     *
+     * @return True if note data can be read from the selected clip
+     */
+    private boolean canReadNoteData ()
+    {
         return this.getClip ().exists ().get () && this.hasCurrentClipIdentity () && this.getClip ().getTrack ().canHoldNoteData ().get ();
     }
 
@@ -1469,6 +1490,8 @@ public class CursorClipImpl implements INoteClip
         {
             // Cancel pending writes and discard all step data before rebinding
             // the identity cursor to the newly selected clip.
+            if (this.editGestureActive)
+                this.editGestureInvalidated = true;
             this.editGeneration++;
             this.editSteps.clear ();
             this.clearStepCache ();
@@ -1515,6 +1538,8 @@ public class CursorClipImpl implements INoteClip
                 this.hasCurrentClipIdentity ();
             else
             {
+                if (this.editGestureActive)
+                    this.editGestureInvalidated = true;
                 if (!this.editSteps.isEmpty ())
                     this.editGeneration++;
                 this.editSteps.clear ();
