@@ -2653,6 +2653,8 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (musicalModel.scrollPosition[0] == 36,
             "Drum64 did not start at the C1 bank position");
+        require ((Scales.formatDrumNote (36) + " to " + Scales.formatDrumNote (99)).equals (drum64RangeText.invoke (drum64View)),
+            "Drum64 default LCD range did not match the first 64-note pad bank");
 
         // Drum64: octave, selected pad and the actual bank scroll position must
         // be restored independently for two tracks.
@@ -2796,6 +2798,8 @@ public final class VirtualPush1RuntimeTest
         selectedPadField.setInt (drum64View, 11);
         require (drum64View.getDrumOctave () == -2 && musicalModel.scrollPosition[0] == 4,
             "Drum64 octave-down did not move the bank to the lowest supported block");
+        require ((Scales.formatDrumNote (4) + " to " + Scales.formatDrumNote (67)).equals (drum64RangeText.invoke (drum64View)),
+            "Drum64 lower-bound LCD range did not match the actual bank offset");
         mixerModel.selectTrackWithStaleSelection (4);
         drainScheduled (state, 1);
         viewManager.setPreferredView (6, Views.PLAY);
