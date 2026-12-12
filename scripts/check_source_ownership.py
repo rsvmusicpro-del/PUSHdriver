@@ -67,6 +67,7 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/mode/NoteViewSelectMode.java",
 "de/mossgrabers/framework/view/Views.java",
 "de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.java",
+"de/mossgrabers/controller/ableton/push/mode/track/AddTrackMode.java",
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java",
 "de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.java",
 "de/mossgrabers/controller/ableton/push/mode/ScalesMode.java",
