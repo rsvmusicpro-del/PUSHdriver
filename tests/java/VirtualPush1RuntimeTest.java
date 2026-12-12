@@ -230,6 +230,13 @@ public final class VirtualPush1RuntimeTest
         musicalModel.noteClip ().updateStepRecurrenceMaskToggleBit (recurrenceMaskProbe, 6);
         require (musicalModel.noteClip ().getStep (recurrenceMaskProbe).getRecurrenceMask () == 0,
             "INoteClip recurrence-mask toggle changed a step with no note");
+        musicalModel.noteClip ().setStep (recurrenceMaskProbe, 100, 0.25);
+        musicalModel.noteClip ().changeStepMuteState (recurrenceMaskProbe, 1);
+        require (musicalModel.noteClip ().getStep (recurrenceMaskProbe).isMuted (),
+            "INoteClip positive mute control did not enable note mute");
+        musicalModel.noteClip ().changeStepMuteState (recurrenceMaskProbe, -1);
+        require (!musicalModel.noteClip ().getStep (recurrenceMaskProbe).isMuted (),
+            "INoteClip negative mute control did not disable note mute");
         final MarkerModel markerModel = new MarkerModel ();
         final MixerModel mixerModel = new MixerModel ();
         final ClipModel clipModel = new ClipModel ();
