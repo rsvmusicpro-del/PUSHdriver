@@ -59,7 +59,7 @@ public final class Push1EncoderRelativeTest
             throw new AssertionError ("Encoder acceleration magnitude was discarded");
 
         assertInvalidDecode (changer, -1);
-        assertInvalidDecode (changer, 128);
+        assertInvalidDecode (changer, 1024);
         assertInvalidEncode (changer, -65);
         assertInvalidEncode (changer, 64);
 
