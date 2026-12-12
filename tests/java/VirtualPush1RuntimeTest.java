@@ -572,6 +572,13 @@ public final class VirtualPush1RuntimeTest
         require (!arrangerEditMode[0],
             "Shift+CLIP enabled Arranger editing without a selected note clip");
         musicalModel.clipExists[0] = true;
+        musicalModel.setCanHoldNotes (false);
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (!arrangerEditMode[0],
+            "Shift+CLIP enabled Arranger editing for a non-note/audio track");
+        musicalModel.setCanHoldNotes (true);
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
         midi.device ().tapButton (VirtualPush1Device.CLIP);
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
