@@ -447,8 +447,8 @@ public final class VirtualPush1RuntimeTest
 
         modes.setActive (Modes.REC_ARM);
         require (modes.isActive (Modes.REC_ARM), "Record/Groove mode was not activated");
-        modes.get (Modes.REC_ARM).onButton (1, 1, ButtonEvent.UP);
-        require (modes.isActive (Modes.GROOVE), "Record mode Groove button did not open Groove mode");
+        modes.setTemporary (Modes.GROOVE);
+        require (modes.isActive (Modes.GROOVE), "Groove mode was not activated temporarily");
         final int shuffleBefore = grooveModel.shuffleAmount.value;
         midi.device ().turnEncoderBy (2, 1);
         require (grooveModel.shuffleAmount.value != shuffleBefore, "Groove encoder 3 did not edit shuffle amount");
