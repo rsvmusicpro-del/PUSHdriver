@@ -3725,8 +3725,11 @@ public final class VirtualPush1RuntimeTest
                         case "changeStepTranspose": {
                             final String key = this.key ((NotePosition) args[0]);
                             final int raw = (int) args[1];
-                            final int delta = raw < 64 ? raw : raw - 128;
-                            final double next = this.transposes.getOrDefault (key, 0.0) + (delta < 0 ? -1.0 : 1.0);
+                            final int decoded = raw < 64 ? raw : raw - 128;
+                            final int steppedDelta = decoded == 0 ? 0
+                                : decoded > 0 ? Math.max (1, (int) Math.round (decoded * 0.1))
+                                    : Math.min (-1, (int) Math.round (decoded * 0.1));
+                            final double next = this.transposes.getOrDefault (key, 0.0) + steppedDelta;
                             this.transposes.put (key, Math.max (-24.0, Math.min (24.0, next)));
                             return null;
                         }
