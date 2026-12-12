@@ -2146,6 +2146,21 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         polySequencerView.updateControlSurface ();
 
+        // The Poly Sequencer uses all 64 pads for its note/step matrix, so
+        // clip-page navigation belongs to Push 1's physical In/Out controls.
+        musicalModel.setEditPage (3);
+        final int polyPageForwardBefore = musicalModel.pageForwardCount ();
+        final int polyPageBackBefore = musicalModel.pageBackCount ();
+        midi.device ().tapButton (VirtualPush1Device.IN);
+        require (musicalModel.editPage () == 4 && musicalModel.pageForwardCount () == polyPageForwardBefore + 1,
+            "Push 1 In did not advance the active Poly Sequencer clip page; page="
+                + musicalModel.editPage () + ", forwards=" + musicalModel.pageForwardCount ()
+                + ", mode=" + modes.getActiveID () + ", view=" + viewManager.getActiveID ()
+                + ", activeViewClass=" + (viewManager.getActive () == null ? "null" : viewManager.getActive ().getClass ().getName ()));
+        midi.device ().tapButton (VirtualPush1Device.OUT);
+        require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == polyPageBackBefore + 1,
+            "Push 1 Out did not return the active Poly Sequencer clip page");
+
         final ITrack rootTrack = newClipModel.cursorTrack ();
         final int mappedRoot = polySequencerView.getKeyManager ().map (36);
         require (mappedRoot >= 0 && Math.floorMod (mappedRoot, 12) == scaleModel[0].getScaleOffset (),
@@ -2412,33 +2427,50 @@ public final class VirtualPush1RuntimeTest
 
         // A single page tap away from the playhead locks that page; tapping
         // the live page again restores follow without requiring the arrows.
-        sequencerView.onGridNote (96, 100); // page 4
-        sequencerView.onGridNote (96, 0);
+        // Exercise the real MIDI input path from a physical top-row Push pad,
+        // not a direct call to the view callback. Pad row 7 is the page row;
+        // columns 0..7 must select clip pages 0..7.
+        int pagePadWritesBefore = musicalModel.setStepCalls;
+        for (int page = 0; page < 8; page++)
+        {
+            midi.device ().pressPad (7, page, 100);
+            midi.device ().releasePad (7, page);
+            require (musicalModel.editPage () == page,
+                "Physical Push top-row pad " + page + " did not select MIDI clip page " + page
+                    + "; actual page=" + musicalModel.editPage ());
+        }
+        require (musicalModel.setStepCalls == pagePadWritesBefore,
+            "A physical clip-page selector pad inserted or edited a MIDI note");
+
+        // A single page tap away from the playhead locks that page; tapping
+        // the live page again restores follow, through the actual MIDI input path.
+        midi.device ().pressPad (7, 4, 100); // page 4
+        midi.device ().releasePad (7, 4);
         require (musicalModel.editPage () == 4,
-            "Single page-pad tap did not select the requested edit page");
+            "Single physical page-pad tap did not select the requested edit page");
         sequencerView.drawGrid ();
         setup.flush ();
         drainScheduled (state, 6);
         require (musicalModel.editPage () == 4,
             "Single page-pad selection did not lock the display against playhead follow");
 
-        sequencerView.onGridNote (94, 100);
-        sequencerView.onGridNote (94, 0);
+        midi.device ().pressPad (7, 2, 100);
+        midi.device ().releasePad (7, 2);
         require (musicalModel.editPage () == 2,
-            "Selecting the current playhead page did not restore the live page");
+            "Selecting the current playhead page by physical pad did not restore the live page");
         // A two-page loop gesture must wait for both releases. Releasing
         // the first pad first must not degrade the gesture into page selection.
         final double pageLength = 8 * musicalModel.stepLength ();
         musicalModel.noteClip ().setLoopStart (0.0);
         musicalModel.noteClip ().setLoopLength (16.0);
-        sequencerView.onGridNote (94, 100); // page 2
-        sequencerView.onGridNote (96, 100); // page 4
-        sequencerView.onGridNote (94, 0);   // release first pad first
+        midi.device ().pressPad (7, 2, 100); // page 2
+        midi.device ().pressPad (7, 4, 100); // page 4
+        midi.device ().releasePad (7, 2);   // release first pad first
         require (musicalModel.editPage () == 2
                 && musicalModel.noteClip ().getLoopStart () == 0.0
                 && musicalModel.noteClip ().getLoopLength () == 16.0,
             "Sequencer committed a two-page loop before both pads were released");
-        sequencerView.onGridNote (96, 0);
+        midi.device ().releasePad (7, 4);
         require (musicalModel.noteClip ().getLoopStart () == 2 * pageLength
                 && musicalModel.noteClip ().getLoopLength () == 3 * pageLength,
             "Sequencer two-pad gesture did not set the expected page range");
@@ -2450,14 +2482,14 @@ public final class VirtualPush1RuntimeTest
         // PUSHdriver must keep owning the gesture until the final release.
         musicalModel.noteClip ().setLoopStart (0.0);
         musicalModel.noteClip ().setLoopLength (16.0);
-        sequencerView.onGridNote (94, 100); // page 2
-        sequencerView.onGridNote (96, 100); // page 4
-        sequencerView.onGridNote (96, 0);   // release second pad first
+        midi.device ().pressPad (7, 2, 100); // page 2
+        midi.device ().pressPad (7, 4, 100); // page 4
+        midi.device ().releasePad (7, 4);   // release second pad first
         require (musicalModel.editPage () == 2
                 && musicalModel.noteClip ().getLoopStart () == 0.0
                 && musicalModel.noteClip ().getLoopLength () == 16.0,
             "Reverse-order gesture committed before the final page-pad release");
-        sequencerView.onGridNote (94, 0);
+        midi.device ().releasePad (7, 2);
         require (musicalModel.noteClip ().getLoopStart () == 2 * pageLength
                 && musicalModel.noteClip ().getLoopLength () == 3 * pageLength,
             "Reverse-order two-pad gesture did not produce the same loop range");
