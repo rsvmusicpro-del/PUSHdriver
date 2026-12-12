@@ -15,17 +15,22 @@ class Push1PerformanceAftertouchTests(unittest.TestCase):
         self.assertIn('"90????" /* Note on */', source)
         self.assertIn('"B040??" /* Sustain pedal */', source)
 
-    def test_every_live_drum_play_layout_receives_aftertouch_command(self):
+    def test_every_live_note_playing_view_receives_aftertouch_command(self):
         assembly = ASSEMBLY.read_text(encoding="utf-8")
-        start = assembly.index("Push 1 aftertouch registration for Drum4 and Drum8")
-        patch = assembly[start - 900:start]
-        for view in ("Views.PLAY", "Views.PIANO", "Views.DRUM", "Views.DRUM4", "Views.DRUM8", "Views.DRUM64"):
-            self.assertIn(view, patch)
+        start = assembly.index("Push 1 aftertouch registration for all live note-playing views")
+        patch = assembly[start - 1100:start]
+        for view in (
+            "Views.PLAY", "Views.CHORDS", "Views.CHORDS_2", "Views.PIANO",
+            "Views.DRUM", "Views.DRUM4", "Views.DRUM8", "Views.DRUM64",
+        ):
+            with self.subTest(view=view):
+                self.assertIn(view, patch)
         self.assertIn("final Views [] views", patch)
         self.assertIn("view.registerAftertouchCommand", UPSTREAM_SETUP.read_text(encoding="utf-8"))
         self.assertNotIn("Views.SEQUENCER", patch)
         self.assertNotIn("Views.POLY_SEQUENCER", patch)
         self.assertNotIn("Views.RAINDROPS", patch)
+        self.assertNotIn("Views.SESSION", patch)
 
     def test_pressure_conversion_preserves_per_pad_note_mapping(self):
         source = AFTERTOUCH.read_text(encoding="utf-8")
