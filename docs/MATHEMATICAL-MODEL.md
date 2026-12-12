@@ -170,14 +170,14 @@ playing, drum sequencer entry and Drum64 pad-bank browsing are distinct
 workflows and must not share an assumed mapping.
 
 The hybrid Drum view partitions the same matrix into three regions. For
-\\(x,y\\in[0,7]\\), with \\(y=0\\) at the bottom:
+\(x,y\\in[0,7]\), with \(y=0\) at the bottom:
 
-- Live pad region, \\(x<4,y<4\\):
-  \\(pad=4y+x\\), \\(midiNote=offsetY+selectedPad\\).
-- Loop/measure selector, \\(x\\ge4,y<4\\):
-  \\(loopIndex=4(3-y)+(x-4)\\).
-- Sequencer region, \\(y\\ge4\\):
-  \\(step=8(7-y)+x\\), with the lane note equal to the selected drum pad.
+- Live pad region, \(x<4,y<4\):
+  \(pad=4y+x\), \(midiNote=offsetY+selectedPad\).
+- Loop/measure selector, \(x\\ge4,y<4\):
+  \(loopIndex=4(3-y)+(x-4)\).
+- Sequencer region, \(y\\ge4\):
+  \(step=8(7-y)+x\), with the lane note equal to the selected drum pad.
 
 The lower-right selector is not a second set of drum lanes, and the lower-left
 pads are not step cells. Treating the hybrid view as a uniform 8×8 sequencer
