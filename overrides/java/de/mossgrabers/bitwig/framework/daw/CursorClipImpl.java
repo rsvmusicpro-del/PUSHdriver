@@ -45,6 +45,7 @@ public class CursorClipImpl implements INoteClip
     private final IStepInfo [] [] [] launcherData;
     private final Clip              clip;
     private final PinnableCursorClip pinnableClip;
+    private final CursorTrack          identityTrack;
     private final PinnableCursorClip identityClip;
     private BooleanValue              clipIdentityEquals;
     private long                      editGeneration;
@@ -80,7 +81,7 @@ public class CursorClipImpl implements INoteClip
      */
     public CursorClipImpl (final IHost host, final Clip clip, final IValueChanger valueChanger, final int numSteps, final int numRows)
     {
-        this (host, clip, valueChanger, numSteps, numRows, null);
+        this (host, clip, valueChanger, numSteps, numRows, null, null);
     }
 
 
@@ -92,14 +93,16 @@ public class CursorClipImpl implements INoteClip
      * @param valueChanger The value changer
      * @param numSteps The number of steps of the clip to monitor
      * @param numRows The number of note rows of the clip to monitor
+     * @param identityTrack A separate cursor track used only for the identity snapshot
      * @param identityClip A separate cursor which can remain pinned to the clip at gesture start
      */
-    public CursorClipImpl (final IHost host, final Clip clip, final IValueChanger valueChanger, final int numSteps, final int numRows, final PinnableCursorClip identityClip)
+    public CursorClipImpl (final IHost host, final Clip clip, final IValueChanger valueChanger, final int numSteps, final int numRows, final CursorTrack identityTrack, final PinnableCursorClip identityClip)
     {
         this.host = host;
         this.valueChanger = valueChanger;
         this.clip = clip;
         this.pinnableClip = clip instanceof PinnableCursorClip ? (PinnableCursorClip) clip : null;
+        this.identityTrack = identityTrack;
         this.identityClip = identityClip;
 
         this.numSteps = numSteps;
@@ -1414,7 +1417,13 @@ public class CursorClipImpl implements INoteClip
     {
         if (!this.getClip ().exists ().get ())
             return;
+        // The identity cursor has its own track so pinning it cannot change the
+        // controller's live cursor track. Unpin both before following a newly
+        // selected clip, then pin the track and clip to freeze that object.
+        this.identityTrack.isPinned ().set (false);
+        this.identityClip.isPinned ().set (false);
         this.identityClip.selectClip (this.getClip ());
+        this.identityTrack.isPinned ().set (true);
         this.identityClip.isPinned ().set (true);
         if (this.clipIdentityEquals == null)
         {
