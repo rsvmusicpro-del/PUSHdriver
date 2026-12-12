@@ -111,6 +111,21 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
      * @param model The model
      * @param useTrackColor True to use the color of the current track for coloring the octaves
      */
+    /**
+     * Reject MIDI notes and velocities outside the physical Push 1 pad protocol
+     * before the inherited Poly view converts pad coordinates into clip steps.
+     *
+     * @param note MIDI note number from the Push pad grid
+     * @param velocity MIDI note velocity (zero is release)
+     */
+    @Override
+    public void onGridNote (final int note, final int velocity)
+    {
+        if (!this.isActive () || !this.engine.isHardwarePadNote (note) || velocity < 0 || velocity > 127)
+            return;
+        super.onGridNote (note, velocity);
+    }
+
     public PolySequencerView (final PushControlSurface surface, final IModel model, final boolean useTrackColor)
     {
         super (surface, model, useTrackColor);
