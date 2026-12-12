@@ -590,7 +590,7 @@ public final class VirtualPush1RuntimeTest
         hardware.flush ();
         require (midi.device ().getCCLed (PushControlSurface.PUSH_BUTTON_CLIP) == 4,
             "CLIP hardware LED did not use the Push 1 high state for active Arranger note editing");
-        require (modelReference[0].getCursorClip () == musicalModel.noteClip (),
+        require (modelReference[0].getCursorClip () == arrangerMusicalModel.noteClip (),
             "Cursor-clip commands did not follow the selected Arranger note clip");
         // Every Push 1 step-entry view must resolve its note clip through the
         // selected Arranger cursor while the context is enabled. This covers
