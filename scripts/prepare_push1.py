@@ -10,7 +10,7 @@ from vendor_drivenbymoss import verify_vendor
 upstream = root / "vendor/DrivenByMoss"
 vendor_errors = verify_vendor(upstream)
 if vendor_errors:
-    raise SystemExit("\\n".join(vendor_errors))
+    raise SystemExit("\n".join(vendor_errors))
 
 # Rebuild generated inputs from a clean state so repeated local builds cannot
 # retain Java sources, service registrations or Maven artifacts from old runs.
@@ -90,8 +90,84 @@ def replace_java_method(path: Path, signature: str, replacement: str, label: str
         raise SystemExit(f"{label}: unclosed method body")
     path.write_text(source[:start] + replacement + source[end:])
 
+
+def remove_java_method(path: Path, signature: str, label: str) -> None:
+    """Remove a Java method/declaration and its adjacent Javadoc/Override annotation."""
+    source = path.read_text()
+    signature_start = source.find(signature)
+    if signature_start < 0:
+        raise SystemExit(f"{label}: method signature not found")
+
+    start = signature_start
+    doc_start = source.rfind("/**", 0, signature_start)
+    doc_end = source.rfind("*/", 0, signature_start)
+    if doc_start >= 0 and doc_end >= doc_start:
+        between = source[doc_end + 2:signature_start].strip()
+        if between in ("", "@Override"):
+            start = doc_start
+    else:
+        annotation_start = source.rfind("@Override", 0, signature_start)
+        if annotation_start >= 0 and source[annotation_start:signature_start].strip() == "@Override":
+            start = annotation_start
+
+    opening = source.find("{", signature_start)
+    semicolon = source.find(";", signature_start)
+    if semicolon >= 0 and (opening < 0 or semicolon < opening):
+        end = semicolon + 1
+    else:
+        if opening < 0:
+            raise SystemExit(f"{label}: method body/declaration not found")
+        depth = 0
+        end = None
+        for position in range(opening, len(source)):
+            if source[position] == "{":
+                depth += 1
+            elif source[position] == "}":
+                depth -= 1
+                if depth == 0:
+                    end = position + 1
+                    break
+        if end is None:
+            raise SystemExit(f"{label}: unclosed method body")
+    path.write_text(source[:start] + source[end:])
+
 copy_tree("src/main/java/de/mossgrabers/framework", "src/main/java/de/mossgrabers/framework")
 copy_tree("src/main/java/de/mossgrabers/bitwig/framework", "src/main/java/de/mossgrabers/bitwig/framework")
+
+# Strip the unused expressive-MIDI feature from the Push 1 build output only.
+# The pinned upstream vendor tree remains unchanged for provenance and updates.
+midi_output_base = root / "src/main/java/de/mossgrabers/framework/daw/midi/AbstractMidiOutput.java"
+midi_output_interface = root / "src/main/java/de/mossgrabers/framework/daw/midi/IMidiOutput.java"
+note_input_base = root / "src/main/java/de/mossgrabers/framework/daw/midi/AbstractNoteInput.java"
+note_input_interface = root / "src/main/java/de/mossgrabers/framework/daw/midi/INoteInput.java"
+note_input_impl = root / "src/main/java/de/mossgrabers/bitwig/framework/midi/NoteInputImpl.java"
+
+remove_java_method(midi_output_interface, "    void configureMPE (int zone, int numberOfChannels)", "Push 1 output interface cleanup")
+remove_java_method(midi_output_interface, "    void sendMPEPitchbendRange (int zone, int range)", "Push 1 output interface cleanup")
+remove_java_method(midi_output_base, "    public void configureMPE (final int zone, final int numberOfChannels)", "Push 1 output implementation cleanup")
+remove_java_method(midi_output_base, "    public void sendMPEPitchbendRange (final int zone, final int range)", "Push 1 output implementation cleanup")
+remove_java_method(note_input_interface, "    void enableMPE (boolean enable)", "Push 1 note-input interface cleanup")
+remove_java_method(note_input_interface, "    void setMPEPitchBendSensitivity (int pitchBendRange)", "Push 1 note-input interface cleanup")
+remove_java_method(note_input_impl, "    public void enableMPE (final boolean enable)", "Push 1 Bitwig note-input cleanup")
+remove_java_method(note_input_impl, "    public void setMPEPitchBendSensitivity (final int pitchBendRange)", "Push 1 Bitwig note-input cleanup")
+
+replace_once(midi_output_base,
+    "    /** The MIDI status byte for MPE Zone 1. */\n"
+    "    public static final int    ZONE_1                                  = 0xB0;\n"
+    "    /** The MIDI status byte for MPE Zone 2. */\n"
+    "    public static final int    ZONE_2                                  = 0xBF;\n\n"
+    "    protected static final int REGISTERED_PARAMETER_NUMBER_MSB         = 0x65;\n"
+    "    protected static final int REGISTERED_PARAMETER_NUMBER_LSB         = 0x64;\n"
+    "    protected static final int DATA_ENTRY_MPE                          = 0x06;\n"
+    "    protected static final int PARAMETER_MPE_CONFIG_MSB                = 0x00;\n"
+    "    protected static final int PARAMETER_MPE_CONFIG_LSB                = 0x06;\n"
+    "    protected static final int PARAMETER_MPE_PITCHBEND_SENSITIVITY_MSB = 0x00;\n"
+    "    protected static final int PARAMETER_MPE_PITCHBEND_SENSITIVITY_LSB = 0x00;\n",
+    "", "Push 1 unused expressive-MIDI constants cleanup")
+replace_once(note_input_base,
+    "    protected boolean     isMPEEnabled            = false;\n"
+    "    protected int         mpePitchBendSensitivity = 48;\n",
+    "", "Push 1 unused expressive-MIDI state cleanup")
 
 # Validate every short-message and SysEx frame at the final Push 1 MIDI output
 # adapter. The pinned upstream vendor snapshot remains byte-for-byte unchanged.
@@ -2985,25 +3061,4 @@ replace_java_method(midi_output_base, "    public void sendProgramChange (final 
     }""", "Push 1 program-change transaction validation")
 
 
-# MPE zone configuration uses the lower-zone (0xB0) or upper-zone (0xBF)
-# master channel status, not an arbitrary channel-voice status byte.
-replace_java_method(midi_output_base, "    public void configureMPE (final int zone, final int numberOfChannels)",
-    """    public void configureMPE (final int zone, final int numberOfChannels)
-    {
-        Push1MidiMessage.validateMpeZone (zone);
-        Push1MidiMessage.validateMpeMemberChannelCount (numberOfChannels);
-        this.sendMidiShort (zone, 79, 0);
-        this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_MSB, PARAMETER_MPE_CONFIG_MSB);
-        this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_LSB, PARAMETER_MPE_CONFIG_LSB);
-        this.sendMidiShort (zone, DATA_ENTRY_MPE, numberOfChannels);
-    }""", "Push 1 MPE zone and member-channel validation")
-replace_java_method(midi_output_base, "    public void sendMPEPitchbendRange (final int zone, final int range)",
-    """    public void sendMPEPitchbendRange (final int zone, final int range)
-    {
-        Push1MidiMessage.validateMpeZone (zone);
-        Push1MidiMessage.validateDataByte (range, "MPE pitch-bend range");
-        this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_MSB, PARAMETER_MPE_PITCHBEND_SENSITIVITY_MSB);
-        this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_LSB, PARAMETER_MPE_PITCHBEND_SENSITIVITY_LSB);
-        this.sendMidiShort (zone, DATA_ENTRY_MPE, range);
-    }""", "Push 1 MPE pitch-bend range validation")
 

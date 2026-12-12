@@ -38,6 +38,10 @@ OVERRIDE_ALLOWLIST={
 PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
 "de/mossgrabers/framework/daw/midi/AbstractMidiOutput.java",
+"de/mossgrabers/framework/daw/midi/IMidiOutput.java",
+"de/mossgrabers/framework/daw/midi/INoteInput.java",
+"de/mossgrabers/framework/daw/midi/AbstractNoteInput.java",
+"de/mossgrabers/bitwig/framework/midi/NoteInputImpl.java",
 "de/mossgrabers/bitwig/framework/midi/MidiOutputImpl.java",
 "de/mossgrabers/framework/featuregroup/AbstractMode.java",
 "de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java",
@@ -98,7 +102,7 @@ def patch_targets(source):
   string_assignment=re.match(r'^\s*(\w+)\s*=\s*"src/main/java/([^"]+)"',line)
   if string_assignment:
    current[string_assignment.group(1)]=string_assignment.group(2)
-  call=re.search(r"(?:replace_once|replace_menu_fragment|replace_java_method)\s*\(\s*(\w+)",line)
+  call=re.search(r"(?:replace_once|replace_menu_fragment|replace_java_method|remove_java_method)\s*\(\s*(\w+)",line)
   if call and call.group(1) in current:
    targets.add(current[call.group(1)])
   for name,path in current.items():
