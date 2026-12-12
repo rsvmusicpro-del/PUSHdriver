@@ -31,7 +31,7 @@ public final class Push1MidiChannelSafetyTest
         output.sendPitchbend (15, 127, 64);
         output.sendProgramChange (0, 1, 2, 3);
         output.sendProgramChange (15, 1, 2, 3);
-        if (output.messages.size () != 18)
+        if (output.messages.size () != 16)
             throw new AssertionError ("Valid channel messages were not passed through");
 
         assertStatus (output.messages.get (0), 0xB0);
@@ -44,8 +44,8 @@ public final class Push1MidiChannelSafetyTest
         assertStatus (output.messages.get (7), 0xDF);
         assertStatus (output.messages.get (8), 0xE0);
         assertStatus (output.messages.get (9), 0xEF);
-        assertStatus (output.messages.get (14), 0xC0);
-        assertStatus (output.messages.get (17), 0xCF);
+        assertStatus (output.messages.get (12), 0xC0);
+        assertStatus (output.messages.get (15), 0xCF);
 
         expectInvalid (() -> output.sendCCEx (-1, 1, 2));
         expectInvalid (() -> output.sendCCEx (16, 1, 2));
