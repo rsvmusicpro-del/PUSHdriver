@@ -1011,6 +1011,29 @@ public final class VirtualPush1RuntimeTest
         require (midi.getDispatchedAftertouchEvents () > 0,
             "Pad polyphonic aftertouch did not reach the production surface callback");
 
+        // Verify that pressure is converted to note aftertouch in every live
+        // note-playing view, using that view's own key mapping. This catches
+        // omissions in the setup's per-view AftertouchViewCommand registration.
+        final Views [] liveNoteViews = {
+            Views.PLAY, Views.CHORDS, Views.CHORDS_2, Views.PIANO,
+            Views.DRUM, Views.DRUM4, Views.DRUM8, Views.RAINDROPS, Views.DRUM64
+        };
+        for (final Views liveView: liveNoteViews)
+        {
+            surface.getViewManager ().setActive (liveView);
+            setup.flush ();
+            drainScheduled (state, 1);
+            hardware.flush ();
+            final int outputStart = midi.capturedOutput ().size ();
+            midi.device ().pressPad (0, 0, 100);
+            midi.device ().pressPadPressure (0, 0, 80);
+            midi.device ().releasePad (0, 0);
+            final List<String> viewOutput = midi.capturedOutput ().subList (outputStart, midi.capturedOutput ().size ());
+            require (viewOutput.stream ().anyMatch (message -> message.startsWith ("sendPolyphonicAftertouch ")),
+                "Pad pressure was not converted to mapped polyphonic aftertouch in " + liveView
+                    + "; output=" + viewOutput);
+        }
+
         // Exercise every legal Push 1 pad velocity through the registered
         // production NOTE bindings. The callback receives velocity normalized
         // by the hardware layer; note-off must always arrive as velocity zero.
