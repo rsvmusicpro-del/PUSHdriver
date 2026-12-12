@@ -79,6 +79,12 @@ public final class Chords2View extends ChordsView
 
         if (this.isButtonCombination (ButtonID.DELETE))
         {
+            // A pad can have a valid source-scale note while the active mapping
+            // deliberately blocks it (for example, the first row in a compact
+            // keyboard layout). Delete must honor the playable mapping too.
+            final int mappedNote = this.keyManager.map (note);
+            if (mappedNote < 0 || mappedNote > 127)
+                return;
             final int [] originalMatrix = this.getOriginalScaleMatrix ();
             if (note < 0 || note >= originalMatrix.length)
                 return;
