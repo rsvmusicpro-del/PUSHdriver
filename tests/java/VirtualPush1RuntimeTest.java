@@ -1967,6 +1967,29 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (arrangerEditMode[0], "Could not enter Arrangement context for composition integration test");
 
+        // Track mixer modes are global to the selected track, not bound to the
+        // Launcher note-clip cursor. Verify all three encoder banks while the
+        // Arranger note clip remains the active composition target.
+        modes.setActive (Modes.VOLUME);
+        final MixerModel.ParameterState arrangementVolume = mixerModel.volume (0);
+        final int arrangementVolumeChanges = arrangementVolume.changes;
+        midi.device ().turnEncoderBy (0, 1);
+        require (arrangementVolume.changes == arrangementVolumeChanges + 1,
+            "Track volume encoder was blocked by Arrangement note-edit context");
+        modes.setActive (Modes.PAN);
+        final MixerModel.ParameterState arrangementPan = mixerModel.pan (0);
+        final int arrangementPanChanges = arrangementPan.changes;
+        midi.device ().turnEncoderBy (0, -1);
+        require (arrangementPan.changes == arrangementPanChanges + 1,
+            "Track pan encoder was blocked by Arrangement note-edit context");
+        modes.setActive (Modes.SEND1);
+        final MixerModel.ParameterState arrangementSend = mixerModel.send (0, 0);
+        final int arrangementSendChanges = arrangementSend.changes;
+        midi.device ().turnEncoderBy (0, 1);
+        require (arrangementSend.changes == arrangementSendChanges + 1,
+            "Track send encoder was blocked by Arrangement note-edit context");
+        modes.setActive (Modes.TRACK);
+
         final boolean arrangerAutomationBefore = state.writingArrangerAutomation;
         midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
         require (state.writingArrangerAutomation != arrangerAutomationBefore,
