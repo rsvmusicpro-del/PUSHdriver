@@ -2758,6 +2758,15 @@ public final class VirtualPush1RuntimeTest
                 "Drum64 pad note " + note + " mapped to " + selectedPadField.getInt (drum64View)
                     + " instead of " + expectedPad);
         }
+        final int selectedPadBeforeInvalidInput = selectedPadField.getInt (drum64View);
+        drum64View.onGridNote (35, 100);
+        drum64View.onGridNote (35, 0);
+        drum64View.onGridNote (100, 100);
+        drum64View.onGridNote (100, 0);
+        drum64View.onGridNote (127, 100);
+        drum64View.onGridNote (127, 0);
+        require (selectedPadField.getInt (drum64View) == selectedPadBeforeInvalidInput,
+            "Drum64 changed its selected pad in response to MIDI notes outside the physical Push grid");
         // API-17 track-note observers are another external boundary: malformed
         // note numbers must not index the fixed 128-entry Drum64 pressed-key array.
         final java.lang.reflect.Method drum64NoteObserver = drum64View.getClass ().getSuperclass ()
