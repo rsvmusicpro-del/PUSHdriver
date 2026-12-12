@@ -6,7 +6,7 @@ from push1_led_safety import find_forbidden_static_row_colors
 
 ROOT = Path(__file__).resolve().parents[1]
 DEVICE_OVERRIDES = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/mode/device"
-UPSTREAM_DEVICE = ROOT / "upstream/src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceParamsMode.java"
+UPSTREAM_DEVICE = ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceParamsMode.java"
 
 
 def section(source: str, start: str, end: str, label: str) -> str:
@@ -27,7 +27,7 @@ for name in ("DeviceParamsMode.java", "DeviceChainsMode.java", "DeviceBrowserMod
         raise SystemExit(f"Conflicting project Device/Browser override remains: {name}")
 
 if not UPSTREAM_DEVICE.exists():
-    raise SystemExit("Pinned upstream DeviceParamsMode.java is missing; initialize the upstream submodule")
+    raise SystemExit("Pinned vendored DeviceParamsMode.java is missing; verify vendor/DrivenByMoss")
 
 source = UPSTREAM_DEVICE.read_text(encoding="utf-8")
 first_row = section(
@@ -57,7 +57,7 @@ if find_forbidden_static_row_colors("return PushColorManager.PUSH_YELLOW_HI;"):
 # DeviceParamsMode remains upstream-owned. Its Push 1 RGB adaptation is
 # deliberately applied by prepare_push1.py during assembly, so validate that
 # reproducible patch recipe before assembly rather than expecting it in the
-# pristine submodule source.
+# pristine vendored source.
 prepare_source = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
 second_row = section(
     prepare_source,
