@@ -3787,6 +3787,7 @@ public final class VirtualPush1RuntimeTest
         final MixerModel.ParameterState accentAmount = new MixerModel.ParameterState ("Groove Accent");
         final MixerModel.ParameterState accentPhase = new MixerModel.ParameterState ("Accent Phase");
         final MixerModel.ParameterState accentRate = new MixerModel.ParameterState ("Accent Rate");
+        GrooveModel () { this.enabled.value = 0; }
         private final IGroove groove = (IGroove) Proxy.newProxyInstance (
             IGroove.class.getClassLoader (), new Class<?> [] { IGroove.class },
             (proxy, method, args) -> switch (method.getName ())
