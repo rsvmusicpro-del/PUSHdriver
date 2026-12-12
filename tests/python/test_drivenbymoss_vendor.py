@@ -12,7 +12,7 @@ SPEC.loader.exec_module(MODULE)
 
 class DrivenByMossVendorTests(unittest.TestCase):
     def make_snapshot(self, root: Path) -> None:
-        (root / "LICENSE").write_text("LGPL license text\n", encoding="utf-8")
+        (root / "LICENSE").write_text("GNU LESSER GENERAL PUBLIC LICENSE\n", encoding="utf-8")
         (root / MODULE.COMMIT_NAME).write_text(MODULE.UPSTREAM_COMMIT + "\n", encoding="utf-8")
         manifest = {
             "repository": MODULE.UPSTREAM_REPOSITORY,
@@ -54,6 +54,17 @@ class DrivenByMossVendorTests(unittest.TestCase):
             self.make_snapshot(root)
             (root / MODULE.COMMIT_NAME).write_text("wrong-commit\n", encoding="utf-8")
             self.assertTrue(any("revision is not" in error for error in MODULE.verify_vendor(root)))
+
+
+    def test_non_lgpl_license_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_snapshot(root)
+            (root / "LICENSE").write_text("Not the upstream license\\n", encoding="utf-8")
+            manifest = json.loads((root / MODULE.MANIFEST_NAME).read_text(encoding="utf-8"))
+            manifest["files"][0]["sha256"] = MODULE.sha256(root / "LICENSE")
+            (root / MODULE.MANIFEST_NAME).write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertTrue(any("not the upstream LGPL-3.0" in error for error in MODULE.verify_vendor(root)))
 
 
 if __name__ == "__main__":
