@@ -3081,6 +3081,13 @@ public final class VirtualPush1RuntimeTest
                 "Reference Chords row " + row + " emitted no chord-tone MIDI events");
         }
 
+        final int invalidChordEventsBefore = midi.rawInputOutput ().size ();
+        chordsView.onGridNote (35, 100);
+        chordsView.onGridNote (100, 100);
+        chordsView.onGridNote (36, 128);
+        require (midi.rawInputOutput ().size () == invalidChordEventsBefore,
+            "Chords view accepted an out-of-range pad or velocity and emitted MIDI");
+
         viewManager.setActive (Views.CHORDS_2);
         chords2View.updateNoteMapping ();
         drainScheduled (state, 100);
@@ -3116,6 +3123,11 @@ public final class VirtualPush1RuntimeTest
         final PrgChangeView programChangeView = (PrgChangeView) viewManager.get (Views.PRG_CHANGE);
         viewManager.setActive (Views.PRG_CHANGE);
         int programEventStart = midi.rawInputOutput ().size ();
+        programChangeView.onGridNote (35, 100);
+        programChangeView.onGridNote (100, 100);
+        programChangeView.onGridNote (36, 128);
+        require (midi.rawInputOutput ().size () == programEventStart,
+            "Program Change view emitted an invalid program for an out-of-range pad or velocity");
         programChangeView.onGridNote (36, 100);
         List<int []> programEvents = midi.rawInputOutput ();
         require (programEvents.size () == programEventStart + 1
