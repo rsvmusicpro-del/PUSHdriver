@@ -2187,6 +2187,30 @@ public final class VirtualPush1RuntimeTest
         require (mappedRoot >= 0 && Math.floorMod (mappedRoot, 12) == scaleModel[0].getScaleOffset (),
             "Poly Sequencer lower grid did not map its root note from the active Scale");
 
+        // Invalid MIDI notes must never be converted into negative Poly clip steps.
+        // Seed the lower keyboard's chord memory so the inherited handler would
+        // otherwise attempt to write notes when an out-of-grid note is released.
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        polySequencerView.onGridNote (35, 0);
+        polySequencerView.onGridNote (100, 0);
+        polySequencerView.onGridNote (127, 0);
+        polySequencerView.onGridNote (36, 128);
+        final NotePosition invalidPolyStep = new NotePosition (0, -8, 0);
+        for (int note = 0; note < 128; note++)
+        {
+            invalidPolyStep.setNote (note);
+            require (musicalModel.noteClip ().getStep (invalidPolyStep).getState () == StepState.OFF,
+                "Poly Sequencer accepted an out-of-grid MIDI event and wrote a negative clip step " + note);
+        }
+        invalidPolyStep.setStep (-29);
+        for (int note = 0; note < 128; note++)
+        {
+            invalidPolyStep.setNote (note);
+            require (musicalModel.noteClip ().getStep (invalidPolyStep).getState () == StepState.OFF,
+                "Poly Sequencer accepted MIDI note 127 and wrote a negative clip step " + note);
+        }
+
         // Exercise the real API-17 ITrackBank observer installed by the pinned
         // DrivenByMoss Poly view. The callback must update only its active view.
         require (!TRACK_NOTE_OBSERVERS.isEmpty (),
