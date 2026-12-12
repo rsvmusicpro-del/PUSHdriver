@@ -3594,6 +3594,7 @@ public final class VirtualPush1RuntimeTest
         private final Map<String, Boolean> repeatEnabled = new java.util.HashMap<> ();
         private final Map<String, Integer> repeatCounts = new java.util.HashMap<> ();
         private final Map<String, Integer> recurrenceLengths = new java.util.HashMap<> ();
+        private final Map<String, Integer> recurrenceMasks = new java.util.HashMap<> ();
         private final Map<String, Boolean> recurrenceEnabled = new java.util.HashMap<> ();
         private final List<NotePosition> editingSteps = new java.util.ArrayList<> ();
         private final boolean [] canHold = { false };
@@ -3692,6 +3693,19 @@ public final class VirtualPush1RuntimeTest
                         case "updateStepRecurrenceLength":
                             this.recurrenceLengths.put (this.key ((NotePosition) args[0]), Math.max (1, Math.min (8, (int) args[1])));
                             return null;
+                        case "updateStepRecurrenceMask":
+                            this.recurrenceMasks.put (this.key ((NotePosition) args[0]), (int) args[1] & 0xFF);
+                            return null;
+                        case "updateStepRecurrenceMaskToggleBit": {
+                            final NotePosition position = (NotePosition) args[0];
+                            final String key = this.key (position);
+                            if (this.stepState (position) == StepState.OFF)
+                                return null;
+                            final int bit = 1 << (int) args[1];
+                            final int mask = this.recurrenceMasks.getOrDefault (key, 0);
+                            this.recurrenceMasks.put (key, (mask & bit) != 0 ? mask & ~bit : mask | bit);
+                            return null;
+                        }
                         case "changeStepRecurrenceLength": {
                             final String key = this.key ((NotePosition) args[0]);
                             final int current = this.recurrenceLengths.getOrDefault (key, 1);
@@ -3946,7 +3960,7 @@ public final class VirtualPush1RuntimeTest
                     case "isRecurrenceEnabled" -> this.recurrenceEnabled.getOrDefault (key, false);
                     case "isRepeatEnabled" -> this.repeatEnabled.getOrDefault (key, false);
                     case "getRecurrenceLength" -> this.recurrenceLengths.getOrDefault (key, 1);
-                    case "getRecurrenceMask" -> 0;
+                    case "getRecurrenceMask" -> this.recurrenceMasks.getOrDefault (key, 0);
                     case "getRepeatCount" -> this.repeatCounts.getOrDefault (key, 0);
                     case "getFormattedRepeatCount" -> "0";
                     case "createCopy" -> this.stepInfo (position);
