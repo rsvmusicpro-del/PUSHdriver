@@ -45,6 +45,14 @@ public class PushNewCommand extends NewCommand<PushControlSurface, PushConfigura
     @Override
     public void handleExecute (final boolean enableOverdub)
     {
+        // New creates Launcher clips. In Arranger edit context, refuse the
+        // command before it can stop the cursor track or inspect Launcher slots.
+        if (this.model.isArrangerEditMode ())
+        {
+            this.surface.getDisplay ().notify ("Exit Arranger edit to create a Launcher clip");
+            return;
+        }
+
         final ITrack cursorTrack = this.model.getCursorTrack ();
         if (!cursorTrack.doesExist ())
         {
