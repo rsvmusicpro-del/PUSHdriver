@@ -173,7 +173,7 @@ The hybrid Drum view partitions the same matrix into three regions. For
 \\(x,y\\in[0,7]\\), with \\(y=0\\) at the bottom:
 
 - Live pad region, \\(x<4,y<4\\):
-  \\(pad=4y+x\\), \\(midiNote=drumOffset+selectedPad\\).
+  \\(pad=4y+x\\), \\(midiNote=offsetY+selectedPad\\).
 - Loop/measure selector, \\(x\\ge4,y<4\\):
   \\(loopIndex=4(3-y)+(x-4)\\).
 - Sequencer region, \\(y\\ge4\\):
