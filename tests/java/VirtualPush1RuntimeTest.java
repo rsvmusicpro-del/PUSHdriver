@@ -334,6 +334,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
                                 case "getNoteClip" -> musicalModel.noteClip ();
+                                case "ensureClip" -> { musicalModel.noteClip (); yield null; }
                                 case "canSelectedTrackHoldNotes" -> musicalModel.canHoldNotes ();
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
