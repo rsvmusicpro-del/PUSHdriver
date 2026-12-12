@@ -108,8 +108,8 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertIn("generation != this.editGeneration", cursor)
         delayed = cursor[cursor.index("private void delayedUpdate"):cursor.index("private void sendClipData")]
         self.assertLess(delayed.index("generation != this.editGeneration"), delayed.index("this.sendClipData"))
-        self.assertIn("this.bwCursorTrack.createLauncherCursorClip (columns, rows)", model)
-        self.assertIn("columns, rows, identityClip", model)
+        self.assertIn("arrangerIdentityTrack.createLauncherCursorClip (columns, rows)", model)
+        self.assertIn("columns, rows, arrangerIdentityTrack, identityClip", model)
 
     def test_arranger_clip_change_clears_cached_data_before_identity_rebind(self):
         cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
