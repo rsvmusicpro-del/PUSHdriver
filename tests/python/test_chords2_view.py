@@ -60,6 +60,8 @@ class Chords2ViewTests(unittest.TestCase):
 
     def test_delete_remains_bound_to_the_launcher_note_clip(self):
         self.assertIn("this.model.getNoteClip (8, 128).clearRow", self.upstream_chords)
+        self.assertNotIn("isArrangerEditMode", self.source)
+        self.assertNotIn("getArrangerNoteClip", self.source)
         self.assertNotIn("isArrangerEditMode", self.upstream_chords)
         self.assertNotIn("getArrangerNoteClip", self.assembly)
 

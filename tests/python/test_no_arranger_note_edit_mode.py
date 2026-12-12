@@ -9,8 +9,9 @@ class NoArrangerNoteEditModeTests(unittest.TestCase):
         assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
         new_command = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/command/trigger/PushNewCommand.java").read_text(encoding="utf-8")
         runtime = (ROOT / "tests/java/VirtualPush1RuntimeTest.java").read_text(encoding="utf-8")
+        chords2 = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java").read_text(encoding="utf-8")
 
-        for source in (assembly, new_command, runtime):
+        for source in (assembly, new_command, runtime, chords2):
             for symbol in (
                 "createArrangerCursorClip",
                 "getArrangerNoteClip",
