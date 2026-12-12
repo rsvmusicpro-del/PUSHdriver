@@ -277,7 +277,7 @@ public final class VirtualPush1RuntimeTest
                     case "isFillModeActive": return state.fillModeActive;
                     case "setFillModeActive": state.fillModeActive = (boolean) callArgs[0]; return null;
                     case "toggleFillModeActive": state.fillModeActive = !state.fillModeActive; return null;
-                    default: return unmodeledApi17Call (method, callArgs);
+                    default: return unmodeledApi17Call (proxy, method, callArgs);
                 }
             });
 
