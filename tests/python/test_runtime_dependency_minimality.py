@@ -14,19 +14,20 @@ class RuntimeDependencyMinimalityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "Example.java"
             source.write_text(
-                "import com.sun.jna.Native;\\n"
-                "import de.mossgrabers.nativefilechooser.NativeFileChooser;\\n",
+                "import com.sun.jna.Native;\n"
+                "import de.mossgrabers.nativefilechooser.NativeFileChooser;\n",
                 encoding="utf-8",
             )
             failures = MODULE.find_forbidden_references(Path(directory))
         self.assertEqual(len(failures), 2)
-        self.assertTrue(any("com.sun.jna" in item or "removed dependency" in item for item in failures))
+        self.assertIn(":1:", failures[0])
+        self.assertIn(":2:", failures[1])
 
     def test_clean_runtime_source_is_accepted(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "Example.java"
             source.write_text(
-                "package example;\\npublic final class Example {}\\n",
+                "package example;\npublic final class Example {}\n",
                 encoding="utf-8",
             )
             self.assertEqual(MODULE.find_forbidden_references(Path(directory)), [])
