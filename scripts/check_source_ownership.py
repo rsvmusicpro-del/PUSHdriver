@@ -34,6 +34,7 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/framework/view/TrackStateStore.java",
 "de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java",
 "de/mossgrabers/framework/daw/IModel.java",
+"de/mossgrabers/bitwig/framework/daw/ModelImpl.java",
 }
 PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
