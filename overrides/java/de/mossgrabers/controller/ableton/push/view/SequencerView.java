@@ -229,6 +229,23 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
     }
 
 
+    /**
+     * Reject MIDI events outside the physical Push 1 pad protocol before the
+     * inherited note sequencer maps them to step or loop-page coordinates.
+     *
+     * @param note MIDI note number from the Push pad grid
+     * @param velocity MIDI note velocity (zero is release)
+     */
+    @Override
+    public void onGridNote (final int note, final int velocity)
+    {
+        if (!this.isActive () || !Push1PadGrid.isValidIndex (Push1PadGrid.indexForNote (note))
+                || velocity < 0 || velocity > 127)
+            return;
+        super.onGridNote (note, velocity);
+    }
+
+
     /** {@inheritDoc} */
     @Override
     public void onGridNoteLongPress (final int note)
