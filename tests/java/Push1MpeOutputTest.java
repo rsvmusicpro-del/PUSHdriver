@@ -1,6 +1,6 @@
 import de.mossgrabers.framework.daw.midi.AbstractMidiOutput;
 
-/** Regression tests for MPE zone selection and atomic RPN output. */
+/** Exhaustive boundary tests for MPE zone selection and atomic RPN output. */
 public final class Push1MpeOutputTest
 {
     private Push1MpeOutputTest () { }
@@ -17,24 +17,44 @@ public final class Push1MpeOutputTest
     public static void main (final String [] args)
     {
         final CaptureOutput output = new CaptureOutput ();
-        output.configureMPE (AbstractMidiOutput.ZONE_1, 15);
-        output.configureMPE (AbstractMidiOutput.ZONE_2, 0);
-        output.sendMPEPitchbendRange (AbstractMidiOutput.ZONE_1, 96);
-        output.sendMPEPitchbendRange (AbstractMidiOutput.ZONE_2, 48);
-        if (output.messages.size () != 14)
-            throw new AssertionError ("Valid MPE RPN sequences were not fully emitted");
+        final int [] zones = {AbstractMidiOutput.ZONE_1, AbstractMidiOutput.ZONE_2};
+
+        // Every defined member count (including zero to disable a zone) and
+        // every MIDI 1.0 pitch-bend range value is accepted on both MPE zones.
+        for (final int zone: zones)
+        {
+            for (int members = 0; members <= 15; members++)
+                output.configureMPE (zone, members);
+            for (int range = 0; range <= 127; range++)
+                output.sendMPEPitchbendRange (zone, range);
+        }
+        if (output.messages.size () != 896)
+            throw new AssertionError ("Expected 896 valid MPE RPN messages, got " + output.messages.size ());
         for (final int [] message: output.messages)
             if (message[0] != AbstractMidiOutput.ZONE_1 && message[0] != AbstractMidiOutput.ZONE_2)
                 throw new AssertionError ("MPE RPN was sent on a non-master channel");
 
-        rejectWithoutOutput (output, () -> output.configureMPE (0xB1, 15));
-        rejectWithoutOutput (output, () -> output.configureMPE (0xC0, 15));
-        rejectWithoutOutput (output, () -> output.configureMPE (AbstractMidiOutput.ZONE_1, 16));
-        rejectWithoutOutput (output, () -> output.configureMPE (AbstractMidiOutput.ZONE_2, -1));
-        rejectWithoutOutput (output, () -> output.sendMPEPitchbendRange (0xB1, 48));
-        rejectWithoutOutput (output, () -> output.sendMPEPitchbendRange (AbstractMidiOutput.ZONE_1, 128));
+        // Exhaust all possible 8-bit zone/status values: only the two MPE
+        // master-channel statuses are valid.
+        for (int zone = 0; zone <= 0xFF; zone++)
+            if (zone != AbstractMidiOutput.ZONE_1 && zone != AbstractMidiOutput.ZONE_2)
+            {
+                final int invalidZone = zone;
+                rejectWithoutOutput (output, () -> output.configureMPE (invalidZone, 15));
+                rejectWithoutOutput (output, () -> output.sendMPEPitchbendRange (invalidZone, 48));
+            }
 
-        System.out.println ("Push 1 MPE output validation passed: lower/upper master zones accepted; invalid zones and partial RPN sequences rejected.");
+        for (int members = -1; members <= 128; members++)
+            if (members < 0 || members > 15)
+            {
+                final int invalidMembers = members;
+                rejectWithoutOutput (output, () -> output.configureMPE (AbstractMidiOutput.ZONE_1, invalidMembers));
+            }
+
+        rejectWithoutOutput (output, () -> output.sendMPEPitchbendRange (AbstractMidiOutput.ZONE_1, -1));
+        rejectWithoutOutput (output, () -> output.sendMPEPitchbendRange (AbstractMidiOutput.ZONE_2, 128));
+
+        System.out.println ("Push 1 MPE output validation passed: 896 valid RPN messages; all 254 invalid 8-bit zones and out-of-range member/range values rejected without partial output.");
     }
 
     private static void rejectWithoutOutput (final CaptureOutput output, final Runnable action)
