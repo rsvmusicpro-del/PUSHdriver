@@ -3478,8 +3478,10 @@ public final class VirtualPush1RuntimeTest
             "Removed drum-pad selection observer continued receiving notifications");
 
         musicalModel.drumPads[3].toggleMute ();
-        require (musicalModel.drumPads[3].isMute () && musicalModel.drumPadBank.hasMutedPads (),
-            "Drum-pad mute toggle did not update shared bank mute state");
+        require (musicalModel.drumPads[3].isMute (),
+            "Drum-pad toggleMute did not update the pad's own mute state");
+        require (musicalModel.drumPadBank.hasMutedPads (),
+            "Drum-pad toggleMute did not update the bank-wide muted state");
         musicalModel.drumPadBank.clearMute ();
         require (!musicalModel.drumPads[3].isMute () && !musicalModel.drumPadBank.hasMutedPads (),
             "Drum-pad bank clearMute did not clear all pad mute states");
