@@ -320,6 +320,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getColorManager" -> colorManager;
                                 case "getScales" -> scales;
                                 case "getCurrentTrackBank", "getTrackBank", "getEffectTrackBank" -> trackBank;
+                                case "hasRecordingState" -> state.recording || state.launcherOverdub;
                                 case "addTrackBankObserver" -> {
                                     TRACK_BANK_OBSERVERS.add ((IValueObserver<ITrackBank>) a[0]);
                                     yield null;
