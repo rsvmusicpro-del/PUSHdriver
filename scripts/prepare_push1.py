@@ -1806,7 +1806,7 @@ public class PushControllerDefinition extends DefaultControllerDefinition
 
     public PushControllerDefinition ()
     {
-        super (EXTENSION_ID_MK_I, "PUSHdriver", "PUSHdriver", 1, 0);
+        super (EXTENSION_ID_MK_I, "Push 1", "Ableton", 1, 1);
     }
 
     @Override
