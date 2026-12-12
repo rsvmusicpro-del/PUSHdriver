@@ -72,7 +72,7 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertIn("this.getClip ().exists ().get ()", cursor[guard:guard + 260])
         self.assertIn("this.getClip ().getTrack ().canHoldNoteData ().get ()", cursor[guard:guard + 260])
         for method in ("toggleStep", "setStep (final NotePosition notePosition, final int velocity",
-                       "clearStep", "clearAll", "clearRow", "moveStepY", "transpose"):
+                       "clearStep", "clearAll", "clearRow", "moveStepY", "transpose", "duplicate", "duplicateContent", "quantize"):
             start = cursor.index("public void " + method)
             self.assertIn("canEditNoteData", cursor[start:start + 420])
         for method in ("updateStepMuteState", "updateStepDuration", "updateStepVelocity",
@@ -85,6 +85,11 @@ class ArrangerClipModeTests(unittest.TestCase):
             self.assertIn("if (!this.canEditNoteData ())", cursor[start:start + 180])
         send = cursor[cursor.index("private void sendClipData"):cursor.index("private void handleStepData")]
         self.assertLess(send.index("if (!this.canEditNoteData ())"), send.index("getNoteStep"))
+        delayed = cursor[cursor.index("private void delayedUpdate"):cursor.index("private void sendClipData")]
+        self.assertIn("this.editSteps.clear ()", delayed)
+        self.assertLess(delayed.index("if (!this.canEditNoteData ())"), delayed.index("this.sendClipData"))
+        start_edit = cursor[cursor.index("public void startEdit"):cursor.index("public void stopEdit")]
+        self.assertLess(start_edit.index("this.stopEdit ()"), start_edit.index("if (!this.canEditNoteData ())"))
 
     def test_arranger_page_navigation_uses_bitwig_capabilities(self):
         cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
