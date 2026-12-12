@@ -3397,7 +3397,7 @@ public final class VirtualPush1RuntimeTest
         // Exercise API-17 IBank selection and page contracts independently
         // of the UI paths above, including the host's delayed observer delivery.
         final int initialDrumSelection = musicalModel.selectedPad[0];
-        final int initialDrumScroll = musicalModel.scrollPosition[0];
+        final int initialDrumScroll = Math.max (0, Math.min (48, musicalModel.scrollPosition[0]));
         final int firstTestPad = Math.min (63, Math.max (0, initialDrumScroll) + 1 == initialDrumSelection
             ? Math.max (0, initialDrumScroll) + 2 : Math.max (0, initialDrumScroll) + 1);
         final List<String> drumSelectionEvents = new java.util.ArrayList<> ();
