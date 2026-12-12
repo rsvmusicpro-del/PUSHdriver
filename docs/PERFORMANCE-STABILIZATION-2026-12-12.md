@@ -30,9 +30,21 @@ This change does not remove a Push 1 mode or controller function. The pinned ups
 - Full virtual Push 1 runtime, concurrency and deterministic fuzz suite.
 - Linux and Intel macOS CI plus the aggregate \`quality-gate\`.
 
+## First-slice measurement (Linux CI)
+
+- Updated PR head: `fc9f227dd9be0e9b1645bffc878bd1aa3649c07d`.
+- Linux quality gate: passed, including Python tests, post-assembly dependency scan, Java build, package verifier, feature contract audit and full virtual runtime/fuzz bench.
+- Packaged Java classes: 681 (down from 2,103; the removed 1,422 classes were from the unused chooser/JNA dependency chain).
+- Uploaded Actions artifact ZIP: 2,698,736 bytes, compared with the baseline Actions artifact ZIP of 5,695,497 bytes.
+- Reduction in the identically named Actions artifact: 2,996,761 bytes (52.62%). These are GitHub Actions artifact-container sizes, not raw `.bwextension` file sizes.
+- Maven Shade output no longer reports `nativefilechooser`, `jna` or `jna-platform` as included artifacts.
+- The package verifier confirms Push 1-only classes/resources and no unresolved class dependencies.
+
+Intel macOS validation is still running at the time of this report update. No live hardware timing or CPU measurement has been made.
+
 ## Measurement discipline
 
-The raw extension size and class count after this change must be taken from the fresh CI build. Do not claim a percentage reduction from the Actions artifact ZIP size, and do not infer CPU/latency improvements from package size. Runtime performance changes require before/after measurements using the same virtual workload or a repeatable physical Bitwig 4.3.10 + Push 1 capture.
+Do not infer CPU/latency improvements from package size. Runtime performance changes require before/after measurements using the same virtual workload or a repeatable physical Bitwig 4.3.10 + Push 1 capture. The raw `.bwextension` size should be reported separately if extracted from the downloaded artifact.
 
 ## Deferred candidates
 
