@@ -77,6 +77,36 @@ No item is called Live 10 parity merely because a class or menu exists.
 | LCD / LEDs | Four LCD modules, glyphs, contextual labels, pad/button colors and state feedback | Push1Display, PushColorManager, PushControlSurface | 4×68 LCD protocol, glyphs, RGB feedback and palette guards covered virtually | Physical readability, brightness, firmware and display timing |
 | Touchstrip / footswitches | Pitch bend/CC/ribbon and sustain/assignable footswitches | TouchstripCommand, controller bindings | Protocol and selected footswitch paths modeled; physical sensor response external | Verify pitch-bend range, CC mode, ribbon endpoints, footswitch 1/2 assignments on hardware |
 
+## 8×8 matrix: usage scenarios
+
+The 64 physical pads are not one interchangeable drum layout. The selected
+view changes the meaning of the same coordinate, so the view identity must
+remain visible on the LCD and the LED feedback must follow the active model.
+
+| Mode | Matrix partition | Primary scenario | Expected feedback |
+|---|---|---|---|
+| Drum (hybrid) | Bottom-left 4×4: live pad play; bottom-right 4×4: loop/measure selector; upper 8×4: 32-step sequencer | Audition a 16-sound slice, set loop length and enter a longer pattern without changing views | Pad velocity/pressed state; loop selection; step content, playhead and recording state |
+| Drum 4 | Four lanes across the two 4-row halves; 16 steps per lane | Program a small kit with longer rhythmic phrases and compare the two 8-step halves | Lane sound colors, step start/continuation/mute, selected and playing-step feedback |
+| Drum 8 | Eight lanes × eight steps | Program an eight-sound kit with a compact one-bar pattern | Per-lane drum colors and step state/velocity feedback |
+| Drum64 | Four 4×4 banks on the full 8×8 grid; 64 playable notes | Perform or select sounds across a larger drum device without entering step mode | Selected/pressed/playing/muted/solo state and the actual MIDI note range for the current 16-pad bank page |
+
+Coordinate contracts used by the virtual tests:
+
+- Drum4: (lane=drumOffset+(y\bmod4)),
+  (step=8(1-\lfloor y/4\rfloor)+x).
+- Drum8: (lane=drumOffset+y), (step=x).
+- Drum64: (padIndex=16(2\lfloor x/4\rfloor+\lfloor y/4\rfloor)
+  +4(y\bmod4)+(x\bmod4)), with (midiNote=36+16o+padIndex).
+- Drum hybrid: the lower-left and lower-right quadrants are not sequencer
+  lanes; only the upper four rows are the 32-step area.
+
+Use Select, Mute, Solo, Delete, Repeat and Accent as modifiers only in the
+view that owns the corresponding pad region. A physical note outside MIDI
+36–99 must be rejected before it can address the 8×8 matrix or mutate a clip.
+The virtual suite covers address bounds and selected lane/step mappings;
+physical pad sensitivity, exact device colors and audio timing remain external
+qualification items.
+
 ## API 17 adaptation rules
 
 - Bitwig is not Live: a Push gesture is reproduced only when the corresponding
