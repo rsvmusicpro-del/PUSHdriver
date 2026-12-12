@@ -2903,6 +2903,18 @@ replace_once(setup,
     "        };",
     "Push 1 aftertouch registration for Drum4 and Drum8")
 
+# Use the Push-specific relative encoder codec instead of the generic decoder.
+# This validates the signed 7-bit wire range and rounds positive/negative
+# fractional deltas symmetrically before parameter-bound saturation.
+replace_once(setup,
+    "import de.mossgrabers.framework.controller.valuechanger.TwosComplementValueChanger;",
+    "import de.mossgrabers.controller.ableton.push.controller.Push1RelativeValueChanger;",
+    "Push 1 strict relative encoder codec import")
+replace_once(setup,
+    "this.valueChanger = new TwosComplementValueChanger (1024, 10);",
+    "this.valueChanger = new Push1RelativeValueChanger (1024, 10);",
+    "Push 1 strict relative encoder codec selection")
+
 # Chords 2 raises only the pad root. Generate chord extension tones from
 # the original scale-mapped root; using the raised root here would transpose
 # every extension by an octave instead of producing a root-on-top voicing.
