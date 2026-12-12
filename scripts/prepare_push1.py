@@ -3033,7 +3033,7 @@ replace_java_method(midi_output_base, "    public void configureMPE (final int z
     """    public void configureMPE (final int zone, final int numberOfChannels)
     {
         Push1MidiMessage.validateMpeZone (zone);
-        Push1MidiMessage.validateDataByte (numberOfChannels, "MPE member channel count");
+        Push1MidiMessage.validateMpeMemberChannelCount (numberOfChannels);
         this.sendMidiShort (zone, 79, 0);
         this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_MSB, PARAMETER_MPE_CONFIG_MSB);
         this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_LSB, PARAMETER_MPE_CONFIG_LSB);
