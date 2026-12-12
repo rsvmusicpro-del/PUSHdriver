@@ -28,6 +28,7 @@ import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.constants.AutomationMode;
 import de.mossgrabers.framework.daw.IModel;
+import de.mossgrabers.framework.daw.IMixer;
 import de.mossgrabers.framework.daw.ITransport;
 import de.mossgrabers.framework.daw.IGroove;
 import de.mossgrabers.framework.daw.GrooveParameterID;
@@ -328,11 +329,33 @@ public final class VirtualPush1RuntimeTest
                         final ISceneBank sceneBank = mixerModel.sceneBank ();
                         final IParameterBank parameterBank = parameterBankProxy ();
                         final ICursorDevice cursorDevice = cursorDeviceProxy (parameterBank, state);
+                        final boolean [] mixerSections = { true, true, true, true, true, true };
+                        final IMixer mixer = (IMixer) Proxy.newProxyInstance (IMixer.class.getClassLoader (),
+                            new Class<?> [] { IMixer.class }, (mixerProxy, mixerMethod, mixerArgs) -> {
+                                final String name = mixerMethod.getName ();
+                                if (name.equals ("enableObservers") || name.equals ("disableObservers"))
+                                    return null;
+                                final String [] sectionNames = { "ClipLauncher", "Io", "CrossFade", "Device", "Meter", "Send" };
+                                for (int section = 0; section < sectionNames.length; section++)
+                                {
+                                    if (name.equals ("is" + sectionNames[section] + "SectionVisible"))
+                                        return mixerSections[section];
+                                    final String toggleName = section == 5 ? "toggleSendsSectionVisibility"
+                                        : "toggle" + sectionNames[section] + "SectionVisibility";
+                                    if (name.equals (toggleName))
+                                    {
+                                        mixerSections[section] = !mixerSections[section];
+                                        return null;
+                                    }
+                                }
+                                return unmodeledApi17Call (mixerProxy, mixerMethod, mixerArgs);
+                            });
                         final IModel model = (IModel) Proxy.newProxyInstance (IModel.class.getClassLoader (),
                             new Class<?> [] { IModel.class }, (p, m, a) -> switch (m.getName ())
                             {
                                 case "getHost" -> host;
                                 case "getTransport" -> transport;
+                                case "getMixer" -> mixer;
                                 case "getValueChanger" -> valueChanger;
                                 case "getColorManager" -> colorManager;
                                 case "getScales" -> scales;
