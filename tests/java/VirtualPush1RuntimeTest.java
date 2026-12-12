@@ -3589,7 +3589,7 @@ public final class VirtualPush1RuntimeTest
                         case "getLoopEnd": return this.loopStart[0] + this.loopLength[0];
                         case "getLength": return 32.0;
                         case "getStart": return 0.0;
-                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default: return unmodeledApi17Call (proxy, method, args);
                     }
                 });
 
@@ -3610,7 +3610,7 @@ public final class VirtualPush1RuntimeTest
                             case "getName": return "Drum pad " + index;
                             case "getVolume": return 1.0;
                             case "select": this.selectedPad[0] = index; return null;
-                            default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                            default: return unmodeledApi17Call (proxy, method, args);
                         }
                     });
             }
@@ -3631,7 +3631,7 @@ public final class VirtualPush1RuntimeTest
                         case "hasSoloedPads", "hasMutedPads": return false;
                         case "setIndication": this.indication[0] = (boolean) args[0]; return null;
                         case "clearMute", "clearSolo": return null;
-                        default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                        default: return unmodeledApi17Call (proxy, method, args);
                     }
                 });
             this.drumDevice = (IDrumDevice) Proxy.newProxyInstance (
@@ -3642,7 +3642,7 @@ public final class VirtualPush1RuntimeTest
                     case "getDrumPadBank": yield this.drumPadBank;
                     case "getPosition": yield 0;
                     case "getName": yield "Virtual Drum Machine";
-                    default: yield defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: yield unmodeledApi17Call (proxy, method, args);
                 });
         }
 
@@ -3689,7 +3689,7 @@ public final class VirtualPush1RuntimeTest
                     case "getRecurrenceMask", "getRepeatCount" -> 0;
                     case "getFormattedRepeatCount" -> "0";
                     case "createCopy" -> this.stepInfo (position);
-                    default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default -> unmodeledApi17Call (proxy, method, args);
                 });
         }
 
