@@ -93,6 +93,12 @@ class ArrangerClipModeTests(unittest.TestCase):
         start_edit = cursor[cursor.index("public void startEdit"):cursor.index("public void stopEdit")]
         self.assertLess(start_edit.index("this.stopEdit ()"), start_edit.index("if (!this.canEditNoteData ())"))
 
+    def test_mode_switch_finishes_or_cancels_pending_arranger_gestures(self):
+        model = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/ModelImpl.java").read_text(encoding="utf-8")
+        setter = model[model.index("public void setArrangerEditMode"):model.index("public void createNoteClip")]
+        self.assertLess(setter.index("clip.stopEdit ()"), setter.index("this.arrangerEditMode = enable"))
+        self.assertIn("if (this.arrangerEditMode == enable)", setter)
+
     def test_arranger_deferred_edits_are_bound_to_a_pinned_clip_identity(self):
         cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
         model = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/ModelImpl.java").read_text(encoding="utf-8")
