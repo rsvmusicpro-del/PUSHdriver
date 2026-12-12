@@ -14,11 +14,17 @@ PUSHdriver builds from a controlled, minimal vendor snapshot of DrivenByMoss
 
 ## What is vendored
 
-The snapshot contains the exact upstream inputs consumed by
+The snapshot contains the upstream runtime inputs consumed by
 `scripts/prepare_push1.py`: the shared framework, Bitwig framework adapter,
 Bitwig Push adapter, Push controller implementation, device and image
-resources, DrivenByMoss manual, assembly dependency descriptor, Maven POM,
-local Maven repository, and upstream LGPL license text.
+resources, DrivenByMoss manual, local dependency cache, and upstream LGPL
+license text.
+
+The Maven project descriptor (`pom.xml`) and Bitwig assembly descriptor
+(`build/assembly/dep.xml`) are owned by PUSHdriver and live outside the
+vendor snapshot. The build never copies a DrivenByMoss POM or assembly
+descriptor into the project. This keeps product identity, packaging, build
+plugins, and dependency selection under PUSHdriver control.
 
 It is deliberately a build-input snapshot, not an unfiltered mirror of every
 file in the upstream repository. The vendoring script
@@ -44,7 +50,8 @@ DrivenByMoss source and its provenance.
 ## Reproducing or refreshing the snapshot
 
 The current project build does not need a Git submodule, a network checkout,
-or a moving upstream branch. To reproduce the vendored snapshot from the
+a moving upstream branch, or upstream build descriptors. It uses the
+project-owned Maven and assembly files with the pinned runtime source snapshot. To reproduce the vendored snapshot from the
 original pinned repository, check out the exact commit into `upstream/` and
 run:
 
