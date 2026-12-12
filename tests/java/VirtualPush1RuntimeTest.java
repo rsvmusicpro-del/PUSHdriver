@@ -171,6 +171,7 @@ public final class VirtualPush1RuntimeTest
         double tempo = 120.0;
         double positionBeats;
         boolean tempoIndicated;
+        boolean effectTrackBankActive;
         int automationOverrideResetCount;
         AutomationMode automationWriteMode = AutomationMode.READ;
         final MixerModel.ParameterState metronomeVolume = new MixerModel.ParameterState ("Metronome Volume");
@@ -333,6 +334,8 @@ public final class VirtualPush1RuntimeTest
                                 case "getColorManager" -> colorManager;
                                 case "getScales" -> scales;
                                 case "getCurrentTrackBank", "getTrackBank", "getEffectTrackBank" -> trackBank;
+                                case "isEffectTrackBankActive" -> state.effectTrackBankActive;
+                                case "toggleCurrentTrackBank" -> { state.effectTrackBankActive = !state.effectTrackBankActive; yield null; }
                                 case "hasRecordingState" -> state.recording || state.launcherOverdub;
                                 case "addTrackBankObserver" -> {
                                     TRACK_BANK_OBSERVERS.add ((IValueObserver<ITrackBank>) a[0]);
