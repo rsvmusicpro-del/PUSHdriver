@@ -57,8 +57,9 @@ Arrangement note editing is a context of the existing Note/Sequencer/Drum
 views, not a second sequencer. **Shift+CLIP** toggles the selected Arranger
 note clip versus the Launcher cursor clip. The command refuses to enter
 Arranger mode without an existing selected note clip on a note-capable track,
-then refreshes the active view and announces the new context. The same
-production views and pad/LED ownership are retained.
+then refreshes the active view and announces the new context. The dedicated
+CLIP button LED also stays lit while Arranger note editing is active, making
+the selected editing context visible without changing pad/LED ownership.
 
 The API-17 implementation edits notes in the selected Arrangement clip. It
 does not claim to create, move, trim, split or delete timeline clip blocks.
