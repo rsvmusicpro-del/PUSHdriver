@@ -127,6 +127,7 @@ public final class VirtualPush1RuntimeTest
     private static int lightsUpdated;
     private static final List<String> MODEL_ACTIONS = new java.util.ArrayList<> ();
     private static final List<INoteObserver> TRACK_NOTE_OBSERVERS = new java.util.ArrayList<> ();
+    private static final List<IValueObserver<ITrackBank>> TRACK_BANK_OBSERVERS = new java.util.ArrayList<> ();
     private static boolean navigationContext;
     private static int deviceIndex = 4;
     private static int sceneIndex = 4;
@@ -194,6 +195,7 @@ public final class VirtualPush1RuntimeTest
 
         lightsCreated = 0;
         lightsUpdated = 0;
+        TRACK_BANK_OBSERVERS.clear ();
         virtualCursorDeviceEnabled = true;
         virtualCursorDeviceExpanded = false;
         virtualCursorDeviceParametersVisible = false;
@@ -316,6 +318,14 @@ public final class VirtualPush1RuntimeTest
                                 case "getColorManager" -> colorManager;
                                 case "getScales" -> scales;
                                 case "getCurrentTrackBank", "getTrackBank", "getEffectTrackBank" -> trackBank;
+                                case "addTrackBankObserver" -> {
+                                    TRACK_BANK_OBSERVERS.add ((IValueObserver<ITrackBank>) a[0]);
+                                    yield null;
+                                }
+                                case "removeTrackBankObserver" -> {
+                                    TRACK_BANK_OBSERVERS.remove (a[0]);
+                                    yield null;
+                                }
                                 case "getSceneBank" -> sceneBank;
                                 case "getCursorDevice" -> cursorDevice;
                                 case "getMarkerBank" -> markerModel.bank ();
