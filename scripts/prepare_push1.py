@@ -2885,21 +2885,21 @@ replace_once(setup,
 # leaving pressure unhandled in the two split drum layouts. Keep the command
 # attached to every live pad-playing layout, but not to clip-edit sequencers.
 replace_once(setup,
-    "        final Views [] views =\\n"
-    "        {\\n"
-    "            Views.PLAY,\\n"
-    "            Views.PIANO,\\n"
-    "            Views.DRUM,\\n"
-    "            Views.DRUM64\\n"
+    "        final Views [] views =\n"
+    "        {\n"
+    "            Views.PLAY,\n"
+    "            Views.PIANO,\n"
+    "            Views.DRUM,\n"
+    "            Views.DRUM64\n"
     "        };",
-    "        final Views [] views =\\n"
-    "        {\\n"
-    "            Views.PLAY,\\n"
-    "            Views.PIANO,\\n"
-    "            Views.DRUM,\\n"
-    "            Views.DRUM4,\\n"
-    "            Views.DRUM8,\\n"
-    "            Views.DRUM64\\n"
+    "        final Views [] views =\n"
+    "        {\n"
+    "            Views.PLAY,\n"
+    "            Views.PIANO,\n"
+    "            Views.DRUM,\n"
+    "            Views.DRUM4,\n"
+    "            Views.DRUM8,\n"
+    "            Views.DRUM64\n"
     "        };",
     "Push 1 aftertouch registration for Drum4 and Drum8")
 
