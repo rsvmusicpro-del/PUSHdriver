@@ -6,7 +6,7 @@ Upstream: DrivenByMoss 19.2.2, pinned by `UPSTREAM.md`
 
 ## Purpose
 
-PUSHdriver is an adaptation of DrivenByMoss, not a second controller framework. Every behavior has one authoritative owner. Independence is achieved by isolating mutable state and lifecycle at meaningful feature boundaries, not by creating one class or engine per button, encoder, menu item or screen.
+PUSHdriver is a self-contained, independently maintained Push 1 product built from a pinned LGPL-3.0 DrivenByMoss source baseline; it is not a clean-room rewrite or a second controller framework. PUSHdriver owns its product identity, Maven build, Bitwig packaging, Push-specific adaptations and regression gates. Inherited controller/framework behavior remains attributable to the vendored source. Every behavior has one authoritative owner. Independence is strengthened by isolating mutable state and lifecycle at meaningful feature boundaries, not by creating one class or engine per button, encoder, menu item or screen.
 
 This contract is intended to prevent regressions caused by duplicated state, competing MIDI handlers, parallel DAW adapters and oversized overrides.
 
@@ -23,6 +23,7 @@ This contract is intended to prevent regressions caused by duplicated state, com
 | LCD wire protocol and physical geometry | Push1DisplayProtocol / Push1DisplayLayout | Text, glyph and formatting helpers | A second LCD writer or parallel display protocol |
 | Device/browser/session navigation | Existing DrivenByMoss modes and bank APIs | PushCursorCommand / PageLeftCommand / PageRightCommand adapters | Private navigation cursors or copied bank state |
 | Source selection and upstream adaptation | prepare_push1.py + explicit allowlists | Small, reviewed upstream patches | Untracked source mutation or duplicate public Java types |
+| Product identity and packaging | Project-owned pom.xml, build/assembly/dep.xml and stable extension UUID | Product name, artifact coordinates, dependencies and distribution format | Regenerating build metadata from the DrivenByMoss POM or reusing its extension identity |
 | Regression validation | Existing virtual Push 1 bench and CI | Focused tests and static architecture guards | Tests that merely repeat implementation assumptions |
 
 ## Engine admission rule
