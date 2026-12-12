@@ -38,7 +38,9 @@ or incorrectly pinned upstream file fails closed.
 
 PUSHdriver-specific behavior remains in `overrides/java/` and the reviewed
 assembly transformations in `scripts/prepare_push1.py` and
-`scripts/push1_drum_track_state.py`. Those files are not silently folded
+`scripts/push1_drum_track_state.py`. The Bitwig extension uses a stable,
+PUSHdriver-owned UUID and product metadata, so it does not share the original
+DrivenByMoss Push 1 extension identity. Those files are not silently folded
 into the upstream snapshot. The upstream files remain attributable to their
 original author and LGPL-3.0 terms; PUSHdriver modifications remain
 identifiable in the project-owned layer.
