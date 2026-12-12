@@ -29,10 +29,34 @@ public final class BitwigApi17SurfaceInventoryTest
     {
     }
 
+    private static void verifyArrangerCursorClipApi17 () throws Exception
+    {
+        final Class<?> controllerHost = Class.forName ("com.bitwig.extension.controller.api.ControllerHost");
+        final Class<?> clip = Class.forName ("com.bitwig.extension.controller.api.Clip");
+        final Method factory = controllerHost.getMethod ("createArrangerCursorClip", int.class, int.class);
+        if (!clip.isAssignableFrom (factory.getReturnType ()))
+            throw new AssertionError ("ControllerHost.createArrangerCursorClip(int,int) must return Clip");
+
+        final List<String> requiredClipMethods = List.of (
+            "addNoteStepObserver", "exists", "playingStep", "getPlayStart", "getPlayStop",
+            "getLoopStart", "getLoopLength", "isLoopEnabled", "getShuffle", "getAccent",
+            "canScrollStepsBackwards", "canScrollStepsForwards", "color", "getTrack",
+            "setStepSize", "toggleStep", "setStep", "clearStep", "scrollStepsPageBackwards",
+            "scrollStepsPageForward", "quantize");
+        final List<String> actual = java.util.Arrays.stream (clip.getMethods ())
+            .map (Method::getName).toList ();
+        for (final String method: requiredClipMethods)
+            if (!actual.contains (method))
+                throw new AssertionError ("API 17 Clip is missing Arranger note-edit method: " + method);
+    }
+
+
     public static void main (final String [] args) throws Exception
     {
         if (args.length != 2)
             throw new IllegalArgumentException ("Usage: BitwigApi17SurfaceInventoryTest <extension-api-17.jar> <output.tsv>");
+
+        verifyArrangerCursorClipApi17 ();
 
         final Path apiJar = Path.of (args[0]);
         final Path output = Path.of (args[1]);
@@ -126,6 +150,7 @@ public final class BitwigApi17SurfaceInventoryTest
         Files.write (output, rows, StandardCharsets.UTF_8);
         final byte[] digest = MessageDigest.getInstance ("SHA-256").digest (Files.readAllBytes (output));
         System.out.println ("Bitwig API 17 public surface inventory passed:");
+        System.out.println ("  Arranger cursor clip factory and note-edit contract: verified");
         System.out.println ("  public types: " + publicTypes.size ());
         System.out.println ("  public interfaces: " + interfaces);
         System.out.println ("  interfaces with strict dynamic proxies: " + proxiedInterfaces);
