@@ -584,6 +584,9 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (arrangerEditMode[0],
             "Push 1 Shift+CLIP did not enable selected Arranger clip editing");
+        hardware.flush ();
+        require (midi.device ().getCCLed (PushControlSurface.PUSH_BUTTON_CLIP) != 0,
+            "CLIP hardware LED did not indicate active Arranger note editing");
         require (modelReference[0].getCursorClip () == musicalModel.noteClip (),
             "Cursor-clip commands did not follow the selected Arranger note clip");
         final int arrangerRequestsBefore = arrangerClipRequests[0];
@@ -595,6 +598,9 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (!arrangerEditMode[0],
             "Push 1 Shift+CLIP did not restore Launcher clip editing");
+        hardware.flush ();
+        require (midi.device ().getCCLed (PushControlSurface.PUSH_BUTTON_CLIP) == 0,
+            "CLIP hardware LED remained lit after returning to Launcher editing");
         final int launcherRequestsBefore = launcherClipRequests[0];
         ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
         require (launcherClipRequests[0] == launcherRequestsBefore + 1,
