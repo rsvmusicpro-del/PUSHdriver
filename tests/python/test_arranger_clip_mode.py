@@ -46,5 +46,25 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertIn('return;\n            }\n\n            this.model.setArrangerEditMode (enableArrangerEdit);', self.assembly)
 
 
+    def test_model_blocks_launcher_record_and_clip_setup_in_arranger_mode(self):
+        model = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/ModelImpl.java").read_text(encoding="utf-8")
+
+        create = model[model.index("public void createNoteClip ("):model.index("public void recordNoteClip (")]
+        create_guard = create.index("if (this.arrangerEditMode)")
+        self.assertLess(create_guard, create.index("track.createClip ("))
+        self.assertLess(create_guard, create.index("slot.select ()"))
+        self.assertLess(create_guard, create.index("slot.launch ()"))
+        self.assertLess(create_guard, create.index("setLauncherOverdub ("))
+
+        record = model[model.index("public void recordNoteClip ("):model.index("public INoteClip getCursorClip ()")]
+        record_guard = record.index("if (this.arrangerEditMode)")
+        self.assertLess(record_guard, record.index("slot.isRecording ()"))
+        self.assertLess(record_guard, record.index("slot.startRecording ()"))
+        self.assertLess(record_guard, record.index("slot.launch ()"))
+
+        ensure = model[model.index("public void ensureClip ()"):]
+        self.assertLess(ensure.index("if (this.arrangerEditMode)"), ensure.index("this.getNoteClip (0, 0)"))
+
+
 if __name__ == "__main__":
     unittest.main()
