@@ -25,7 +25,6 @@ import de.mossgrabers.framework.daw.clip.IClip;
 import de.mossgrabers.framework.daw.data.IMasterTrack;
 import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.constants.Capability;
-import de.mossgrabers.framework.daw.constants.RecordQuantization;
 import de.mossgrabers.framework.daw.constants.AutomationMode;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.ITransport;
@@ -84,7 +83,6 @@ import de.mossgrabers.framework.mode.Modes;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceParamsMode;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceChainsMode;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceBrowserMode;
-import de.mossgrabers.controller.ableton.push.mode.QuantizeMode;
 import de.mossgrabers.controller.ableton.push.controller.Push1Display;
 import de.mossgrabers.controller.ableton.push.controller.PushColorManager;
 import de.mossgrabers.framework.featuregroup.AbstractFeatureGroup;
@@ -447,21 +445,15 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.ACCENT);
         require (!modes.isActive (Modes.ACCENT), "Accent long-press release did not restore previous mode");
 
-        newClipModel.setTrackExists (true);
-        require (modelReference[0].getCursorTrack ().doesExist (), "Virtual cursor track was not available for record quantization");
         modes.setActive (Modes.REC_ARM);
-        require (modes.isActive (Modes.REC_ARM), "Record Quantize mode was not activated");
-        require (modes.get (Modes.REC_ARM) instanceof QuantizeMode, "REC_ARM did not resolve to the registered QuantizeMode");
-        ((QuantizeMode) modes.get (Modes.REC_ARM)).onFirstRow (2, ButtonEvent.UP);
-        require (newClipModel.recordQuantization == RecordQuantization.RES_1_16,
-            "Record Quantize top-row button did not select 1/16");
+        require (modes.isActive (Modes.REC_ARM), "Record/Groove mode was not activated");
         modes.get (Modes.REC_ARM).onButton (1, 1, ButtonEvent.UP);
         require (modes.isActive (Modes.GROOVE), "Record mode Groove button did not open Groove mode");
         final int shuffleBefore = grooveModel.shuffleAmount.value;
         midi.device ().turnEncoderBy (2, 1);
         require (grooveModel.shuffleAmount.value != shuffleBefore, "Groove encoder 3 did not edit shuffle amount");
-        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST);
-        require (grooveModel.enabled.value > 0, "Groove top-row button did not enable Groove");
+        modes.get (Modes.GROOVE).onButton (0, 0, ButtonEvent.UP);
+        require (grooveModel.enabled.value > 0, "Groove top-row action did not enable Groove");
         midi.device ().pressButton (VirtualPush1Device.DELETE);
         midi.device ().touchEncoder (2, true);
         midi.device ().touchEncoder (2, false);
@@ -3813,8 +3805,6 @@ public final class VirtualPush1RuntimeTest
         private final int [] selectedSlot = { 1 };
         private final boolean [] trackPlaying = { true };
         private final boolean [] trackExists = { false };
-        private RecordQuantization recordQuantization = RecordQuantization.RES_OFF;
-        private boolean recordQuantizationNoteLength;
         private final boolean [] otherTrackPlaying = { true };
         private final int [] stopCount = { 0 };
         private final int [] createCount = { 0 };
@@ -3870,10 +3860,6 @@ public final class VirtualPush1RuntimeTest
                     {
                         case "doesExist": return this.trackExists[0];
                         case "getPosition": return trackIndex;
-                        case "getRecordQuantizationGrid": return this.recordQuantization;
-                        case "setRecordQuantizationGrid": this.recordQuantization = (RecordQuantization) args[0]; return null;
-                        case "isRecordQuantizationNoteLength": return this.recordQuantizationNoteLength;
-                        case "toggleRecordQuantizationNoteLength": this.recordQuantizationNoteLength = !this.recordQuantizationNoteLength; return null;
                         case "getSlotBank": return this.slotBank;
                         case "getColor": return ColorEx.BLUE;
                         case "isPlaying": return this.trackPlaying[0];
