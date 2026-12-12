@@ -1503,8 +1503,19 @@ public class CursorClipImpl implements INoteClip
     {
         // Refresh identity before exposing cached note data: a new selected clip
         // must never inherit note metadata from the previous clip.
-        if (this.identityClip != null && this.getClip ().exists ().get ())
-            this.hasCurrentClipIdentity ();
+        if (this.identityClip != null)
+        {
+            if (this.getClip ().exists ().get ())
+                this.hasCurrentClipIdentity ();
+            else
+            {
+                if (!this.editSteps.isEmpty ())
+                    this.editGeneration++;
+                this.editSteps.clear ();
+                this.clearStepCache ();
+                this.editPage = 0;
+            }
+        }
         return this.launcherData;
     }
 }
