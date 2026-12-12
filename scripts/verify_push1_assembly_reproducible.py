@@ -12,6 +12,7 @@ SNAPSHOT_PATHS = (
     Path("src/assembly"),
     Path("maven-local-repository"),
     Path("pom.xml"),
+    Path("DrivenByMoss-Manual.pdf"),
 )
 
 
