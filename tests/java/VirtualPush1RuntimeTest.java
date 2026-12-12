@@ -2723,7 +2723,7 @@ public final class VirtualPush1RuntimeTest
         require (drum64View.getDrumOctave () == 1 && selectedPadField.getInt (drum64View) == 27,
             "Inactive Drum64 observer changed its local state on track selection");
         require (musicalModel.scrollPosition[0] == 36,
-            "Active classic Drum view did not keep Bitwig's bank aligned with its Scales offset");
+            "Active classic Drum view did not keep Bitwig's bank aligned with its Scales offset (actual scroll=" + musicalModel.scrollPosition[0] + ")");
         viewManager.setActive (Views.DRUM64);
         drainScheduled (state, 1);
         require (drum64View.getDrumOctave () == 0 && selectedPadField.getInt (drum64View) == 0,
