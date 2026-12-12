@@ -9,7 +9,7 @@ Every evolution intended for `custom` must pass the complete virtual Push 1 benc
 The required aggregate check is the `quality-gate` job. It depends on both platform jobs and fails unless both are successful:
 
 - Both platform jobs call the same repository-owned entry point: `python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16`.
-- That runner owns the ordered checks: Python regression tests, Push 1 LED/palette/menu guards, source-ownership and engine-architecture guards, source assembly and reproducibility, Java 17/Maven package build, Push 1-only package verification, and the virtual runtime/fuzz/interleaving suite. The workflow no longer maintains a second copy of this command sequence.
+- That runner owns the ordered checks: Python regression tests, Push 1 LED/palette/menu guards, build-ownership, source-ownership and engine-architecture guards, source assembly and reproducibility, Java 17/Maven package build, Push 1-only package verification, and the virtual runtime/fuzz/interleaving suite. The workflow no longer maintains a second copy of this command sequence.
 - `build`: runs the complete gate, verifies the downloaded-extension checksum sidecar and publishes the `.bwextension` artifact.
 - `macos-intel-validation`: runs the identical complete gate on Intel macOS to validate the platform toolchain and package.
 - `quality-gate`: succeeds only when both jobs succeed.
@@ -64,7 +64,7 @@ The detailed branch-protection endpoint returns HTTP 403 to the connected integr
 
 The former guard checked only three named Device-family files in one override directory. It did not inventory every project override or the upstream files modified directly by the assembly script. The virtual bench exercised production MIDI bindings but did not independently enforce implementation ownership; tests could therefore confirm a self-consistent but incorrect mapping.
 
-The source-ownership gate makes the upstream/project boundary explicit. The DeviceParamsMode-specific In/Out methods and DeviceBrowserMode filter-column navigation methods have been removed. Push 1 In/Out now delegates to upstream item/page methods; DeviceBrowserMode remains the sole upstream class with only defensive Bitwig empty-bank guards.
+The build-ownership gate ensures the Maven project identity, dependency selection and Bitwig assembly descriptor are maintained by PUSHdriver rather than copied from DrivenByMoss. The source-ownership gate makes the upstream/project source boundary explicit. The DeviceParamsMode-specific In/Out methods and DeviceBrowserMode filter-column navigation methods have been removed. Push 1 In/Out now delegates to upstream item/page methods; DeviceBrowserMode remains the sole upstream class with only defensive Bitwig empty-bank guards.
 
 
 The quality gate also verifies the physical In/Out contract end-to-end: CC62 is In/next and CC63 is Out/previous, including setup labels, command delegation, virtual-device constants, hardware documentation and isolated runtime assertions.
