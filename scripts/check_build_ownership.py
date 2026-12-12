@@ -48,9 +48,12 @@ def main() -> int:
     }
     if ("com.bitwig", "extension-api") not in dependencies:
         errors.append("Maven descriptor must depend on Bitwig Extension API")
-    if not any(group == "com.bitwig" and artifact == "extension-api"
-               and item.findtext("m:version", namespaces=NS) == "17"
-               for item in pom.findall(".//m:dependency", NS)):
+    if not any(
+        item.findtext("m:groupId", namespaces=NS) == "com.bitwig"
+        and item.findtext("m:artifactId", namespaces=NS) == "extension-api"
+        and item.findtext("m:version", namespaces=NS) == "17"
+        for item in pom.findall(".//m:dependency", NS)
+    ):
         errors.append("Maven descriptor must pin Bitwig Extension API 17")
     forbidden_dependencies = {
         ("com.badlogicgames.jamepad", "jamepad"),
@@ -70,7 +73,15 @@ def main() -> int:
     if "copy-rename-maven-plugin" in plugins:
         errors.append("Maven install must not rename the project artifact to DrivenByMoss.bwextension")
 
-    descriptor_path = pom.findtext(".//m:assembly/m:configuration/m:descriptors/m:descriptor", namespaces=NS)
+    assembly_plugin = next(
+        (plugin for plugin in pom.findall(".//m:plugin", NS)
+         if plugin.findtext("m:artifactId", namespaces=NS) == "maven-assembly-plugin"),
+        None,
+    )
+    descriptor_path = (
+        assembly_plugin.findtext("m:configuration/m:descriptors/m:descriptor", namespaces=NS)
+        if assembly_plugin is not None else None
+    )
     if descriptor_path != "src/assembly/dep.xml":
         errors.append(f"Maven assembly descriptor must use generated project-owned path, got {descriptor_path!r}")
 
