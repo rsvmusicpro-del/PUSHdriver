@@ -187,12 +187,35 @@ require("PUSH_ORANGE_HI" in device_upper and "PUSH_YELLOW_LO" in device_upper
         and "PUSH_BLACK" in device_upper
         and "PUSH1_COLOR2_" not in device_upper and "PUSH2_COLOR2_" not in device_upper,
         "Device Row 1 selectors must use only the static Push 1 CC palette")
-for color in ("GREEN", "GREY_LO", "ORANGE", "BLACK", "TURQUOISE_HI", "WHITE"):
-    require(f"PUSH1_COLOR2_{color}" in device_lower and f"PUSH2_COLOR2_{color}" in device_lower,
-            f"Device Row 2 action palette is missing the controller-specific {color} state")
-for action in ("isEnabled", "isParameterPageSectionVisible", "isExpanded",
-               "DEVICE_CHAINS", "showDevices", "isPinned", "isWindowOpen"):
-    require(action in device_lower, f"Device Row 2 color state no longer follows {action}")
+for color in ("GREEN_HI", "GREEN_LO", "BLUE_HI", "BLUE_LO",
+               "MAGENTA_HI", "MAGENTA_LO", "AMBER_HI", "AMBER_LO",
+               "YELLOW_HI", "YELLOW_LO", "RED_HI", "RED_LO",
+               "ORCHID_HI", "ORCHID_LO", "WHITE", "BLACK"):
+    require(f"PUSH1_COLOR2_{color}" in device_lower,
+            f"Device Row 2 action palette is missing the Push 1 {color} state")
+for action, on_color, off_color in (
+    ("isEnabled", "greenOn", "greenOff"),
+    ("isParameterPageSectionVisible", "blueOn", "blueOff"),
+    ("isExpanded", "magentaOn", "magentaOff"),
+    ("DEVICE_CHAINS", "orangeOn", "orangeOff"),
+    ("showDevices", "yellowOff", "yellowOn"),
+    ("isPinned", "redOn", "redOff"),
+    ("isWindowOpen", "violetOn", "violetOff"),
+):
+    require(action in device_lower and on_color in device_lower and off_color in device_lower,
+            f"Device Row 2 {action} must use its dedicated on/off color pair")
+require("return white" in device_lower and "return off" in device_lower,
+        "Device Row 2 info and unavailable states must remain white and black")
+
+# Device Chains uses the upper static row for slot-chain selectors and leaves
+# the lower action row to the inherited Device Parameters mode.
+chains = read("device/DeviceChainsMode.java")
+chains_colors = method(chains, "public int getButtonColor")
+require("isButtonRow (0, buttonID)" in chains_colors
+        and "PUSH1_COLOR_YELLOW_LO" in chains_colors
+        and "PUSH1_COLOR_BLACK" in chains_colors
+        and "getSlotChains ()" in chains_colors,
+        "Device Chains Row 1 must use static yellow/off feedback for existing slot chains")
 
 # Browser filter-column navigation lives on the upper static row; its lower
 # row mirrors the eight LCD item selectors. Shift+ROW1-8 previews only when

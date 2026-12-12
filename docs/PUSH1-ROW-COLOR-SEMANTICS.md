@@ -59,7 +59,7 @@ same pad/LED ownership and avoids a competing arrangement sequencer.
 ## Regression contract
 
 scripts/check_push1_menu_row_contract.py verifies LCD-half/button-row
-alignment, the static-versus-RGB Device palette split, Browser row ownership,
+alignment, the static-versus-RGB Device palette split, Device Chains selectors, Browser row ownership,
 the menu color roles above, and the Push 1 Shift+CLIP Arranger guard. It runs
 from scripts/run_virtual_push1.py before assembly/build/runtime tests.
 The virtual bench remains controller-side evidence; final LED readability,
