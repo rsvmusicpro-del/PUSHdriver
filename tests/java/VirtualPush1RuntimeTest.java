@@ -166,6 +166,7 @@ public final class VirtualPush1RuntimeTest
         boolean launcherOverdub;
         boolean metronome;
         boolean metronomeTicks;
+        boolean prerollMetronomeEnabled;
         boolean fillModeActive;
         boolean writingClipLauncherAutomation;
         boolean writingArrangerAutomation;
@@ -269,6 +270,8 @@ public final class VirtualPush1RuntimeTest
                     case "startRecording": state.recording = true; return null;
                     case "isRecording": return state.recording;
                     case "getQuartersPerMeasure": return 4;
+                    case "isPrerollMetronomeEnabled": return state.prerollMetronomeEnabled;
+                    case "togglePrerollMetronome": state.prerollMetronomeEnabled = !state.prerollMetronomeEnabled; return null;
                     case "getPrerollMeasures": return state.prerollMeasures;
                     case "setPrerollMeasures":
                         final int preroll = ((Number) callArgs[0]).intValue ();
