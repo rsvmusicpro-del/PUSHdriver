@@ -328,6 +328,8 @@ public class ModelImpl extends AbstractModel
     @Override
     public void createNoteClip (final ITrack track, final ISlot slot, final int lengthInBeats, final boolean overdub)
     {
+        if (this.arrangerEditMode)
+            return;
         track.createClip (slot.getIndex (), lengthInBeats);
         slot.select ();
         slot.launch ();
@@ -340,6 +342,8 @@ public class ModelImpl extends AbstractModel
     @Override
     public void recordNoteClip (final ITrack track, final ISlot slot)
     {
+        if (this.arrangerEditMode)
+            return;
         if (!slot.isRecording ())
             slot.startRecording ();
         slot.launch ();
