@@ -3415,10 +3415,10 @@ public final class VirtualPush1RuntimeTest
         // Exercise API-17 IBank selection and page contracts independently
         // of the UI paths above, including the host's delayed observer delivery.
         final int initialDrumSelection = musicalModel.selectedPad[0];
-        final int initialDrumScroll = Math.max (0, Math.min (64, musicalModel.scrollPosition[0]));
+        final int initialDrumScroll = Math.max (0, Math.min (63, musicalModel.scrollPosition[0]));
         final int firstTestPad = initialDrumSelection == 0 ? 1 : initialDrumSelection - 1;
         final int secondTestPad = firstTestPad + 1 == initialDrumSelection
-            ? firstTestPad + 2 < 64 ? firstTestPad + 2 : firstTestPad - 1 : firstTestPad + 1;
+            ? firstTestPad + 2 < 16 ? firstTestPad + 2 : firstTestPad - 1 : firstTestPad + 1;
         final int thirdTestPad = initialDrumSelection;
         final List<String> drumSelectionEvents = new java.util.ArrayList<> ();
         final de.mossgrabers.framework.observer.IItemSelectionObserver drumSelectionObserver =
@@ -3431,6 +3431,7 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectionEvents.equals (List.of (initialDrumSelection + ":false", firstTestPad + ":true")),
             "Drum-pad selection observers did not receive ordered deselection/selection events: " + drumSelectionEvents);
         musicalModel.drumPadBank.selectItemAtPosition (secondTestPad);
+        drainScheduled (state, 75);
         drainScheduled (state, 100);
         require (musicalModel.drumPadBank.getSelectedItem ().orElseThrow ().getIndex () == secondTestPad
                 && musicalModel.drumPadBank.getSelectedItems ().size () == 1,
@@ -3440,6 +3441,7 @@ public final class VirtualPush1RuntimeTest
             "Selecting a second drum pad did not notify both state transitions: " + drumSelectionEvents);
         musicalModel.drumPadBank.removeSelectionObserver (drumSelectionObserver);
         musicalModel.drumPadBank.selectItemAtPosition (thirdTestPad);
+        drainScheduled (state, 75);
         drainScheduled (state, 100);
         require (drumSelectionEvents.size () == 4,
             "Removed drum-pad selection observer continued receiving notifications");
@@ -3448,21 +3450,29 @@ public final class VirtualPush1RuntimeTest
         final de.mossgrabers.framework.observer.IBankPageObserver drumPageObserver =
             () -> drumPageAdjustments[0]++;
         musicalModel.drumPadBank.addPageObserver (drumPageObserver);
-        musicalModel.drumPadBank.scrollTo (128, false);
-        require (musicalModel.drumPadBank.getScrollPosition () == 64
-                && musicalModel.drumPadBank.getPositionOfLastItem () == 127
-                && !musicalModel.drumPadBank.canScrollForwards (),
-            "Drum-pad bank did not clamp the final page to the last available item");
+        musicalModel.drumPadBank.selectItemAtPosition (42);
+        drainScheduled (state, 75);
+        drainScheduled (state, 100);
+        require (drumPageAdjustments[0] == 1,
+            "IBank page observer did not fire after delayed positional selection");
+        musicalModel.drumPadBank.scrollTo (63, false);
+        require (musicalModel.drumPadBank.getScrollPosition () == 63
+                && musicalModel.drumPadBank.getPositionOfLastItem () == 78
+                && !musicalModel.drumPadBank.canScrollPageForwards (),
+            "Drum-pad bank did not preserve the last valid scroll position/page boundary");
+        musicalModel.drumPadBank.scrollTo (64, false);
+        require (musicalModel.drumPadBank.getScrollPosition () == 63,
+            "Drum-pad bank accepted a scroll position beyond its item count");
         musicalModel.drumPadBank.scrollTo (-1, false);
-        require (musicalModel.drumPadBank.getScrollPosition () == 0
-                && !musicalModel.drumPadBank.canScrollBackwards (),
-            "Drum-pad bank did not clamp a negative scroll position to zero");
-        require (drumPageAdjustments[0] == 2,
-            "Drum-pad bank page observers did not receive exactly one callback per page change");
+        require (musicalModel.drumPadBank.getScrollPosition () == 63,
+            "Drum-pad bank accepted a negative scroll position");
+        require (drumPageAdjustments[0] == 1,
+            "Raw bank scrolling incorrectly emitted an item-selection page notification");
         musicalModel.drumPadBank.removePageObserver (drumPageObserver);
         musicalModel.drumPadBank.selectItemAtPosition (initialDrumSelection);
-        musicalModel.drumPadBank.scrollTo (initialDrumScroll, false);
+        drainScheduled (state, 75);
         drainScheduled (state, 100);
+        musicalModel.drumPadBank.scrollTo (initialDrumScroll, false);
 
         // Exercise the complete Swing simulator in memory on every CI run.
         VirtualPush1Simulator.smoke (midi);
@@ -3727,8 +3737,13 @@ public final class VirtualPush1RuntimeTest
                         case "selectPreviousItem": {
                             if (this.selectedPad[0] > 0)
                                 this.selectDrumPad (this.selectedPad[0] - 1);
-                            else if (this.canScrollPageBackwards ())
-                                this.selectPreviousPage ();
+                            else if (this.canScrollPageBackwards ()) {
+                                this.scrollDrumPads (this.scrollPosition[0] - 16);
+                                this.state.scheduled.add (new ScheduledTask (75, () -> {
+                                    this.selectDrumPad (15);
+                                    this.notifyDrumPageObservers ();
+                                }));
+                            }
                             return null;
                         }
                         case "selectNextPage": {
