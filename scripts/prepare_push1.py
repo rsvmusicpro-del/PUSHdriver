@@ -658,6 +658,10 @@ replace_java_method(clip_command, "public void execute", """    public void exec
 # IItem.getPosition() supplies the global track position instead.
 setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
 source = setup.read_text()
+replace_once(setup,
+    """this.addButton (ButtonID.CLIP, "Clip", new ClipCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_CLIP, () -> modeManager.isActive (Modes.CLIP));""",
+    """this.addButton (ButtonID.CLIP, "Clip", new ClipCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_CLIP, () -> modeManager.isActive (Modes.CLIP) || this.model.isArrangerEditMode ());""",
+    "Push 1 CLIP LED indicates the active Arranger note-edit context")
 replace_once(source_path := setup,
     "import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;\n",
     "import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;\n"

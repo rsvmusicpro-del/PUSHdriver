@@ -173,4 +173,85 @@ require("PUSH1_COLOR2_GREEN_HI" in second_colors
         and "PUSH2_COLOR2_AMBER_LO" in second_colors,
         "Add Track lower Audio/Effect Row 2 LEDs must use vivid green and orange palette levels on both controllers")
 
-print("PASS: Add Track, Note View Select, Session View Select, Scales, Fixed Length and Quantize row/display contracts")
+
+
+# Device parameters have a deliberate two-protocol split: the upper selector
+# row uses Push 1's static CC palette; only the lower RGB action row may use
+# PUSH1_COLOR2_* SysEx palette entries. This catches the historical row swap
+# and the invalid use of RGB palette IDs on the static CC output.
+device = read("device/DeviceParamsMode.java")
+device_colors = method(device, "public int getButtonColor")
+device_upper = device_colors.split("index = this.isButtonRow (1", 1)[0]
+device_lower = device_colors.split("index = this.isButtonRow (1", 1)[1]
+require("PUSH_ORANGE_HI" in device_upper and "PUSH_YELLOW_LO" in device_upper
+        and "PUSH_BLACK" in device_upper
+        and "PUSH1_COLOR2_" not in device_upper and "PUSH2_COLOR2_" not in device_upper,
+        "Device Row 1 selectors must use only the static Push 1 CC palette")
+for color in ("GREEN_HI", "GREEN_LO", "BLUE_HI", "BLUE_LO",
+               "MAGENTA_HI", "MAGENTA_LO", "AMBER_HI", "AMBER_LO",
+               "YELLOW_HI", "YELLOW_LO", "RED_HI", "RED_LO",
+               "ORCHID_HI", "ORCHID_LO", "WHITE", "BLACK"):
+    require(f"PUSH1_COLOR2_{color}" in device_lower,
+            f"Device Row 2 action palette is missing the Push 1 {color} state")
+for action, on_color, off_color in (
+    ("isEnabled", "greenOn", "greenOff"),
+    ("isParameterPageSectionVisible", "blueOn", "blueOff"),
+    ("isExpanded", "magentaOn", "magentaOff"),
+    ("DEVICE_CHAINS", "orangeOn", "orangeOff"),
+    ("showDevices", "yellowOff", "yellowOn"),
+    ("isPinned", "redOn", "redOff"),
+    ("isWindowOpen", "violetOn", "violetOff"),
+):
+    require(action in device_lower and on_color in device_lower and off_color in device_lower,
+            f"Device Row 2 {action} must use its dedicated on/off color pair")
+require("return white" in device_lower and "return off" in device_lower,
+        "Device Row 2 info and unavailable states must remain white and black")
+
+# Device Chains uses the upper static row for slot-chain selectors and leaves
+# the lower action row to the inherited Device Parameters mode.
+chains = read("device/DeviceChainsMode.java")
+chains_colors = method(chains, "public int getButtonColor")
+require("isButtonRow (0, buttonID)" in chains_colors
+        and "PUSH1_COLOR_YELLOW_LO" in chains_colors
+        and "PUSH1_COLOR_BLACK" in chains_colors
+        and "getSlotChains ()" in chains_colors,
+        "Device Chains Row 1 must use static yellow/off feedback for existing slot chains")
+
+# Browser filter-column navigation lives on the upper static row; its lower
+# row mirrors the eight LCD item selectors. Shift+ROW1-8 previews only when
+# the API-17 host advertises preview support.
+browser = read("device/DeviceBrowserMode.java")
+browser_colors = method(browser, "public String getButtonColorID")
+browser_upper = browser_colors.split("index = this.isButtonRow (1", 1)[0]
+browser_lower = browser_colors.split("index = this.isButtonRow (1", 1)[1]
+require("isButtonRow (0, buttonID)" in browser_upper
+        and "getFilterColumn (index)" in browser_upper,
+        "Browser Row 1 must indicate the upper filter-column selectors")
+require("index = this.isButtonRow (1, buttonID)" in browser_colors
+        and "getFilterColumn (index)" in browser_lower,
+        "Browser Row 2 must indicate the lower item-selector row")
+require("PUSH_ORANGE_HI" in browser_upper and "PUSH_ORANGE_LO" in browser_upper,
+        "Browser preview must use the static orange on/off pair on Row 1")
+require("AbstractMode.BUTTON_COLOR2_ON" in browser_lower,
+        "Browser Row 2 active items must use the RGB-row color contract")
+
+# Arrangement editing is a Push 1 context toggle, not a second sequencer or
+# launcher implementation. Keep the host capability/selection guard at the
+# existing Clip command boundary.
+clip_command = (ROOT / "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.java").read_text()
+clip_execute = method(clip_command, "public void execute")
+require("!this.surface.getConfiguration ().isPush2 ()" in clip_execute
+        and "this.surface.isShiftPressed ()" in clip_execute,
+        "Shift+CLIP Arranger edit toggle must remain Push 1-only")
+require("getArrangerNoteClip (16, 128).doesExist ()" in clip_execute
+        and "canSelectedTrackHoldNotes ()" in clip_execute,
+        "Arranger edit mode must reject missing/non-note clip contexts")
+require("setArrangerEditMode (enableArrangerEdit)" in clip_execute
+        and "getViewManager ().getActive ().updateControlSurface ()" in clip_execute,
+        "Arranger/Launcher context changes must refresh the active Push view")
+
+require('ButtonID.CLIP, "Clip"' in setup_source
+        and "modeManager.isActive (Modes.CLIP) || this.model.isArrangerEditMode ()" in setup_source,
+        "The dedicated CLIP LED must remain lit while Arranger note editing is active")
+
+print("PASS: Add Track, Note View Select, Session View Select, Scales, Fixed Length, Quantize, Device and Browser row/color contracts")

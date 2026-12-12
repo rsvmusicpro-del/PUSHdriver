@@ -584,6 +584,9 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (arrangerEditMode[0],
             "Push 1 Shift+CLIP did not enable selected Arranger clip editing");
+        hardware.flush ();
+        require (midi.device ().getCCLed (PushControlSurface.PUSH_BUTTON_CLIP) == 4,
+            "CLIP hardware LED did not use the Push 1 high state for active Arranger note editing");
         require (modelReference[0].getCursorClip () == musicalModel.noteClip (),
             "Cursor-clip commands did not follow the selected Arranger note clip");
         final int arrangerRequestsBefore = arrangerClipRequests[0];
@@ -595,6 +598,11 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (!arrangerEditMode[0],
             "Push 1 Shift+CLIP did not restore Launcher clip editing");
+        hardware.flush ();
+        // PushColorManager maps BUTTON_STATE_ON to Push 1 CC value 1
+        // and BUTTON_STATE_HI to value 4; false is the dim state, not zero.
+        require (midi.device ().getCCLed (PushControlSurface.PUSH_BUTTON_CLIP) == 1,
+            "CLIP hardware LED did not return to its dim Launcher state");
         final int launcherRequestsBefore = launcherClipRequests[0];
         ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
         require (launcherClipRequests[0] == launcherRequestsBefore + 1,
