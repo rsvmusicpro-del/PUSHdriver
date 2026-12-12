@@ -85,9 +85,7 @@ public final class Chords2View extends ChordsView
             final int originalNote = originalMatrix[note];
             if (originalNote < 0 || originalNote > 127)
                 return;
-            (this.model.isArrangerEditMode ()
-                ? this.model.getArrangerNoteClip (8, 128)
-                : this.model.getNoteClip (8, 128)).clearRow (
+            this.model.getNoteClip (8, 128).clearRow (
                     this.surface.getConfiguration ().getMidiEditChannel (), originalNote);
             return;
         }
