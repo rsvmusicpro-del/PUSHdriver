@@ -45,9 +45,13 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           cp target/PUSHdriver-19.2.2.jar dist/PUSHdriver.bwextension
+          cp DrivenByMoss-Manual.pdf dist/DrivenByMoss-Manual.pdf
           test -s dist/PUSHdriver.bwextension
+          test -s dist/DrivenByMoss-Manual.pdf
           (cd dist && sha256sum PUSHdriver.bwextension > PUSHdriver.bwextension.sha256)
+          (cd dist && sha256sum DrivenByMoss-Manual.pdf > DrivenByMoss-Manual.pdf.sha256)
           (cd dist && sha256sum --check PUSHdriver.bwextension.sha256)
+          (cd dist && sha256sum --check DrivenByMoss-Manual.pdf.sha256)
 
       - name: Upload feature audit report
         uses: actions/upload-artifact@v4
@@ -72,6 +76,16 @@ jobs:
           path: |
             dist/PUSHdriver.bwextension
             dist/PUSHdriver.bwextension.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload separate DrivenByMoss manual
+        uses: actions/upload-artifact@v4
+        with:
+          name: PUSHdriver-manual
+          path: |
+            dist/DrivenByMoss-Manual.pdf
+            dist/DrivenByMoss-Manual.pdf.sha256
           if-no-files-found: error
           retention-days: 30
 

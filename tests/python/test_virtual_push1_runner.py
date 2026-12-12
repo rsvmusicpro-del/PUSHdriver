@@ -28,6 +28,8 @@ class VirtualPush1RunnerTest(unittest.TestCase):
             [sys.executable, "-m", "unittest", "discover", "-s", "tests/python", "-v"],
             [sys.executable, "scripts/check_build_ownership.py"],
             [sys.executable, "scripts/prepare_push1.py"],
+            [sys.executable, "scripts/verify_push1_manual_distribution.py"],
+            [sys.executable, "scripts/check_runtime_dependency_minimality.py"],
             [sys.executable, "scripts/check_push1_color_palette.py"],
             [sys.executable, "scripts/check_source_ownership.py"],
             [sys.executable, "scripts/check_engine_architecture.py"],
