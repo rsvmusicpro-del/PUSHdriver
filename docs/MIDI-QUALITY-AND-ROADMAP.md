@@ -23,6 +23,14 @@ References:
 6. Tests cover all 1,835,008 valid three-byte channel-voice combinations, every invalid 8-bit status, out-of-range data-byte values, and both boundary channels (0 and 15). Binary and hexadecimal SysEx payload validation exhausts every byte value: 0–127 accepted, 128–255 rejected.
 7. MPE regression tests emit 896 valid lower/upper-zone RPN messages, examine all 256 possible zone/status values (only 0xB0 and 0xBF accepted), and reject out-of-range member counts and pitch-bend ranges without partial output.
 
+## Push 1 performance-mode pressure routing
+
+The Push 1 input subscription includes polyphonic key pressure (MIDI status 0xA0). The aftertouch command is now registered for all live pad-playing layouts: Play, Piano, Drum, Drum4, Drum8 and Drum64. Drum4 and Drum8 are separate view instances, so relying on the standard Drum registration left their pressure events without the view-level conversion/forwarding command.
+
+Clip-editing layouts (Classic Sequencer, Poly Sequencer and Raindrops) are deliberately excluded: their pads edit note events rather than auditioning live instrument notes. Existing conversion settings remain authoritative: filter, mapped polyphonic aftertouch, channel aftertouch, or configured CC. Invalid/unmapped pad notes are not forwarded in polyphonic mode.
+
+Virtual source-contract tests verify the input subscription, six-view registration, and the conversion paths. They do not measure pressure curves, pad calibration, event latency, or the behavior of a physical Push 1 in Bitwig 4.3.10.
+
 ## Next qualification and optimization areas
 
 These require distinct tests and must preserve MIDI data semantics:
