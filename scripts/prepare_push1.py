@@ -2,7 +2,6 @@
 """Assemble the DrivenByMoss 19.2.2 sources required by the Push 1 extension."""
 from pathlib import Path
 import shutil
-import subprocess
 from push1_drum_track_state import apply as apply_drum_track_state
 
 root = Path.cwd()
