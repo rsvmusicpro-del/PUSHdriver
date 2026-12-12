@@ -50,6 +50,7 @@ test_sources = (
     root / "tests/java/BitwigApi17SurfaceInventoryTest.java",
     root / "tests/java/VirtualPush1MidiBench.java",
     root / "tests/java/VirtualPush1MidiConcurrencyTest.java",
+    root / "tests/java/Push1MidiMessageTest.java",
     root / "tests/java/VirtualPush1Device.java",
     root / "tests/java/VirtualPush1DeviceTest.java",
     root / "tests/java/VirtualPush1DisplayLayoutTest.java",
@@ -88,6 +89,7 @@ with tempfile.TemporaryDirectory(prefix="pushdriver-virtual-bench-") as output:
     if args.fuzz_seeds is not None:
         command.append(f"-Dpush1.fuzz.seeds={args.fuzz_seeds}")
     subprocess.run(["java", "-cp", runtime_classpath, "VirtualPush1MidiConcurrencyTest"], cwd=root, check=True)
+    subprocess.run(["java", "-cp", runtime_classpath, "Push1MidiMessageTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "SequencerEngineTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "PageLeftBrowserNavigationTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "PushTrackScaleStateTest"], cwd=root, check=True)
