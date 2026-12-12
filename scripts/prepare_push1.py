@@ -609,6 +609,50 @@ replace_java_method(add_track_mode, "public int getButtonColor", '''    public i
 # Apply the small, reviewed Push 1 protocol override maintained by this project.
 shutil.copytree(root / "overrides/java", root / "src/main/java", dirs_exist_ok=True)
 
+# Expose the selected Arranger clip through the same note-editing views. On
+# Push 1, Shift+CLIP switches the note editor between the selected Arrangement
+# clip and the Launcher cursor clip; Push 2 keeps its existing piano-roll action.
+sequencer_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractSequencerView.java"
+replace_java_method(sequencer_view, "public final INoteClip getClip ()", """    public final INoteClip getClip ()
+    {
+        return this.model.isArrangerEditMode ()
+            ? this.model.getArrangerNoteClip (this.clipCols, this.clipRows)
+            : this.model.getNoteClip (this.clipCols, this.clipRows);
+    }""", "Route Push note views to the selected Arranger clip when enabled")
+
+clip_command = root / "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.java"
+replace_java_method(clip_command, "public void execute", """    public void execute (final ButtonEvent event, final int velocity)
+    {
+        if (event != ButtonEvent.DOWN)
+            return;
+
+        if (!this.surface.getConfiguration ().isPush2 () && this.surface.isShiftPressed ())
+        {
+            final boolean enableArrangerEdit = !this.model.isArrangerEditMode ();
+            if (enableArrangerEdit && !this.model.getArrangerNoteClip (16, 128).doesExist ())
+            {
+                this.surface.getDisplay ().notify ("Select a note clip in the Arranger first");
+                return;
+            }
+
+            this.model.setArrangerEditMode (enableArrangerEdit);
+            this.surface.getViewManager ().getActive ().updateControlSurface ();
+            this.surface.getDisplay ().notify (enableArrangerEdit ? "Arranger Clip Edit" : "Launcher Clip Edit");
+            return;
+        }
+
+        final ModeManager modeManager = this.surface.getModeManager ();
+        if (modeManager.isActive (Modes.CLIP))
+        {
+            if (this.surface.getConfiguration ().isPush2 ())
+                ((ClipMode) modeManager.get (Modes.CLIP)).togglePianoRoll ();
+            else
+                modeManager.restore ();
+        }
+        else
+            modeManager.setActive (Modes.CLIP);
+    }""", "Push 1 Shift+CLIP toggles selected Arranger note editing")
+
 # Keep note-grid offsets independent for each global track position. The
 # selection observer's visible slot index changes when the bank is scrolled;
 # IItem.getPosition() supplies the global track position instead.
