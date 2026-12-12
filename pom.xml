@@ -2,10 +2,10 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<groupId>de.mossgrabers</groupId>
-	<artifactId>DrivenByMoss</artifactId>
+	<groupId>io.pushdriver</groupId>
+	<artifactId>PUSHdriver</artifactId>
 	<packaging>jar</packaging>
-	<name>DrivenByMoss</name>
+	<name>PUSHdriver</name>
 	<version>19.2.2</version>
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -13,8 +13,8 @@
 
 	<licenses>
 		<license>
-			<name>LGPL-2.1-or-later</name>
-			<url>https://www.gnu.org/licenses/old-licenses/lgpl-2.1</url>
+			<name>GPL-3.0-only</name>
+			<url>https://www.gnu.org/licenses/gpl-3.0.html</url>
 			<distribution>repo</distribution>
 		</license>
 	</licenses>
@@ -42,37 +42,16 @@
 			<artifactId>extension-api</artifactId>
 			<version>17</version>
 		</dependency>
-		<dependency>
-			<groupId>net.java.dev.jna</groupId>
-			<artifactId>jna</artifactId>
-			<version>5.13.0</version>
-		</dependency>
-		<dependency>
-			<groupId>net.java.dev.jna</groupId>
-			<artifactId>jna-platform</artifactId>
-			<version>5.13.0</version>
-		</dependency>
-		<dependency>
-			<groupId>purejavahidapi</groupId>
-			<artifactId>purejavahidapi</artifactId>
-			<version>0.0.21</version>
-		</dependency>
+		
+		
+		
 		<dependency>
 			<artifactId>nativefilechooser</artifactId>
 			<groupId>de.mossgrabers</groupId>
 			<version>1.3.1</version>
 		</dependency>
-		<dependency>
-			<groupId>com.fasterxml.jackson.core</groupId>
-			<artifactId>jackson-databind</artifactId>
-			<version>2.14.2</version>
-		</dependency>
-		<!-- Gamepad support. -->
-		<dependency>
-			<groupId>com.badlogicgames.jamepad</groupId>
-			<artifactId>jamepad</artifactId>
-			<version>2.0.20.0</version>
-		</dependency>
+		
+		
 	</dependencies>
 
 	<build>
@@ -179,24 +158,7 @@
 				</executions>
 			</plugin>
 
-			<plugin>
-				<groupId>com.coderplus.maven.plugins</groupId>
-				<artifactId>copy-rename-maven-plugin</artifactId>
-				<version>1.0.1</version>
-				<executions>
-					<execution>
-						<id>rename-file</id>
-						<phase>install</phase>
-						<goals>
-							<goal>copy</goal>
-						</goals>
-						<configuration>
-							<sourceFile>${project.build.directory}/${project.build.finalName}.jar</sourceFile>
-							<destinationFile>${bitwig.extension.directory}/DrivenByMoss.bwextension</destinationFile>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
+			
 
 			<plugin>
 				<artifactId>maven-assembly-plugin</artifactId>
@@ -237,7 +199,7 @@
 					<licenseMerges>
 						<licenseMerge>The Apache Software License, Version 2.0|Apache License, Version 2.0|Apache Public License 2.0|Apache-2.0</licenseMerge>
 					</licenseMerges>
-					<excludedGroups>com\.bitwig.*|de\.mossgrabers.*</excludedGroups>
+					<excludedGroups>com\.bitwig.*|io\.pushdriver.*</excludedGroups>
 				</configuration>
 				<executions>
 					<execution>

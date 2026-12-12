@@ -101,9 +101,10 @@ No item is called Live 10 parity merely because a class or menu exists.
    bank/program boundaries. Raindrops has a dedicated clip-write and
    invalid-input regression. Remaining drum work is live-host validation of
    timing, loop selection and real drum-device behavior.
-2. Complete a gesture-to-API-17 trace for Automation, Groove, Quantize and
-   remaining Note Repeat track-state/timing behavior; live-host qualify Clip
-   and Master semantics already covered by virtual tests.
+2. Complete the remaining Record Quantize grid/note-length actions,
+   Groove rate/accent parameters and Accent velocity-encoder behavior.
+   Live-host qualify automation-envelope recording, Groove timing, Note Repeat
+   scheduling, and Clip/Master semantics already covered by virtual tests.
 3. Extend the API-17 test collaborators to fail fast on unmodelled calls
    exercised by these scenarios; do not describe this as full API emulation.
 4. Keep each newly covered feature in `FEATURE-TRACEABILITY.md` and
