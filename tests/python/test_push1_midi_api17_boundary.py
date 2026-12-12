@@ -14,8 +14,14 @@ class Push1MidiApi17BoundaryTests(unittest.TestCase):
             "void setMPEPitchBendSensitivity (int pitchBendRange)",
             "public void enableMPE (final boolean enable)",
             "public void setMPEPitchBendSensitivity (final int pitchBendRange)",
+            "protected boolean     isMPEEnabled",
+            "protected int         mpePitchBendSensitivity",
+            "protected static final int DATA_ENTRY_MPE",
         ):
             self.assertIn(signature, assembly)
+        package_check = (ROOT / "scripts/test_push1_extension.py").read_text(encoding="utf-8")
+        self.assertIn("forbidden_symbols", package_check)
+        self.assertIn("setUseExpressiveMidi", package_check)
         message = (ROOT / "overrides/java/de/mossgrabers/framework/daw/midi/Push1MidiMessage.java").read_text(encoding="utf-8")
         self.assertNotIn("MPE", message)
         docs = (ROOT / "docs/MIDI-QUALITY-AND-ROADMAP.md").read_text(encoding="utf-8")
