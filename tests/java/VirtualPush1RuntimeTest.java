@@ -3418,7 +3418,7 @@ public final class VirtualPush1RuntimeTest
         final int initialDrumScroll = Math.max (0, Math.min (64, musicalModel.scrollPosition[0]));
         final int firstTestPad = initialDrumSelection == 0 ? 1 : initialDrumSelection - 1;
         final int secondTestPad = firstTestPad + 1 == initialDrumSelection
-            ? firstTestPad - 1 : firstTestPad + 1;
+            ? firstTestPad + 2 < 64 ? firstTestPad + 2 : firstTestPad - 1 : firstTestPad + 1;
         final int thirdTestPad = initialDrumSelection;
         final List<String> drumSelectionEvents = new java.util.ArrayList<> ();
         final de.mossgrabers.framework.observer.IItemSelectionObserver drumSelectionObserver =
