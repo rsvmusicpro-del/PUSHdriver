@@ -1,4 +1,4 @@
-import de.mossgrabers.framework.controller.valuechanger.TwosComplementValueChanger;
+import de.mossgrabers.controller.ableton.push.controller.Push1RelativeValueChanger;
 
 /**
  * Exhaustive Push 1 relative-encoder decoding and repeated-motion semantics.
@@ -13,7 +13,7 @@ public final class Push1EncoderRelativeTest
 
     public static void main (final String [] args)
     {
-        final TwosComplementValueChanger changer = new TwosComplementValueChanger (1024, 10);
+        final Push1RelativeValueChanger changer = new Push1RelativeValueChanger (1024, 10);
 
         for (int encoded = 0; encoded <= 127; encoded++)
         {
@@ -53,6 +53,38 @@ public final class Push1EncoderRelativeTest
         if (changer.changeValue (8, 512) - 512 <= changer.changeValue (1, 512) - 512)
             throw new AssertionError ("Encoder acceleration magnitude was discarded");
 
+        assertInvalidDecode (changer, -1);
+        assertInvalidDecode (changer, 128);
+        assertInvalidEncode (changer, -65);
+        assertInvalidEncode (changer, 64);
+
         System.out.println ("Push 1 relative encoder passed: all 128 values decoded, repeated ticks accumulated, zero ignored, acceleration and bounds preserved.");
     }
+    private static void assertInvalidDecode (final Push1RelativeValueChanger changer, final int value)
+    {
+        try
+        {
+            changer.decode (value);
+            throw new AssertionError ("Invalid Push 1 encoder byte was accepted: " + value);
+        }
+        catch (final IllegalArgumentException expected)
+        {
+            // Expected: reject malformed data rather than silently decoding it.
+        }
+    }
+
+
+    private static void assertInvalidEncode (final Push1RelativeValueChanger changer, final int value)
+    {
+        try
+        {
+            changer.encode (value);
+            throw new AssertionError ("Out-of-range Push 1 encoder delta was accepted: " + value);
+        }
+        catch (final IllegalArgumentException expected)
+        {
+            // Expected: Push 1's signed 7-bit delta range is [-64, 63].
+        }
+    }
+
 }
