@@ -198,6 +198,34 @@ copy_tree("src/main/java/de/mossgrabers/bitwig/controller/ableton/push",
 copy_tree("src/main/java/de/mossgrabers/controller/ableton/push",
           "src/main/java/de/mossgrabers/controller/ableton/push")
 
+# Guard all inherited Push drum grid entry points before translating MIDI notes
+# into matrix coordinates. The physical Push 1 pad protocol is exactly 36..99.
+def guard_physical_drum_grid(path: Path, label: str) -> None:
+    source = path.read_text()
+    signature = "    public void onGridNote (final int note, final int velocity)"
+    start = source.find(signature)
+    if start < 0:
+        raise SystemExit(f"{label}: onGridNote method not found")
+    brace = source.find("{", start)
+    if brace < 0:
+        raise SystemExit(f"{label}: onGridNote body not found")
+    guard = "if (!this.isActive () || note < 36 || note > 99 || velocity < 0 || velocity > 127)"
+    if guard in source[brace:brace + 400]:
+        return
+    source = source[:brace + 1] + "\\n        " + guard + "\\n            return;\\n" + source[brace + 1:]
+    path.write_text(source)
+
+
+guard_physical_drum_grid(
+    root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java",
+    "Push 1 Drum hybrid pad bounds")
+guard_physical_drum_grid(
+    root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumLaneView.java",
+    "Push 1 Drum 4/8 pad bounds")
+guard_physical_drum_grid(
+    root / "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java",
+    "Push 1 Drum64 pad bounds")
+
 # Apply the 19.2.2 Push 1 firmware inquiry parser and LCD row-width fixes.
 device_inquiry = root / "src/main/java/de/mossgrabers/framework/daw/midi/DeviceInquiry.java"
 replace_once(device_inquiry,
