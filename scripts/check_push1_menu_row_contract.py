@@ -250,4 +250,8 @@ require("setArrangerEditMode (enableArrangerEdit)" in clip_execute
         and "getViewManager ().getActive ().updateControlSurface ()" in clip_execute,
         "Arranger/Launcher context changes must refresh the active Push view")
 
+require('ButtonID.CLIP, "Clip"' in setup_source
+        and "modeManager.isActive (Modes.CLIP) || this.model.isArrangerEditMode ()" in setup_source,
+        "The dedicated CLIP LED must remain lit while Arranger note editing is active")
+
 print("PASS: Add Track, Note View Select, Session View Select, Scales, Fixed Length, Quantize, Device and Browser row/color contracts")
