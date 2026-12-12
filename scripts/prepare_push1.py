@@ -2384,8 +2384,7 @@ replace_menu_fragment(quantize_mode,
                 break;
 
             case 6:
-                if (this.model.getHost ().supports (Capability.QUANTIZE_INPUT_NOTE_LENGTH))
-                    cursorTrack.toggleRecordQuantizationNoteLength ();
+                cursorTrack.toggleRecordQuantizationNoteLength ();
                 break;
 
             default:
@@ -2430,7 +2429,8 @@ replace_menu_fragment(quantize_mode,
                 break;
 
             case 6:
-                cursorTrack.toggleRecordQuantizationNoteLength ();
+                if (this.model.getHost ().supports (Capability.QUANTIZE_INPUT_NOTE_LENGTH))
+                    cursorTrack.toggleRecordQuantizationNoteLength ();
                 break;
 
             default:
@@ -2449,11 +2449,7 @@ replace_menu_fragment(quantize_mode,
             if (index < values.length)
                 return values[index] == recQuant ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
             if (index == 6)
-            {
-                if (!this.model.getHost ().supports (Capability.QUANTIZE_INPUT_NOTE_LENGTH))
-                    return AbstractFeatureGroup.BUTTON_COLOR_OFF;
                 return cursorTrack.isRecordQuantizationNoteLength () ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
-            }
             return AbstractFeatureGroup.BUTTON_COLOR_OFF;
         }
 
@@ -2467,7 +2463,11 @@ replace_menu_fragment(quantize_mode,
             if (index < values.length)
                 return values[index] == recQuant ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
             if (index == 6)
+            {
+                if (!this.model.getHost ().supports (Capability.QUANTIZE_INPUT_NOTE_LENGTH))
+                    return AbstractFeatureGroup.BUTTON_COLOR_OFF;
                 return cursorTrack.isRecordQuantizationNoteLength () ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
+            }
             return AbstractFeatureGroup.BUTTON_COLOR_OFF;
         }
 
