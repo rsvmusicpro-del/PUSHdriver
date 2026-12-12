@@ -28,8 +28,6 @@ COPY_DIRECTORIES = (
 )
 COPY_FILES = (
     "LICENSE",
-    "pom.xml",
-    "src/assembly/dep.xml",
     "src/main/resources/Documentation/DrivenByMoss-Manual.pdf",
 )
 
