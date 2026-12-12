@@ -1140,7 +1140,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void duplicate ()
     {
-        this.getClip ().duplicate ();
+        if (this.canEditNoteData ())
+            this.getClip ().duplicate ();
     }
 
 
@@ -1148,7 +1149,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void duplicateContent ()
     {
-        this.getClip ().duplicateContent ();
+        if (this.canEditNoteData ())
+            this.getClip ().duplicateContent ();
     }
 
 
@@ -1156,7 +1158,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void quantize (final double amount)
     {
-        if (amount < 0.000001 || amount > 1)
+        if (!this.canEditNoteData () || amount < 0.000001 || amount > 1)
             return;
         this.getClip ().quantize (amount);
     }
@@ -1176,10 +1178,12 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void startEdit (final List<NotePosition> editSteps)
     {
+        // Always terminate a previous gesture before validating the new
+        // selection. Otherwise a rejected audio-track gesture could leave
+        // deferred note writes alive for the next selected clip.
+        this.stopEdit ();
         if (!this.canEditNoteData ())
             return;
-        // Is there a previous edit, which is not stopped yet?
-        this.stopEdit ();
 
         this.editSteps.addAll (editSteps);
         for (final NotePosition step: this.editSteps)
@@ -1201,6 +1205,11 @@ public class CursorClipImpl implements INoteClip
     {
         if (this.editSteps.isEmpty ())
             return;
+        if (!this.canEditNoteData ())
+        {
+            this.editSteps.clear ();
+            return;
+        }
         this.sendClipData (editStep);
         this.host.scheduleTask ( () -> this.delayedUpdate (new NotePosition (editStep.getChannel (), editStep.getStep (), editStep.getNote ())), 100);
     }
