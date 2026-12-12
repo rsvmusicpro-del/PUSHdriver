@@ -2865,3 +2865,21 @@ replace_once(chord_view,
     "    /** {@inheritDoc} */\n    @Override\n    public void onGridNote (final int key, final int velocity)",
     "    /**\n     * Get the root used to generate chord extension tones.\n     *\n     * @param key The physical grid key\n     * @param mappedNote The note mapped for the played root\n     * @return The scale-mapped root for chord extensions\n     */\n    protected int getChordBaseNote (final int key, final int mappedNote)\n    {\n        return mappedNote;\n    }\n\n    /** {@inheritDoc} */\n    @Override\n    public void onGridNote (final int key, final int velocity)",
     "Chords 2 chord-root extension hook")
+
+
+# Chords (including Chords 2) must delete notes from the same clip context
+# used for note entry. AbstractSequencerView already routes its clip accessor
+# through the selected Arranger cursor; ChordsView has its own DELETE path.
+chords_view = root / "src/main/java/de/mossgrabers/controller/ableton/push/view/ChordsView.java"
+replace_java_method(chords_view, "public void onGridNote", """    public void onGridNote (final int note, final int velocity)
+    {
+        if (this.isButtonCombination (ButtonID.DELETE))
+        {
+            final int editMidiChannel = this.surface.getConfiguration ().getMidiEditChannel ();
+            (this.model.isArrangerEditMode ()
+                ? this.model.getArrangerNoteClip (8, 128)
+                : this.model.getNoteClip (8, 128)).clearRow (editMidiChannel, this.keyManager.map (note));
+            return;
+        }
+        super.onGridNote (note, velocity);
+    }""", "Route Chords DELETE to the active Arranger or Launcher clip")
