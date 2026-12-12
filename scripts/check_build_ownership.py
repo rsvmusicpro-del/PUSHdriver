@@ -62,6 +62,7 @@ def main() -> int:
         ("net.java.dev.jna", "jna-platform"),
         ("com.fasterxml.jackson.core", "jackson-databind"),
         ("de.mossgrabers", "DrivenByMoss"),
+        ("de.mossgrabers", "nativefilechooser"),
     }
     for dependency in sorted(dependencies & forbidden_dependencies):
         errors.append(f"Unneeded upstream/non-Push dependency remains: {dependency[0]}:{dependency[1]}")
