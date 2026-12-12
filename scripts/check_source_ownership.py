@@ -30,7 +30,7 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/view/Chords2View.java",
 "de/mossgrabers/controller/ableton/push/view/SequencerView.java",
 "de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java",
-"de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtension.java",
+"io/pushdriver/bitwig/Push1ControllerExtension.java",
 "de/mossgrabers/framework/view/TrackStateStore.java",
 }
 PATCH_TARGET_ALLOWLIST={
