@@ -96,6 +96,9 @@ class ArrangerClipModeTests(unittest.TestCase):
     def test_mode_switch_finishes_or_cancels_pending_arranger_gestures(self):
         model = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/ModelImpl.java").read_text(encoding="utf-8")
         setter = model[model.index("public void setArrangerEditMode"):model.index("public void createNoteClip")]
+        self.assertIn("this.cursorClips.values ()", setter)
+        self.assertIn("this.arrangerCursorClips.values ()", setter)
+        self.assertEqual(2, setter.count("clip.stopEdit ()"))
         self.assertLess(setter.index("clip.stopEdit ()"), setter.index("this.arrangerEditMode = enable"))
         self.assertIn("if (this.arrangerEditMode == enable)", setter)
 
