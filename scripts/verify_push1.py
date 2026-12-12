@@ -203,8 +203,9 @@ if dependency_check.returncode != 0:
 if dependency_check.stdout.strip():
     raise SystemExit("Unresolved runtime class dependencies detected:\n" + dependency_check.stdout)
 
-entry_metadata = {entry.filename: entry for entry in ZipFile(jar).infolist()}
-resource_entries = [entry for entry in entry_metadata.values() if not entry.filename.endswith(".class")]
+with ZipFile(jar) as package:
+    entry_metadata = package.infolist()
+resource_entries = [entry for entry in entry_metadata if not entry.filename.endswith(".class")]
 print(
     f"Package metrics: {jar.stat().st_size} bytes; {len(classes)} classes; "
     f"{len(entries)} entries; {sum(item.file_size for item in resource_entries)} uncompressed resource bytes."
