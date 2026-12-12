@@ -161,7 +161,6 @@ Le comportement précis dépend de l’état du transport et des fonctions expos
 - **Shift + Automation** bascule séparément l’écriture d’automation du Clip Launcher.
 - **Delete + Automation** réinitialise les overrides d’automation.
 - Un appui long sur **Automation** ouvre temporairement le choix du mode d’écriture ; relâcher le bouton restaure le mode précédent.
-- **Select + Automation** parcourt les modes d’écriture lorsque cette commande est disponible dans le mapping actif.
 
 Ces commandes pilotent le transport Bitwig et restent indépendantes du contexte d’édition de notes activé par **Shift + CLIP**. Le banc virtuel vérifie le routage des commandes et leur coexistence avec l’édition Arrangement ; seul Bitwig en direct peut confirmer l’enregistrement effectif des courbes et leur comportement temporel.
 
