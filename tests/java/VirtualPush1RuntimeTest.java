@@ -3394,6 +3394,24 @@ public final class VirtualPush1RuntimeTest
         require (matrixComplete[0], "Production view/mode command matrix did not finish");
         require (state.errors.isEmpty (), "Production mode matrix reported runtime errors: " + state.errors);
 
+        // The Push sequencer exposes eight 16-step pages over the 128-step
+        // clip; page capability queries and navigation must agree at both ends.
+        final int initialEditPage = musicalModel.noteClip ().getEditPage ();
+        musicalModel.noteClip ().scrollToPage (7);
+        require (musicalModel.noteClip ().getEditPage () == 7
+                && musicalModel.noteClip ().canScrollStepsBackwards ()
+                && !musicalModel.noteClip ().canScrollStepsForwards (),
+            "Note-clip page capability state is inconsistent at the final page");
+        musicalModel.noteClip ().scrollToPage (8);
+        require (musicalModel.noteClip ().getEditPage () == 7,
+            "Note-clip page navigation exceeded the final 16-step page");
+        musicalModel.noteClip ().scrollToPage (-1);
+        require (musicalModel.noteClip ().getEditPage () == 0
+                && !musicalModel.noteClip ().canScrollStepsBackwards ()
+                && musicalModel.noteClip ().canScrollStepsForwards (),
+            "Note-clip page navigation did not clamp at the first page");
+        musicalModel.noteClip ().scrollToPage (initialEditPage);
+
         // Exercise API-17 IBank selection and page contracts independently
         // of the UI paths above, including the host's delayed observer delivery.
         final int initialDrumSelection = musicalModel.selectedPad[0];
@@ -3594,9 +3612,11 @@ public final class VirtualPush1RuntimeTest
                         case "getLoopLength": return this.loopLength[0];
                         case "setLoopLength": this.loopLength[0] = ((Number) args[0]).doubleValue (); return null;
                         case "getEditPage": return this.editPage[0];
-                        case "scrollToPage": this.editPage[0] = (int) args[0]; return null;
+                        case "scrollToPage": this.editPage[0] = Math.max (0, Math.min (7, (int) args[0])); return null;
                         case "scrollStepsPageBackwards": this.pageBack[0]++; this.editPage[0] = Math.max (0, this.editPage[0] - 1); return null;
                         case "scrollStepsPageForward": this.pageForward[0]++; this.editPage[0] = Math.min (7, this.editPage[0] + 1); return null;
+                        case "canScrollStepsBackwards": return this.editPage[0] > 0;
+                        case "canScrollStepsForwards": return this.editPage[0] < 7;
                         case "getStep": return this.stepInfo ((NotePosition) args[0]);
                         case "toggleStep":
                         {
