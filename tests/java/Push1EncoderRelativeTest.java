@@ -26,6 +26,12 @@ public final class Push1EncoderRelativeTest
                 throw new AssertionError ("Wrong direction classification for " + encoded);
         }
 
+        // DrivenByMoss also routes host-resolution values through decode()
+        // (e.g. TempoCommand.isIncrease(1023)); they must remain in-domain.
+        changer.decode (1023);
+        assertInvalidDecode (changer, -1);
+        assertInvalidDecode (changer, 1024);
+
         if (changer.decode (0) != 0 || changer.changeValue (0, 512) != 512)
             throw new AssertionError ("Zero-delta encoder event must be a no-op");
 
@@ -58,25 +64,22 @@ public final class Push1EncoderRelativeTest
         if (changer.changeValue (8, 512) - 512 <= changer.changeValue (1, 512) - 512)
             throw new AssertionError ("Encoder acceleration magnitude was discarded");
 
-        assertInvalidDecode (changer, -1);
-        assertInvalidDecode (changer, 128);
-        assertInvalidDecode (changer, 255);
-        assertInvalidDecode (changer, 1023);
         assertInvalidEncode (changer, -65);
         assertInvalidEncode (changer, 64);
 
-        System.out.println ("Push 1 relative encoder passed: all 128 values decoded, malformed bytes rejected, repeated ticks accumulated, zero ignored, acceleration and bounds preserved.");
+        System.out.println ("Push 1 relative encoder passed: all 128 wire values decoded, host-resolution values preserved, repeated ticks accumulated, zero ignored, acceleration and bounds preserved.");
     }
+
     private static void assertInvalidDecode (final Push1RelativeValueChanger changer, final int value)
     {
         try
         {
             changer.decode (value);
-            throw new AssertionError ("Invalid Push 1 encoder byte was accepted: " + value);
+            throw new AssertionError ("Out-of-range host value was accepted: " + value);
         }
         catch (final IllegalArgumentException expected)
         {
-            // Expected: reject malformed data outside the seven-bit wire domain.
+            // Expected: reject values outside the configured host value domain.
         }
     }
 
