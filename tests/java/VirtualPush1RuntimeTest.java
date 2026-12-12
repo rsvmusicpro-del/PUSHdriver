@@ -398,7 +398,7 @@ public final class VirtualPush1RuntimeTest
                                 case "isArrangerEditMode" -> arrangerEditMode[0];
                                 case "setArrangerEditMode" -> { arrangerEditMode[0] = (boolean) a[0]; yield null; }
                                 case "ensureClip" -> { musicalModel.noteClip (); yield null; }
-                                case "canSelectedTrackHoldNotes" -> musicalModel.canHoldNotes ();
+                                case "canSelectedTrackHoldNotes" -> arrangerMusicalModel.canHoldNotes ();
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
                                 case "getCursorClip" -> arrangerEditMode[0] ? arrangerMusicalModel.noteClip () : clipModel.clip ();
@@ -642,7 +642,7 @@ public final class VirtualPush1RuntimeTest
         final var arrangerNoteClip = ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
         final int arrangerWritesBefore = arrangerMusicalModel.toggleCount ();
         final int launcherWritesBefore = musicalModel.toggleCount ();
-        arrangerNoteClip.toggleStep (new NotePosition (0, 0, 60));
+        arrangerNoteClip.toggleStep (new NotePosition (0, 0, 60), 100);
         require (arrangerMusicalModel.toggleCount () == arrangerWritesBefore + 1
                 && musicalModel.toggleCount () == launcherWritesBefore,
             "Arranger sequencer note edit mutated Launcher note data instead of the selected Arrangement clip");
@@ -657,9 +657,15 @@ public final class VirtualPush1RuntimeTest
         require (midi.device ().getCCLed (PushControlSurface.PUSH_BUTTON_CLIP) == 1,
             "CLIP hardware LED did not return to its dim Launcher state");
         final int launcherRequestsBefore = launcherClipRequests[0];
-        ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
+        final var launcherNoteClip = ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
         require (launcherClipRequests[0] == launcherRequestsBefore + 1,
             "Active note view did not return to the Launcher cursor after Shift+CLIP");
+        final int launcherWritesBeforeReturn = musicalModel.toggleCount ();
+        final int arrangerWritesBeforeReturn = arrangerMusicalModel.toggleCount ();
+        launcherNoteClip.toggleStep (new NotePosition (0, 0, 61), 100);
+        require (musicalModel.toggleCount () == launcherWritesBeforeReturn + 1
+                && arrangerMusicalModel.toggleCount () == arrangerWritesBeforeReturn,
+            "Launcher sequencer note edit mutated Arrangement note data after leaving Shift+CLIP");
         arrangerViewManager.setActive (Views.PLAY);
 
         // These are the production PushControllerSetup button commands, not
