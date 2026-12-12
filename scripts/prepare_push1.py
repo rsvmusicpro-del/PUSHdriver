@@ -1493,6 +1493,20 @@ setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControl
 # Upstream AbstractDrumView had an accidental compile-time dependency on Maschine.
 # Resolve its two velocity-pad colors via the active controller's color manager.
 drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
+replace_once(drum_view,
+    "    public void onGridNote (final int note, final int velocity)\n"
+    "    {\n"
+    "        if (!this.model.canSelectedTrackHoldNotes ())\n"
+    "            return;\n\n"
+    "        final int index = note - DRUM_START_KEY;",
+    "    public void onGridNote (final int note, final int velocity)\n"
+    "    {\n"
+    "        if (!this.model.canSelectedTrackHoldNotes ())\n"
+    "            return;\n\n"
+    "        final int index = note - DRUM_START_KEY;\n"
+    "        if (index < 0 || index >= GRID_COLUMNS * this.allRows)\n"
+    "            return;",
+    "Drum hybrid incoming grid-note bounds")
 source = drum_view.read_text()
 maschine_import = "import de.mossgrabers.controller.ni.maschine.core.MaschineColorManager;\n"
 if source.count(maschine_import) != 1:
