@@ -2893,8 +2893,8 @@ replace_once(note_mode,
     "    public void updateDisplay1 (final ITextDisplay display)\n    {\n"
     "        if (this.model.isArrangerEditMode ())\n"
     "        {\n"
-    "            display.setCell (2, 2, StringUtils.optimizeName (this.model.getCursorTrack ().getName (), 8));\n"
-    "            display.setCell (3, 2, \"ARR EDIT\");\n"
+    "            display.setCell (3, 2, StringUtils.optimizeName (this.model.getCursorTrack ().getName (), 8));\n"
+    "            display.setCell (3, 3, \"ARR\");\n"
     "        }\n",
     "Push 1 Arrangement LCD context")
 replace_once(note_mode,
@@ -2950,5 +2950,5 @@ replace_once(note_mode,
     "            return;\n"
     "        }\n"
     "        if (this.model.isArrangerEditMode ())\n"
-    "            display.setCell (3, 3, \"Pg \" + (this.noteEditor.getClip ().getEditPage () + 1));\n",
+    "            display.setCell (3, 4, \"Pg \" + (this.noteEditor.getClip ().getEditPage () + 1));\n",
     "Push 1 Arrangement active note-editor page")
