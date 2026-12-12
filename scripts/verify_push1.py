@@ -104,6 +104,7 @@ with ZipFile(jar) as archive:
         "com/studiohartman/jamepad/",
         "purejavahidapi/", "com/fasterxml/jackson/",
         "de/mossgrabers/nativefilechooser/", "com/sun/jna/",
+        "DrivenByMoss-Manual.pdf",
         "de/mossgrabers/bitwig/framework/usb/",
     )
     leftovers = [p for p in entries if any(name in p for name in forbidden_names)]
