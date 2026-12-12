@@ -332,7 +332,7 @@ public final class VirtualPush1RuntimeTest
                                         "Push 1 MIDI input did not subscribe to polyphonic aftertouch (A0)");
                                     yield midi.input ();
                                 }
-                                default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                                default -> unmodeledApi17Call (p, m, a);
                             });
                     case "createModel":
                         final Object valueChanger = callArgs[2];
@@ -409,7 +409,7 @@ public final class VirtualPush1RuntimeTest
                             });
                         modelReference[0] = model;
                         return model;
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return unmodeledApi17Call (proxy, method, callArgs);
                 }
             });
 
