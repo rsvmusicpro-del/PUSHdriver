@@ -66,5 +66,52 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertLess(ensure.index("if (this.arrangerEditMode)"), ensure.index("this.getNoteClip (0, 0)"))
 
 
+    def test_arranger_cursor_clip_respects_note_track_and_clip_availability(self):
+        cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
+        guard = cursor.index("private boolean canEditNoteData ()")
+        self.assertIn("this.getClip ().exists ().get ()", cursor[guard:guard + 260])
+        self.assertIn("this.getClip ().getTrack ().canHoldNoteData ().get ()", cursor[guard:guard + 260])
+        for method in ("toggleStep", "setStep (final NotePosition notePosition, final int velocity",
+                       "clearStep", "clearAll", "clearRow", "moveStepY", "transpose"):
+            start = cursor.index("public void " + method)
+            self.assertIn("canEditNoteData", cursor[start:start + 420])
+        for method in ("updateStepMuteState", "updateStepDuration", "updateStepVelocity",
+                       "updateStepVelocitySpread", "updateStepReleaseVelocity", "updateStepPressure",
+                       "updateStepTimbre", "updateStepPan", "updateStepTranspose", "updateStepGain",
+                       "updateStepChance", "updateStepRecurrenceLength", "updateStepRecurrenceMask",
+                       "updateStepRepeatCount", "updateStepRepeatCurve", "updateStepRepeatVelocityCurve",
+                       "updateStepRepeatVelocityEnd", "setStepPrevNextOccurrence", "setStepOccurrence"):
+            start = cursor.index("public void " + method)
+            self.assertIn("if (!this.canEditNoteData ())", cursor[start:start + 180])
+        send = cursor[cursor.index("private void sendClipData"):cursor.index("private void handleStepData")]
+        self.assertLess(send.index("if (!this.canEditNoteData ())"), send.index("getNoteStep"))
+
+    def test_arranger_page_navigation_uses_bitwig_capabilities(self):
+        cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
+        forward = cursor[cursor.index("public void scrollStepsPageForward"):cursor.index("public boolean canScrollStepsBackwards")]
+        self.assertIn("if (!this.canScrollStepsForwards ())", forward)
+        self.assertIn("this.getClip ().canScrollStepsForwards ().get ()", cursor)
+        self.assertIn("this.getClip ().canScrollStepsBackwards ().get ()", cursor)
+        self.assertNotIn("return true;", cursor[cursor.index("public boolean canScrollStepsForwards"):cursor.index("public void duplicate")])
+
+    def test_arranger_context_and_navigation_controls_are_exposed_on_push(self):
+        assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
+        self.assertIn("Push 1 Arrangement LCD context", assembly)
+        self.assertIn('display.setCell (3, 2, "ARR EDIT")', assembly)
+        self.assertIn('display.setCell (3, 3, "Pg " + (this.model.getArrangerNoteClip (16, 128).getEditPage () + 1))', assembly)
+        for action in ("togglePlaybackFollow", "toggleCueMarkerVisibility", "toggleTimeLine",
+                       "toggleClipLauncher", "toggleIoSection", "toggleEffectTracks", "toggleTrackRowHeight"):
+            self.assertIn("getArranger ()." + action, assembly)
+
+    def test_arranger_note_duration_keeps_explicit_long_note_length(self):
+        cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
+        setter = cursor[cursor.index("public void setStep (final NotePosition notePosition, final int velocity"):
+                        cursor.index("public void setStep (final NotePosition notePosition, final IStepInfo")]
+        self.assertIn("notePosition.getNote (), velocity, duration", setter)
+        duration = cursor[cursor.index("public void updateStepDuration"):cursor.index("public void changeStepVelocity")]
+        self.assertIn("Math.max (0, duration)", duration)
+
+
+
 if __name__ == "__main__":
     unittest.main()
