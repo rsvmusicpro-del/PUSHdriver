@@ -2149,14 +2149,16 @@ public final class VirtualPush1RuntimeTest
         // The Poly Sequencer uses all 64 pads for its note/step matrix, so
         // clip-page navigation belongs to Push 1's physical In/Out controls.
         musicalModel.setEditPage (3);
+        final int polyPageForwardBefore = musicalModel.pageForwardCount ();
+        final int polyPageBackBefore = musicalModel.pageBackCount ();
         midi.device ().tapButton (VirtualPush1Device.IN);
-        require (musicalModel.editPage () == 4 && musicalModel.pageForwardCount () == 2,
+        require (musicalModel.editPage () == 4 && musicalModel.pageForwardCount () == polyPageForwardBefore + 1,
             "Push 1 In did not advance the active Poly Sequencer clip page; page="
                 + musicalModel.editPage () + ", forwards=" + musicalModel.pageForwardCount ()
                 + ", mode=" + modes.getActiveID () + ", view=" + viewManager.getActiveID ()
                 + ", activeViewClass=" + (viewManager.getActive () == null ? "null" : viewManager.getActive ().getClass ().getName ()));
         midi.device ().tapButton (VirtualPush1Device.OUT);
-        require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == 2,
+        require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == polyPageBackBefore + 1,
             "Push 1 Out did not return the active Poly Sequencer clip page");
 
         final ITrack rootTrack = newClipModel.cursorTrack ();
