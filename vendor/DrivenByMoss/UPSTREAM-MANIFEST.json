@@ -34,14 +34,6 @@
       "sha256": "91eb364875b8f60276b07de478655b331a41bc3b05455ccf3b2e554d6d327555"
     },
     {
-      "path": "pom.xml",
-      "sha256": "bea292509959740dd2bb27202db4282d864e2e4b43bfa8ee4d7d30d3ec55f1a9"
-    },
-    {
-      "path": "src/assembly/dep.xml",
-      "sha256": "2e67b254bf287059338a8446093a41aa2411ba80d7e4d55470e5018fe2e94617"
-    },
-    {
       "path": "src/main/java/de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java",
       "sha256": "c2157b492458870b6b7eba1808a374eac87f19ba4d0d100e2d02564c5ef5ab68"
     },
