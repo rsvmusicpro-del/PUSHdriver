@@ -33,6 +33,7 @@ OVERRIDE_ALLOWLIST={
 "io/pushdriver/bitwig/Push1ControllerExtension.java",
 "de/mossgrabers/framework/view/TrackStateStore.java",
 "de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java",
+"de/mossgrabers/framework/daw/IModel.java",
 }
 PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
