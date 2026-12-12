@@ -12,6 +12,8 @@ public final class Push1MidiChannelSafetyTest
         {
             this.messages.add (new int [] {status, data1, data2});
         }
+        @Override public void sendSysex (final byte [] data) { }
+        @Override public void sendSysex (final String data) { }
     }
 
     public static void main (final String [] args)
