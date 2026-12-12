@@ -1,0 +1,90 @@
+name: Vendor pinned DrivenByMoss source
+
+on:
+  push:
+    branches:
+      - agent/pushdriver-vendor-drivenbymoss
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pushdriver-vendor-migration
+  cancel-in-progress: false
+
+jobs:
+  validate-vendor:
+    name: Vendor and validate on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-15-intel
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout pinned source for one-time migration
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Create SHA-256 verified vendor snapshot
+        run: python3 scripts/vendor_drivenbymoss.py --source upstream --destination vendor/DrivenByMoss
+
+      - name: Verify standalone assembly, package and virtual Push 1 behavior
+        run: python3 scripts/run_virtual_push1.py --fuzz-actions=256 --fuzz-seeds=16
+
+      - name: Audit every documented feature against tests, sources and package
+        run: python3 scripts/audit_push1_features.py --extension target/PUSHdriver-19.2.2.jar --report target/push1-feature-audit.json
+
+      - name: Upload generated Push 1 failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-migration-failure-traces-${{ matrix.os }}
+          path: target/push1-failures/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  commit-self-contained-source:
+    name: Commit only after both platform gates pass
+    needs: validate-vendor
+    if: success()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout migration branch and pinned source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          submodules: recursive
+
+      - name: Create verified vendor snapshot
+        run: python3 scripts/vendor_drivenbymoss.py --source upstream --destination vendor/DrivenByMoss
+
+      - name: Remove the submodule and one-time migration workflow
+        run: |
+          set -euo pipefail
+          git rm -f upstream
+          rm -f .gitmodules
+          git rm -f .github/workflows/vendor-drivenbymoss.yml
+
+      - name: Commit and push self-contained source
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A vendor .gitmodules upstream .github/workflows/vendor-drivenbymoss.yml
+          git diff --cached --check
+          git commit -m "build: vendor pinned DrivenByMoss source snapshot"
+          git push origin "HEAD:refs/heads/${BRANCH}"
