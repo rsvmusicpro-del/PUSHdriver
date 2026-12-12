@@ -121,7 +121,7 @@ Les réglages de plage, boucle et accent sont transmis au modèle de clip Bitwig
 
 ### Édition de notes dans l’Arrangement (Push 1)
 1. Dans Bitwig, sélectionnez un clip MIDI dans la timeline **Arranger**.
-2. Appuyez sur **Shift + CLIP** sur le Push 1 : les vues Sequencer, Drum, Drum 4 et Drum 8 ciblent alors le curseur du clip Arrangement sélectionné.
+2. Appuyez sur **Shift + CLIP** sur le Push 1 : les vues Sequencer, Poly Sequencer, Drum, Drum 4, Drum 8 et Raindrops ciblent alors le curseur du clip Arrangement sélectionné.
 3. Utilisez les pads comme d’habitude pour ajouter, modifier ou supprimer les notes.
 4. Appuyez à nouveau sur **Shift + CLIP** pour revenir au curseur de clip **Launcher/Session**.
 
