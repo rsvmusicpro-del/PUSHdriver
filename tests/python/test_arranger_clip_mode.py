@@ -69,9 +69,11 @@ class ArrangerClipModeTests(unittest.TestCase):
     def test_arranger_cursor_clip_respects_note_track_and_clip_availability(self):
         cursor = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").read_text(encoding="utf-8")
         guard = cursor.index("private boolean canEditNoteData ()")
-        self.assertIn("this.getClip ().exists ().get ()", cursor[guard:guard + 500])
-        self.assertIn("this.hasCurrentClipIdentity ()", cursor[guard:guard + 500])
-        self.assertIn("this.getClip ().getTrack ().canHoldNoteData ().get ()", cursor[guard:guard + 500])
+        self.assertIn("this.canReadNoteData () && !this.editGestureInvalidated", cursor[guard:guard + 180])
+        read_guard = cursor.index("private boolean canReadNoteData ()")
+        self.assertIn("this.getClip ().exists ().get ()", cursor[read_guard:read_guard + 500])
+        self.assertIn("this.hasCurrentClipIdentity ()", cursor[read_guard:read_guard + 500])
+        self.assertIn("this.getClip ().getTrack ().canHoldNoteData ().get ()", cursor[read_guard:read_guard + 500])
         for method in ("toggleStep", "setStep (final NotePosition notePosition, final int velocity",
                        "clearStep", "clearAll", "clearRow", "moveStepY", "transpose", "duplicate", "duplicateContent", "quantize"):
             start = cursor.index("public void " + method)
