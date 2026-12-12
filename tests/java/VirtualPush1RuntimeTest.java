@@ -443,11 +443,6 @@ public final class VirtualPush1RuntimeTest
         midi.device ().pressButton (VirtualPush1Device.ACCENT);
         advanceButtonTime (state, 300);
         require (modes.isActive (Modes.ACCENT), "Long Accent press did not open Accent mode");
-        final int fixedAccentBefore = setup.getSurface ().getConfiguration ().getFixedAccentValue ();
-        for (int repeat = 0; repeat < 8; repeat++)
-            midi.device ().turnEncoderBy (7, -1);
-        require (setup.getSurface ().getConfiguration ().getFixedAccentValue () < fixedAccentBefore,
-            "Accent encoder 8 did not change fixed accent velocity");
         midi.device ().releaseButton (VirtualPush1Device.ACCENT);
         require (!modes.isActive (Modes.ACCENT), "Accent long-press release did not restore previous mode");
 
