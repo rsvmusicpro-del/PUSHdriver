@@ -225,8 +225,8 @@ def api_method_inventory(source):
  """Return public/protected method names exposed by a concrete Java type."""
  code = mask_java_comments_and_literals(source)
  return sorted(re.findall(
-  r"\\b(?:public|protected)\\s+(?:(?:static|final|abstract|synchronized|native)\\s+)*"
-  r"[\\w<>, ?\\[\\].]+\\s+(\\w+)\\s*\\(",
+  r"\b(?:public|protected)\s+(?:(?:static|final|abstract|synchronized|native)\s+)*"
+  r"[\w<>, ?\[\].]+\s+(\w+)\s*\(",
   code,
  ))
 
@@ -239,7 +239,6 @@ def validate_override_api_surface(project_source, upstream_source, path):
  if missing:
   return [f"Override drops upstream public/protected methods in {path}: {missing}"]
  return []
-
 
 
 def validate_device_chains_guard(source):
