@@ -88,7 +88,8 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertLess(send.index("if (!this.canEditNoteData ())"), send.index("getNoteStep"))
         delayed = cursor[cursor.index("private void delayedUpdate"):cursor.index("private void sendClipData")]
         self.assertIn("this.editSteps.clear ()", delayed)
-        self.assertLess(delayed.index("if (!this.canEditNoteData ())"), delayed.index("this.sendClipData"))
+        self.assertIn("generation != this.editGeneration", delayed)
+        self.assertLess(delayed.index("if (!this.canEditNoteData () || generation != this.editGeneration)"), delayed.index("this.sendClipData"))
         start_edit = cursor[cursor.index("public void startEdit"):cursor.index("public void stopEdit")]
         self.assertLess(start_edit.index("this.stopEdit ()"), start_edit.index("if (!this.canEditNoteData ())"))
 
