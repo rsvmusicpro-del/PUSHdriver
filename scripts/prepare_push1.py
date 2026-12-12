@@ -142,17 +142,14 @@ note_input_base = root / "src/main/java/de/mossgrabers/framework/daw/midi/Abstra
 note_input_interface = root / "src/main/java/de/mossgrabers/framework/daw/midi/INoteInput.java"
 note_input_impl = root / "src/main/java/de/mossgrabers/bitwig/framework/midi/NoteInputImpl.java"
 
-for path, signature, label in (
-    (midi_output_interface, "    void configureMPE (int zone, int numberOfChannels)", "Push 1 output interface cleanup"),
-    (midi_output_interface, "    void sendMPEPitchbendRange (int zone, int range)", "Push 1 output interface cleanup"),
-    (midi_output_base, "    public void configureMPE (final int zone, final int numberOfChannels)", "Push 1 output implementation cleanup"),
-    (midi_output_base, "    public void sendMPEPitchbendRange (final int zone, final int range)", "Push 1 output implementation cleanup"),
-    (note_input_interface, "    void enableMPE (boolean enable)", "Push 1 note-input interface cleanup"),
-    (note_input_interface, "    void setMPEPitchBendSensitivity (int pitchBendRange)", "Push 1 note-input interface cleanup"),
-    (note_input_impl, "    public void enableMPE (final boolean enable)", "Push 1 Bitwig note-input cleanup"),
-    (note_input_impl, "    public void setMPEPitchBendSensitivity (final int pitchBendRange)", "Push 1 Bitwig note-input cleanup"),
-):
-    remove_java_method(path, signature, label)
+remove_java_method(midi_output_interface, "    void configureMPE (int zone, int numberOfChannels)", "Push 1 output interface cleanup")
+remove_java_method(midi_output_interface, "    void sendMPEPitchbendRange (int zone, int range)", "Push 1 output interface cleanup")
+remove_java_method(midi_output_base, "    public void configureMPE (final int zone, final int numberOfChannels)", "Push 1 output implementation cleanup")
+remove_java_method(midi_output_base, "    public void sendMPEPitchbendRange (final int zone, final int range)", "Push 1 output implementation cleanup")
+remove_java_method(note_input_interface, "    void enableMPE (boolean enable)", "Push 1 note-input interface cleanup")
+remove_java_method(note_input_interface, "    void setMPEPitchBendSensitivity (int pitchBendRange)", "Push 1 note-input interface cleanup")
+remove_java_method(note_input_impl, "    public void enableMPE (final boolean enable)", "Push 1 Bitwig note-input cleanup")
+remove_java_method(note_input_impl, "    public void setMPEPitchBendSensitivity (final int pitchBendRange)", "Push 1 Bitwig note-input cleanup")
 
 replace_once(midi_output_base,
     "    /** The MIDI status byte for MPE Zone 1. */\n"
