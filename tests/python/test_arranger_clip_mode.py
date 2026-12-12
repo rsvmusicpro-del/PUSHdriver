@@ -111,6 +111,11 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertIn("this.editSteps.clear ()", cursor)
         self.assertIn("this.clearStepCache ()", cursor)
         self.assertIn("Arrays.fill (channel, null)", cursor)
+        step_cache = cursor[cursor.index("private IStepInfo [] [] [] getStepInfos"):cursor.rindex("}")]
+        self.assertIn("else", step_cache)
+        self.assertIn("this.editSteps.clear ()", step_cache)
+        self.assertIn("this.clearStepCache ()", step_cache)
+        self.assertIn("this.editPage = 0", step_cache)
         self.assertIn("generation != this.editGeneration", cursor)
         start_edit = cursor[cursor.index("public void startEdit"):cursor.index("public void stopEdit")]
         self.assertIn("new ArrayList<> (this.editSteps)", start_edit)
