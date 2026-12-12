@@ -40,6 +40,7 @@ import com.bitwig.extension.controller.api.Device;
 import com.bitwig.extension.controller.api.DeviceBank;
 import com.bitwig.extension.controller.api.DeviceMatcher;
 import com.bitwig.extension.controller.api.MasterTrack;
+import com.bitwig.extension.controller.api.PinnableCursorClip;
 import com.bitwig.extension.controller.api.PinnableCursorDevice;
 import com.bitwig.extension.controller.api.Project;
 import com.bitwig.extension.controller.api.Track;
@@ -117,8 +118,9 @@ public class ModelImpl extends AbstractModel
         {
             final int rows = 128;
             final String key = columns + "-" + rows;
+            final PinnableCursorClip identityClip = this.bwCursorTrack.createLauncherCursorClip (columns, rows);
             this.arrangerCursorClips.put (key, new CursorClipImpl (this.host,
-                controllerHost.createArrangerCursorClip (columns, rows), this.valueChanger, columns, rows));
+                controllerHost.createArrangerCursorClip (columns, rows), this.valueChanger, columns, rows, identityClip));
         }
         this.cursorTrack = new CursorTrackImpl (this, this.host, this.valueChanger, this.bwCursorTrack, this.rootTrackGroup, (ApplicationImpl) this.application, numSends, numScenes);
 
