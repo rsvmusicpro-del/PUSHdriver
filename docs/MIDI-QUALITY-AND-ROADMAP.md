@@ -4,7 +4,7 @@
 
 PUSHdriver targets the original Ableton Push 1 over the Bitwig Studio 4.3.10 controller API 17. The Push 1 hardware protocol is MIDI 1.0 plus Ableton's documented manufacturer SysEx. The extension must therefore optimize and validate MIDI 1.0 at the Bitwig API boundary; it must not emit MIDI 2.0 UMP packets or claim MIDI 2.0 precision the hardware and host path do not expose.
 
-MIDI 2.0 is an extension of MIDI 1.0, not a replacement. Its expanded channel-voice resolution and per-note controls require compatible transport, host, and device capability negotiation (MIDI-CI). The Push 1 hardware does not support MPE, and this extension does not enable MPE for its note input or emit MPE zone configuration. The generic DrivenByMoss MIDI interfaces retain MPE methods for other supported controllers; their presence in shared framework code is not a Push 1 capability. The Push 1/API-17 path has not established a MIDI 2.0 transport contract. MIDI 2.0 concepts are useful design references, but silently inserting them into this MIDI 1.0 controller extension would break compatibility.
+MIDI 2.0 is an extension of MIDI 1.0, not a replacement. Its expanded channel-voice resolution and additional data formats require compatible transport, host, and device capability negotiation (MIDI-CI). The Push 1/API-17 path has not established a MIDI 2.0 transport contract. MIDI 2.0 concepts are useful design references, but silently inserting them into this MIDI 1.0 controller extension would break compatibility.
 
 References:
 - MIDI Association, MIDI 1.0 Detailed Specification: https://midi.org/midi-1-0-detailed-specification
@@ -13,19 +13,13 @@ References:
 - MIDI Association, UMP and MIDI 2.0 Protocol: https://midi.org/universal-midi-packet-ump-and-midi-2-protocol-specification
 - Ableton, Push 1/2 Aftertouch behavior: https://help.ableton.com/hc/en-us/articles/209072349-Push-1-2-Aftertouch
 
-## Push 1 capability boundary: no MPE
-
-The original Push 1 communicates using MIDI 1.0 and does not provide MPE. PUSHdriver must not enable expressive-MIDI/MPE mode on the Bitwig note input, send MPE zone-configuration RPNs, or describe per-note pitch bend as a Push 1 feature. Generic `enableMPE` and MPE-zone methods remain in the shared DrivenByMoss interfaces for other controller families; they are not called by the Push 1 setup path. Push 1 pressure support is the device's ordinary polyphonic key pressure (aftertouch), not MPE.
-
 ## Implemented output safeguards
 
 1. Channel-voice status and data bytes are checked at the final Bitwig MIDI output adapter. Invalid values are rejected rather than masked.
 2. SysEx frames are checked for F0/F7 framing and seven-bit payload bytes in both binary and hexadecimal-string paths. Binary payloads are copied before host hand-off.
 3. Channel arguments are validated before adding them to status bytes. This prevents channel 16 from carrying into the next status family (for example, Note On 0x90 + 16 becoming Polyphonic Aftertouch 0xA0).
 4. Program changes validate channel, bank MSB/LSB and program number before sending either bank-select CC, preventing partial output when an argument is invalid.
-5. MPE zone operations are restricted to the defined lower/upper master-channel status bytes and validate member count/range values before any RPN messages are emitted.
-6. Tests cover all 1,835,008 valid three-byte channel-voice combinations, every invalid 8-bit status, out-of-range data-byte values, and both boundary channels (0 and 15). Binary and hexadecimal SysEx payload validation exhausts every byte value: 0–127 accepted, 128–255 rejected.
-7. MPE regression tests emit 896 valid lower/upper-zone RPN messages, examine all 256 possible zone/status values (only 0xB0 and 0xBF accepted), and reject out-of-range member counts and pitch-bend ranges without partial output.
+5. Tests cover all 1,835,008 valid three-byte channel-voice combinations, every invalid 8-bit status, out-of-range data-byte values, and both boundary channels (0 and 15). Binary and hexadecimal SysEx payload validation exhausts every byte value: 0–127 accepted, 128–255 rejected.
 
 ## Push 1 performance-mode pressure routing
 

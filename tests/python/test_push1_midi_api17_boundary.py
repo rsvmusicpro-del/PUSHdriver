@@ -5,11 +5,21 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class Push1MidiApi17BoundaryTests(unittest.TestCase):
-    def test_push1_setup_does_not_enable_mpe_or_configure_mpe_zones(self):
-        setup = (ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java").read_text(encoding="utf-8")
-        self.assertNotIn("enableMPE (true)", setup)
-        self.assertNotIn("configureMPE (", setup)
-        self.assertNotIn("sendMPEPitchbendRange (", setup)
+    def test_push1_build_removes_unused_expressive_midi_api_from_generated_framework(self):
+        assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
+        for signature in (
+            "void configureMPE (int zone, int numberOfChannels)",
+            "void sendMPEPitchbendRange (int zone, int range)",
+            "void enableMPE (boolean enable)",
+            "void setMPEPitchBendSensitivity (int pitchBendRange)",
+            "public void enableMPE (final boolean enable)",
+            "public void setMPEPitchBendSensitivity (final int pitchBendRange)",
+        ):
+            self.assertIn(signature, assembly)
+        message = (ROOT / "overrides/java/de/mossgrabers/framework/daw/midi/Push1MidiMessage.java").read_text(encoding="utf-8")
+        self.assertNotIn("MPE", message)
+        docs = (ROOT / "docs/MIDI-QUALITY-AND-ROADMAP.md").read_text(encoding="utf-8")
+        self.assertNotIn("MPE", docs)
 
     def test_push1_pressure_is_standard_midi_polyphonic_key_pressure(self):
         assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")

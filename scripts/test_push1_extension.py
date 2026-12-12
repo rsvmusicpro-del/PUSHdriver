@@ -45,6 +45,23 @@ with zipfile.ZipFile(extension) as package:
     if b"GNU GENERAL PUBLIC LICENSE" not in package.read("META-INF/GPL-3.0.txt"):
         raise SystemExit("Extension does not contain the GPL-3.0 license text")
 
+    # The Push 1 package must not contain expressive-MIDI/MPE implementation symbols.
+    forbidden_symbols = (
+        b"configureMPE", b"sendMPEPitchbendRange", b"enableMPE",
+        b"setMPEPitchBendSensitivity", b"setUseExpressiveMidi",
+        b"isMPEEnabled", b"mpePitchBendSensitivity", b"PARAMETER_MPE_",
+        b"DATA_ENTRY_MPE", b"ZONE_1", b"ZONE_2",
+    )
+    offenders = []
+    for name in package.namelist():
+        if name.endswith(".class"):
+            class_bytes = package.read(name)
+            for symbol in forbidden_symbols:
+                if symbol in class_bytes:
+                    offenders.append(f"{name}: {symbol.decode('ascii')}")
+    if offenders:
+        raise SystemExit("Unsupported expressive-MIDI symbols found in Push 1 package: " + ", ".join(offenders))
+
 classpath = os.pathsep.join((str(extension), str(api)))
 test_sources = (
     root / "tests/java/BitwigApi17SurfaceInventoryTest.java",
@@ -52,7 +69,6 @@ test_sources = (
     root / "tests/java/VirtualPush1MidiConcurrencyTest.java",
     root / "tests/java/Push1MidiMessageTest.java",
     root / "tests/java/Push1MidiChannelSafetyTest.java",
-    root / "tests/java/Push1MpeOutputTest.java",
     root / "tests/java/Push1EncoderRelativeTest.java",
     root / "tests/java/VirtualPush1Device.java",
     root / "tests/java/VirtualPush1DeviceTest.java",
@@ -94,7 +110,6 @@ with tempfile.TemporaryDirectory(prefix="pushdriver-virtual-bench-") as output:
     subprocess.run(["java", "-cp", runtime_classpath, "VirtualPush1MidiConcurrencyTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "Push1MidiMessageTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "Push1MidiChannelSafetyTest"], cwd=root, check=True)
-    subprocess.run(["java", "-cp", runtime_classpath, "Push1MpeOutputTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "Push1EncoderRelativeTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "SequencerEngineTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "PageLeftBrowserNavigationTest"], cwd=root, check=True)
