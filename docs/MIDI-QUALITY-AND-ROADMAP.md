@@ -4,7 +4,7 @@
 
 PUSHdriver targets the original Ableton Push 1 over the Bitwig Studio 4.3.10 controller API 17. The Push 1 hardware protocol is MIDI 1.0 plus Ableton's documented manufacturer SysEx. The extension must therefore optimize and validate MIDI 1.0 at the Bitwig API boundary; it must not emit MIDI 2.0 UMP packets or claim MIDI 2.0 precision the hardware and host path do not expose.
 
-MIDI 2.0 is an extension of MIDI 1.0, not a replacement. Its expanded channel-voice resolution and per-note controls require compatible transport, host, and device capability negotiation (MIDI-CI). The Push 1/API-17 path has not established that contract. MIDI 2.0 concepts are useful design references, but silently inserting them into this MIDI 1.0 controller extension would break compatibility.
+MIDI 2.0 is an extension of MIDI 1.0, not a replacement. Its expanded channel-voice resolution and per-note controls require compatible transport, host, and device capability negotiation (MIDI-CI). The Push 1 hardware does not support MPE, and this extension does not enable MPE for its note input or emit MPE zone configuration. The generic DrivenByMoss MIDI interfaces retain MPE methods for other supported controllers; their presence in shared framework code is not a Push 1 capability. The Push 1/API-17 path has not established a MIDI 2.0 transport contract. MIDI 2.0 concepts are useful design references, but silently inserting them into this MIDI 1.0 controller extension would break compatibility.
 
 References:
 - MIDI Association, MIDI 1.0 Detailed Specification: https://midi.org/midi-1-0-detailed-specification
@@ -12,6 +12,10 @@ References:
 - MIDI Association, MIDI-CI: https://midi.org/midi-ci-specification
 - MIDI Association, UMP and MIDI 2.0 Protocol: https://midi.org/universal-midi-packet-ump-and-midi-2-protocol-specification
 - Ableton, Push 1/2 Aftertouch behavior: https://help.ableton.com/hc/en-us/articles/209072349-Push-1-2-Aftertouch
+
+## Push 1 capability boundary: no MPE
+
+The original Push 1 communicates using MIDI 1.0 and does not provide MPE. PUSHdriver must not enable expressive-MIDI/MPE mode on the Bitwig note input, send MPE zone-configuration RPNs, or describe per-note pitch bend as a Push 1 feature. Generic `enableMPE` and MPE-zone methods remain in the shared DrivenByMoss interfaces for other controller families; they are not called by the Push 1 setup path. Push 1 pressure support is the device's ordinary polyphonic key pressure (aftertouch), not MPE.
 
 ## Implemented output safeguards
 
