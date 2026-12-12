@@ -281,7 +281,7 @@ Les vues Note et Drum sont les vues de jeu du Push. La grille transmet les notes
 
 Le menu **Note View Select** sépare les vues de séquence (rangée supérieure) des vues de jeu (rangée inférieure). Les intitulés Drum sont proches, mais les vues ne font pas la même chose :
 
-- **Drum** (rangée supérieure) : vue hybride. Les quatre rangées inférieures servent à jouer les sons du périphérique Drum ; les quatre rangées supérieures servent à programmer les pas du clip.
+- **Drum** (rangée supérieure) : vue hybride en trois zones : bas-gauche 4 × 4 pour jouer les 16 premiers sons, bas-droite 4 × 4 pour choisir la longueur de boucle/mesure, et haut 8 × 4 pour programmer jusqu’à 32 pas.
 - **Drum 4** (rangée supérieure) : séquenceur dédié à quatre lanes, réparties sur les deux moitiés de la grille.
 - **Drum 8** (rangée supérieure) : séquenceur dédié à huit lanes.
 - **Drum64** (rangée inférieure) : vue de jeu des 64 pads, organisée en blocs 4 × 4 ; elle sert à sélectionner et jouer les pads, pas à programmer les pas comme Drum 4/8.
@@ -289,6 +289,14 @@ Le menu **Note View Select** sépare les vues de séquence (rangée supérieure)
 - **Raindrops** (rangée supérieure) : vue alternative générative ; elle accepte les notes Push 1 dans la plage MIDI 36–99 et les vélocités 1–127 avant d'écrire la séquence correspondante dans le clip.
 
 Les banques, couleurs et états de pads dépendent du périphérique et des informations réellement exposées par Bitwig. Les tests virtuels vérifient les adresses et mappings logiciels ; le comportement audio et les banques de pads réelles restent à qualifier dans Bitwig.
+
+### Scénarios de la matrice 8 × 8
+- **Jouer et enregistrer rapidement** : choisir Drum pour auditionner les sons dans le quart bas-gauche, régler la boucle dans le quart bas-droit et saisir un motif de 32 pas dans les quatre rangées supérieures.
+- **Programmer quatre sons sur une mesure longue** : choisir Drum 4 ; les quatre lanes occupent les deux moitiés de la grille et les colonnes couvrent 16 pas.
+- **Programmer huit sons sur une mesure courte** : choisir Drum 8 ; chaque rangée représente une lane et chaque colonne un pas, soit 8 × 8.
+- **Jouer un kit étendu** : choisir Drum64 ; les 64 pads sont jouables, organisés en quatre blocs 4 × 4. Les boutons d’octave parcourent les banques par pas de 16 notes.
+- **Éditer le groove** : utiliser Repeat et Accent pendant le jeu ou la saisie ; les états de note, sélection, lecture, enregistrement et mute sont reflétés par les couleurs disponibles du Push 1 et celles exposées par le périphérique.
+
 
 Les sons et la réponse audio sont gérés par Bitwig et les plug-ins chargés.
 
