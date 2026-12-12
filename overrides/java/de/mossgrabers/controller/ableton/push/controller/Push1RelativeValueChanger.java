@@ -20,8 +20,8 @@ public final class Push1RelativeValueChanger extends TwosComplementValueChanger
     @Override
     public int decode (final int control)
     {
-        if (control < 0 || control > 127)
-            throw new IllegalArgumentException ("Push 1 relative encoder value must be in [0, 127]: " + control);
+        if (control < 0 || control >= this.getUpperBound ())
+            throw new IllegalArgumentException ("Push 1 relative encoder value is outside the host value range: " + control);
         return super.decode (control);
     }
 
