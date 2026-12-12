@@ -138,6 +138,13 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertLess(write, after_write)
         delayed = cursor[cursor.index("private void delayedUpdate"):cursor.index("private void sendClipData")]
         self.assertLess(delayed.index("generation != this.editGeneration"), delayed.index("this.sendClipData"))
+        send = cursor[cursor.index("private void sendClipData"):cursor.index("private void handleStepData")]
+        self.assertIn("generation != this.editGeneration || !this.canEditNoteData () || generation != this.editGeneration", send)
+        note_step = send.index("final NoteStep noteInfo")
+        step_info = send.index("final IStepInfo stepInfo")
+        setters = send.index("noteInfo.setIsMuted")
+        self.assertLess(send.index("generation != this.editGeneration", note_step), step_info)
+        self.assertLess(send.index("generation != this.editGeneration", step_info), setters)
         self.assertIn("final CursorTrack identityTrack = controllerHost.createCursorTrack", model)
         self.assertIn("identityTrack.createLauncherCursorClip (columns, rows)", model)
         self.assertIn("columns, rows, identityTrack, identityClip", model)
