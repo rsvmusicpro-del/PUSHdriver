@@ -112,6 +112,13 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertIn("this.clearStepCache ()", cursor)
         self.assertIn("Arrays.fill (channel, null)", cursor)
         self.assertIn("generation != this.editGeneration", cursor)
+        start_edit = cursor[cursor.index("public void startEdit"):cursor.index("public void stopEdit")]
+        self.assertIn("new ArrayList<> (this.editSteps)", start_edit)
+        self.assertIn("generation != this.editGeneration", start_edit)
+        stop_edit = cursor[cursor.index("public void stopEdit"):cursor.index("private void delayedUpdate")]
+        self.assertIn("new ArrayList<> (this.editSteps)", stop_edit)
+        self.assertIn("generation != this.editGeneration", stop_edit)
+        self.assertLess(stop_edit.index("if (generation != this.editGeneration)"), stop_edit.index("this.sendClipData"))
         delayed = cursor[cursor.index("private void delayedUpdate"):cursor.index("private void sendClipData")]
         self.assertLess(delayed.index("generation != this.editGeneration"), delayed.index("this.sendClipData"))
         self.assertIn("final CursorTrack identityTrack = controllerHost.createCursorTrack", model)
