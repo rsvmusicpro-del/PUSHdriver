@@ -563,8 +563,8 @@ public final class VirtualPush1RuntimeTest
         // Push 1 Shift+CLIP selects the currently highlighted Arrangement
         // note clip for the existing sequencer views. Launcher editing remains
         // the default, and an empty Arranger selection must fail closed.
-        final var viewManager = surface.getViewManager ();
-        viewManager.setActive (Views.SEQUENCER);
+        final var arrangerViewManager = surface.getViewManager ();
+        arrangerViewManager.setActive (Views.SEQUENCER);
         musicalModel.clipExists[0] = false;
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
         midi.device ().tapButton (VirtualPush1Device.CLIP);
@@ -578,7 +578,7 @@ public final class VirtualPush1RuntimeTest
         require (arrangerEditMode[0],
             "Push 1 Shift+CLIP did not enable selected Arranger clip editing");
         final int arrangerRequestsBefore = arrangerClipRequests[0];
-        ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) viewManager.getActive ()).getClip ();
+        ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
         require (arrangerClipRequests[0] == arrangerRequestsBefore + 1,
             "Active note view did not route note editing to the Arranger cursor clip");
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
@@ -586,7 +586,7 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (!arrangerEditMode[0],
             "Push 1 Shift+CLIP did not restore Launcher clip editing");
-        viewManager.setActive (Views.PLAY);
+        arrangerViewManager.setActive (Views.PLAY);
 
         // These are the production PushControllerSetup button commands, not
         // test doubles: MIDI CC -> IMidiInput binding -> IHwButton -> command.
