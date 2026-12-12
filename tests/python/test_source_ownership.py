@@ -50,6 +50,10 @@ class SourceOwnershipTests(unittest.TestCase):
         path = "de/mossgrabers/controller/ableton/push/mode/AccentMode.java"
         self.assertIn(path, MODULE.PATCH_TARGET_ALLOWLIST)
 
+    def test_quantize_mode_patch_is_reviewed(self):
+        path = "de/mossgrabers/controller/ableton/push/mode/QuantizeMode.java"
+        self.assertIn(path, MODULE.PATCH_TARGET_ALLOWLIST)
+
     def test_new_patch_target_is_detected(self):
         source = 'device_mode = root / "src/main/java/example/mode/DeviceMode.java"\nreplace_once(device_mode, "a", "b", "test")\n'
         self.assertEqual(MODULE.patch_targets(source), {"example/mode/DeviceMode.java"})

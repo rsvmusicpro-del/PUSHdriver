@@ -55,7 +55,7 @@ The Push 1 color menu is an intentional upstream adaptation: `DAWColor.java` is 
 
 Push 1 LCD label fitting is also an intentional upstream adaptation: `AbstractTrackMode` and `NoteMode` are patched only to defer early name shortening to the shared physical-cell fitter. The patch preserves existing ASCII transliteration and includes selection markers before truncation. The exact source patch targets are allowlisted and checked in CI.
 
-Push 1 Accent mode is adapted in place rather than shadowed: only the eighth encoder owns the displayed fixed-velocity parameter, and the value is bounded to MIDI velocity 1–127. The source patch is explicitly allowlisted and its empty-encoder, direction and saturation behavior is exercised through the production virtual MIDI bindings.
+Push 1 Accent mode is adapted in place rather than shadowed: only the eighth encoder owns the displayed fixed-velocity parameter, and the value is bounded to MIDI velocity 1–127. The source patch is explicitly allowlisted and its empty-encoder, direction and saturation behavior is exercised through the production virtual MIDI bindings. QuantizeMode keeps Record Quantize on the physical lower row, and its optional note-length and amount controls are capability-gated both at display/LED and input boundaries.
 
 
 ## Chords 2

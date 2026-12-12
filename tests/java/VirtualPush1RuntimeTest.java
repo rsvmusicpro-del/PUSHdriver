@@ -48,6 +48,7 @@ import de.mossgrabers.framework.daw.clip.IStepInfo;
 import de.mossgrabers.framework.daw.clip.NotePosition;
 import de.mossgrabers.framework.daw.clip.StepState;
 import de.mossgrabers.framework.daw.constants.Resolution;
+import de.mossgrabers.framework.daw.constants.RecordQuantization;
 import de.mossgrabers.controller.ableton.push.view.Chords2View;
 import de.mossgrabers.controller.ableton.push.view.ChordsView;
 import de.mossgrabers.controller.ableton.push.view.PrgChangeView;
@@ -531,6 +532,47 @@ public final class VirtualPush1RuntimeTest
             midi.device ().turnEncoderBy (7, 1);
         require (pushConfig.getFixedAccentValue () == 127,
             "Accent velocity did not saturate at MIDI maximum 127");
+
+        // Record quantization is displayed on the lower physical row of the
+        // Push 1 Record mode. Exercise all five API-17 grid choices, then the
+        // optional note-length control and its capability-off guard.
+        modes.setActive (Modes.REC_ARM);
+        final RecordQuantization [] recordGrids = RecordQuantization.values ();
+        for (int grid = 0; grid < recordGrids.length; grid++)
+        {
+            midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + grid);
+            require (newClipModel.recordQuantization () == recordGrids[grid],
+                "Record Quantize lower-row pad " + grid + " did not select " + recordGrids[grid]);
+        }
+        final boolean noteLengthBefore = newClipModel.isRecordQuantizationNoteLength ();
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 6);
+        require (newClipModel.isRecordQuantizationNoteLength () != noteLengthBefore,
+            "Record Quantize note-length toggle did not change its API-17 state");
+        final boolean noteLengthSupportedValue = newClipModel.isRecordQuantizationNoteLength ();
+        SUPPORTED_CAPABILITIES.remove (Capability.QUANTIZE_INPUT_NOTE_LENGTH);
+        try
+        {
+            midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 6);
+            require (newClipModel.isRecordQuantizationNoteLength () == noteLengthSupportedValue,
+                "Unsupported Record Quantize note-length control invoked the host API");
+        }
+        finally
+        {
+            SUPPORTED_CAPABILITIES.add (Capability.QUANTIZE_INPUT_NOTE_LENGTH);
+        }
+
+        final int quantizeAmountBeforeUnsupportedInput = pushConfig.getQuantizeAmount ();
+        SUPPORTED_CAPABILITIES.remove (Capability.QUANTIZE_AMOUNT);
+        try
+        {
+            midi.device ().turnEncoderBy (7, 1);
+            require (pushConfig.getQuantizeAmount () == quantizeAmountBeforeUnsupportedInput,
+                "Unsupported Quantize Amount encoder changed the configuration");
+        }
+        finally
+        {
+            SUPPORTED_CAPABILITIES.add (Capability.QUANTIZE_AMOUNT);
+        }
         modes.setActive (Modes.TRACK);
 
         modes.setActive (Modes.REC_ARM);
@@ -3945,6 +3987,10 @@ public final class VirtualPush1RuntimeTest
         private final boolean [] trackPlaying = { true };
         private final boolean [] trackExists = { false };
         private final boolean [] otherTrackPlaying = { true };
+        private RecordQuantization recordQuantization = RecordQuantization.RES_OFF;
+        private boolean recordQuantizationNoteLength;
+        private int recordQuantizationSetCount;
+        private int recordQuantizationNoteLengthToggleCount;
         private final int [] stopCount = { 0 };
         private final int [] createCount = { 0 };
         private final int [] lastSlotIndex = { -1 };
@@ -4002,6 +4048,16 @@ public final class VirtualPush1RuntimeTest
                         case "getSlotBank": return this.slotBank;
                         case "getColor": return ColorEx.BLUE;
                         case "isPlaying": return this.trackPlaying[0];
+                        case "getRecordQuantizationGrid": return this.recordQuantization;
+                        case "setRecordQuantizationGrid":
+                            this.recordQuantization = (RecordQuantization) args[0];
+                            this.recordQuantizationSetCount++;
+                            return null;
+                        case "isRecordQuantizationNoteLength": return this.recordQuantizationNoteLength;
+                        case "toggleRecordQuantizationNoteLength":
+                            this.recordQuantizationNoteLength = !this.recordQuantizationNoteLength;
+                            this.recordQuantizationNoteLengthToggleCount++;
+                            return null;
                         case "stop": this.trackPlaying[0] = false; this.stopCount[0]++; return null;
                         default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                     }
@@ -4009,6 +4065,10 @@ public final class VirtualPush1RuntimeTest
         }
 
         ICursorTrack cursorTrack () { return this.cursorTrack; }
+        RecordQuantization recordQuantization () { return this.recordQuantization; }
+        boolean isRecordQuantizationNoteLength () { return this.recordQuantizationNoteLength; }
+        int recordQuantizationSetCount () { return this.recordQuantizationSetCount; }
+        int recordQuantizationNoteLengthToggleCount () { return this.recordQuantizationNoteLengthToggleCount; }
         void setSlotAvailable (final int index, final boolean value) { this.available[index] = value; }
         void setSelectedSlot (final int index) { this.selectedSlot[0] = Math.max (0, Math.min (this.slots.length - 1, index)); }
         void setTrackPlaying (final boolean value) { this.trackPlaying[0] = value; }
