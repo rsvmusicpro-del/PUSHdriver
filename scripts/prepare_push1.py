@@ -1443,6 +1443,18 @@ replace_once(drum_view,
     "        this.surface.getButton (ButtonID.get (ButtonID.PAD1, index)).setConsumed ();",
     "DrumView long-press 8x8 pad bounds")
 
+# Drum4/Drum8 share AbstractDrumLaneView: reject malformed physical pad notes
+# before deriving a lane, reading button velocity or mutating the note clip.
+drum_lane_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumLaneView.java"
+replace_once(drum_lane_view,
+    "        final int index = note - DRUM_START_KEY;\n"
+    "        final int x = index % this.numColumns;",
+    "        final int index = note - DRUM_START_KEY;\n"
+    "        if (index < 0 || index >= this.numColumns * this.allRows)\n"
+    "            return;\n"
+    "        final int x = index % this.numColumns;",
+    "Drum4/Drum8 incoming grid-note bounds")
+
 drum64 = root / "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java"
 replace_once(drum64,
     "        final int index = note - 36;\n"
