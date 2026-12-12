@@ -92,6 +92,7 @@ def main() -> int:
     run([sys.executable, "-m", "unittest", "discover", "-s", "tests/python", "-v"])
     run([sys.executable, "scripts/check_build_ownership.py"])
     run([sys.executable, "scripts/prepare_push1.py"])
+    run([sys.executable, "scripts/verify_push1_manual_distribution.py"])
     run([sys.executable, "scripts/check_runtime_dependency_minimality.py"])
     run([sys.executable, "scripts/check_push1_color_palette.py"])
     run([sys.executable, "scripts/check_source_ownership.py"])
