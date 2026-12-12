@@ -637,7 +637,7 @@ replace_java_method(clip_command, "public void execute", """    public void exec
 
             this.model.setArrangerEditMode (enableArrangerEdit);
             this.surface.getViewManager ().getActive ().updateControlSurface ();
-            this.surface.getDisplay ().notify (enableArrangerEdit ? "Arranger Clip Edit" : "Launcher Clip Edit");
+            this.surface.getDisplay ().notify (enableArrangerEdit ? "ARRANGER EDIT ON" : "LAUNCHER EDIT ON");
             return;
         }
 
