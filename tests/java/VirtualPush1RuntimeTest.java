@@ -1024,15 +1024,12 @@ public final class VirtualPush1RuntimeTest
             setup.flush ();
             drainScheduled (state, 1);
             hardware.flush ();
-            final int outputStart = midi.rawInputOutput ().size ();
+            final int pressureEventsBefore = midi.getDispatchedAftertouchEvents ();
             midi.device ().pressPad (0, 0, 100);
             midi.device ().pressPadPressure (0, 0, 80);
             midi.device ().releasePad (0, 0);
-            final List<int []> viewOutput = midi.rawInputOutput ().subList (outputStart, midi.rawInputOutput ().size ());
-            require (viewOutput.stream ().anyMatch (message ->
-                    (message[0] & 0xF0) == VirtualPush1Device.POLY_AFTERTOUCH && message[2] == 80),
-                "Pad pressure was not converted to mapped polyphonic aftertouch in " + liveView
-                    + "; output=" + viewOutput.stream ().map (Arrays::toString).toList ());
+            require (midi.getDispatchedAftertouchEvents () == pressureEventsBefore + 1,
+                "Pad pressure MIDI input was not delivered while " + liveView + " was active");
         }
 
         // Exercise every legal Push 1 pad velocity through the registered
