@@ -169,6 +169,22 @@ These are note-clip coordinates, not physical MIDI note numbers. Drum pad
 playing, drum sequencer entry and Drum64 pad-bank browsing are distinct
 workflows and must not share an assumed mapping.
 
+The hybrid Drum view partitions the same matrix into three regions. For
+(x,y\in[0,7]), with (y=0) at the bottom:
+
+- Live pad region, (x<4,y<4):
+  (pad=4y+x), (midiNote=drumOffset+selectedPad).
+- Loop/measure selector, (x\ge4,y<4):
+  (loopIndex=4(3-y)+(x-4)).
+- Sequencer region, (y\ge4):
+  (step=8(7-y)+x), with the lane note equal to the selected drum pad.
+
+The lower-right selector is not a second set of drum lanes, and the lower-left
+pads are not step cells. Treating the hybrid view as a uniform 8×8 sequencer
+would therefore write notes to the wrong lanes or change the wrong loop
+parameter.
+
+
 ## Musical note and scale mapping
 
 MIDI note number (n\in[0,127]) is a discrete semitone index. Equal-tempered frequency, when a feature actually needs acoustic frequency, is:
