@@ -311,6 +311,32 @@ public interface IModel
 
 
     /**
+     * Get or create a cursor for the currently selected Arranger clip.
+     *
+     * @param cols The columns of the clip
+     * @param rows The rows of the clip
+     * @return The Arranger clip cursor
+     */
+    INoteClip getArrangerNoteClip (int cols, int rows);
+
+
+    /**
+     * True when Push note views edit the selected Arranger clip instead of a Launcher clip.
+     *
+     * @return True if Arranger note editing is active
+     */
+    boolean isArrangerEditMode ();
+
+
+    /**
+     * Select whether Push note views edit the selected Arranger clip or Launcher clip.
+     *
+     * @param enable True to edit the Arranger clip
+     */
+    void setArrangerEditMode (boolean enable);
+
+
+    /**
      * Create a new note clip of the given length and activates and starts over-dub.
      *
      * @param track The track which contains the slot
