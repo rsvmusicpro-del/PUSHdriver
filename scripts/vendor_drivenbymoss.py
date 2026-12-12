@@ -67,6 +67,13 @@ def verify_vendor(vendor_root: Path) -> list[str]:
         errors.append("Vendored DrivenByMoss manifest has an unexpected commit.")
     if manifest.get("license") != "LGPL-3.0":
         errors.append("Vendored DrivenByMoss manifest has an unexpected license.")
+    license_path = vendor_root / "LICENSE"
+    if license_path.is_file():
+        license_text = license_path.read_text(encoding="utf-8", errors="replace")
+        if "GNU LESSER GENERAL PUBLIC LICENSE" not in license_text:
+            errors.append("Vendored DrivenByMoss LICENSE is not the upstream LGPL-3.0 text.")
+    else:
+        errors.append("Vendored DrivenByMoss LGPL-3.0 license file is missing.")
     entries = manifest.get("files")
     if not isinstance(entries, list):
         return errors + ["Vendored DrivenByMoss manifest has no file inventory."]
