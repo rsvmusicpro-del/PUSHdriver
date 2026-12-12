@@ -209,7 +209,7 @@ def guard_physical_pad_grid(path: Path, label: str, note_parameter: str = "note"
     brace = source.find("{", start)
     if brace < 0:
         raise SystemExit(f"{label}: onGridNote body not found")
-    guard = f"if (!this.isActive () || {note_parameter} < 36 || {note_parameter} > 99 || velocity < 0 || velocity > 127)"
+    guard = f"if ({note_parameter} < 36 || {note_parameter} > 99 || velocity < 0 || velocity > 127)"
     if guard in source[brace:brace + 400]:
         return
     source = source[:brace + 1] + "\n        " + guard + "\n            return;\n" + source[brace + 1:]
