@@ -3557,8 +3557,8 @@ public final class VirtualPush1RuntimeTest
         private final int [] pageForward = { 0 };
         private final int [] selectedPad = { 0 };
         private final State state;
-        private final List<de.mossgrabers.framework.observer.IItemSelectionObserver> drumSelectionObservers = new java.util.ArrayList<> ();
-        private final List<de.mossgrabers.framework.observer.IBankPageObserver> drumPageObservers = new java.util.ArrayList<> ();
+        private final java.util.Set<de.mossgrabers.framework.observer.IItemSelectionObserver> drumSelectionObservers = new java.util.concurrent.CopyOnWriteArraySet<> ();
+        private final java.util.Set<de.mossgrabers.framework.observer.IBankPageObserver> drumPageObservers = new java.util.concurrent.CopyOnWriteArraySet<> ();
         private final int [] scrollPosition = { 36 };
         private final boolean [] indication = { false };
         private final double [] stepLength = { 0.25 };
@@ -3746,10 +3746,14 @@ public final class VirtualPush1RuntimeTest
                 return;
             final int previous = this.selectedPad[0];
             this.selectedPad[0] = index;
-            for (final var observer: List.copyOf (this.drumSelectionObservers))
-                this.state.scheduled.add (new ScheduledTask (100, () -> observer.call (previous, false)));
-            for (final var observer: List.copyOf (this.drumSelectionObservers))
-                this.state.scheduled.add (new ScheduledTask (100, () -> observer.call (index, true)));
+            this.state.scheduled.add (new ScheduledTask (100, () -> {
+                for (final var observer: this.drumSelectionObservers)
+                    observer.call (previous, false);
+            }));
+            this.state.scheduled.add (new ScheduledTask (100, () -> {
+                for (final var observer: this.drumSelectionObservers)
+                    observer.call (index, true);
+            }));
         }
 
         private void selectDrumPadAtPosition (final int selected)
