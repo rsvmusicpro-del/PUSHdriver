@@ -217,6 +217,9 @@ public final class VirtualPush1RuntimeTest
         final NewClipModel newClipModel = new NewClipModel ();
         newClipModel.setTrackExists (true);
         final MusicalModel musicalModel = new MusicalModel ();
+        // Keep Launcher and Arrangement note data independent: routing tests
+        // must fail if an Arranger edit accidentally writes into the Launcher.
+        final MusicalModel arrangerMusicalModel = new MusicalModel ();
         final MarkerModel markerModel = new MarkerModel ();
         final MixerModel mixerModel = new MixerModel ();
         final ClipModel clipModel = new ClipModel ();
@@ -391,14 +394,14 @@ public final class VirtualPush1RuntimeTest
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
                                 case "getNoteClip" -> { launcherClipRequests[0]++; yield musicalModel.noteClip (); }
-                                case "getArrangerNoteClip" -> { arrangerClipRequests[0]++; yield musicalModel.noteClip (); }
+                                case "getArrangerNoteClip" -> { arrangerClipRequests[0]++; yield arrangerMusicalModel.noteClip (); }
                                 case "isArrangerEditMode" -> arrangerEditMode[0];
                                 case "setArrangerEditMode" -> { arrangerEditMode[0] = (boolean) a[0]; yield null; }
                                 case "ensureClip" -> { musicalModel.noteClip (); yield null; }
                                 case "canSelectedTrackHoldNotes" -> musicalModel.canHoldNotes ();
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
-                                case "getCursorClip" -> arrangerEditMode[0] ? musicalModel.noteClip () : clipModel.clip ();
+                                case "getCursorClip" -> arrangerEditMode[0] ? arrangerMusicalModel.noteClip () : clipModel.clip ();
                                 case "getMasterTrack" -> masterModel.masterTrack ();
                                 case "getGroove" -> grooveModel.groove ();
                                 case "getProject" -> masterModel.project ();
@@ -565,20 +568,20 @@ public final class VirtualPush1RuntimeTest
         // the default, and an empty Arranger selection must fail closed.
         final var arrangerViewManager = surface.getViewManager ();
         arrangerViewManager.setActive (Views.SEQUENCER);
-        musicalModel.clipExists[0] = false;
+        arrangerMusicalModel.clipExists[0] = false;
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
         midi.device ().tapButton (VirtualPush1Device.CLIP);
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (!arrangerEditMode[0],
             "Shift+CLIP enabled Arranger editing without a selected note clip");
-        musicalModel.clipExists[0] = true;
-        musicalModel.setCanHoldNotes (false);
+        arrangerMusicalModel.clipExists[0] = true;
+        arrangerMusicalModel.setCanHoldNotes (false);
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
         midi.device ().tapButton (VirtualPush1Device.CLIP);
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (!arrangerEditMode[0],
             "Shift+CLIP enabled Arranger editing for a non-note/audio track");
-        musicalModel.setCanHoldNotes (true);
+        arrangerMusicalModel.setCanHoldNotes (true);
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
         midi.device ().tapButton (VirtualPush1Device.CLIP);
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
@@ -636,6 +639,13 @@ public final class VirtualPush1RuntimeTest
                 "Push note view did not route note editing to the Arranger cursor clip: " + viewID);
         }
         arrangerViewManager.setActive (Views.SEQUENCER);
+        final var arrangerNoteClip = ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
+        final int arrangerWritesBefore = arrangerMusicalModel.toggleCount ();
+        final int launcherWritesBefore = musicalModel.toggleCount ();
+        arrangerNoteClip.toggleStep (new NotePosition (0, 0, 60));
+        require (arrangerMusicalModel.toggleCount () == arrangerWritesBefore + 1
+                && musicalModel.toggleCount () == launcherWritesBefore,
+            "Arranger sequencer note edit mutated Launcher note data instead of the selected Arrangement clip");
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
         midi.device ().tapButton (VirtualPush1Device.CLIP);
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
