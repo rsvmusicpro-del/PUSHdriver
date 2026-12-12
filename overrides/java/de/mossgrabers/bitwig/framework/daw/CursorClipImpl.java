@@ -1108,7 +1108,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void scrollToPage (final int page)
     {
-        if (page < 0)
+        if (page < 0 || !this.canEditNoteData ())
             return;
         this.getClip ().scrollToStep (page * this.numSteps);
         this.editPage = page;
@@ -1119,9 +1119,10 @@ public class CursorClipImpl implements INoteClip
     @Override
     public int getEditPage ()
     {
-        // The Arranger cursor follows the currently selected clip. Bitwig
-        // resets its step viewport for a newly selected clip; mirror that
-        // boundary so a prior clip's local page number is not carried over.
+        // Refresh the pinned identity before exposing a page number; a new
+        // selected clip must not inherit the previous clip's page state.
+        if (this.identityClip != null && this.getClip ().exists ().get ())
+            this.hasCurrentClipIdentity ();
         if (!this.getClip ().canScrollStepsBackwards ().get ())
             this.editPage = 0;
         return this.editPage;
@@ -1154,7 +1155,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public boolean canScrollStepsBackwards ()
     {
-        return this.getClip ().canScrollStepsBackwards ().get ();
+        return this.canEditNoteData () && this.getClip ().canScrollStepsBackwards ().get ();
     }
 
 
@@ -1162,7 +1163,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public boolean canScrollStepsForwards ()
     {
-        return this.getClip ().canScrollStepsForwards ().get ();
+        return this.canEditNoteData () && this.getClip ().canScrollStepsForwards ().get ();
     }
 
 
