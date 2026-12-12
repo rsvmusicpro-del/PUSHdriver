@@ -51,6 +51,7 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/view/sequencer/AbstractSequencerView.java",
 "de/mossgrabers/framework/view/sequencer/AbstractPolySequencerView.java",
 "de/mossgrabers/framework/view/sequencer/AbstractDrumView.java",
+"de/mossgrabers/framework/view/sequencer/AbstractDrumLaneView.java",
 "de/mossgrabers/controller/ableton/push/controller/PushColorManager.java",
 "de/mossgrabers/framework/daw/DAWColor.java",
 "de/mossgrabers/framework/view/ColorView.java",
