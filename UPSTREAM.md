@@ -49,6 +49,23 @@ The build copies the upstream LGPL license and the project's GPL-3.0 license
 into the extension package and includes a NOTICE identifying the incorporated
 DrivenByMoss source and its provenance.
 
+## Independence boundary
+
+PUSHdriver is operationally independent from the DrivenByMoss repository and
+release process: it has no Git submodule, no upstream checkout during builds,
+no Maven dependency on a DrivenByMoss artifact, its own Maven coordinates and
+assembly descriptor, its own Bitwig extension UUID, and a hash-verified,
+immutable source baseline. PUSHdriver can therefore be built and maintained
+without following upstream branch or release changes.
+
+It is not a clean-room reimplementation. Much of the controller and shared
+framework implementation remains derived from the LGPL-3.0 DrivenByMoss source
+snapshot. That code is deliberately retained to protect existing Push 1
+behavior; attribution and applicable license obligations remain. The
+independence claim is about product identity, build ownership, source control
+and maintenance autonomy, not a claim that the inherited framework was
+rewritten from scratch.
+
 ## Reproducing or refreshing the snapshot
 
 The current project build does not need a Git submodule, a network checkout,
