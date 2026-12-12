@@ -362,6 +362,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getGroove" -> grooveModel.groove ();
                                 case "getProject" -> masterModel.project ();
                                 case "getApplication" -> masterModel.application ();
+                                case "getArranger" -> masterModel.arranger ();
                                 case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
                                 default -> unmodeledApi17Call (p, m, a);
                             });
@@ -3789,6 +3790,28 @@ public final class VirtualPush1RuntimeTest
                 }
             });
 
+        private final boolean [] arrangerFlags = new boolean [7];
+        private final IArranger arranger = (IArranger) Proxy.newProxyInstance (
+            IArranger.class.getClassLoader (), new Class<?> [] { IArranger.class },
+            (proxy, method, args) -> switch (method.getName ())
+            {
+                case "areCueMarkersVisible" -> this.arrangerFlags[0];
+                case "isPlaybackFollowEnabled" -> this.arrangerFlags[1];
+                case "hasDoubleRowTrackHeight" -> this.arrangerFlags[2];
+                case "isClipLauncherVisible" -> this.arrangerFlags[3];
+                case "isTimelineVisible" -> this.arrangerFlags[4];
+                case "isIoSectionVisible" -> this.arrangerFlags[5];
+                case "areEffectTracksVisible" -> this.arrangerFlags[6];
+                case "toggleCueMarkerVisibility" -> { this.arrangerFlags[0] = !this.arrangerFlags[0]; yield null; }
+                case "togglePlaybackFollow" -> { this.arrangerFlags[1] = !this.arrangerFlags[1]; yield null; }
+                case "toggleTrackRowHeight" -> { this.arrangerFlags[2] = !this.arrangerFlags[2]; yield null; }
+                case "toggleClipLauncher" -> { this.arrangerFlags[3] = !this.arrangerFlags[3]; yield null; }
+                case "toggleTimeLine" -> { this.arrangerFlags[4] = !this.arrangerFlags[4]; yield null; }
+                case "toggleIoSection" -> { this.arrangerFlags[5] = !this.arrangerFlags[5]; yield null; }
+                case "toggleEffectTracks" -> { this.arrangerFlags[6] = !this.arrangerFlags[6]; yield null; }
+                default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+            });
+
         private final IApplication application = (IApplication) Proxy.newProxyInstance (
             IApplication.class.getClassLoader (), new Class<?> [] { IApplication.class },
             (proxy, method, args) -> switch (method.getName ())
@@ -3802,6 +3825,7 @@ public final class VirtualPush1RuntimeTest
         IMasterTrack masterTrack () { return this.masterTrack; }
         IProject project () { return this.project; }
         IApplication application () { return this.application; }
+        IArranger arranger () { return this.arranger; }
     }
 
     private static final class GrooveModel
