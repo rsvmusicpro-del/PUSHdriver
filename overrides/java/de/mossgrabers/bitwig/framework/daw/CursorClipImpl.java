@@ -1218,8 +1218,14 @@ public class CursorClipImpl implements INoteClip
 
         this.editSteps.addAll (editSteps);
         final long generation = this.editGeneration;
-        for (final NotePosition step: this.editSteps)
+        // The identity observer can clear editSteps while a callback is being
+        // dispatched. Iterate a snapshot and stop as soon as the gesture is stale.
+        for (final NotePosition step: new ArrayList<> (this.editSteps))
+        {
+            if (generation != this.editGeneration)
+                break;
             this.delayedUpdate (step, generation);
+        }
     }
 
 
@@ -1230,9 +1236,21 @@ public class CursorClipImpl implements INoteClip
         // Flush only while the live Arranger cursor still identifies the clip
         // that owns this gesture. Advancing the generation makes every already
         // scheduled callback harmless, even if it runs after this method.
-        if (this.canEditNoteData ())
-            for (final NotePosition editStep: this.editSteps)
+        final long generation = this.editGeneration;
+        if (this.canEditNoteData () && generation == this.editGeneration)
+        {
+            // Use a snapshot because an identity change clears the live list.
+            // Re-check the generation after each write so remaining A-gesture
+            // steps can never be redirected to newly selected clip B.
+            for (final NotePosition editStep: new ArrayList<> (this.editSteps))
+            {
+                if (generation != this.editGeneration)
+                    break;
                 this.sendClipData (editStep);
+                if (generation != this.editGeneration)
+                    break;
+            }
+        }
         this.editGeneration++;
         this.editSteps.clear ();
     }
