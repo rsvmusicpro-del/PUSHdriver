@@ -26,3 +26,8 @@ The display protocol still creates one encoded SysEx string per LCD row because 
 The required virtual Push 1 quality gate exercises production MIDI bindings, view transitions, LED/LCD formatting, generated action sequences, MIDI concurrency and the Java 17 extension package on Linux and Intel macOS.
 
 The virtual host is not a physical Push 1 and does not model Bitwig's real-time scheduler, USB/MIDI driver buffering, device firmware, or the host's internal clip-query cost. Therefore this pass reports structural work/allocation reductions, not a fabricated millisecond or percentage latency improvement. The next measurement step is a repeatable live capture in Bitwig 4.3.10 with the physical Push 1, comparing pad-to-action, encoder-to-parameter, and playhead-to-LED/LCD response under a dense project.
+
+
+## Additional safe LCD row-composition optimization
+
+The assembled API framework's `AbstractTextDisplay.done(row)` previously built each row with repeated immutable string concatenation across its eight cells. PUSHdriver now assembles the same cell sequence with one pre-sized `StringBuilder`. This preserves the exact cell order, full-row override path, and Java's existing null-to-`"null"` append semantics while removing intermediate row strings. The pinned vendor snapshot remains unchanged; the assembly patch target is explicitly allowlisted. The full production virtual runtime must pass, including LCD output checks across all registered views. No physical LCD timing claim is made.

@@ -134,6 +134,30 @@ def remove_java_method(path: Path, signature: str, label: str) -> None:
 copy_tree("src/main/java/de/mossgrabers/framework", "src/main/java/de/mossgrabers/framework")
 copy_tree("src/main/java/de/mossgrabers/bitwig/framework", "src/main/java/de/mossgrabers/bitwig/framework")
 
+# Compose each LCD row with one builder instead of repeated immutable String
+# concatenation. The appended cell sequence and null-string semantics are
+# identical; only intermediate allocations are removed.
+text_display = root / "src/main/java/de/mossgrabers/framework/controller/display/AbstractTextDisplay.java"
+replace_java_method(text_display, "    public ITextDisplay done (final int row)",
+    """    public ITextDisplay done (final int row)
+    {
+        if (this.fullRows[row] != null)
+        {
+            this.message[row] = this.fullRows[row];
+            this.fullRows[row] = null;
+        }
+        else
+        {
+            final int index = row * this.noOfCells;
+            final StringBuilder rowText = new StringBuilder (this.noOfCharacters);
+            for (int i = 0; i < this.noOfCells; i++)
+                rowText.append (this.cells[index + i]);
+            this.message[row] = rowText.toString ();
+        }
+
+        return this;
+    }""", "Push 1 LCD row composition allocation reduction")
+
 # Strip the unused expressive-MIDI feature from the Push 1 build output only.
 # The pinned upstream vendor tree remains unchanged for provenance and updates.
 midi_output_base = root / "src/main/java/de/mossgrabers/framework/daw/midi/AbstractMidiOutput.java"
