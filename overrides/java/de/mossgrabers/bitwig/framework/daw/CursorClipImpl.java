@@ -508,6 +508,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepMuteState (final NotePosition notePosition, final boolean isMuted)
     {
+        if (!this.canEditNoteData ())
+            return;
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setMuted (isMuted);
         if (this.editSteps.isEmpty ())
@@ -530,6 +532,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepDuration (final NotePosition notePosition, final double duration)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double d = Math.max (0, duration);
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setDuration (d);
@@ -553,6 +557,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepVelocity (final NotePosition notePosition, final double velocity)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double v = Math.min (1.0, Math.max (0, velocity));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setVelocity (v);
@@ -575,6 +581,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepVelocitySpread (final NotePosition notePosition, final double velocitySpread)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double v = Math.min (1.0, Math.max (0, velocitySpread));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setVelocitySpread (v);
@@ -597,6 +605,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepReleaseVelocity (final NotePosition notePosition, final double releaseVelocity)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double rv = Math.min (1.0, Math.max (0, releaseVelocity));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setReleaseVelocity (rv);
@@ -619,6 +629,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepPressure (final NotePosition notePosition, final double pressure)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double p = Math.min (1.0, Math.max (0, pressure));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setPressure (p);
@@ -641,6 +653,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepTimbre (final NotePosition notePosition, final double timbre)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double t = Math.min (1.0, Math.max (-1.0, timbre));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setTimbre (t);
@@ -663,6 +677,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepPan (final NotePosition notePosition, final double pan)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double p = Math.min (1.0, Math.max (-1.0, pan));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setPan (p);
@@ -685,6 +701,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepTranspose (final NotePosition notePosition, final double transpose)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double t = Math.min (24.0, Math.max (-24.0, transpose));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setTranspose (t);
@@ -707,6 +725,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepGain (final NotePosition notePosition, final double gain)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double g = Math.min (1.0, Math.max (0, gain));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setGain (g);
@@ -719,6 +739,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepIsChanceEnabled (final NotePosition notePosition, final boolean isEnabled)
     {
+        if (!this.canEditNoteData ())
+            return;
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setIsChanceEnabled (isEnabled);
         if (this.editSteps.isEmpty ())
@@ -740,6 +762,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepChance (final NotePosition notePosition, final double chance)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double c = Math.min (1.0, Math.max (0, chance));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setChance (c);
@@ -752,6 +776,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepIsOccurrenceEnabled (final NotePosition notePosition, final boolean isEnabled)
     {
+        if (!this.canEditNoteData ())
+            return;
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setIsOccurrenceEnabled (isEnabled);
         if (this.editSteps.isEmpty ())
@@ -763,6 +789,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void setStepPrevNextOccurrence (final NotePosition notePosition, final boolean increase)
     {
+        if (!this.canEditNoteData ())
+            return;
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         final NoteOccurrenceType occurrenceType = stepInfo.getOccurrence ();
         final List<NoteOccurrenceType> types = Arrays.asList (NoteOccurrenceType.values ());
@@ -779,6 +807,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void setStepOccurrence (final NotePosition notePosition, final NoteOccurrenceType occurrence)
     {
+        if (!this.canEditNoteData ())
+            return;
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setOccurrence (occurrence);
         if (this.editSteps.isEmpty ())
@@ -790,6 +820,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepIsRecurrenceEnabled (final NotePosition notePosition, final boolean isEnabled)
     {
+        if (!this.canEditNoteData ())
+            return;
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setIsRecurrenceEnabled (isEnabled);
         if (this.editSteps.isEmpty ())
@@ -811,6 +843,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepRecurrenceLength (final NotePosition notePosition, final int recurrenceLength)
     {
+        if (!this.canEditNoteData ())
+            return;
         final int rl = Math.min (8, Math.max (1, recurrenceLength));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setRecurrenceLength (rl);
@@ -826,6 +860,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepRecurrenceMask (final NotePosition notePosition, final int mask)
     {
+        if (!this.canEditNoteData ())
+            return;
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setRecurrenceMask (mask);
         if (this.editSteps.isEmpty ())
@@ -840,6 +876,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepIsRepeatEnabled (final NotePosition notePosition, final boolean isEnabled)
     {
+        if (!this.canEditNoteData ())
+            return;
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setIsRepeatEnabled (isEnabled);
         if (this.editSteps.isEmpty ())
@@ -861,6 +899,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepRepeatCount (final NotePosition notePosition, final int value)
     {
+        if (!this.canEditNoteData ())
+            return;
         final int v = Math.min (127, Math.max (-127, value));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setRepeatCount (v);
@@ -883,6 +923,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepRepeatCurve (final NotePosition notePosition, final double value)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double v = Math.min (1.0, Math.max (-1.0, value));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setRepeatCurve (v);
@@ -905,6 +947,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepRepeatVelocityCurve (final NotePosition notePosition, final double velocityCurve)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double vc = Math.min (1.0, Math.max (-1.0, velocityCurve));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setRepeatVelocityCurve (vc);
@@ -927,6 +971,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void updateStepRepeatVelocityEnd (final NotePosition notePosition, final double velocityEnd)
     {
+        if (!this.canEditNoteData ())
+            return;
         final double ve = Math.min (1.0, Math.max (-1.0, velocityEnd));
         final StepInfoImpl stepInfo = this.getUpdateableStep (notePosition);
         stepInfo.setRepeatVelocityEnd (ve);
@@ -1210,6 +1256,9 @@ public class CursorClipImpl implements INoteClip
      */
     private void handleStepData (final NoteStep noteStep)
     {
+        if (!this.canEditNoteData ())
+            return;
+
         final int channel = noteStep.channel ();
         final int step = noteStep.x ();
         final int note = noteStep.y ();
