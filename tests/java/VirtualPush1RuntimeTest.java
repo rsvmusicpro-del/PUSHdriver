@@ -25,9 +25,12 @@ import de.mossgrabers.framework.daw.clip.IClip;
 import de.mossgrabers.framework.daw.data.IMasterTrack;
 import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.constants.Capability;
+import de.mossgrabers.framework.daw.constants.RecordQuantization;
 import de.mossgrabers.framework.daw.constants.AutomationMode;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.ITransport;
+import de.mossgrabers.framework.daw.IGroove;
+import de.mossgrabers.framework.daw.GrooveParameterID;
 import de.mossgrabers.framework.daw.data.bank.ITrackBank;
 import de.mossgrabers.framework.daw.data.bank.IDeviceBank;
 import de.mossgrabers.framework.daw.data.bank.IParameterPageBank;
@@ -206,6 +209,7 @@ public final class VirtualPush1RuntimeTest
         final MixerModel mixerModel = new MixerModel ();
         final ClipModel clipModel = new ClipModel ();
         final MasterModel masterModel = new MasterModel ();
+        final GrooveModel grooveModel = new GrooveModel ();
         final Scales [] scaleModel = new Scales [1];
         final IModel [] modelReference = new IModel [1];
         final VirtualPush1MidiBench midi = new VirtualPush1MidiBench ();
@@ -324,6 +328,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
                                 case "getCursorClip" -> clipModel.clip ();
                                 case "getMasterTrack" -> masterModel.masterTrack ();
+                                case "getGroove" -> grooveModel.groove ();
                                 case "getProject" -> masterModel.project ();
                                 case "getApplication" -> masterModel.application ();
                                 case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
@@ -429,6 +434,40 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.AUTOMATION);
         require (!modes.isActive (Modes.AUTOMATION),
             "Releasing the Automation long-press did not restore the previous mode");
+
+        // Accent, record quantization and Groove are exercised through physical Push bindings.
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        require (setup.getSurface ().getConfiguration ().isAccentActive (), "Short Accent press did not enable fixed accent");
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        require (!setup.getSurface ().getConfiguration ().isAccentActive (), "Second Accent press did not disable fixed accent");
+        midi.device ().pressButton (VirtualPush1Device.ACCENT);
+        advanceButtonTime (state, 300);
+        require (modes.isActive (Modes.ACCENT), "Long Accent press did not open Accent mode");
+        final int fixedAccentBefore = setup.getSurface ().getConfiguration ().getFixedAccentValue ();
+        midi.device ().turnEncoderBy (7, 1);
+        require (setup.getSurface ().getConfiguration ().getFixedAccentValue () > fixedAccentBefore,
+            "Accent encoder 8 did not change fixed accent velocity");
+        midi.device ().releaseButton (VirtualPush1Device.ACCENT);
+        require (!modes.isActive (Modes.ACCENT), "Accent long-press release did not restore previous mode");
+
+        newClipModel.setTrackExists (true);
+        modes.setActive (Modes.REC_ARM);
+        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST + 2);
+        require (newClipModel.recordQuantization == RecordQuantization.RES_1_16,
+            "Record Quantize top-row button did not select 1/16");
+        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 1);
+        require (modes.isActive (Modes.GROOVE), "Record mode Groove button did not open Groove mode");
+        final int shuffleBefore = grooveModel.shuffleAmount.value;
+        midi.device ().turnEncoderBy (2, 1);
+        require (grooveModel.shuffleAmount.value != shuffleBefore, "Groove encoder 3 did not edit shuffle amount");
+        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST);
+        require (grooveModel.enabled.value > 0, "Groove top-row button did not enable Groove");
+        midi.device ().pressButton (VirtualPush1Device.DELETE);
+        midi.device ().touchEncoder (2, true);
+        midi.device ().touchEncoder (2, false);
+        midi.device ().releaseButton (VirtualPush1Device.DELETE);
+        require (grooveModel.shuffleAmount.value == 64, "Delete+Groove encoder touch did not reset shuffle amount");
+        modes.setActive (Modes.TRACK);
 
         // Exercise the real PadGridImpl screen-coordinate transform. Its y=0
         // is the top display row, while physical MIDI note 36 is bottom-left.
@@ -3376,6 +3415,10 @@ public final class VirtualPush1RuntimeTest
                         case "doesExist": return this.clipExists[0];
                         case "getName": return "Virtual Push note clip";
                         case "getColor": return ColorEx.BLUE;
+                        case "getRecordQuantizationGrid": return this.recordQuantization;
+                        case "setRecordQuantizationGrid": this.recordQuantization = (RecordQuantization) args[0]; return null;
+                        case "isRecordQuantizationNoteLength": return this.recordQuantizationNoteLength;
+                        case "toggleRecordQuantizationNoteLength": this.recordQuantizationNoteLength = !this.recordQuantizationNoteLength; return null;
                         case "getNumRows", "getNumSteps": return 128;
                         case "getCurrentStep": this.currentStepReads[0]++; return this.currentStep[0];
                         case "getStepLength": return this.stepLength[0];
@@ -3740,12 +3783,41 @@ public final class VirtualPush1RuntimeTest
         IApplication application () { return this.application; }
     }
 
+    private static final class GrooveModel
+    {
+        final MixerModel.ParameterState enabled = new MixerModel.ParameterState ("Groove Enabled");
+        final MixerModel.ParameterState shuffleAmount = new MixerModel.ParameterState ("Shuffle Amount");
+        final MixerModel.ParameterState shuffleRate = new MixerModel.ParameterState ("Shuffle Rate");
+        final MixerModel.ParameterState accentAmount = new MixerModel.ParameterState ("Groove Accent");
+        final MixerModel.ParameterState accentPhase = new MixerModel.ParameterState ("Accent Phase");
+        final MixerModel.ParameterState accentRate = new MixerModel.ParameterState ("Accent Rate");
+        private final IGroove groove = (IGroove) Proxy.newProxyInstance (
+            IGroove.class.getClassLoader (), new Class<?> [] { IGroove.class },
+            (proxy, method, args) -> switch (method.getName ())
+            {
+                case "getParameter" -> switch ((GrooveParameterID) args[0])
+                {
+                    case ENABLED -> this.enabled.parameter;
+                    case SHUFFLE_AMOUNT -> this.shuffleAmount.parameter;
+                    case SHUFFLE_RATE -> this.shuffleRate.parameter;
+                    case ACCENT_AMOUNT -> this.accentAmount.parameter;
+                    case ACCENT_PHASE -> this.accentPhase.parameter;
+                    case ACCENT_RATE -> this.accentRate.parameter;
+                };
+                case "enableObservers", "setIndication" -> null;
+                default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+            });
+        IGroove groove () { return this.groove; }
+    }
+
     private static final class NewClipModel
     {
         private final boolean [] available = new boolean [8];
         private final int [] selectedSlot = { 1 };
         private final boolean [] trackPlaying = { true };
         private final boolean [] trackExists = { false };
+        private RecordQuantization recordQuantization = RecordQuantization.RES_OFF;
+        private boolean recordQuantizationNoteLength;
         private final boolean [] otherTrackPlaying = { true };
         private final int [] stopCount = { 0 };
         private final int [] createCount = { 0 };
