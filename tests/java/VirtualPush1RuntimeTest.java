@@ -28,6 +28,8 @@ import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.constants.AutomationMode;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.ITransport;
+import de.mossgrabers.framework.daw.IGroove;
+import de.mossgrabers.framework.daw.GrooveParameterID;
 import de.mossgrabers.framework.daw.data.bank.ITrackBank;
 import de.mossgrabers.framework.daw.data.bank.IDeviceBank;
 import de.mossgrabers.framework.daw.data.bank.IParameterPageBank;
@@ -206,6 +208,7 @@ public final class VirtualPush1RuntimeTest
         final MixerModel mixerModel = new MixerModel ();
         final ClipModel clipModel = new ClipModel ();
         final MasterModel masterModel = new MasterModel ();
+        final GrooveModel grooveModel = new GrooveModel ();
         final Scales [] scaleModel = new Scales [1];
         final IModel [] modelReference = new IModel [1];
         final VirtualPush1MidiBench midi = new VirtualPush1MidiBench ();
@@ -324,6 +327,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
                                 case "getCursorClip" -> clipModel.clip ();
                                 case "getMasterTrack" -> masterModel.masterTrack ();
+                                case "getGroove" -> grooveModel.groove ();
                                 case "getProject" -> masterModel.project ();
                                 case "getApplication" -> masterModel.application ();
                                 case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
@@ -429,6 +433,34 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.AUTOMATION);
         require (!modes.isActive (Modes.AUTOMATION),
             "Releasing the Automation long-press did not restore the previous mode");
+
+        // Accent, record quantization and Groove are exercised through physical Push bindings.
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        require (setup.getSurface ().getConfiguration ().isAccentActive (), "Short Accent press did not enable fixed accent");
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        require (!setup.getSurface ().getConfiguration ().isAccentActive (), "Second Accent press did not disable fixed accent");
+        midi.device ().pressButton (VirtualPush1Device.ACCENT);
+        advanceButtonTime (state, 300);
+        require (modes.isActive (Modes.ACCENT), "Long Accent press did not open Accent mode");
+        midi.device ().releaseButton (VirtualPush1Device.ACCENT);
+        require (!modes.isActive (Modes.ACCENT), "Accent long-press release did not restore previous mode");
+
+        modes.setActive (Modes.REC_ARM);
+        require (modes.isActive (Modes.REC_ARM), "Record/Groove mode was not activated");
+        modes.setTemporary (Modes.GROOVE);
+        require (modes.isActive (Modes.GROOVE), "Groove mode was not activated temporarily");
+        final int shuffleBefore = grooveModel.shuffleAmount.value;
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (2, 1);
+        require (grooveModel.shuffleAmount.value != shuffleBefore, "Groove encoder 3 did not edit shuffle amount");
+        modes.get (Modes.GROOVE).onButton (0, 0, ButtonEvent.UP);
+        require (grooveModel.enabled.value > 0, "Groove top-row action did not enable Groove");
+        midi.device ().pressButton (VirtualPush1Device.DELETE);
+        midi.device ().touchEncoder (2, true);
+        midi.device ().touchEncoder (2, false);
+        midi.device ().releaseButton (VirtualPush1Device.DELETE);
+        require (grooveModel.shuffleAmount.value == 64, "Delete+Groove encoder touch did not reset shuffle amount");
+        modes.setActive (Modes.TRACK);
 
         // Exercise the real PadGridImpl screen-coordinate transform. Its y=0
         // is the top display row, while physical MIDI note 36 is bottom-left.
@@ -3738,6 +3770,34 @@ public final class VirtualPush1RuntimeTest
         IMasterTrack masterTrack () { return this.masterTrack; }
         IProject project () { return this.project; }
         IApplication application () { return this.application; }
+    }
+
+    private static final class GrooveModel
+    {
+        final MixerModel.ParameterState enabled = new MixerModel.ParameterState ("Groove Enabled");
+        final MixerModel.ParameterState shuffleAmount = new MixerModel.ParameterState ("Shuffle Amount");
+        final MixerModel.ParameterState shuffleRate = new MixerModel.ParameterState ("Shuffle Rate");
+        final MixerModel.ParameterState accentAmount = new MixerModel.ParameterState ("Groove Accent");
+        final MixerModel.ParameterState accentPhase = new MixerModel.ParameterState ("Accent Phase");
+        final MixerModel.ParameterState accentRate = new MixerModel.ParameterState ("Accent Rate");
+        GrooveModel () { this.enabled.value = 0; }
+        private final IGroove groove = (IGroove) Proxy.newProxyInstance (
+            IGroove.class.getClassLoader (), new Class<?> [] { IGroove.class },
+            (proxy, method, args) -> switch (method.getName ())
+            {
+                case "getParameter" -> switch ((GrooveParameterID) args[0])
+                {
+                    case ENABLED -> this.enabled.parameter;
+                    case SHUFFLE_AMOUNT -> this.shuffleAmount.parameter;
+                    case SHUFFLE_RATE -> this.shuffleRate.parameter;
+                    case ACCENT_AMOUNT -> this.accentAmount.parameter;
+                    case ACCENT_PHASE -> this.accentPhase.parameter;
+                    case ACCENT_RATE -> this.accentRate.parameter;
+                };
+                case "enableObservers", "setIndication" -> null;
+                default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+            });
+        IGroove groove () { return this.groove; }
     }
 
     private static final class NewClipModel
