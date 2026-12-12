@@ -2606,6 +2606,40 @@ public final class VirtualPush1RuntimeTest
         }
         require (musicalModel.toggleCount () == drum8ToggleStart + drum8PadIndices.length,
             "Drum 8 did not write exactly one clip step for each released sequencer pad");
+
+        // Push 1 In/Out are clip-page controls in every drum sequencer view.
+        // Exercise the real MIDI bindings in Drum, Drum 4 and Drum 8, including
+        // the DOWN+UP tap contract: one tap must move exactly one page, with
+        // In moving forward and Out returning to the previous page.
+        final Views [] drumSequencerViews = { Views.DRUM, Views.DRUM4, Views.DRUM8 };
+        for (final Views drumViewID: drumSequencerViews)
+        {
+            viewManager.setActive (drumViewID);
+            musicalModel.setEditPage (3);
+            final int forwardBefore = musicalModel.pageForwardCount ();
+            final int backwardBefore = musicalModel.pageBackCount ();
+            requireButtonMidiDelivery (midi, VirtualPush1Device.IN, drumViewID + " page In");
+            require (musicalModel.editPage () == 4 && musicalModel.pageForwardCount () == forwardBefore + 1,
+                drumViewID + " In must advance exactly one clip page");
+            requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, drumViewID + " page Out");
+            require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == backwardBefore + 1,
+                drumViewID + " Out must return exactly one clip page");
+        }
+
+        // Drum 64 is a pad-playing view, not a clip-step sequencer. Its In/Out
+        // buttons must not accidentally page the note clip; pad-bank octave
+        // navigation remains owned by the existing Drum64 view controls.
+        viewManager.setActive (Views.DRUM64);
+        musicalModel.setEditPage (3);
+        final int drum64ForwardBefore = musicalModel.pageForwardCount ();
+        final int drum64BackwardBefore = musicalModel.pageBackCount ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Drum64 page In");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Drum64 page Out");
+        require (musicalModel.editPage () == 3
+                && musicalModel.pageForwardCount () == drum64ForwardBefore
+                && musicalModel.pageBackCount () == drum64BackwardBefore,
+            "Drum64 In/Out must not change clip-step pages");
+
         viewManager.setPreferredView (mixerModel.selectedTrack, Views.DRUM);
 
         navigationContext = true;
