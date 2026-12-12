@@ -639,10 +639,10 @@ shutil.copytree(root / "overrides/java", root / "src/main/java", dirs_exist_ok=T
 # Keep note-grid offsets independent for each global track position. The
 # selection observer's visible slot index changes when the bank is scrolled;
 # IItem.getPosition() supplies the global track position instead.
-// Accent mode exposes one editable value at encoder 8 only. The other seven
-// encoders have no displayed parameter and must not mutate the fixed-velocity
-// setting when a stale or unexpected MIDI event reaches the mode.
-const accent_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/AccentMode.java"
+# Accent mode exposes one editable value at encoder 8 only. The other seven
+# encoders have no displayed parameter and must not mutate the fixed-velocity
+# setting when a stale or unexpected MIDI event reaches the mode.
+accent_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/AccentMode.java"
 replace_java_method(accent_mode, "    public void onKnobValue",
     """    public void onKnobValue (final int index, final int value)
     {
