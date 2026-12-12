@@ -20,6 +20,7 @@ shutil.rmtree(root / "src/assembly", ignore_errors=True)
 shutil.rmtree(root / "src/main/resources/devices", ignore_errors=True)
 shutil.rmtree(root / "src/main/resources/images", ignore_errors=True)
 (root / "src/main/resources/DrivenByMoss-Manual.pdf").unlink(missing_ok=True)
+(root / "DrivenByMoss-Manual.pdf").unlink(missing_ok=True)
 shutil.rmtree(root / "maven-local-repository", ignore_errors=True)
 java = root / "src/main/java/de/mossgrabers"
 resources = root / "src/main/resources/META-INF/services"
@@ -48,9 +49,12 @@ def copy_tree(source: str, destination: str) -> None:
 # devices/*.txt makes extension construction fail before init() is reached.
 for resource_dir in ("devices", "images"):
     copy_tree(f"src/main/resources/{resource_dir}", f"src/main/resources/{resource_dir}")
+# Keep the human-readable manual in the distribution bundle, not inside
+# the installable runtime JAR. The assembly descriptor already includes this
+# root-level file; CI also publishes it as a separate documentation artifact.
 shutil.copy2(
     upstream / "src/main/resources/Documentation/DrivenByMoss-Manual.pdf",
-    root / "src/main/resources/DrivenByMoss-Manual.pdf",
+    root / "DrivenByMoss-Manual.pdf",
 )
 
 def replace_once(path: Path, old: str, new: str, label: str) -> None:
