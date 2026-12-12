@@ -94,6 +94,10 @@ def main() -> int:
         errors.append("Assembly preparation must copy the project-owned descriptor")
     if 'upstream / "pom.xml"' in prepare or 'upstream / "src/assembly/dep.xml"' in prepare:
         errors.append("Build preparation still imports upstream Maven/assembly descriptors")
+    if 'DB830BE9-77B3-46F5-8F97-744901A94B56' not in prepare:
+        errors.append("PUSHdriver must keep its own stable Bitwig extension UUID")
+    if 'super (EXTENSION_ID_MK_I, "PUSHdriver", "PUSHdriver", 1, 0);' not in prepare:
+        errors.append("Bitwig extension metadata must identify PUSHdriver, not the upstream project")
 
     vendor_script = VENDOR_SCRIPT.read_text(encoding="utf-8")
     copy_files = vendor_script.split("COPY_FILES = (", 1)[-1].split(")", 1)[0]
