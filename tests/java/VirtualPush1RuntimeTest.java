@@ -3578,6 +3578,8 @@ public final class VirtualPush1RuntimeTest
         private final Map<String, StepState> steps = new java.util.HashMap<> ();
         private final Map<String, Boolean> muted = new java.util.HashMap<> ();
         private final Map<String, Double> durations = new java.util.HashMap<> ();
+        private final Map<String, Boolean> repeatEnabled = new java.util.HashMap<> ();
+        private final Map<String, Integer> repeatCounts = new java.util.HashMap<> ();
         private final boolean [] canHold = { false };
         private final int [] currentStep = { 5 };
         private final boolean [] clipExists = { true };
@@ -3662,6 +3664,12 @@ public final class VirtualPush1RuntimeTest
                             return null;
                         case "updateStepDuration":
                             this.durations.put (this.key ((NotePosition) args[0]), ((Number) args[1]).doubleValue ());
+                            return null;
+                        case "updateStepIsRepeatEnabled":
+                            this.repeatEnabled.put (this.key ((NotePosition) args[0]), (boolean) args[1]);
+                            return null;
+                        case "updateStepRepeatCount":
+                            this.repeatCounts.put (this.key ((NotePosition) args[0]), (int) args[1]);
                             return null;
                         case "clearRow":
                         {
@@ -3874,9 +3882,11 @@ public final class VirtualPush1RuntimeTest
                     case "getVelocitySpread", "getReleaseVelocity", "getPressure", "getTimbre", "getPan",
                          "getTranspose", "getGain", "getChance", "getRepeatCurve", "getRepeatVelocityCurve",
                          "getRepeatVelocityEnd" -> 0.0;
-                    case "isChanceEnabled", "isOccurrenceEnabled", "isRecurrenceEnabled", "isRepeatEnabled" -> false;
+                    case "isChanceEnabled", "isOccurrenceEnabled", "isRecurrenceEnabled" -> false;
+                    case "isRepeatEnabled" -> this.repeatEnabled.getOrDefault (key, false);
                     case "getRecurrenceLength" -> 1;
-                    case "getRecurrenceMask", "getRepeatCount" -> 0;
+                    case "getRecurrenceMask" -> 0;
+                    case "getRepeatCount" -> this.repeatCounts.getOrDefault (key, 0);
                     case "getFormattedRepeatCount" -> "0";
                     case "createCopy" -> this.stepInfo (position);
                     default -> unmodeledApi17Call (proxy, method, args);
