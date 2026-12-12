@@ -3588,6 +3588,8 @@ public final class VirtualPush1RuntimeTest
         private final int [] pageBack = { 0 };
         private final int [] pageForward = { 0 };
         private final int [] selectedPad = { 0 };
+        private final boolean [] drumPadMuted = new boolean [64];
+        private final boolean [] drumPadSolo = new boolean [64];
         private final State state;
         private final java.util.Set<de.mossgrabers.framework.observer.IItemSelectionObserver> drumSelectionObservers = new java.util.concurrent.CopyOnWriteArraySet<> ();
         private final java.util.Set<de.mossgrabers.framework.observer.IBankPageObserver> drumPageObservers = new java.util.concurrent.CopyOnWriteArraySet<> ();
@@ -3696,7 +3698,11 @@ public final class VirtualPush1RuntimeTest
                         switch (method.getName ())
                         {
                             case "doesExist", "isActivated": return true;
-                            case "isMute", "isSolo", "isPlaying": return false;
+                            case "isMute": return this.drumPadMuted[index];
+                            case "isSolo": return this.drumPadSolo[index];
+                            case "isPlaying": return false;
+                            case "toggleMute": this.drumPadMuted[index] = !this.drumPadMuted[index]; return null;
+                            case "toggleSolo": this.drumPadSolo[index] = !this.drumPadSolo[index]; return null;
                             case "isSelected": return this.selectedPad[0] == index;
                             case "getColor": return ColorEx.BLUE;
                             case "getIndex": return index;
@@ -3775,9 +3781,11 @@ public final class VirtualPush1RuntimeTest
                             return null;
                         }
                         case "setSkipDisabledItems": return null;
-                        case "hasSoloedPads", "hasMutedPads": return false;
+                        case "hasSoloedPads": return java.util.Arrays.stream (this.drumPadSolo).anyMatch (value -> value);
+                        case "hasMutedPads": return java.util.Arrays.stream (this.drumPadMuted).anyMatch (value -> value);
                         case "setIndication": this.indication[0] = (boolean) args[0]; return null;
-                        case "clearMute", "clearSolo": return null;
+                        case "clearMute": java.util.Arrays.fill (this.drumPadMuted, false); return null;
+                        case "clearSolo": java.util.Arrays.fill (this.drumPadSolo, false); return null;
                         default: return unmodeledApi17Call (proxy, method, args);
                     }
                 });
