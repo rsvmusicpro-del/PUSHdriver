@@ -34,13 +34,18 @@ public final class Push1EncoderRelativeTest
         int value = 512;
         for (int i = 0; i < 32; i++)
             value = changer.changeValue (1, value);
-        if (value != 832)
+        if (value != 864)
             throw new AssertionError ("Repeated +1 encoder ticks were lost: " + value);
+
+        final int onePositiveTick = changer.changeValue (1, 512);
+        final int oneNegativeTick = changer.changeValue (127, 512);
+        if (onePositiveTick - 512 != 512 - oneNegativeTick)
+            throw new AssertionError ("Positive and negative encoder sensitivity rounding is asymmetric");
 
         value = 512;
         for (int i = 0; i < 32; i++)
             value = changer.changeValue (127, value);
-        if (value != 192)
+        if (value != 160)
             throw new AssertionError ("Repeated -1 encoder ticks were lost: " + value);
 
         if (changer.changeValue (63, 1000) != 1023)
