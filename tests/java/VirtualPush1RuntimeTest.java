@@ -3415,10 +3415,6 @@ public final class VirtualPush1RuntimeTest
                         case "doesExist": return this.clipExists[0];
                         case "getName": return "Virtual Push note clip";
                         case "getColor": return ColorEx.BLUE;
-                        case "getRecordQuantizationGrid": return this.recordQuantization;
-                        case "setRecordQuantizationGrid": this.recordQuantization = (RecordQuantization) args[0]; return null;
-                        case "isRecordQuantizationNoteLength": return this.recordQuantizationNoteLength;
-                        case "toggleRecordQuantizationNoteLength": this.recordQuantizationNoteLength = !this.recordQuantizationNoteLength; return null;
                         case "getNumRows", "getNumSteps": return 128;
                         case "getCurrentStep": this.currentStepReads[0]++; return this.currentStep[0];
                         case "getStepLength": return this.stepLength[0];
@@ -3873,6 +3869,10 @@ public final class VirtualPush1RuntimeTest
                     {
                         case "doesExist": return this.trackExists[0];
                         case "getPosition": return trackIndex;
+                        case "getRecordQuantizationGrid": return this.recordQuantization;
+                        case "setRecordQuantizationGrid": this.recordQuantization = (RecordQuantization) args[0]; return null;
+                        case "isRecordQuantizationNoteLength": return this.recordQuantizationNoteLength;
+                        case "toggleRecordQuantizationNoteLength": this.recordQuantizationNoteLength = !this.recordQuantizationNoteLength; return null;
                         case "getSlotBank": return this.slotBank;
                         case "getColor": return ColorEx.BLUE;
                         case "isPlaying": return this.trackPlaying[0];
