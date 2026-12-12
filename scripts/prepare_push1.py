@@ -2883,3 +2883,72 @@ replace_java_method(chords_view, "public void onGridNote", """    public void on
         }
         super.onGridNote (note, velocity);
     }""", "Route Chords DELETE to the active Arranger or Launcher clip")
+
+
+# Arrangement edit context is visible on the Push 1 LCD, and Shift+ROW2
+# exposes the Bitwig Arranger's supported presentation/follow controls.
+note_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/NoteMode.java"
+replace_once(note_mode,
+    "    public void updateDisplay1 (final ITextDisplay display)\n    {\n",
+    "    public void updateDisplay1 (final ITextDisplay display)\n    {\n"
+    "        if (this.model.isArrangerEditMode ())\n"
+    "        {\n"
+    "            display.setCell (3, 2, StringUtils.optimizeName (this.model.getCursorTrack ().getName (), 8));\n"
+    "            display.setCell (3, 3, \"ARR\");\n"
+    "        }\n",
+    "Push 1 Arrangement LCD context")
+replace_once(note_mode,
+    "        if (event != ButtonEvent.UP)\n"
+    "            return;\n\n"
+    "        switch (index)\n",
+    "        if (event != ButtonEvent.UP)\n"
+    "            return;\n\n"
+    "        if (this.model.isArrangerEditMode () && this.surface.isShiftPressed ())\n"
+    "        {\n"
+    "            switch (index)\n"
+    "            {\n"
+    "                case 0: this.model.getArranger ().togglePlaybackFollow (); break;\n"
+    "                case 1: this.model.getArranger ().toggleCueMarkerVisibility (); break;\n"
+    "                case 2: this.model.getArranger ().toggleTimeLine (); break;\n"
+    "                case 3: this.model.getArranger ().toggleClipLauncher (); break;\n"
+    "                case 4: this.model.getArranger ().toggleIoSection (); break;\n"
+    "                case 5: this.model.getArranger ().toggleEffectTracks (); break;\n"
+    "                case 6: this.model.getArranger ().toggleTrackRowHeight (); break;\n"
+    "                default: break;\n"
+    "            }\n"
+    "            return;\n"
+    "        }\n\n"
+    "        switch (index)\n",
+    "Push 1 Shift+ROW2 Arranger controls")
+
+replace_once(note_mode,
+    "    public void updateDisplay2 (final IGraphicDisplay display)\n    {\n",
+    "    public void updateDisplay2 (final IGraphicDisplay display)\n    {\n"
+    "        if (this.model.isArrangerEditMode () && this.surface.isShiftPressed ())\n"
+    "        {\n"
+    "            display.addOptionElement (\"Follow\", this.model.getArranger ().isPlaybackFollowEnabled () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
+    "            display.addOptionElement (\"Cues\", this.model.getArranger ().areCueMarkersVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
+    "            display.addOptionElement (\"Timeline\", this.model.getArranger ().isTimelineVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
+    "            display.addOptionElement (\"Launcher\", this.model.getArranger ().isClipLauncherVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
+    "            display.addOptionElement (\"IO\", this.model.getArranger ().isIoSectionVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
+    "            display.addOptionElement (\"FX Tracks\", this.model.getArranger ().areEffectTracksVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
+    "            display.addOptionElement (\"Track Ht\", this.model.getArranger ().hasDoubleRowTrackHeight () ? \"2x\" : \"1x\", false, \"\", \"\", false, true);\n"
+    "            display.addOptionElement (\"\", \"\", false, \"\", \"\", false, true);\n"
+    "            return;\n"
+    "        }\n",
+    "Push 1 Arrangement Shift+ROW2 labels")
+
+replace_once(note_mode,
+    "        if (notes.isEmpty ())\n"
+    "        {\n"
+    "            display.setRow (1, \"                     Please selecta note...                         \");\n"
+    "            return;\n"
+    "        }\n",
+    "        if (notes.isEmpty ())\n"
+    "        {\n"
+    "            display.setRow (1, \"                     Please selecta note...                         \");\n"
+    "            return;\n"
+    "        }\n"
+    "        if (this.model.isArrangerEditMode ())\n"
+    "            display.setCell (3, 4, \"Pg \" + (this.noteEditor.getClip ().getEditPage () + 1));\n",
+    "Push 1 Arrangement active note-editor page")
