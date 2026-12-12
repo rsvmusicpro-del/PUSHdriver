@@ -25,6 +25,17 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertIn('NOTIFICATION_TIME   = 1000', self.display)
         self.assertIn('this.notificationTimeout = AbstractTextDisplay.NOTIFICATION_TIME;', self.display)
 
+    def test_new_refuses_arranger_context_before_stopping_launcher_track(self):
+        command = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/command/trigger/PushNewCommand.java").read_text(encoding="utf-8")
+        guard = command.index("if (this.model.isArrangerEditMode ())")
+        cursor_track = command.index("final ITrack cursorTrack = this.model.getCursorTrack ()")
+        stop_track = command.index("cursorTrack.stop ()")
+        create_clip = command.index("this.model.createNoteClip")
+        self.assertLess(guard, cursor_track)
+        self.assertLess(guard, stop_track)
+        self.assertLess(guard, create_clip)
+        self.assertIn("Exit Arranger edit to create a Launcher clip", command)
+
     def test_normal_clip_button_behavior_and_push2_action_are_preserved(self):
         self.assertIn('if (this.surface.getConfiguration ().isPush2 ())\n                ((ClipMode) modeManager.get (Modes.CLIP)).togglePianoRoll ();', self.assembly)
         self.assertIn('else\n                modeManager.restore ();', self.assembly)
