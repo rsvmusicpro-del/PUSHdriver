@@ -2360,6 +2360,13 @@ replace_menu_fragment(fixed_mode,
 
 
 quantize_mode = "src/main/java/de/mossgrabers/controller/ableton/push/mode/QuantizeMode.java"
+replace_java_method(root / quantize_mode, "    public void onKnobValue",
+    """    public void onKnobValue (final int index, final int value)
+    {
+        if (index == 7 && this.model.getHost ().supports (Capability.QUANTIZE_AMOUNT))
+            this.surface.getConfiguration ().changeQuantizeAmount (value);
+    }""", "Quantize amount capability guard")
+
 replace_menu_fragment(quantize_mode,
     """    public void onFirstRow (final int index, final ButtonEvent event)
     {
@@ -2377,7 +2384,8 @@ replace_menu_fragment(quantize_mode,
                 break;
 
             case 6:
-                cursorTrack.toggleRecordQuantizationNoteLength ();
+                if (this.model.getHost ().supports (Capability.QUANTIZE_INPUT_NOTE_LENGTH))
+                    cursorTrack.toggleRecordQuantizationNoteLength ();
                 break;
 
             default:
@@ -2441,7 +2449,11 @@ replace_menu_fragment(quantize_mode,
             if (index < values.length)
                 return values[index] == recQuant ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
             if (index == 6)
+            {
+                if (!this.model.getHost ().supports (Capability.QUANTIZE_INPUT_NOTE_LENGTH))
+                    return AbstractFeatureGroup.BUTTON_COLOR_OFF;
                 return cursorTrack.isRecordQuantizationNoteLength () ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
+            }
             return AbstractFeatureGroup.BUTTON_COLOR_OFF;
         }
 
