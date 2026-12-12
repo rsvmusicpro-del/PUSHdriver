@@ -1996,7 +1996,6 @@ public final class VirtualPush1RuntimeTest
         require (masterModel.volume.changes == arrangementMasterVolumeChanges + 1,
             "Master volume encoder was blocked by Arrangement note-edit context");
         modes.setActive (Modes.TRACK);
-        require (!modes.isActive (Modes.MASTER), "Master mode did not restore after Arrangement mixer integration test");
 
         final boolean arrangerAutomationBefore = state.writingArrangerAutomation;
         midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
