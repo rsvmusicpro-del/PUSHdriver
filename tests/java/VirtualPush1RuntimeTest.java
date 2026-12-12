@@ -168,6 +168,7 @@ public final class VirtualPush1RuntimeTest
         boolean writingClipLauncherAutomation;
         boolean writingArrangerAutomation;
         int crossfade = 64;
+        int tapTempoCount;
         double tempo = 120.0;
         double positionBeats;
         boolean tempoIndicated;
@@ -269,6 +270,7 @@ public final class VirtualPush1RuntimeTest
                     case "getBeatText": return "1.1.1";
                     case "getPositionText": return "00:00.000";
                     case "changePosition": state.positionBeats = Math.max (0.0, state.positionBeats + ((boolean) callArgs[0] ? 1.0 : -1.0) / ((boolean) callArgs[1] ? 4.0 : 1.0)); return null;
+                    case "tapTempo": state.tapTempoCount++; return null;
                     case "getTempo": return state.tempo;
                     case "setTempo": state.tempo = Math.max (20.0, Math.min (999.0, ((Number) callArgs[0]).doubleValue ())); return null;
                     case "changeTempo": state.tempo = Math.max (20.0, Math.min (999.0, state.tempo + ((boolean) callArgs[0] ? 1.0 : -1.0) / ((boolean) callArgs[1] ? 10.0 : 1.0))); return null;
