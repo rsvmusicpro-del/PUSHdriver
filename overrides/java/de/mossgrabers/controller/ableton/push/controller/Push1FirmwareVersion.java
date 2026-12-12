@@ -9,6 +9,15 @@ public record Push1FirmwareVersion(int major, int minor)
 {
     private static final int[] ABLETON_MANUFACTURER_ID = { 0x00, 0x21, 0x1D };
 
+    /** Keep every publicly constructible firmware version inside its two-digit wire domain. */
+    public Push1FirmwareVersion
+    {
+        if (major < 0 || major > 99)
+            throw new IllegalArgumentException ("Push 1 firmware major version must be in [0,99]");
+        if (minor < 0 || minor > 99)
+            throw new IllegalArgumentException ("Push 1 firmware minor version must be in [0,99]");
+    }
+
     /**
      * Parse the firmware version from a valid Push 1 identity response.
      *
