@@ -2529,6 +2529,13 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drumView.updateControlSurface ();
         require (drumView.isActive () && musicalModel.canHoldNotes (), "Drum view or note-capable track was not active");
+        final int drumBeforeInvalidGridNotes = musicalModel.toggleCount ();
+        drumView.onGridNote (35, 100);
+        drumView.onGridNote (35, 0);
+        drumView.onGridNote (100, 100);
+        drumView.onGridNote (100, 0);
+        require (musicalModel.toggleCount () == drumBeforeInvalidGridNotes,
+            "Drum hybrid accepted out-of-range Push pad notes and mutated the clip");
         // The MIDI boundary is 36..99. Long-press callbacks outside it must be ignored
         // before ButtonID.get() or clip editing can receive an invalid pad index.
         drumView.onGridNoteLongPress (35);
