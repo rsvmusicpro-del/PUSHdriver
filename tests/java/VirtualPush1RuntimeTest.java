@@ -3446,6 +3446,19 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectionEvents.size () == 4,
             "Removed drum-pad selection observer continued receiving notifications");
 
+        musicalModel.drumPads[3].toggleMute ();
+        require (musicalModel.drumPads[3].isMute () && musicalModel.drumPadBank.hasMutedPads (),
+            "Drum-pad mute toggle did not update shared bank mute state");
+        musicalModel.drumPadBank.clearMute ();
+        require (!musicalModel.drumPads[3].isMute () && !musicalModel.drumPadBank.hasMutedPads (),
+            "Drum-pad bank clearMute did not clear all pad mute states");
+        musicalModel.drumPads[4].toggleSolo ();
+        require (musicalModel.drumPads[4].isSolo () && musicalModel.drumPadBank.hasSoloedPads (),
+            "Drum-pad solo toggle did not update shared bank solo state");
+        musicalModel.drumPadBank.clearSolo ();
+        require (!musicalModel.drumPads[4].isSolo () && !musicalModel.drumPadBank.hasSoloedPads (),
+            "Drum-pad bank clearSolo did not clear all pad solo states");
+
         final int [] drumPageAdjustments = { 0 };
         final de.mossgrabers.framework.observer.IBankPageObserver drumPageObserver =
             () -> drumPageAdjustments[0]++;
