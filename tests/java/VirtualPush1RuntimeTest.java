@@ -2628,6 +2628,10 @@ public final class VirtualPush1RuntimeTest
         selectedPadField.setInt (drum64View, 21);
         require (musicalModel.scrollPosition[0] == 52,
             "Drum64 octave-up did not move the bank by one 16-pad block");
+        final java.lang.reflect.Method drum64RangeText = drum64View.getClass ().getSuperclass ().getDeclaredMethod ("getDrumRangeText");
+        drum64RangeText.setAccessible (true);
+        require ((Scales.formatDrumNote (52) + " to " + Scales.formatDrumNote (115)).equals (drum64RangeText.invoke (drum64View)),
+            "Drum64 LCD range did not follow its actual 16-pad bank offset");
         mixerModel.selectTrack (3);
         drainScheduled (state, 1);
         require (viewManager.isActive (Views.PLAY),
