@@ -19,7 +19,8 @@ References:
 2. SysEx frames are checked for F0/F7 framing and seven-bit payload bytes in both binary and hexadecimal-string paths. Binary payloads are copied before host hand-off.
 3. Channel arguments are validated before adding them to status bytes. This prevents channel 16 from carrying into the next status family (for example, Note On 0x90 + 16 becoming Polyphonic Aftertouch 0xA0).
 4. Program changes validate channel, bank MSB/LSB and program number before sending either bank-select CC, preventing partial output when an argument is invalid.
-5. Tests cover all 1,835,008 three-byte channel-voice combinations and both boundary channels (0 and 15), plus malformed SysEx and out-of-range channel/value inputs.
+5. MPE zone operations are restricted to the defined lower/upper master-channel status bytes and validate member count/range values before any RPN messages are emitted.
+6. Tests cover all 1,835,008 three-byte channel-voice combinations and both boundary channels (0 and 15), plus malformed SysEx and out-of-range channel/value inputs.
 
 ## Next qualification and optimization areas
 

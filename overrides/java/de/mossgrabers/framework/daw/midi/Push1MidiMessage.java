@@ -18,6 +18,13 @@ public final class Push1MidiMessage
             throw new IllegalArgumentException ("MIDI channel must be in [0,15]");
     }
 
+    /** Validate the master-channel status used by the two MPE zones. */
+    public static void validateMpeZone (final int zone)
+    {
+        if (zone != 0xB0 && zone != 0xBF)
+            throw new IllegalArgumentException ("MPE zone must use lower-zone master 0xB0 or upper-zone master 0xBF");
+    }
+
     /** Validate a MIDI data byte. */
     public static void validateDataByte (final int value, final String label)
     {

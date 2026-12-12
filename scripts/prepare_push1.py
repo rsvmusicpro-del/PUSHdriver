@@ -3026,3 +3026,26 @@ replace_java_method(midi_output_base, "    public void sendProgramChange (final 
         this.sendMidiShort (MidiConstants.CMD_PROGRAM_CHANGE + channel, value, 0);
     }""", "Push 1 program-change transaction validation")
 
+
+# MPE zone configuration uses the lower-zone (0xB0) or upper-zone (0xBF)
+# master channel status, not an arbitrary channel-voice status byte.
+replace_java_method(midi_output_base, "    public void configureMPE (final int zone, final int numberOfChannels)",
+    """    public void configureMPE (final int zone, final int numberOfChannels)
+    {
+        Push1MidiMessage.validateMpeZone (zone);
+        Push1MidiMessage.validateDataByte (numberOfChannels, "MPE member channel count");
+        this.sendMidiShort (zone, 79, 0);
+        this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_MSB, PARAMETER_MPE_CONFIG_MSB);
+        this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_LSB, PARAMETER_MPE_CONFIG_LSB);
+        this.sendMidiShort (zone, DATA_ENTRY_MPE, numberOfChannels);
+    }""", "Push 1 MPE zone and member-channel validation")
+replace_java_method(midi_output_base, "    public void sendMPEPitchbendRange (final int zone, final int range)",
+    """    public void sendMPEPitchbendRange (final int zone, final int range)
+    {
+        Push1MidiMessage.validateMpeZone (zone);
+        Push1MidiMessage.validateDataByte (range, "MPE pitch-bend range");
+        this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_MSB, PARAMETER_MPE_PITCHBEND_SENSITIVITY_MSB);
+        this.sendMidiShort (zone, REGISTERED_PARAMETER_NUMBER_LSB, PARAMETER_MPE_PITCHBEND_SENSITIVITY_LSB);
+        this.sendMidiShort (zone, DATA_ENTRY_MPE, range);
+    }""", "Push 1 MPE pitch-bend range validation")
+
