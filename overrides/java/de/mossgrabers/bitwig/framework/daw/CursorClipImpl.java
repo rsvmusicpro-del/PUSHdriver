@@ -1299,10 +1299,12 @@ public class CursorClipImpl implements INoteClip
         if (generation != this.editGeneration || !this.canEditNoteData () || generation != this.editGeneration)
             return;
         final NoteStep noteInfo = this.getNoteStep (notePosition);
-        if (noteInfo == null)
+        if (noteInfo == null || generation != this.editGeneration)
             return;
 
         final IStepInfo stepInfo = this.getStep (notePosition);
+        if (generation != this.editGeneration)
+            return;
         noteInfo.setIsMuted (stepInfo.isMuted ());
         noteInfo.setDuration (stepInfo.getDuration ());
         noteInfo.setVelocity (stepInfo.getVelocity ());
