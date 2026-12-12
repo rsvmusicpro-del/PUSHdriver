@@ -78,8 +78,8 @@ class ArrangerClipModeTests(unittest.TestCase):
         for method in ("updateStepMuteState", "updateStepDuration", "updateStepVelocity",
                        "updateStepVelocitySpread", "updateStepReleaseVelocity", "updateStepPressure",
                        "updateStepTimbre", "updateStepPan", "updateStepTranspose", "updateStepGain",
-                       "updateStepChance", "updateStepRecurrenceLength", "updateStepRecurrenceMask",
-                       "updateStepRepeatCount", "updateStepRepeatCurve", "updateStepRepeatVelocityCurve",
+                       "updateStepIsChanceEnabled", "updateStepChance", "updateStepIsOccurrenceEnabled", "updateStepIsRecurrenceEnabled", "updateStepRecurrenceLength", "updateStepRecurrenceMask",
+                       "updateStepIsRepeatEnabled", "updateStepRepeatCount", "updateStepRepeatCurve", "updateStepRepeatVelocityCurve",
                        "updateStepRepeatVelocityEnd", "setStepPrevNextOccurrence", "setStepOccurrence"):
             start = cursor.index("public void " + method)
             self.assertIn("if (!this.canEditNoteData ())", cursor[start:start + 180])
@@ -99,6 +99,9 @@ class ArrangerClipModeTests(unittest.TestCase):
         self.assertIn("Push 1 Arrangement LCD context", assembly)
         self.assertIn('display.setCell (3, 2, "ARR EDIT")', assembly)
         self.assertIn('display.setCell (3, 3, "Pg " + (this.model.getArrangerNoteClip (16, 128).getEditPage () + 1))', assembly)
+        self.assertIn("Push 1 Arrangement Shift+ROW2 labels", assembly)
+        for label in ("Follow", "Cues", "Timeline", "Launcher", "FX Tracks", "Track Ht"):
+            self.assertIn('display.addOptionElement ("' + label + '"', assembly)
         for action in ("togglePlaybackFollow", "toggleCueMarkerVisibility", "toggleTimeLine",
                        "toggleClipLauncher", "toggleIoSection", "toggleEffectTracks", "toggleTrackRowHeight"):
             self.assertIn("getArranger ()." + action, assembly)
