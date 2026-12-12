@@ -85,6 +85,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git diff --cached --check
+          # Upstream assets are preserved byte-for-byte; check only project-owned text.\n          git diff --cached --check -- .github docs scripts tests UPSTREAM.md
           git commit -m "build: vendor pinned DrivenByMoss source snapshot"
           git push origin "HEAD:refs/heads/${BRANCH}"
