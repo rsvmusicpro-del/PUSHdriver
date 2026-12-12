@@ -3595,6 +3595,7 @@ public final class VirtualPush1RuntimeTest
         private final Map<String, Integer> repeatCounts = new java.util.HashMap<> ();
         private final Map<String, Integer> recurrenceLengths = new java.util.HashMap<> ();
         private final Map<String, Boolean> recurrenceEnabled = new java.util.HashMap<> ();
+        private final List<NotePosition> editingSteps = new java.util.ArrayList<> ();
         private final boolean [] canHold = { false };
         private final int [] currentStep = { 5 };
         private final boolean [] clipExists = { true };
@@ -3700,6 +3701,13 @@ public final class VirtualPush1RuntimeTest
                         }
                         case "updateStepIsRecurrenceEnabled":
                             this.recurrenceEnabled.put (this.key ((NotePosition) args[0]), (boolean) args[1]);
+                            return null;
+                        case "startEdit":
+                            this.editingSteps.clear ();
+                            this.editingSteps.addAll ((List<NotePosition>) args[0]);
+                            return null;
+                        case "stopEdit":
+                            this.editingSteps.clear ();
                             return null;
                         case "clearRow":
                         {
