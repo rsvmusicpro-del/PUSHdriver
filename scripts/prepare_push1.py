@@ -1832,40 +1832,36 @@ host.write_text(source)
 )
 
 (root / "src/assembly").mkdir(parents=True, exist_ok=True)
-shutil.copy2(upstream / "src/assembly/dep.xml", root / "src/assembly/dep.xml")
+shutil.copy2(root / "build/assembly/dep.xml", root / "src/assembly/dep.xml")
 shutil.copytree(upstream / "maven-local-repository", root / "maven-local-repository")
-shutil.copy2(upstream / "pom.xml", root / "pom.xml")
+
+# The Maven project and Bitwig assembly descriptor are PUSHdriver-owned inputs.
+# Never regenerate or overwrite them from the DrivenByMoss source snapshot.
 pom = root / "pom.xml"
-text = pom.read_text()
-text = text.replace("<artifactId>DrivenByMoss</artifactId>", "<artifactId>PUSHdriver</artifactId>", 1)
-text = text.replace("<name>DrivenByMoss</name>", "<name>PUSHdriver</name>", 1)
-marker = "<!-- Gamepad support. -->"
-if text.count(marker) != 1:
-    raise SystemExit("Expected exactly one Gamepad support section in upstream POM")
-start = text.index(marker)
-dependency_start = text.index("<dependency>", start)
-dependency_end = text.index("</dependency>", dependency_start) + len("</dependency>")
-dependency = text[dependency_start:dependency_end]
-if "<artifactId>jamepad</artifactId>" not in dependency:
-    raise SystemExit("Gamepad support section does not contain the expected Jamepad dependency")
-text = text[:start] + text[dependency_end:]
-# Remove libraries used only by non-Push-1 drivers or the USB-HID adapter.
-for group, artifact in (
-    ("net.java.dev.jna", "jna"),
-    ("net.java.dev.jna", "jna-platform"),
-    ("purejavahidapi", "purejavahidapi"),
-    ("com.fasterxml.jackson.core", "jackson-databind"),
+if not pom.is_file():
+    raise SystemExit("PUSHdriver-owned pom.xml is missing")
+pom_text = pom.read_text(encoding="utf-8")
+for required in (
+    "<groupId>io.pushdriver</groupId>",
+    "<artifactId>PUSHdriver</artifactId>",
+    "<version>19.2.2</version>",
+    "<artifactId>extension-api</artifactId>",
+    "<version>17</version>",
 ):
-    needle = f"<groupId>{group}</groupId>"
-    position = text.find(needle)
-    if position < 0:
-        raise SystemExit(f"Missing expected dependency group: {group}")
-    start = text.rfind("<dependency>", 0, position)
-    end = text.find("</dependency>", position)
-    if start < 0 or end < 0 or f"<artifactId>{artifact}</artifactId>" not in text[start:end]:
-        raise SystemExit(f"Could not isolate dependency {group}:{artifact}")
-    text = text[:start] + text[end + len("</dependency>"):]
-pom.write_text(text)
+    if required not in pom_text:
+        raise SystemExit(f"PUSHdriver-owned Maven descriptor is missing {required}")
+for forbidden in (
+    "<artifactId>DrivenByMoss</artifactId>",
+    "<artifactId>jamepad</artifactId>",
+    "<artifactId>purejavahidapi</artifactId>",
+    "<artifactId>jna</artifactId>",
+    "<artifactId>jna-platform</artifactId>",
+    "<artifactId>jackson-databind</artifactId>",
+    "copy-rename-maven-plugin",
+):
+    if forbidden in pom_text:
+        raise SystemExit(f"Unwanted upstream build dependency remains in pom.xml: {forbidden}")
+
 
 
 
