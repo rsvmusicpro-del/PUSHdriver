@@ -57,6 +57,14 @@ class Chords2ViewTests(unittest.TestCase):
         self.assertIn("final int [] originalMatrix = this.getOriginalScaleMatrix ();", self.source)
         self.assertIn("clearRow (", self.source)
 
+    def test_delete_uses_the_active_arranger_or_launcher_clip(self):
+        self.assertIn("this.model.isArrangerEditMode ()", self.source)
+        self.assertIn("this.model.getArrangerNoteClip (8, 128)", self.source)
+        self.assertIn("this.model.getNoteClip (8, 128)", self.source)
+        self.assertIn("Route Chords DELETE to the active Arranger or Launcher clip", self.assembly)
+        self.assertIn("this.model.getArrangerNoteClip (8, 128)", self.assembly)
+        self.assertIn("this.model.getNoteClip (8, 128)", self.assembly)
+
     def test_physical_pad_guard_is_kept(self):
         self.assertIn("Push1PadGrid.indexForNote (note) < 0", self.source)
 
