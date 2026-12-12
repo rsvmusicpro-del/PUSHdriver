@@ -8,6 +8,7 @@ class Chords2ViewTests(unittest.TestCase):
     def setUp(self):
         self.source = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java").read_text(encoding="utf-8")
         self.assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
+        self.upstream_chords = (ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/controller/ableton/push/view/ChordsView.java").read_text(encoding="utf-8")
 
     def test_view_reuses_upstream_chords_and_applies_midi_safe_root_octave(self):
         self.assertIn("extends ChordsView", self.source)
@@ -57,13 +58,10 @@ class Chords2ViewTests(unittest.TestCase):
         self.assertIn("final int [] originalMatrix = this.getOriginalScaleMatrix ();", self.source)
         self.assertIn("clearRow (", self.source)
 
-    def test_delete_uses_the_active_arranger_or_launcher_clip(self):
-        self.assertIn("this.model.isArrangerEditMode ()", self.source)
-        self.assertIn("this.model.getArrangerNoteClip (8, 128)", self.source)
-        self.assertIn("this.model.getNoteClip (8, 128)", self.source)
-        self.assertIn("Route Chords DELETE to the active Arranger or Launcher clip", self.assembly)
-        self.assertIn("this.model.getArrangerNoteClip (8, 128)", self.assembly)
-        self.assertIn("this.model.getNoteClip (8, 128)", self.assembly)
+    def test_delete_remains_bound_to_the_launcher_note_clip(self):
+        self.assertIn("this.model.getNoteClip (8, 128).clearRow", self.upstream_chords)
+        self.assertNotIn("isArrangerEditMode", self.upstream_chords)
+        self.assertNotIn("getArrangerNoteClip", self.assembly)
 
     def test_physical_pad_guard_is_kept(self):
         self.assertIn("Push1PadGrid.indexForNote (note) < 0", self.source)
