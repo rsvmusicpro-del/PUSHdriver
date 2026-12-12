@@ -119,6 +119,15 @@ Les boutons dédiés **DOUBLE** et **QUANTIZE** restent disponibles hors du mode
 
 Les réglages de plage, boucle et accent sont transmis au modèle de clip Bitwig ; PUSHdriver ne simule pas les fonctions de clip propres à Ableton Live qui ne sont pas exposées par l'API 17.
 
+### Édition de notes dans l’Arrangement (Push 1)
+1. Dans Bitwig, sélectionnez un clip MIDI dans la timeline **Arranger**.
+2. Appuyez sur **Shift + CLIP** sur le Push 1 : les vues Sequencer, Drum, Drum 4 et Drum 8 ciblent alors le curseur du clip Arrangement sélectionné.
+3. Utilisez les pads comme d’habitude pour ajouter, modifier ou supprimer les notes.
+4. Appuyez à nouveau sur **Shift + CLIP** pour revenir au curseur de clip **Launcher/Session**.
+
+Si aucun clip de notes n’est sélectionné dans l’Arranger, PUSHdriver refuse le changement de contexte. Le mode Session/Launcher reste le mode par défaut. Cette fonction édite le contenu musical du clip sélectionné ; elle ne permet pas de créer, déplacer, rogner, scinder ou supprimer les blocs de clips sur la timeline.
+
+
 La couverture runtime vérifie une banque virtuelle de huit pistes × huit emplacements et une banque de 64 scènes. Le lancement réel, la quantification, les transitions et le moteur audio restent ceux de Bitwig Studio.
 
 ### Scènes
@@ -276,6 +285,7 @@ Le menu **Note View Select** sépare les vues de séquence (rangée supérieure)
 - **Drum 4** (rangée supérieure) : séquenceur dédié à quatre lanes, réparties sur les deux moitiés de la grille.
 - **Drum 8** (rangée supérieure) : séquenceur dédié à huit lanes.
 - **Drum64** (rangée inférieure) : vue de jeu des 64 pads, organisée en blocs 4 × 4 ; elle sert à sélectionner et jouer les pads, pas à programmer les pas comme Drum 4/8.
+  Les commandes d’octave parcourent les banques par blocs de 16 pads ; la plage de notes affichée sur l’écran suit exactement le décalage MIDI de la banque active.
 - **Raindrops** (rangée supérieure) : vue alternative générative ; elle accepte les notes Push 1 dans la plage MIDI 36–99 et les vélocités 1–127 avant d'écrire la séquence correspondante dans le clip.
 
 Les banques, couleurs et états de pads dépendent du périphérique et des informations réellement exposées par Bitwig. Les tests virtuels vérifient les adresses et mappings logiciels ; le comportement audio et les banques de pads réelles restent à qualifier dans Bitwig.
