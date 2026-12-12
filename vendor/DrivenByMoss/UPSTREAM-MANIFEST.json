@@ -1,0 +1,2720 @@
+{
+  "commit": "013620c1330cdcf896e96ef8fdc8a2123e4fce6a",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "dc89326511b790757b1de3292b09faee7df96578cb449276f76d34da09bda7cc"
+    },
+    {
+      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.jar",
+      "sha256": "f61eaa2411d7f7bd673cf1877d48bf077ec68185ec83757a8a1ce5ca74051f91"
+    },
+    {
+      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.jar.md5",
+      "sha256": "3a478a297f209512221ffac2e486bdddf43b4df3a2a20b72e0c4b443a6a3f095"
+    },
+    {
+      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.jar.sha1",
+      "sha256": "6a244e4426a31f1f9006ba2d8145ff329b34474309c039879597b846a913b72a"
+    },
+    {
+      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.pom",
+      "sha256": "d0c5ed13e1d9d3214f20d2fc6493cce5ea09869812ac67f9d3e1f3430ef82ad6"
+    },
+    {
+      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.pom.md5",
+      "sha256": "cfcf0cea278efb0abec7c9a569fc66ceddafe25156f7c8263054505a9e5bfb8c"
+    },
+    {
+      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.pom.sha1",
+      "sha256": "2da015197eeb6f093bcdb75d946f7ed6d696e2efbb34f76140b89e63cd60a1c7"
+    },
+    {
+      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/maven-metadata.xml",
+      "sha256": "6f782cc030f439cd3faf37924c08a4531e3564c8c89ed26b7892a7da3e10c0b6"
+    },
+    {
+      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/maven-metadata.xml.md5",
+      "sha256": "148b159b81d1aacd5837e93dba7fc01e701f98cd78ddb1d78c62190178ce1b5a"
+    },
+    {
+      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/maven-metadata.xml.sha1",
+      "sha256": "bedb4c15b598c86bdef6a098bacdbb474fdf0cb22b46fc89f972f76c6113d1c8"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-javadoc.jar",
+      "sha256": "82d7a4a1ad4f585772fd95e9190e2039b66a2f24bc71e79c6fd0c42823a98e4e"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-javadoc.jar.md5",
+      "sha256": "3e6d99d59a9d1d12270ed351a985c0540a82d8f1aa64a2907e1dc2ec77bda6be"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-javadoc.jar.sha1",
+      "sha256": "7b85fc55af9196b73df6a5739c47813553b529def9a9cd4702989c337134d6b5"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-sources.jar",
+      "sha256": "278b92c18b6af142b95f90bfdde5685fc9a509c4336b984b6d306c8117761706"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-sources.jar.md5",
+      "sha256": "0fefe08f9fa40593069a1fd34a46e9b75e6a540f9e10c6d2defeaa7d000536a7"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-sources.jar.sha1",
+      "sha256": "3645adc5efaf85564e1d3721add073e4badaecb4b2527cf5f7cb9626dca4f2cc"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.jar",
+      "sha256": "e33eb3ff98034ae25f41970dee711c21a93773d00429c5ae649e61b0b36a2936"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.jar.md5",
+      "sha256": "848a7eb6e3e218640f623b739509a6d10219aa5a2e746b4d1171f9b41b9f9eac"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.jar.sha1",
+      "sha256": "26b5523e012e6e837f9acede24e1939021e6a384d68e3e54fc6fb9b697fe0928"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.pom",
+      "sha256": "9316a7a04adc690740d5a20dbe59fc9085da2d0ab59f60f5c931e8e9596d7985"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.pom.md5",
+      "sha256": "a72477551d03ff78bd1459698955ce19517768fa31f46fbe616df7b222e4e675"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.pom.sha1",
+      "sha256": "14f8ffb7ee8cd02273f56b823e72603685d897a4fdf3eb534050c6a9b1bd9ae0"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/maven-metadata.xml",
+      "sha256": "91eb364875b8f60276b07de478655b331a41bc3b05455ccf3b2e554d6d327555"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/maven-metadata.xml.md5",
+      "sha256": "cf2c6808213e3b5d8447a26b1ce125ad76827979a6cb05fd1d31dcd5e8687fa2"
+    },
+    {
+      "path": "maven-local-repository/purejavahidapi/purejavahidapi/maven-metadata.xml.sha1",
+      "sha256": "793d488b419e761e61e9bc8849a56c763fb67b67f69750febf580c79310b4972"
+    },
+    {
+      "path": "pom.xml",
+      "sha256": "bea292509959740dd2bb27202db4282d864e2e4b43bfa8ee4d7d30d3ec55f1a9"
+    },
+    {
+      "path": "src/assembly/dep.xml",
+      "sha256": "2e67b254bf287059338a8446093a41aa2411ba80d7e4d55470e5018fe2e94617"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java",
+      "sha256": "c2157b492458870b6b7eba1808a374eac87f19ba4d0d100e2d02564c5ef5ab68"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/controller/ableton/push/Push2ControllerExtensionDefinition.java",
+      "sha256": "a84ed25a82dd65d3f5d3adeba0268e5aa333eeba78ccc6bac1cd4efa7d7c121a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/BitwigSetupFactory.java",
+      "sha256": "40772270409447fb7508001175483063db34c07a19f23a6a11d0722fa32c0abc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/AbstractSetting.java",
+      "sha256": "7a04255eb66b734eff6bc6157978a85e8c9e06817abaccbce5b3553baf820eb9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/ActionSettingImpl.java",
+      "sha256": "7c6490fb8054031f076340c67fcefdf591551900fb98632fdfb9602d22124ca2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/BooleanSettingImpl.java",
+      "sha256": "1799a79bb15590bc8815f1d6af13689a6f3aa620950fcbeba125ea1782deef75"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/ColorSettingImpl.java",
+      "sha256": "4af4ce7c89c0e35f790ee63a185d5d7e7a9dcde8b8d639c6986d751d4b80c734"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/DoubleSettingImpl.java",
+      "sha256": "63f463595ac0e00afff98438c581922e9d2882cbdca7c28b80b888784055a021"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/EnumSettingImpl.java",
+      "sha256": "aff57b22343166707bf54c62cde878f0ad5c20401ced0a28910445b6164d249f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/IntegerSettingImpl.java",
+      "sha256": "def57cde6258fc6aaeb57646a47b8bfc6045f84a1cbf0381a9926a4fb335073d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/SettingsUIImpl.java",
+      "sha256": "01d3102a521332111edebc59146032fe51fcdf9eca416102f8436ebd70aa6852"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/SignalSettingImpl.java",
+      "sha256": "6490b9040b89be4bf4e8ac07cbfe51acc22af179b32224ce9e4209f71aadc558"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/configuration/StringSettingImpl.java",
+      "sha256": "0006249bd7e8a220574d2ccff648f870cf3289e8818879b02fe15126a38be2b2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/ApplicationImpl.java",
+      "sha256": "81b62aefd2d5a74da3616219e852fe376b4dedae9a3bdddc07a278aaa4dffd91"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/ArrangerImpl.java",
+      "sha256": "ababd9b5e6ebf52dd97faae6121641080172cf969d9b630d5a42b0b7a934a66c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/BrowserImpl.java",
+      "sha256": "966e93b3b8239a3ea8d916d54a9786b00fc287a93d4a33e6d92c13b1df71ad79"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java",
+      "sha256": "184b1f252271b692ed607320346c2f8d3a6e2d6858e4c8c67ca32c9e777648c5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/DeviceMetadataImpl.java",
+      "sha256": "55cfae7993288fe3fdbaa8da0d3a379fb5b8e8105c6f0a14de98da0711302680"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/GrooveImpl.java",
+      "sha256": "abb724293277ae53174d9a133b82bc4e580852e0c39f05a0221038770655ad67"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/HostImpl.java",
+      "sha256": "c9a855456c5ce998af945b7ad7527f23cacf9b685be4214929d86e63b044ccfd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/MemoryBlockImpl.java",
+      "sha256": "2bdb9da78791fbb513c1f34603e5166f880e586d8eeba4c8d2c7a532897c1d36"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/MixerImpl.java",
+      "sha256": "1db2a64437ecc90bd1e1fc941e6dfdb33f2a15d6d83936beb094db76a7af0a30"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/ModelImpl.java",
+      "sha256": "3ec70788c3f924748aa613f4b9780795df412cec337c6cc4e63b476a644bcdb0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/ProjectImpl.java",
+      "sha256": "cf1c8d05366d42d35283280f2abbfc7c36b82ab49a309766145250682a35c0a6"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/StepInfoImpl.java",
+      "sha256": "d5c73a42707d2b62a453c596c53048466073e08ded7dbca42ba4f4933811eef7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/TransportImpl.java",
+      "sha256": "885fdd031bdc6c2ee52eac5f38afc9b1119c79e61b4f97e337166e97262c4153"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/AbstractDeviceChainImpl.java",
+      "sha256": "8456ecc26093e9ebee29b88b33e707a98597d0b7c70f4c938e989377719c40ad"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/BrowserColumnImpl.java",
+      "sha256": "5ba0ef9c7a171d0ab590c42deb3a75eecdd88fd73651250193a72b34b2d46a1b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/BrowserColumnItemImpl.java",
+      "sha256": "6162a77fd482dbc1004c8c9534577e2908d0c93d70153fd67e8b3c834a1bf128"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/ChannelImpl.java",
+      "sha256": "7ae0553507f766e21599b1b17ba651633dcb4d752308a892b40808785daaa48e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/CrossfadeParameter.java",
+      "sha256": "b5b44baf3adb058b6d2ae5111f901577f194074e7870ec31bd0985ed09bf815d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/CursorDeviceImpl.java",
+      "sha256": "37771500b7ad7e0206c1dd2a64e10442aa3162244d6cde75bb5754721368b1d3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/CursorTrackImpl.java",
+      "sha256": "f7ad405264e3e3b3ebd0531993b7db56c32218d8ade454bfadbe012b5c42cbaa"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/DeviceImpl.java",
+      "sha256": "dd43d7422c7b655e773aead4d84976b651909c8867eddfb394fdf7ff2f08151e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/DrumDeviceImpl.java",
+      "sha256": "d3fc57cf86d153da75ec3fcadd9d18a663bdcf8c1538b549822864c65149fcf8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/DrumPadImpl.java",
+      "sha256": "cb70d51ddf97cd85864a6519564738ff46276f740554d02141e417fd974d528a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/EqTypeParameter.java",
+      "sha256": "b0fe10303e8fd4a7882cd6689b6354ef49d103141db319264c126f76b5f3bf57"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/EqualizerDeviceImpl.java",
+      "sha256": "7601b1622e5175b8f49addcd148c3bdaee0b4404862645157bb13eb709d81f22"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/KompleteDevice.java",
+      "sha256": "a9c80de6af8b55aaeb4bf2efb5caf8257f36b5042bc0eaf888fda0befae28a1a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/LayerImpl.java",
+      "sha256": "c31b042624a514e0f43021c19dd14fb3028d3af3c6c49e86632be3b3edf5f8ce"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/MarkerImpl.java",
+      "sha256": "26fc69510f326e2ee770a05af2f49580a0062a0d6c4e3a7cd82d083cb56f9afb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/MasterTrackImpl.java",
+      "sha256": "880f82ef98d2931718a9f660672b219ff5802d3c0a0e06536dab3bd141a92515"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/ParameterImpl.java",
+      "sha256": "6327749dac3ec897bac59c0c2818da735ea9bf238c337b9ae55ec1f97053dad5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/RangedValueImpl.java",
+      "sha256": "4439f82b47e52c09b16caae8b718a7c5926ff2d7c0c015323e538fb2996362d8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/RawParameterImpl.java",
+      "sha256": "959b4386e4da1d440eea04dad4a3921cc702c68c623c18440b522d13b4c928b5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/SceneImpl.java",
+      "sha256": "e9993537b9740410ab6f8d60c16637f3c60942d5a4da868e593e84f82ec8d2b7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/SendImpl.java",
+      "sha256": "ad5009c580ecf24b76be374a159ae5edd51661af92e2341e094a6ad70631787c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/SlotImpl.java",
+      "sha256": "cc7faa4b700081831b064466a9e1c4edabc23027ad677b9d8ddb5eb14f264c62"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/SpecificDeviceImpl.java",
+      "sha256": "a3511371ffd1d2bcaf4a96f5cc1c20d45ec767189dc6a401eb1f85c17cfe05af"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/TrackImpl.java",
+      "sha256": "77f4babd786e606f81b34b7fd63e3c009b0b1ac9d86f087b77304534486c0482"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/Util.java",
+      "sha256": "c5ac6ff8091500e0e959adca68a92af45300077c201189b4c8b6c8c3b35d7337"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/AbstractChannelBankImpl.java",
+      "sha256": "7ab3503761434fe5452f97e03f8fc3259d86b243986d70d02a4eaf526825a03b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/AbstractItemBankImpl.java",
+      "sha256": "45d42171ae761519e9420798adf3aa1ec0b65c478e1c76e22f7891a448b2aefe"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/AbstractTrackBankImpl.java",
+      "sha256": "c87e86e37c4a13684169cdc2bd291c304772922f9df137f114dcae5cb242314d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/DeviceBankImpl.java",
+      "sha256": "3c907f8e24b5d0bab930f81aace8e0a825de2e507c57b12bd88661119d6cd6a3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/DrumPadBankImpl.java",
+      "sha256": "03bb2aea31bc27dcac9cdee8d5a0c541066024f91ea0a80ec3871fc5ac3683e8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/EffectTrackBankImpl.java",
+      "sha256": "9f2404bb718a874634ca41ce12700bde322be79725adbdf457672ad0469f23e3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/LayerBankImpl.java",
+      "sha256": "f0273079a19fd37fed218b793b38826e47685f8a1cec5bbcb51429c4e58f7f8f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/MarkerBankImpl.java",
+      "sha256": "2cf3af3d19e1c06f8f58f9fda9d84ad26726585e2735cbb9fdc023133c27f131"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/ParameterBankImpl.java",
+      "sha256": "74095e455ef3c4eb4927829e1e6cb67829dd9223f74ba1008dfbf02ce754a54f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/ParameterPageBankImpl.java",
+      "sha256": "60ab725228685d17bff8fa3c57767f67beacffad8e7918d0713d513681e618e3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/SceneBankImpl.java",
+      "sha256": "5035c62b853e67fa1476a25892043c53a682873a81d75092f5c85b73bf8e589c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/SendBankImpl.java",
+      "sha256": "f9e759fe4f988a1bdc54685bb76b9a25534ff982d9133a11ad75263384e1bb20"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/SlotBankImpl.java",
+      "sha256": "0976bcdab9717972017cdbe8b164ca26fa33de431ac942bdbc30bcd9fd6242b1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/TrackBankImpl.java",
+      "sha256": "94c83515579fc309bacc58912ce080f2d9e74323dda086a7998f8469358c41b4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/daw/data/bank/UserParameterBankImpl.java",
+      "sha256": "0b69f5f869394ae042a8b4d29c9959fc42eadf298eba4a97af91e1a24942cfa3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/extension/AbstractControllerExtensionDefinition.java",
+      "sha256": "383d462d36127385bd66f65c45a17483bb9ed7a15b7f2477d829965b128e5ca9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/extension/GenericControllerExtension.java",
+      "sha256": "8af21cab3e940a0e12b1d277ef1387c0fcbc857a8cf9b9e6e3ad4c70c6ac4bb0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/graphics/BitmapImpl.java",
+      "sha256": "2d2fc0b8673fab0d28fab57c2971f3078a5598cb8188051c6d579623df89732d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/graphics/GraphicsContextImpl.java",
+      "sha256": "60d6514508a6dc4d300eeb0a8d14376bad0eb2ec682a05e7a58efae578887fcd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/graphics/ImageImpl.java",
+      "sha256": "595a64081d63b51afc29c045132c46df86e7071509a7f8f7b4088509ad075f3c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/AbstractHwAbsoluteControl.java",
+      "sha256": "31d9e5b9a6f45e4e3e4d97fe0744dc6bf179ac8f3f27ca9869a59e3020403c5c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/EncodedColorLightState.java",
+      "sha256": "9a8b8b105ace1b1b2edc0723bc5703e172a51811a0dd139fdb2f2488f75c71ac"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwAbsoluteKnobImpl.java",
+      "sha256": "af870456f6cb0d307196846178d3d60879b511caef14a13bfd45660c0f10de71"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwButtonImpl.java",
+      "sha256": "472a0bcaf96ea23a78591ff8597e319bcfad34ec78b5b49a51cad05a62eafac4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwFaderImpl.java",
+      "sha256": "75bbfd8c9328962e5a1d35843106f51de093f0dc5b47014b7834e216eca1685d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwGraphicsDisplayImpl.java",
+      "sha256": "2d08c0d3501f2baefc7d59bfd527e2fb740c1adc8f5770be52cc514699764d62"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwLightImpl.java",
+      "sha256": "1dfa13022a545934f92455106cbfabbbe3374d722f5a563cd3f8044242d6445d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwPianoKeyboardImpl.java",
+      "sha256": "03e90f5de53aec1d5c46d3e1d5461adb039152d0f62bab0e9e4ffa80e411e0c8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwRelativeKnobImpl.java",
+      "sha256": "7db0e384cb01d7157dcde3fe9daf4188fb0b62c971e9ae8f7c04b79bc16fb354"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwSurfaceFactoryImpl.java",
+      "sha256": "c937a20318ae0bc4ded47f82ffc50d4f4b85f4401ecf6d69e2753a16a0f0cdcc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwTextDisplayImpl.java",
+      "sha256": "654102600d26068f37d4fddeb516022844cec49b9dee170f391496cb54e2543c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/HwUtils.java",
+      "sha256": "254ea9409d289134dd6fa12b21f9d33cab2c2eb7fb7829bcbd9d1cb79223f4eb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/hardware/RawColorLightState.java",
+      "sha256": "40a3f8d09fd96c7b10f39b911401783246ae19cf2cea0f8e0b5bf19376c8772e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/midi/MidiDeviceImpl.java",
+      "sha256": "695197eea8b7956bbe65e2cd19df3153b7b9465e0dc72fb07374a0c5cce0ecbc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/midi/MidiInputImpl.java",
+      "sha256": "84ae612d3a5285f65e6023ba18ab3ecf6db258056e3cd6b81f58825f9fc6e621"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/midi/MidiOutputImpl.java",
+      "sha256": "7178573f1198f79b2cc44e74942aab67784a78f4f3aa28348edff621f3f37dd7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/midi/NoteInputImpl.java",
+      "sha256": "58e40c8af6130e3b934557f92d1c19609a9805a15f36ba31f04dcaea019760b4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/midi/NoteRepeatImpl.java",
+      "sha256": "c745595c933b63c8735928b4fe34fd7f68fb053eab5c589d77c2ef70f417a507"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/osc/OpenSoundControlClientImpl.java",
+      "sha256": "5b2cfb5c39f99f8749ad09f9413d942d940a6efde03b4d6ec5968c68e659dce7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/osc/OpenSoundControlMessageImpl.java",
+      "sha256": "a11cca1c7e881a9af34625a7634b79ddd3b43b6678a23bb286a01e8a0fb6858b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/osc/OpenSoundControlServerImpl.java",
+      "sha256": "4811c6aedf6cee7669e40405457f1cc0756e25be3d1171647cf07c42c6b3d2f3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/usb/HidDeviceImpl.java",
+      "sha256": "049bdd7260a205dcdb34c5a613b5bbd30a99403e84f2c0da6841f13978d19901"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/usb/UsbDeviceImpl.java",
+      "sha256": "78c9beac24c62dd51f01215bb401aa568c6ca365ff2bbf09d292c028d14a45fc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/bitwig/framework/usb/UsbEndpointImpl.java",
+      "sha256": "c2ae5ad30b9e3f8fe2ba5c44ba3d5b1edd7f691fac0ade91f637faf43fe51d1d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/PushConfiguration.java",
+      "sha256": "a8bafca2a3ee9c2365e73c50d4e73af71cc0023fbdf96d1d2fd5e14f7185b0d2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerDefinition.java",
+      "sha256": "3eed1528029ec44392c311ac8b092e839ea0deac79a4baf0289499b4dc456d15"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java",
+      "sha256": "edda3042147c70253b8dbbd2662b27f8b2723e02e3440ec196bef9b06331677c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/continuous/ConfigurePitchbendCommand.java",
+      "sha256": "fc6e54b9ed7c2cdc4c715171413dd60a34f9dfda2f1c38d3cab41a7db3eeffaa"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/continuous/MastertrackTouchCommand.java",
+      "sha256": "fb02c0bbc77920db3c15764c8a25ad1892a1d71cfaf03899eef887db70f8d693"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/pitchbend/TouchstripCommand.java",
+      "sha256": "4b734dc3605346499e3b776565c11795f82da32c62ac574b9862d19348d4ff6c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/AccentCommand.java",
+      "sha256": "49563f356d7f6ffb0c1cf4f4969079c6759abadce9142d6318f5d256332c640b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.java",
+      "sha256": "7887892b1b4f7d4648fc0ef0ae3cb692fcf620a5a449c9b845e21f2b101ab0d4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/DeviceCommand.java",
+      "sha256": "1a9831cd1198c3878ed17460cb5114aa090365c4fe288b6e4a66379d74022d4f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/FixedLengthCommand.java",
+      "sha256": "895f06fb5430a8ac9d1344cec0056ad2c849fed164b617daccd40dcc488ac108"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/LayoutCommand.java",
+      "sha256": "4a72f6066415b56bb11b04f778fbc9f507550bc8436ef701f7eef0975bf6152f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/MastertrackCommand.java",
+      "sha256": "5a324959d5b52c4949283e8c4bf3f74eaf310899bd5cc6b6be35ebeb7fc3b0dc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/MuteCommand.java",
+      "sha256": "d4bf2005f8bbaf70ae7e98a08a70b20a9bf358bdc87caa90f2798aaa637705e1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/OctaveCommand.java",
+      "sha256": "c6262cfff4f2d7125d384aef995386992f0405c971c35e90ed88f736107c86be"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PageLeftCommand.java",
+      "sha256": "7177ffd0521141ebfc4e93b06cf9774964c988fa9fc81492cb00deb4e78321b0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PageRightCommand.java",
+      "sha256": "ac2a354089d589f49867fd10bbd1469f146e77e306d053c24ad02f2d57e67d40"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PanSendCommand.java",
+      "sha256": "db8fa015ada42d83dd9ab68eca59e6cca23c61f8f1cc7055374fb4811a80cd64"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PlayPositionKnobCommand.java",
+      "sha256": "141d092290fe7cd465b9cafc5114014adcb33f00d7b61eda882151136dd922a7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PushAutomationCommand.java",
+      "sha256": "a8ba4254e55f7bac107dc480a6a4261f3b25e362912ce9bd372e27210667ded6"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PushCursorCommand.java",
+      "sha256": "358e2393d58783de8d330e95ed71a91bba12f2451699e7c4022e1de07bc0ed73"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PushMetronomeCommand.java",
+      "sha256": "eb76a300da0641af03726f0dd3d250607e16e3a38664bfd8250a126a8e03b598"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/PushQuantizeCommand.java",
+      "sha256": "86c58b22a70878520e16a4ca151e86d298eb2b82a4fae58c9834e66532db2166"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/RasteredKnobCommand.java",
+      "sha256": "2a6250a0aa54dafcf59d67fd553deefe52e2d3a018bb4cebf41fe9bdb0e3912b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/ScalesCommand.java",
+      "sha256": "f343904cff0c75c04ca91af6249b5f45d005809aa60d6ecbd84ed3720835e1c8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/SelectCommand.java",
+      "sha256": "f7755b684dfe52d414e008b8383453a5a5348010cb745c93becfcf49c1858b0a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/SelectPlayViewCommand.java",
+      "sha256": "0c9fbdb43f3350d8cbeaa4eab8faef0ef4028d37f5b81561772d46b10c448890"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/SelectSessionViewCommand.java",
+      "sha256": "b151f2d5bed59ef9664dd5331333127f4420a8d165e271b4c79b0356df6141d8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/SetupCommand.java",
+      "sha256": "a8000d912a1b95b2acbe2c5e07d77934c2d96de8f7984c4c720dd793fd659b50"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/ShiftCommand.java",
+      "sha256": "2d86254807cca1d04dd57d585202b5ae1c7db0a13eb906470492bd4f2f429807"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/SoloCommand.java",
+      "sha256": "2ab4de1f91728f538ae681d62a9526db46f05fa595af4abf7ab61dee671584ab"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/TrackCommand.java",
+      "sha256": "2098de473b033f0f4822d5f0233b2232c9a99281aa9f854ea83a7cf49fa3fd9f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/VolumeCommand.java",
+      "sha256": "5bf0853a5fa361180b3c275243c7350be8d2bb22a24ee76a465b98ba950561bc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/controller/PaletteEntry.java",
+      "sha256": "60b2dc0685675adf7d070e042f567e2ea692ffad96e6487c1dca60478586df88"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/controller/Push1Display.java",
+      "sha256": "8f160fcd3b7cb3d0294f0d40c875514b26ab58bf9c6e40cbb3f81bf70f18b748"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/controller/Push2Display.java",
+      "sha256": "ad8b4b7fa9c855424411f649a207498c43f3d40eefa9bc1404710dd0f2c6a4b7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/controller/PushColorManager.java",
+      "sha256": "a839feabb0ff66ddabf1b793e70c7ebcce69d946a9b40d72baa0da1062b83b6b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java",
+      "sha256": "5c2f3d566182d6a1e0ded4d452f02a3ad3fc99ccd553fd817e66038782484bbf"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/controller/PushUsbDisplay.java",
+      "sha256": "a31c9c66176c346b965caaeab833949b273746072c2e8f658c8540eb2639bd5c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/AccentMode.java",
+      "sha256": "fd5630ca629aef7f07b5780a3a9c6a95ed4d0cd520903e903d72ea74415594b5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/AutomationSelectionMode.java",
+      "sha256": "cbd52f9e6b7082c008d4141d12a9753474b51deedd3eca62c4b54829a3e686dd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/BaseMode.java",
+      "sha256": "4d3a3d8d1b092435fe236c5c28810ff828c6324aec0006043260b7f88e2a282a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/ConfigurationMode.java",
+      "sha256": "d4ce7eb80716a7e0089ff795f2a21f35373dd936d5d1d0aa662ce6c2f4e4fecd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/FixedMode.java",
+      "sha256": "ce8f3f947447acd5d889fd62bacbd6df9bb7771259685140d5c959f065ea3006"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/FrameMode.java",
+      "sha256": "eed78dc6a0b823e18504510f7254b4d1e8654d1a4035d14afb6f029297131041"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/GrooveMode.java",
+      "sha256": "ceff439ee4d8ddf253078792500b0a5cd2aab3eb458935599e32fd3f3ab922c3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/InfoMode.java",
+      "sha256": "80df8b2120e2c7186dd5d0c3fe7eacc06f17a8c0e6ef553994c96ab682d55647"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/MarkerMode.java",
+      "sha256": "cfd3c5b96970bcfe82ea93d836f52be02f1f27ea543275d06dba0b030efa015a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/MetronomeMode.java",
+      "sha256": "caff5c397b4fdbb8cd2d39295af97bc7a1b42cde8932c65b87e9520e1a1dc72e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/NoteMode.java",
+      "sha256": "0f0cea9b350fa9323d8a3c8a9413f541e5db13358e777b23a827aa0eb45d5272"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/NoteRepeatMode.java",
+      "sha256": "b94fbccd04d48d9764674d8754520234e2c81e9c210fa8ef6b80e775eb8e1bc5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/NoteViewSelectMode.java",
+      "sha256": "fd94d30ffa4d3ad2a6e32f036a32852d7ee0d0e18191185c206a5f6a26df38bd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/QuantizeMode.java",
+      "sha256": "a1fa844f84aabdc05354990ef96a1c0fc8c9bd4cb5a6c35fdb1fb661f77de607"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/RibbonMode.java",
+      "sha256": "34744084fb6fb4187038cc3dd4faec271db34705ab93ccd9984e4b97ac322dbf"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/ScaleLayoutMode.java",
+      "sha256": "169ed50fce57fd95a4da14fef4e095685c7898609a03def847c07c951df93605"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/ScalesMode.java",
+      "sha256": "c6b2fdcf2b0acf2b69f407c4e48489199291a983d966f03c6e61ca6ef6a71e58"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/SessionMode.java",
+      "sha256": "3ac48103de7440b5c31d48bc462445e310428c6096261d2df9f5eef219fce982"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.java",
+      "sha256": "3a332d1a237757ac48ef9170ae91ffd459027a827a155a1391fb1b203c431992"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/SetupMode.java",
+      "sha256": "071f700ec526bd391892df7fdfa9f05f85872e945ee9bfe0d3a870fb6f2a46c2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java",
+      "sha256": "079e82445e04356a2f6fea6577ca63c2fe958a348ebaa1e5de7f4c57b31986c8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java",
+      "sha256": "2531a11c079f45dad604185b41a590840014c45f3fd86e293e3513b7c4e3f5a2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerDetailsMode.java",
+      "sha256": "a494ea238cced233139c6709a65e9fab9d5e94c612898422790e919a6a125017"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerMode.java",
+      "sha256": "e84d2283f0ce755ee11349bf243016900d0509c8a17fa6434c1a161476ea3b9b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerPanMode.java",
+      "sha256": "6a178f28ebb681caa888fb50668c63d7bfa512cd913e2f7cf6ae34723bd24bfa"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerSendMode.java",
+      "sha256": "29c0c43233a372f719a9f889e826e6701539442b84ea5b09d0bcc2f3fd862cfc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerVolumeMode.java",
+      "sha256": "3016a8e982501915613ac93b1f24322fa423d751881c3dc504c08ec5f4311ae2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/DeviceParamsMode.java",
+      "sha256": "840bc3135a629dbe8d85d415af75dc6fd133557df240ad4bf815f5dd146941e8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/device/UserMode.java",
+      "sha256": "7c55aceb02ec6160707ac1508f2b096a5a215c6b733cadbbcb03af1247c0584d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/AbstractTrackMode.java",
+      "sha256": "418771c323a3093b15959d153cb3cecb449ecab97c817290688dd38d9d327c11"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/AddTrackMode.java",
+      "sha256": "acd351bf222e42514563f327626097b843fdcdfdb9ed7d88954b36a284f138e2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/ClipMode.java",
+      "sha256": "b78d9df23ae7a4a60764e8aa1e9f97d796db07858a8c459a773b007e65cc39e8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/CrossfadeMode.java",
+      "sha256": "f7de457b06c241420a8963c2f78d5ab02589e8a5650543b54c22f8d182670531"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/MasterMode.java",
+      "sha256": "78298f97c92b89fb68b8bd7f30e37bbaf8a32d6da87a2ee55c7ba9a45c8050c3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/PanMode.java",
+      "sha256": "0036639c74a78d0f4cca499884db43a4d36ea3ab760edf1da390900eaf417142"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/SendMode.java",
+      "sha256": "5e4c654f978df470920c1b84ca34e04757fd9acea722bc042b181407b1a226d1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/TrackDetailsMode.java",
+      "sha256": "b34df01bf9c13f9463d7cf2d8310349a045f49d27a8042ec9605c2cccf575dba"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/TrackMode.java",
+      "sha256": "8fbb0b6d0018f4310c2beb523f0d2450198e0c0b7a844fee55ef5e367dd52b3c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/mode/track/VolumeMode.java",
+      "sha256": "151e1dd8e054df8073475620287354797653d9e00fdb3e374189c26ab1339c0f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/parameterprovider/PushPanLayerOrDrumPadParameterProvider.java",
+      "sha256": "103723ad83b12b8b04cc0323a04d4f199952aa470f1114c6336fd4227fb6264e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/parameterprovider/PushSelectedLayerOrDrumPadParameterProvider.java",
+      "sha256": "8edcaaa8db2073cbd972d994e3ff78167d5ed130201f0f13fd335ac1ac52f3b3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/parameterprovider/PushSendLayerOrDrumPadParameterProvider.java",
+      "sha256": "fecd2da63a61fc08ae99bd7f2f45de3f32182aa6638423c2214f82a0c058d9f4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/parameterprovider/PushTrackParameterProvider.java",
+      "sha256": "02ecafd79e018219d161cdc30a7f5aecedb592ca84c5e7f0d009872599a5a279"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/parameterprovider/PushVolumeLayerOrDrumPadParameterProvider.java",
+      "sha256": "0f86db3b12bc9569327e061b5f6572a8b4aa79ee54f74cf8df0db7f72de9d49f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/ChordsView.java",
+      "sha256": "bc4796c1a2e5bdea8d6c61fedaecd6d11a9b61e32f1d7405eef10ca65c3d0065"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/Drum4View.java",
+      "sha256": "ddc5813b18fb59cdf28b53b36129a4e99697517d9a5ee3a547dac89ceb7bb07c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/Drum64View.java",
+      "sha256": "631b69fee4d2be376f11760fd26533f2520bda29df4b94ee8fb98d3a16a93fc3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/Drum8View.java",
+      "sha256": "ed10bd4de4132da504f28bc5e1c652e6247a22c443c708f9a5945899c775640b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/DrumView.java",
+      "sha256": "591b25eb17b78a38c813204c3623b65b012799aa75758b98f7837f42f4d7eb9c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/NoteRepeatSceneHelper.java",
+      "sha256": "1ed383879fa257756da9ffe33d9fe60bba727b6bb59cc7ef3f9769dded4e5e58"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/PianoView.java",
+      "sha256": "ac128aa6797cca119db6b88fafa41e519745162e86e445e72fffa2a8529f2cc4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/PlayView.java",
+      "sha256": "5d5688f83ed23b3fe68efcccee55a5fbd85769fca4f54ec3e51cb2b28a2540ff"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/PolySequencerView.java",
+      "sha256": "e9489dd4b41bd885c032f957e8a93dff795d0f058d334b8f7172f23c2f228d25"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/PrgChangeView.java",
+      "sha256": "5d044a49ee9f970f26381f430d15d1426da14fd848762fe0fd6478f5564b773e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/RaindropsView.java",
+      "sha256": "90bc429904a2932a5085f686e6b1f4ecc844d73018f6005bf20f68ab8415ac09"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/SequencerView.java",
+      "sha256": "bb84beade3349e1ca452719e6c7aeb3309de6a5c75cb68cd6523e59248d67bfd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/controller/ableton/push/view/SessionView.java",
+      "sha256": "9e640edb729574c02c9283686b7e35b155099e933d4b160b8231a1fabd97d542"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/MVHelper.java",
+      "sha256": "52ef7bf1532ff593c88d67402a69ded2af718fed776725bd8e252c2ee452e8e3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/TempoCommand.java",
+      "sha256": "2e6c06450b14875c5ffddf4f2637dda4537b0eaa2bbfadedc6c7b85722ce72d5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/aftertouch/AftertouchViewCommand.java",
+      "sha256": "c3420bf402770b6fc7620adf2f2f3940ac1128b90e05eeddbb1f1efa5b12107a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/continuous/CrossfaderCommand.java",
+      "sha256": "1262328a2bb4f36f526b2c80dcfabcbd21791e5eeed3d9123406bba553343628"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/continuous/FaderAbsoluteCommand.java",
+      "sha256": "a31a6ea250a1ef2be99de4f7844add6a316d32a0193b36fc8e68e73fb21e2204"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/continuous/KnobRowModeCommand.java",
+      "sha256": "eca8e9fb343209689b343a805b339f0e1f393deba376c0fc7d6fcdd155bcd1c7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/continuous/LoopLengthCommand.java",
+      "sha256": "7dcc2006c06176d76458263eb62173413f1f534b34a1afd016a36c78bb4a6ecf"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/continuous/LoopPositionCommand.java",
+      "sha256": "96f826a2e811318636e6734c831d71437541ed9ab5429f08a55a6dafabcb15db"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/continuous/MasterFaderAbsoluteCommand.java",
+      "sha256": "267c3fecb75523606259b12e0e81cb8a5cbc603aaaaa37d41d42efa43b5d839d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/continuous/MasterVolumeCommand.java",
+      "sha256": "49f3906aa98c6a784aaa29abe5e1a43fefc20103e90588c79e0809dadae133b5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/continuous/PlayPositionCommand.java",
+      "sha256": "6d73673f3e40096df264bf48e8bb3856d3dcc1085f8eea7aa928d3afcc639e03"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/continuous/SwingCommand.java",
+      "sha256": "bb2afcf8c4969fa9bf56b28d540368565c9c6c4a63427d297cf50eb50590dfff"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/core/AbstractAftertouchCommand.java",
+      "sha256": "08248d352f9c5dba169bc2b158373505ddb27236489be9d2f23d18932043051e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/core/AbstractContinuousCommand.java",
+      "sha256": "a3a38de45c2424aadcdec5c24066296fc359ce65343e6081f0239abb6275afe4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/core/AbstractPitchbendCommand.java",
+      "sha256": "13789c972b77065c0ead2ac98f4e0551e96141d07099b989d7e4b542262349df"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/core/AbstractTriggerCommand.java",
+      "sha256": "612af998745535f9dd375588151d3334737218066438bc1a5996b518f995f913"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/core/AftertouchCommand.java",
+      "sha256": "79062aa8596bc467025609719c137e815eb8251401e150f2a050e298aa180116"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/core/ContinuousCommand.java",
+      "sha256": "cecc66c748bd812f7158c59136f31b011a1106437803c605056a3093c7e19a11"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/core/NopCommand.java",
+      "sha256": "b2a5f2083159c128bae471abc156954849516b8f450bb5f1fbf9b80817c0cc57"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/core/PitchbendCommand.java",
+      "sha256": "a425a4b490f596a2f7baca02a9f0a8ba61b3597e884c3a87a053d7e682381b5a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/core/TriggerCommand.java",
+      "sha256": "3c1d3b15ca6d9022e99d422af8ae6671e9c8bdc96e9a93efb8131f7bfac2fd86"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/pitchbend/FaderRowModeCommand.java",
+      "sha256": "b2f8c83b9c241b777d875ad36a370b5e7417bf24ce30a8422eb165ba219d467f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/AbstractDoubleTriggerCommand.java",
+      "sha256": "a35933763f8a0b11f4bb86659742ee4a68ab9ed543b135f6d70c6452f3b4defb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/BrowserCommand.java",
+      "sha256": "3db3e23074a9d858570d417a7dfbede6e495e4a69ae3c00d1bc80f8c722054d1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/Direction.java",
+      "sha256": "045f203eb7394b5d919021d570104825c66b8dd6955f7a04a3fd641e1d41efcb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/FootswitchCommand.java",
+      "sha256": "84403b1e23219e1ed4e5bdb903c5c4d12610b188116d271ce0dfb8fe1a416507"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/MarkerCommand.java",
+      "sha256": "bce1a9f6777282b081342e9cf63e49122950f89dcfece7777ae09162c0337173"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/ShiftCommand.java",
+      "sha256": "47f5835a8b7d36738bda940a7c638e93b383d56e617ffad3ae04177f3228ddb4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/DeleteCommand.java",
+      "sha256": "33c4246438a7dbb041cddcb5b7d62f53247bbf3d98da3f317545b747540c98f8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/DuplicateCommand.java",
+      "sha256": "155a07f356ad51283f2b3dc1ec2827df5cbcb8fddee416b1dd95b8c06e1c21e3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/LayoutCommand.java",
+      "sha256": "884f8906c2fcc713818a4174b4cdd33dccb072131b0d73b32c035becd34c790a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/LoadCommand.java",
+      "sha256": "32666da1f0b23143d8695fa1bce2eea1a1ab11a51b71d5bcca24287e633f7d43"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/OverdubCommand.java",
+      "sha256": "36b99873d466ebf73ee302805674a2d4c1e547c9a51bb6d8dcff9ad8840b6cfb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/PaneCommand.java",
+      "sha256": "27c83ae344fa716a33d4cf945ebef75f2577dcde6e56165bcbda1ae4c30d42cc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/PanelLayoutCommand.java",
+      "sha256": "6fb5fd6604b1ec82d33f410948edddfa1c32dbf385ceabb04d40e9b57d938c1e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/RedoCommand.java",
+      "sha256": "370671e24d10aecb65f9174439a5cecb6b67264d8a1a4550e82c882670e75d19"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/SaveCommand.java",
+      "sha256": "88ce3f63644c5162a39d6aa4ab2987b89b0b8bf79b42edfa4f8752f375f1b89c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/application/UndoCommand.java",
+      "sha256": "5c11fe280583c14a09f08eb9814d16d0ce7d68967bc1c29e64019c47466e4297"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/ConvertCommand.java",
+      "sha256": "6b908498fc6d0fa5fa0bb69f278b30d6d4fb8d7231eb8c72d3296271e195b57c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/DoubleCommand.java",
+      "sha256": "89d192b4e60d213e68f4946918963f70c5f142e3e24810ef1b7801dcf994a857"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/FillModeNoteRepeatCommand.java",
+      "sha256": "c2df81215d292cf8830c140619854ddeebf92f198ead1b24f3f3673c6f3fdb3d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/NewCommand.java",
+      "sha256": "f36a5c973f38348531e9c1f28104fd16fb384c91bfa62b9d291d64ea92370975"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/NoteRepeatCommand.java",
+      "sha256": "c751866551931a6b20cc6c396ccb92c58717f6ee5ba941817a29eaead38b687d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/QuantizeCommand.java",
+      "sha256": "184cdaf090b184a17f77a9869304ee7f789552cdba0c1efd21cfbe898d06571c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/StartClipCommand.java",
+      "sha256": "0faedca4bef0635b24d6b68c544d66c2cd404cf6854339c68bb8a107b0e08761"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/StartSceneCommand.java",
+      "sha256": "3e08973aa3fb6217b79da4e84fc9e7d9390081a9785f3b00c47f8e689017c5f0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/StopAllClipsCommand.java",
+      "sha256": "5c5cd9410f8d1f17a67f3285b93f8e8e6b2d708d29abe53e9a25a5958433dd9f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/StopClipCommand.java",
+      "sha256": "52430ebf95c9fb1b4ca79ffb7ad6243c3ed512d147e121c142e6bdf7c4ba7bf7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/clip/TemporaryNewCommand.java",
+      "sha256": "bd581b7966a32b51de20a3abe3df39469be62a2b488b27b75493dc3e3e717276"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/device/AddEffectCommand.java",
+      "sha256": "fd71f89a8cd687578ef4aaca31bb08be779a2ec933b09d5229f15926871c519f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/device/DeviceLayerLeftCommand.java",
+      "sha256": "289ed81e1541b3ea5ffdfcc83cf5c34f27e63318c9ce8baba3459e2430446e16"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/device/DeviceLayerRightCommand.java",
+      "sha256": "19f2a743d12cc3eee7b5a870d69242bafc2a9c8e6f9997084ac9b3f5cb91b49f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/device/DeviceOnOffCommand.java",
+      "sha256": "43248e471bccfbf16c987c7ccbcd4056377e3c8edc5befe4ab6e856d7d7928b3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/device/DeviceParamsKnobRowCommand.java",
+      "sha256": "3dfe174c3275398627186a62489beb17f1de6bd66a3537bf35f9889244bb8499"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/device/SelectNextDeviceOrParamPageCommand.java",
+      "sha256": "27e13555c81c26fab2b8fcb903b7c19c12233146544d1a311c77eca0aeae0079"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/device/SelectPreviousDeviceOrParamPageCommand.java",
+      "sha256": "5268113468b52ab62aa961f2e59f0649a3fb2e603f979f59ac7cf71e30a24c6c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/mode/ButtonRowModeCommand.java",
+      "sha256": "49d3b7d2a2923dbc668a429d5ed9cc9ab332a63d4d752432302035eaf815cf52"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/mode/CursorCommand.java",
+      "sha256": "64aeae923fedb5789633bee9ea7a08eb62f06aeae8658c076e3af307cd56d897"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/mode/KnobRowTouchModeCommand.java",
+      "sha256": "00547c978bc67d039683e03c0cd9fcb590ce5402143d67d9214f8a49c4983e49"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/mode/ModeCursorCommand.java",
+      "sha256": "05ef05fcfd8d2c8c90ae43fa24a0d32f77b6da95bd229037b6c032a422a6e2ca"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/mode/ModeMultiSelectCommand.java",
+      "sha256": "53d6661a81b34953c41f8253c971aeb1b79f1292ac92af38d741e90b638829c6"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/mode/ModeSelectCommand.java",
+      "sha256": "dbe2e74862be7cbec88550b1b88a1dd95e1f5dd7566621f5b6b848f657f67109"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/AddTrackCommand.java",
+      "sha256": "a9da9d4bac2400e742012133a44535379bb5de1ba287add9291d50114be9c057"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/CrossfadeModeCommand.java",
+      "sha256": "2087f2ec036157b7a5bd7f64964c49c54005a5a14c2810ed2dc5aa543a2c2862"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/MasterCommand.java",
+      "sha256": "91482e6472f04db0991b25d2d6175a260db983c52306c4b2fc9d32bc42c278a2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/MonitorCommand.java",
+      "sha256": "9f9bf9417286e3eda623db6a8cdf2c43bc24f1f4898128d122cd76a9a36acc77"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/MuteCommand.java",
+      "sha256": "905347ff9aeb03d4926b26425de74a03cb8dfe340ecaae5294bc00d1a3d942b3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/RecArmCommand.java",
+      "sha256": "002e3154d4ad4bd751fae34bb31cd30516b80f4f1decd29975342f2277e068bd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/SelectCommand.java",
+      "sha256": "7cb25373ef5d13736037e42c805823659df779b2b67ad4c14028a855b28fdfc2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/SelectPrevNextTrackCommand.java",
+      "sha256": "7fe5ae57ac582b9427488df5faf1388c9de5433ee0133e7f53580da349b7a1f7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/SoloCommand.java",
+      "sha256": "0d8d07e39b3e9936c9145c2ad1ecce77141e8d215b36a10a83e0e313166d9cbb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/ToggleTrackBanksCommand.java",
+      "sha256": "de77cc9b167a6942173d5509c11e0ebc1597362343c764676b977c463b714998"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/track/ToggleVUCommand.java",
+      "sha256": "128d3941e0581919523cf1305e262072a4030d874db2aef41d61943defefb8b0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/AutomationCommand.java",
+      "sha256": "a9b913f31854a426a54018e0c5bb3922d4e179fc5a4d046e72b04408d31d30f8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/AutomationModeCommand.java",
+      "sha256": "629aba66058cad679e11faa124801aefd17a5b88a287a9a4698dcacbe803dbc4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/ConfiguredRecordCommand.java",
+      "sha256": "e1db95e3a63fe79f309a9e631ef706d93322ac4f55c2dd478c2f4777c7c4ae67"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/MetronomeCommand.java",
+      "sha256": "6838be1ccfde5e20e51b7fc8e47690bcc3958020a2c14e003c0f4fae9073c976"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/PlayCommand.java",
+      "sha256": "4f23bedd239b251090f9481a8a6509e9579abf60b9196340524a1694a3a1c6cd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/PunchInCommand.java",
+      "sha256": "a6028dccb3d2be154c5edb6e83edb8ba89c80c779bb8d4bd2f9283a7543d88b0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/PunchOutCommand.java",
+      "sha256": "30f7247e3c50ffda0547dd1920d53683a02a9da70ab2aa58b7d2309ae8445464"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/RecQuantizationCommand.java",
+      "sha256": "65676bc2e30a9cc698e337eb3b22e6a019d5899c0ff980a96617f85441871f60"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/RecordCommand.java",
+      "sha256": "57c31fd55b0e7533cbcaae1fd9d2eefa4ca968d4d9b9051b5545a61bf94f0035"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/RestartCommand.java",
+      "sha256": "f203fe6f8dc516738b87963ec9805e85dfea861a97acf74e350f569d1e3c9059"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/StopCommand.java",
+      "sha256": "a10505650221db466f2cf4496c2979f81a185dd2546cf51903135af508630908"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/TapTempoCommand.java",
+      "sha256": "3e573a08732962fcde0469d7d5a795aab3535efa048ccf67c58ffae12c7c4a92"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/ToggleLoopCommand.java",
+      "sha256": "f4fdf217c2f11c73de46742606ff9cb71193c112942f0265849d0a3fd3dc7633"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/WindCommand.java",
+      "sha256": "efd99aaade1d8d51d258867d92f544596ab16fa7f316bee93bc0fb1dafdc3eba"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/WriteArrangerAutomationCommand.java",
+      "sha256": "e6eb0ec59586135a120a5403b19083d6926c47c955a5c5636e204d5b61d4c93a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/transport/WriteClipLauncherAutomationCommand.java",
+      "sha256": "56774dd08bd34efbaaf64a8b1c76d4a518a4ad6f4de48134d30370a813755d50"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/view/FeatureGroupButtonColorSupplier.java",
+      "sha256": "01026b2815ec1d91aa5c619177198679819ad1fbe69994779d0bb003319f05bb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/view/SelectPlayViewCommand.java",
+      "sha256": "bf993277ea2a2e20c7303c1b1e3507c3d1a890d34fdbe0d3e71da23de91cd3ba"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/view/ToggleShiftViewCommand.java",
+      "sha256": "78378d512b0d7a0b41f8eab5cab569f43f13cd4bdf66484ae6489b274bb031ba"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/view/ViewButtonCommand.java",
+      "sha256": "e3a30da3a6cd50acd4e7f094209871d6510d09c065511f91aa4862ea274f8a20"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/command/trigger/view/ViewMultiSelectCommand.java",
+      "sha256": "bb06aa6a5ecdc893f8d0e3c487fc00434c002cbab1cabb9015031710a32cf1b7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/AbstractConfiguration.java",
+      "sha256": "7a64aab205a67e0734b93e11e1e23d246b2c1c48fc9d128d0391f7a054c54935"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/Configuration.java",
+      "sha256": "eb9a17c98ae94dae949c63670646b798126eeb3f4ccf3e8c66bab422e6830101"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/IActionSetting.java",
+      "sha256": "ba31c9b8aca2b6b3d567d4e2896e1b81abf3f1cef55ee7e5bf167295f6177136"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/IBooleanSetting.java",
+      "sha256": "9b937d251c76bbb27fecfbef8f31345cd97b0fb71eb42bf6d2dd2f83f7326235"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/IColorSetting.java",
+      "sha256": "54afd6f6aa28821a58578054505c680c7b4150350ea9d7889563f3c73adb5984"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/IDoubleSetting.java",
+      "sha256": "b4556ab9dede85f3caf1ef9a5594f77385cbf90ae688581b8c5a585409d1d4bd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/IEnumSetting.java",
+      "sha256": "65aa65152159576463072e47338e1f29f3fcee681aab5902209932014074da8a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/IIntegerSetting.java",
+      "sha256": "4fa89420bb67ac50bd721c3763b6ee2ea48c5898f2af24d869384758635dffde"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/ISetting.java",
+      "sha256": "21780f457d05cab0359e9445795b42ee67d7782e4821deab1cfbf1a4f4a9fac5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/ISettingsUI.java",
+      "sha256": "681504182c5fca882d5a205f009a0decd1c013eb21873722b0f883aebd4f2d3e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/ISignalSetting.java",
+      "sha256": "795cc890643400f72ab457e719ba2a4db66fc934bb3f2e6203540ff29af05109"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/IStringSetting.java",
+      "sha256": "9ef79f9782c01823b6fabd6426fd45411f9f18065884ddb893afc7f43a2fe5b8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/configuration/IValueSetting.java",
+      "sha256": "481819387e8dcc486d7954b41a04750add4fab99ae61dc8b963868eac1e2a894"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/AbstractControlSurface.java",
+      "sha256": "6443c6f88edbbfed1055d34d7ef48f3b75ce687023e8db9991c49782cfc6fe57"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/AbstractControllerSetup.java",
+      "sha256": "fe0bbf460f145a51d9358c025a262515726104c7d4587c44df6e86bec73e8daf"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/ButtonID.java",
+      "sha256": "e8e1676603dbd614da455ee7f760461c6cf3c9b521e848fd5a74f7de32149f58"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/ContinuousID.java",
+      "sha256": "2f0183706c90eb5b3b9486aa107f204771212c167d22ef8ad79d57d5d0ea59ac"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/DefaultControllerDefinition.java",
+      "sha256": "0d467a193d0fc8ecc829f3e376295eb05d3577862aea9dbea61c8b610faae11d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/DummyControlSurface.java",
+      "sha256": "f7dff5141f47eaedefeb54750be5b2aa016e14ac999a39a9034343980ec96284"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/IControlSurface.java",
+      "sha256": "86242112018efafe4336d38147ac6629bd73c0a45e8c5079ff04f3c82cf22c95"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/IControllerDefinition.java",
+      "sha256": "5f9a58bff34ffc2e69a523de805d1bdee60c5f75f58ed511b4be8ddabd989f7b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/IControllerSetup.java",
+      "sha256": "1868a522e31fc1cf685e1a4fd75ba226958713056acceae1d161cd7d00bc8ed9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/ISetupFactory.java",
+      "sha256": "3e51743a76baf4aeffb10fc63a74b9ce3684e993d7038e0a33d8cb5861cd677b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/OutputID.java",
+      "sha256": "0ae5f654811aebc50fa3853e052046dc2843ab33e377e3c304d6428cbed85bcd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/color/ColorEx.java",
+      "sha256": "41149098d1eb17dd9c2f74e1047b14dcd0d042d1781f38c0e446f56004502b10"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/color/ColorIndexException.java",
+      "sha256": "6eda01551bdc1ca3850a59e7f538f4f87bddf90b9a04f273738c55477ff9a3d1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/color/ColorManager.java",
+      "sha256": "3968036101ed090aeab0783717e252079770b88077a3e00b163eedc18380d5fc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/display/AbstractGraphicDisplay.java",
+      "sha256": "2970d546e8d0d969b6887c90ac0de90f95fc3396dbd5bcc345b1c189a8a4341e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/display/AbstractTextDisplay.java",
+      "sha256": "75cd6cec553d530f8d7b1268eec4d28785bb47253c9c0a7e7d26b2a7fa28f048"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/display/DummyDisplay.java",
+      "sha256": "d4b1094cc183f91bc2e2c1645c2449c84f4e99d00f14dee3d9a2337eb33fe32f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/display/Format.java",
+      "sha256": "e87510817eb3145ad8648199a436dcd8420e65d748fb8f77e68e5f9c168f3119"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/display/IDisplay.java",
+      "sha256": "5f26b19340a27e1d9c0b00655b6d953324f68ab658de7d85f9956040e41d5a67"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/display/IGraphicDisplay.java",
+      "sha256": "b908efe22f15a1515fab7a9332322ff0d1262eba007334b8d2b6c02bab3f9eb3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/display/ITextDisplay.java",
+      "sha256": "b9909183f5d451ef089354c9e1cf92f15f5967fe4c4afa64ac73ab8649b06d12"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/grid/BlinkingPadGrid.java",
+      "sha256": "ee4aef186c07ff6324f97bf8b8385872b42e32d4aac1196e64ef377eefe33173"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/grid/ILightGuide.java",
+      "sha256": "492321351326273255a973ea9a8a1620c393f985193f51c177ed672c745f84f4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/grid/IPadGrid.java",
+      "sha256": "d59cb58cac5a993c4fa77fa53b2f4542170fd081bf80bef2b3d7d826af194de3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/grid/IVirtualFader.java",
+      "sha256": "74ead5eb3eefeccdcff6b2a99792946192a6c788194b43eb8ebf7f3a2eb9e66a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/grid/IVirtualFaderCallback.java",
+      "sha256": "353e0b6614d83ff2543434ad396a57a038a4b67a58534d0ada9d20119e890dd9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/grid/LightGuideImpl.java",
+      "sha256": "e505583f39a10f2305c8cf45608cfb0f4f99c723846d93215e1f99139d8be2be"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/grid/LightInfo.java",
+      "sha256": "b8c20f8e236e5137a6a21c6c423f51886a0ed3478c27ac827f775e0c3505dc7d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/grid/PadGridImpl.java",
+      "sha256": "23a3d8df5e948db3748d1be08b907af176e38a4543f488ab9a43be2ddf804e0f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/grid/VirtualFaderImpl.java",
+      "sha256": "1f5adf64dee6baf54d459f16b2c0b9ecebde5ead27de7189f667af77f7c152ed"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/AbstractHwButton.java",
+      "sha256": "91f262e305fc22526ab91c0e04b8a31a30df8a6f8d3ce769604db9e61854ea07"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/AbstractHwContinuousControl.java",
+      "sha256": "35703265e653d5f43140b08ae8f2b234d38a254416881c199afbaaf01e43ea90"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/AbstractHwControl.java",
+      "sha256": "46201f299ec8774d27712f6ceef938c0641eacdace5bd8e52a9f00205daa5fb7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/AbstractHwInputControl.java",
+      "sha256": "10e5b6ba3d34247f4410c3cf488ee7ff1071d776e5f3ed87334a429e03866416"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/BindException.java",
+      "sha256": "76b40311305aa12bb35b7220f5aa9c8c6043b799d23d9fb335995b5453953095"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/BindType.java",
+      "sha256": "0a83cc7935c090541197e8a9b1f75db1754ac2806d4dbf38249afd8c1dc46640"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/ButtonEventHandler.java",
+      "sha256": "5250e7a0d6e1a2dee71b7551f8fd04e17b04cf5c067f5be7761817151fdcce61"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwAbsoluteControl.java",
+      "sha256": "b70362b5f9571be550941cd5b123018d2ee0c49f37ff21ad861fe02ce70280b5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwAbsoluteKnob.java",
+      "sha256": "8056f0405784ca10e8cd55a9047c9301d96259a811a9268d25c1575719acd0a9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwButton.java",
+      "sha256": "fc1f41b63648149ff7cbddc3bdfa201da48e070ca66fd120a7773a1665f8f1ed"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwContinuousControl.java",
+      "sha256": "2a010cdb89ed8e31b206b23a54289303c57811881359236e9b9a9755e8946c5f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwControl.java",
+      "sha256": "e37d99841ab2bbf5cf7a2d10132cb984c613366a5ea745b099f198ce50c987d9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwFader.java",
+      "sha256": "aa2401ea798d9a8115ed7bd072384e3bb2b8ab84e51d3719c5ba64ea45292cce"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwGraphicsDisplay.java",
+      "sha256": "1ecb2b74cec6a5d3ea258cd5f421292bab8e17aa7730fa25bce323480fd1b3fe"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwInputControl.java",
+      "sha256": "858b0a0656fbd3ec3ae55255222b1980f4b7fc3bf16b93b34c723b62cb184d7f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwLight.java",
+      "sha256": "6d5b064893b581d27b85c41a088812068f7d829e87b0af2b20e84b9d7be86a5e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwPianoKeyboard.java",
+      "sha256": "c2c066a6428a68e00e5bbc571c37aad1ccd130c28886e727e07128e6397cd2dd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwRelativeKnob.java",
+      "sha256": "897c9625fbf6e6e6d1d3a0e53bfb79dd5d5d28879c879130587c514286b5069f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwSurfaceFactory.java",
+      "sha256": "a0b0bb0bd57fe19e39715d78672574218ae471e028a32ddee4ca010e294c1f36"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/hardware/IHwTextDisplay.java",
+      "sha256": "7b59137014f2048586b578332cfc0a052f3ea45ac3433999abc0410f548049de"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/valuechanger/ISensitivityCallback.java",
+      "sha256": "7345d7dfbd453e89aa5ffe59386557c02f3cabe14e2296f5f75e7652ad1d76b3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/valuechanger/IValueChanger.java",
+      "sha256": "ebf417eb4d2c276f5c2b40c173bb2db03ee9a58ff536914793d06bdd09daed47"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/valuechanger/OffsetBinaryRelativeValueChanger.java",
+      "sha256": "b7a4d251f490db5bb0a570500f3299e7498033811ac002273e3473f25ba34423"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/valuechanger/RelativeEncoding.java",
+      "sha256": "39d09a929b460ca88c14ba5a363bfe45d21ff1400f46ef8510264fb7ee47a030"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/valuechanger/SignedBit2RelativeValueChanger.java",
+      "sha256": "c56d41a39ff0a10801962092685261d43a63084495ea53dce0e77d3b385fcaf1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/valuechanger/SignedBitRelativeValueChanger.java",
+      "sha256": "3641973adc8fecf49e20e7263735ef9cd61e36ad397348e40321099bf5357e9d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/controller/valuechanger/TwosComplementValueChanger.java",
+      "sha256": "208ec1ca02d097c8a4488626df8286282af20030c6db76e025ba8c166d04bb1c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/AbstractBrowser.java",
+      "sha256": "6acd99655e37c843ba063620247a40d8f8d5fcca33fa6ba92213bdfbd8de8bef"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/AbstractModel.java",
+      "sha256": "efd9279421957d621f7f61ac32c35cb76d0b1bdb36836fcb1c39db1571eb6290"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/DAWColor.java",
+      "sha256": "8819d6bd84eb677551dc0705b7ac557b658a147f0f1084b683d1c47a0c4c4ac4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/DataSetup.java",
+      "sha256": "9f2432f07fb383c13fb84d9836e57a73787d931e58a5e9111f6591dbb815c119"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/GrooveParameterID.java",
+      "sha256": "92f38cf4b358abe4da6d66fd442213dea44ff4aa84ae8e7a3cc0cfbeb09e56cf"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/IApplication.java",
+      "sha256": "f0b22679e0d46f6a2d852c2bf1d47a2104a211f00354beca2a5f16e452f8d941"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/IArranger.java",
+      "sha256": "6c9a057a9d28e3ed9d884f8899481949290e23b765dc11d6831b6a2bd123a998"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/IBrowser.java",
+      "sha256": "9e147ad9dca017d91bd30f9a5f13660f3c7678f1790fd440634876a788686640"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/IGroove.java",
+      "sha256": "b62c2fe2d31c03254014b64b19f04ea4de3ea842039e23965028c79131248850"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/IHost.java",
+      "sha256": "75fcba07f6ae3d3e8d21da70f1150eb58c4661ab72f83832c34722b56eb54c30"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/IMemoryBlock.java",
+      "sha256": "a66f15a2e72d0028b2768ed401188449e47471acf6e002c3fe8216867a40501b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/IMixer.java",
+      "sha256": "b26e6deb324f4db5b5192abf719df8207132ef6caeb060d1a56e0e7640f484b8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/IModel.java",
+      "sha256": "d01ba963dd6aaee02a4d79a858329268a307ee2f03bfeb051f7a70fe62740eb5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/IProject.java",
+      "sha256": "73c07fd7b753fa0a8d21c450fe2d1bd75abdc296284d1a0067cfc9c61f3e053f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/ITransport.java",
+      "sha256": "8b9f477703d2b55d0968db091353025a288564a211ec8de83d5d143f74501312"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/ModelSetup.java",
+      "sha256": "c878dd74f12aa060b5872cf7926026491a43c0fe56d82733f719ff79c5171f78"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/clip/DefaultStepInfo.java",
+      "sha256": "9466227a0ca32bf83ff4d9d68b51620e3468538aa71ca7b3e3f45f8c8ce631d7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/clip/IClip.java",
+      "sha256": "0f058ceea21b5e3f7e9c4a0539f9dd6ae07a481b334898545968cd96f8390c57"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/clip/INoteClip.java",
+      "sha256": "8f564b3c64e8ca88b7babeeb6dd7bb24865b769000f7d7a8de2c1a04a10128e2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/clip/IStepInfo.java",
+      "sha256": "2bf03febc0aa27c6e49883ff5737c6f60f1459d138256e59dcb368b7845e49a7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/clip/NoteOccurrenceType.java",
+      "sha256": "9bf542dfcea9793b5baed816e8aa101eb471e39426ebb2811cc977608d8a3843"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/clip/NotePosition.java",
+      "sha256": "8e44e0687b1298b5402a6dc92c76ea1f7c4d15f40e09741eb583f6d53e3e9047"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/clip/StepState.java",
+      "sha256": "15b32fafe59f3aad44a1082d07946962f74ecb63271148754d84512d8f97d1ae"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/constants/AutomationMode.java",
+      "sha256": "7b515211754e33a7ced1e653a33ae20edc9d2db0c3e54f7c95130d22e8c04d03"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/constants/Capability.java",
+      "sha256": "f3a1a469b010d5fec66a2826f12bdac1c891247c0e05d9e1f7b68e49530e978b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/constants/DeviceID.java",
+      "sha256": "bb72f21e7ca3d18d324a9a73a47b8e92e496dd83b5f268da88bad1cfe357ae50"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/constants/LaunchQuantization.java",
+      "sha256": "cd9da8ee8092fa20293376735bdda9bea5138144f291cd5a01ece489e63018f8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/constants/PostRecordingAction.java",
+      "sha256": "c7075734a9bcef7d3f170d2a1c8ce0286ad4d935935d341aca6a9a36419aef92"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/constants/RecordQuantization.java",
+      "sha256": "2990eb069e4df6ffe718856c7ba26642020548d627c7d2428d2ba9dbd7e00cf4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/constants/Resolution.java",
+      "sha256": "49090fe2806b9f79f4113eb22de6cadf8e96b1f3684a257efc6dd5bfab1e78c2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/constants/TransportConstants.java",
+      "sha256": "0f87142d8f43db9f80d16718ffe1af1155dc818b570f85a3bb19c3358c5ad046"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/AbstractItemImpl.java",
+      "sha256": "06eace4f5bd2a31b4eff8b84ba9d04fcac3a80dc02c343c6ba01e43600a6ac1e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/EqualizerBandType.java",
+      "sha256": "05f5f71c9d993ff09a39029e8e48911257fdcfcbe524529a97949bc6558978e6"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IBrowserColumn.java",
+      "sha256": "40aaa7f68875cdef646f1a0bbfa353ec2a3ff57051d615c8321dc3b6abbf742f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IBrowserColumnItem.java",
+      "sha256": "c2d7fed70fb28c2654e3100a4c34839623d37e398e6cf6bfe762bd1eb86402f8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IChannel.java",
+      "sha256": "e7a0b9c9e5d3f56694c6a6aa9d176b6abbdf93652335d4c5eca8536f240e4132"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/ICursor.java",
+      "sha256": "8f45f9b8f5ce29b2f325256710f9cd5c57f3a4feb25f8d6ce96e980cc2dc711f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/ICursorDevice.java",
+      "sha256": "aced38ec335bee1e6dbe172613dda6d65326ead6cc5cf19091acbb938c11c54e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/ICursorTrack.java",
+      "sha256": "c17e683468daca830435b1041272f54f7caf6f62b80826dee8d19095a16fb7d8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IDevice.java",
+      "sha256": "97869b2c4a79657895d50d2dc6b84508b69207d356b829e40ebb88e3ec48356f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IDeviceMetadata.java",
+      "sha256": "b61476ca96ac4c122fd6e775325e709fe3dcbc77f637e164b40179e900e8a5b0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IDrumDevice.java",
+      "sha256": "adae32ca75981f92cece8ca9eef2a8f6a76ba8b007ba1fde49911062bcca311b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IDrumPad.java",
+      "sha256": "0e01c147307eb1f2fdc6e11964db6ab14ba8d111785e7044bb397cfea32fdf2d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IEqualizerDevice.java",
+      "sha256": "681b5817d7015ba37e7230fc077e46506f7ffcbc1d72a3682662aee60fa66ca4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IItem.java",
+      "sha256": "7de883d38e91fc133e033c430fa68e182c20cfbe33c60d9ed1c1cc22ab077022"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/ILayer.java",
+      "sha256": "95c9d1e233cddb9a39ae180f9b5d19921318a2a9d0602ed3c2ad229c41711d82"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IMarker.java",
+      "sha256": "e7dbb19032d6f71bf40011c67c7b39b6cbed522c95d200e41595e54968f5ddda"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IMasterTrack.java",
+      "sha256": "54a4c5959820257e0e829e11b60ca88fba961d7e5953cc9f88bdbc9b52b666f5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IPinnable.java",
+      "sha256": "0238534a311078385c2042c0b5c5b3c3b26619a0d31e4f469dfece23dbecd3ab"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/IScene.java",
+      "sha256": "a7d19a8db2514f5e76195f00fd287d27a7b9c20d98101bf21bb10811c7c4f825"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/ISend.java",
+      "sha256": "dcb4e39b7088d07868f4a2c778a7dcff73cc4cfdbbe902325254c7db7c26fe6b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/ISlot.java",
+      "sha256": "3e705d53a7dc53e428d15f8c06f93f8982b79f8afde9e6da757363b4823d5b55"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/ISpecificDevice.java",
+      "sha256": "b2981f30a222aa13114323b7efa48bb06ac0c636f7168e0913bfc9331001a976"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/ITrack.java",
+      "sha256": "df4a07f744ee142e6c48caeca5838131e8ac7c4f36516728ad8bf1467eb1f2a4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/AbstractBank.java",
+      "sha256": "b1a2c60515e8feb1734e6dec5fd8e63c70e8367537004a92e8561958f7c20a7f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/AbstractItemBank.java",
+      "sha256": "819a6994db782176f8fb33b5d295c4417a02f6b9b69cf5edcd11e3534ab159db"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/IBank.java",
+      "sha256": "ec4bf336cf3428c51acbd1736b37c39897c39906eafbecb3726f4a77b6d78fdf"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/IChannelBank.java",
+      "sha256": "0bb568edd703c5401188492dd6f1f3ca1410c2f8714ae4adee2452c4b1aa1ec4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/IDeviceBank.java",
+      "sha256": "6ece0a4427a39572d1b2e8f0f4372fa759176fe5aa11320e53fe4f8384df1bdd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/IDrumPadBank.java",
+      "sha256": "909613e8ea24739d1831a340f38f9aa20aa9caff8037266ab3a6d404a610ebf7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/ILayerBank.java",
+      "sha256": "5a564dfdda2ca013ae6222ed551adac363707e7a8b24b0a9c74956d2f8c123e8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/IMarkerBank.java",
+      "sha256": "c4172c6a7aba9bb01294f92448d5775a31a215d56e9372f72433861085f485cc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/IParameterBank.java",
+      "sha256": "052186e87f533085194014dbccd6489a02aaed905bc959909bf20e8563c80d89"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/IParameterPageBank.java",
+      "sha256": "67421d5ddb96f16ca834a5fff4c8c4eb6204781d4d3ade7ce367b72252b6d5b4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/ISceneBank.java",
+      "sha256": "fe564ec14bf1ee2d708c1dbbe0b19809f5fe4b21faa6aa89b15b57c2bd330f49"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/ISendBank.java",
+      "sha256": "df8d4fa6c9fc43e34ab98c55ebc387b9eaef7a9fddadce382c4a39edfaeeac2c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/ISlotBank.java",
+      "sha256": "6356c55ab12a591ae4ab7d79ee0dd985cc356462b99686fea054a00707175327"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/bank/ITrackBank.java",
+      "sha256": "0df8552eb82f754fbec8fca42a60380e695890283054b856dc03feedf3305df3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyBank.java",
+      "sha256": "621a67c692c94c94fd264c511c3edcc804adcdd13ff5e502c74fdbb63bb550fa"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyChannel.java",
+      "sha256": "f25e37b3d0e621afb61922938487bc7fd512af4bfd828734148afba2b6d5f3b3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyDrumPad.java",
+      "sha256": "323db9ce80b3cb2189036197b45ad1c3a030376d4e87824553649f2f3345d6af"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyItem.java",
+      "sha256": "cce1650b85ec89a7b3e64b4265c92169fc973fb45befcdeb27f048b0683ac220"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyLayer.java",
+      "sha256": "4908f9049923f737abc4a732cc6b78bef9d09959db7fb5053467004c682b0cc0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyMarker.java",
+      "sha256": "fe0cc5e693c56b97d1a604bfe270e5e3f1ffa023b22384f7bed49dec19cc60a4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyParameter.java",
+      "sha256": "a72445081c78e5cbcc7b689e65bc8568cf358024278e9522046b2973015a602f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyScene.java",
+      "sha256": "8a5ace6f5ddb94d1434e056b0ae486d7a3912bc0048257b0bbf35a2aef2f76f8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptySend.java",
+      "sha256": "a1c7844b4df420a17163491653ec1a4e0ac8a0beac6e041b719982ade73c265f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptySendBank.java",
+      "sha256": "24fe32645b9ef84455566815d5bb2564f7c3a5fbef88ddda6bd21353e18e7bb0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptySlot.java",
+      "sha256": "862bb115d02c2deeb7a496ba48b5f8d42b739f0a5eb9db13cbc542b1434c362f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptySlotBank.java",
+      "sha256": "8f25ae514387f212acdfd83ebd1dc5881a25ff8e84ed8b2d07f4cac98961c25c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyStepInfo.java",
+      "sha256": "26e0d27be618c4bf6d6760921bde30a1614329622bfe7c2fae099db1c0bf9f50"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/data/empty/EmptyTrack.java",
+      "sha256": "2fba9e85cfa10a8a240a5f0d6bb53775e38e471b94c4363f2a6f8d9b3c10dd56"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/AbstractMidiOutput.java",
+      "sha256": "91f85488387eb8edd21c67bd3e9c7ddf5d8755cfefdefa8b8fcea22e655400c8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/AbstractNoteInput.java",
+      "sha256": "a85c772c3146600deb9acf5968e7f1a86816bc6fdefaec5cbfe8b0acdf2593d3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/ArpeggiatorMode.java",
+      "sha256": "e7b46ce6f75fe47ca2568a02294f904c9f106ac5eea1221164b163bc04d5caa7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
+      "sha256": "f21bfe2f199fb913a14c0115fce325d4871d9483f376289c83b1981106e897f9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/IMidiAccess.java",
+      "sha256": "c0c6c3431bf6f91ee27f4a2cc3ee1e8c390a6909edd1a4a713f83109c1a6ec18"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/IMidiInput.java",
+      "sha256": "bff9c40f196032284ad8443eb9cada1f8de2f5549d36de32239aca70be6cf886"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/IMidiOutput.java",
+      "sha256": "3dd9434b405aaf19915adf796a638bf159e8d04ceda1a0a4272a0df18f7be347"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/INoteInput.java",
+      "sha256": "f2e1a6af39aca37f831f41ab76846444c51273beac2847317c9a7b85bc68b421"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/INoteRepeat.java",
+      "sha256": "760b6a1d1d9b70beb2d1c5b7e849a3b8f0adb33b80e0239939e0c49ab5db299a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/MidiConstants.java",
+      "sha256": "9e1371457c9039440edf843e8c9f140a02f28f8edbfe3e6b0015c6d4dabcdeb1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/MidiShortCallback.java",
+      "sha256": "93bd5d5e9d7e1ca21f6e3310d8428bbb63c2165d02e9377ff2d17ee914b9407e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/midi/MidiSysExCallback.java",
+      "sha256": "c6ed4929924d3ed2cf2f2e14e5a780844c91ee66351d86835c57c4fb547f10ec"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/resource/ChannelType.java",
+      "sha256": "80eb9f48e895edbc3d9ae5b2019d79749b3211385cec42e29298ffb04bfdc508"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/resource/DeviceTypes.java",
+      "sha256": "b3914b464a1cf4482cc5f57f09f781d0e9f520cd7166749814eb873416e56bfe"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/daw/resource/ResourceHandler.java",
+      "sha256": "9b05de826faf17fdbfad2b0d3ad2d17f49ff42891de89f8aefff0b2aa0e9f1ef"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/AbstractFeatureGroup.java",
+      "sha256": "c4d2a0c3b83052b873dd25176ce56e7acac29fee984a70138d862c1929c148ad"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/AbstractMode.java",
+      "sha256": "2d752cc83ddbfdd2aecb519574f2611d7cd73ab497cd5839ad61d200dc6d7f08"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/AbstractParameterMode.java",
+      "sha256": "34f5b9272a83c1674e1c9a51b1682f8b2768060018f8cf6864bf6772b740a9de"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/AbstractView.java",
+      "sha256": "ece628153a66af78be2ebbbe56c21a85cc7c89930a0b6df03ec8de32ebd95bfd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/FeatureGroupChangeListener.java",
+      "sha256": "692dd08a81d83e62d3eb70ba5c6fa7125f813ae3161b376fba379bf64a89e861"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/FeatureGroupManager.java",
+      "sha256": "679174885c8de9361f376ce92f58f634b785bfb2a3208d31b15434e62f3e887d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/IFeatureGroup.java",
+      "sha256": "f754e68bb0962997d6810fb147552ae216166f7332179107b7814000a0f72d51"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/IMode.java",
+      "sha256": "360c1e9216f97b8e190b4b20c02d8fc876d129cba01bbc2a148a3e8769ed676c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/IView.java",
+      "sha256": "79c68857bf80155f430ae6f67635376b8f42c61bc2c69917cb6945ac153b7e13"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/ModeManager.java",
+      "sha256": "81b629b2030d15241b69948ee3af0412692492cf5118025b562e0cb9fd4483a7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/featuregroup/ViewManager.java",
+      "sha256": "f1bcea1f07153b7d42c2d2320e7b970849c8e692f820fd9448b4e95576e5b9fd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/Align.java",
+      "sha256": "676a33c15008227446e2f0c10b7c48620fdb3a60f727181d98465a8ce7f56afe"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/ChromaticGraphicsConfiguration.java",
+      "sha256": "2dfc2258dee71decaca83bd75fb18f699caf99b78e87b6e27ae9e35818e7c6ec"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/DefaultBounds.java",
+      "sha256": "52f8bfc72c345a4a02f8129b26f2f1676055f0ac9ebacd1d86c5f54e2a0cc134"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/DefaultGraphicsDimensions.java",
+      "sha256": "7bdb2961bbee5f5874d41c4aeefcf5dcebe27dd8a73e95f947acb1cd54c8d7a2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/DefaultGraphicsInfo.java",
+      "sha256": "751aca76e0240ca19f36cdf897980cabbba60d549403b4774f0b970fcc47004a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/IBitmap.java",
+      "sha256": "fc913a67278f85e2a318a1bb47c2234a37c83e42f1922bfc509e62bc2b38b8e7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/IBounds.java",
+      "sha256": "cefb8cfa33030d1a64f815128cf2a183d587c6249cf69f9278648a6f0ccadbd8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/IEncoder.java",
+      "sha256": "53ef7efea604950abf68b6d91635a3b5f0b076d640d26a84bf6f2f7a6bb50b29"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/IGraphicsConfiguration.java",
+      "sha256": "d9d70cdde44ca422d58f41b67119b6764924c1cbcda5ae9bdd32c8e88bc12214"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/IGraphicsContext.java",
+      "sha256": "615873c7b8041ac1e10204bd78661394dbb7bc3f12eb39a77bf16bbf62c006ef"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/IGraphicsDimensions.java",
+      "sha256": "b118f02b7e71a8d890d70175cddb97517d9efad9c7162339d3a4d04ff7068839"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/IGraphicsInfo.java",
+      "sha256": "4903a78f554c09fa994784c8338af89127e55a8b56903b28c33a3ccb2020cd75"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/IImage.java",
+      "sha256": "139d4462daa5e32299085bbbfdcb9b799d82dd5de6bed625c07987ffbb45cb5e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/IRenderer.java",
+      "sha256": "28ea3db101dce6100efd3eeaa2debbe3a9fa5a54cd3bb40876818baa6f75a8de"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/ChannelComponent.java",
+      "sha256": "a86b465c41c1f79d34d883f5a493b0a89e365222a9a4befb438a83df48dba544"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/ChannelSelectComponent.java",
+      "sha256": "ea9e1547c4883be48baaed1a57d5313b70ddb864ea64fd64247baa6793acad6b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/ClipListComponent.java",
+      "sha256": "13833a882d6ff179b0106ae6a30df2af7a8481ac8c0e42028edd90fe5bf94f79"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/IComponent.java",
+      "sha256": "e18c1fcbbdc145ebc15d85a324a9a78c3d0df54cedc8dd575b74e492a16b9716"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/LabelComponent.java",
+      "sha256": "2c71bfb27707b23a30156e5a41dfa8e5beb07328cf298b34720b27b823cdc7ba"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/ListComponent.java",
+      "sha256": "4a9a2f07f73d5f0b4583e885d135b3c426714bb0da5f1a8e98ff18985fd1d0d4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/MenuComponent.java",
+      "sha256": "4c00c6671e59da22b22c3b3bfba4538d5fd018717ddf5df305c7ba62abc0dca5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/MidiClipComponent.java",
+      "sha256": "aba1443b8d7954048ce7b6a0061ff21996f701446aabbaf5e172d13514494185"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/OptionsComponent.java",
+      "sha256": "2fe8c1fa084b8cbea47929c47e8f6e7b429c81913ad255ec0a3a6002573cc0cb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/ParameterComponent.java",
+      "sha256": "167f97981f2afd6c9f8b21134109fb62f9f918e1a3f2295540e89995dde2fa70"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/SceneListGridElement.java",
+      "sha256": "13a48f4818e91aba23c4522d8299c59bbdf95f8b52b1bedc19139ab6e14b869a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/component/SendsComponent.java",
+      "sha256": "c94a825ef8c1314b5e40745a03fd387bc3a9707f493a70b1f5a360b4cae03cfc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/canvas/utils/SendData.java",
+      "sha256": "9b3d68b6b33399f972f750dde737c56894301a39c154f41e7c227706b4e85a1c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/graphics/display/ModelInfo.java",
+      "sha256": "79adc5eed09b608409432d17e37c825c4a1c60eb3be33a4e5a30bc42b76cd335"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/AbstractNoteParameterMode.java",
+      "sha256": "37b0e7616f5af2b1d7ba56121e671665efb2ee8fc5f515440bf6540ce5f0f3f4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/DummyMode.java",
+      "sha256": "bf1664a4bd75f66d8925383ea4912d852e6d6449a850c58fd9adc00616a31950"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/INoteMode.java",
+      "sha256": "20ec0cb2dc2f8d5bd81df208e46a88f0f78743922cce8328e878e3d82463ea82"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/MasterVolumeMode.java",
+      "sha256": "82316c3a5e0231a4c5582bd2d36e820ced1a6008c0562e216cd7b70847a441f0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/Modes.java",
+      "sha256": "ba7266140535c06d9aafdc27ad8d67e5dc3124f409c0a679a570278782dde63d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/NoteEditor.java",
+      "sha256": "139a3a4cb267ec89094a18c6fe10c1a4f0935bee28aecc228003fa902d6477c1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/device/BrowserMode.java",
+      "sha256": "b802ac7f70c9be508f7cb4d465c6bcad49fb2b4bfb7e3eae1be4989f18c5c2c4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/device/ParameterMode.java",
+      "sha256": "e6d8e8e2164b3e77ba7f92705155107ee0ca935e9fc468bcedfe378ad4552c1c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/device/SelectedDeviceMode.java",
+      "sha256": "fd4d570e1962b07419cd2ceebe6afdeb866c435e81a863353a30713774981324"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/device/UserMode.java",
+      "sha256": "b051ab04316f69f4eb109346029cdbc666f97203996e95d2316d706c89d197fa"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/layer/DefaultLayerMode.java",
+      "sha256": "6383b645502d93f46b0ffff3771bf9c606c5390a788d27dc38d9e2f2f53ce3b7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/layer/LayerMuteMode.java",
+      "sha256": "fd10e2612f04e19bd0b8a7979b718f53d9a4c58ea7c2e48d3b6ca59ee4b86291"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/layer/LayerSoloMode.java",
+      "sha256": "f2f9fe577a8fe188dba68ad73a938929326e98b6e40ec872dd8b572da4a3db25"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/sequencer/AbstractSequencerMode.java",
+      "sha256": "91b83a4101f7dc0948bf5def8bba0e9f1d5c05361529cd0536129d2ee6e4ea5d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/DefaultTrackMode.java",
+      "sha256": "d6cceac82b12824eda12e5da281675ce77b651c8de8026edeab2146e431814e9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/MasterAndFXVolumeMode.java",
+      "sha256": "b2eeb15375588a734402501606e96d22c4fde8a134ee3ed16008daaa795b5e88"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackCrossfadeAMode.java",
+      "sha256": "dfd9ffa136a5cf195ed975bb036783f88656a57ffc7c2d4a76eef2421c7673c5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackCrossfadeBMode.java",
+      "sha256": "2f9275ff0b663e9254e290e8fa25ed32c14fb291cbdf615f898f7efef560bdd6"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackMode.java",
+      "sha256": "c1057595db1a3c20f1c97eb874a247b0349da7243296795373e30ad2c4e0c52d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackMuteMode.java",
+      "sha256": "59f4146f6058611f3c87f78e0248a672c6c066785cddea7bf16db8fd9a0591d6"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackPanMode.java",
+      "sha256": "5c7135d20e23f75e90f76d7e8318a0b3703200b7c1a596ab9be16ceb112eef26"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackRecArmMode.java",
+      "sha256": "00ae16ed2fe6178205dfef9a9532342a579567824bb40eba78cd5aa96f732af8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackSelectMode.java",
+      "sha256": "894f5d2bb2fc4904a5287472ad7ff52bd0d071a1b8a642c84873de2d85bfc561"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackSendMode.java",
+      "sha256": "9c3cc5d3adfd6efc217a5d1541d90f0ed25fa7158e2f3eacfc2b87e543597621"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackSoloMode.java",
+      "sha256": "dc5b58ca786bc0d3c1930bc3b0d58554a49306a203b98b953c69269e70253492"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackStopClipMode.java",
+      "sha256": "896e1c13a9400f29b339d315f006e6542a174737ac1eae0f293e36fbdcf3834d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/mode/track/TrackVolumeMode.java",
+      "sha256": "82407429e0f47fe2f1cf0636ec2b00683f22d3281246966b4669ecd583d521d8"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/observer/IBankPageObserver.java",
+      "sha256": "4e231ebdf3df279272784a799a0fa0befe1f0bafe0255388535603ff50ce9f29"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/observer/IIndexedValueObserver.java",
+      "sha256": "e3734e301b2ea5d086c976ab9136289c94cb275212e084d3fba9559f18efd456"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/observer/IItemSelectionObserver.java",
+      "sha256": "95e7596924aadea83b260043727550f4ad1a87b54ef20217d06aae9fe4b204b0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/observer/INoteObserver.java",
+      "sha256": "446c54a2b9b47feecf293f0ebf809437175af95185e0b146b7d46455faa64d6b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/observer/IObserverManagement.java",
+      "sha256": "7d54c54e7854311ce2596bb1ccd7145a091032b880eb2054abcb2d66f25bda92"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/observer/IParametersAdjustObserver.java",
+      "sha256": "3f38f2befefbdd3d9a190526cf31f06d2ac9f067c216e39deab1d326c95016e9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/observer/ISettingObserver.java",
+      "sha256": "09d74570311ad1ce05865cb1a494e3ef774c13fd4bc89df381b3eb360896e56e"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/observer/IValueObserver.java",
+      "sha256": "786ff1aaf84b8b3af61a4555908d1549a3c14ca6801f8e9a0c3dd0a4ef6cc869"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/osc/AbstractOpenSoundControlConfiguration.java",
+      "sha256": "4533654ddad049f0aec11f44ba52ee1d3133ea2a9cf6674ecdd1065a5987b7b1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/osc/AbstractOpenSoundControlParser.java",
+      "sha256": "227ce3a70f9e34c3f9639dd034dcd832c5207ac05ec9b463daf109f9d1205332"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/osc/AbstractOpenSoundControlWriter.java",
+      "sha256": "ddc81ce1f819c9572e9f302e8659824711f1c44b880ec88399ba596070b9f746"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/osc/IOpenSoundControlCallback.java",
+      "sha256": "b3180b01ccfe09cfbbb96c0116cc7507429cad935deba6a3636149659581dde1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/osc/IOpenSoundControlClient.java",
+      "sha256": "9f7332312c6b442914bd4e1dcc39bb5fce1c83bbfc23b3f3ac0e80dbe0ed9445"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/osc/IOpenSoundControlConfiguration.java",
+      "sha256": "c2dbb344aee9d53f5c76e7266f20fb34b30146ef8e3718d908f106e071f3c6e5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/osc/IOpenSoundControlMessage.java",
+      "sha256": "1e67a9cd3648ceafd84d48f5366d07dc315bb987892be407c9cea9814eff7fdb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/osc/IOpenSoundControlServer.java",
+      "sha256": "254e3646ffb1dd2c3e6e9f8264e5a98053516abb829606fcd5c7eeb7a400bb73"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/osc/IOpenSoundControlWriter.java",
+      "sha256": "4e823475180225ea36d574b1774b4f0ebf0ef350873e9e23508f43237ad0ef57"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameter/AbstractParameterImpl.java",
+      "sha256": "35859bd3c906ab79061993d8c9855d9ffa84c7a1033d2c65b389b33ffc90800f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameter/IParameter.java",
+      "sha256": "97870930e126be651c4ed5b74332ed4893071fb35b6a73b19d7a15bcc0bab771"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameter/LoopStartParameter.java",
+      "sha256": "b9b8078fb6a66906e4a1396e6aa9f71f04a598f340ca02348b40619759ba3901"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameter/NoteAttribute.java",
+      "sha256": "0309a1484a45502754ef0531597bcfe4eea8b81bbac98cc17ea27eb0af0dd5c0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameter/NoteParameter.java",
+      "sha256": "48425386004345ef64f82fb7fb2915373b85aa1122373710653cb46f385b323f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameter/PlayPositionParameter.java",
+      "sha256": "cf354844799e530e608cb698ac826a74bb7b8734507dfc92fcfdcb56480280ec"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameter/ResetParameter.java",
+      "sha256": "41cc0085988207384bff2edee85a3655c037c72f7a42edd990fef1f3d0f4e02f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameter/ZoomParameter.java",
+      "sha256": "be3f93810267127291865258cb48181f3839db2a15454bcb47fb29671f62c207"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/AbstractParameterProvider.java",
+      "sha256": "1d78e70f5928a70086d587720ef186141baf7585ed9c88cafde6aaa22c5a6997"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/IParameterProvider.java",
+      "sha256": "9148670f9e2696e039cb22d64f1c37536d8273a8389ac595f30bc0cb1b0e593b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/device/AbstractChannelParameterProvider.java",
+      "sha256": "af402964e443eb4e7d74395d680553855ab52efb83a67873d28d32e85ca0f532"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/device/AbstractLayerOrDrumPadParameterProvider.java",
+      "sha256": "bc9c1834c08728039e84dcc337f994e13c163acda8e5cee99b5c18da7bc79752"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/device/AbstractSelectedChannelParameterProvider.java",
+      "sha256": "85b39758921a8d1d48d8a1220a90efb25ca3a7eff1a1eb5163c7a66440897abe"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/device/BankParameterProvider.java",
+      "sha256": "7009d68eef73556ab72aadb48f033633c510645182b376b8bcb71088ac7a7d1f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/device/PanLayerOrDrumPadParameterProvider.java",
+      "sha256": "a2be047945975165e0039cf2d803753911e2f42f30a3b53b7f247c9b6ac0de42"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/device/SelectedLayerOrDrumPadParameterProvider.java",
+      "sha256": "e06cb0c899d10d6a3e182443fd9081600eb82b60833225f959069fe5d544accb"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/device/SendLayerOrDrumPadParameterProvider.java",
+      "sha256": "db3a780b61f25230f98f1db7719e6e63980d7fdde91f350ac801afb7affe00da"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/device/VolumeLayerOrDrumPadParameterProvider.java",
+      "sha256": "b01c69f78f6e98c8d8f4c59b80a3124cbd60f070dd3387755253fcf92d02f423"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/special/AbstractWrapperProvider.java",
+      "sha256": "3d4b9886051c47fa8b6377c5867a7517c2f522e6a8464a129dca6d2e872e585f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/special/CombinedParameterProvider.java",
+      "sha256": "f07dcb725fedf43eb0c9b2d0615b7afdd4eef86a8c67cd4ee2cf6426ad0341bd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/special/EmptyParameterProvider.java",
+      "sha256": "548b50e4ec55c60f319a54fa5cf439430908ceb7c5e6b97858505a234cb13f4f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/special/FixedParameterProvider.java",
+      "sha256": "0374b09bc0b240914177f634f6b283f6193cde54ddb22ba9d281f7364803f634"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/special/NullParameterProvider.java",
+      "sha256": "66bb8bbb5aebd07ac5c8b7775cb93e9f207b4dff98326a0c5782d47ae6efe252"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/special/RangeFilterParameterProvider.java",
+      "sha256": "1a2a261a4af116bfae7503bc18b1e247dd33aba104439b4a3c927ff5d9368554"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/special/ResetParameterProvider.java",
+      "sha256": "0cd305f8f97086966f34d6ec1f0cd75294ca920c32c569b4421952c5bab29ea2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/track/AbstractTrackParameterProvider.java",
+      "sha256": "8b63fe13e58aaecfb02f16e6e10800a5615b6cdbcfaf489a0ec6b95dc26cfa64"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/track/CrossfadeParameterProvider.java",
+      "sha256": "5571f1928693254f510e2ba2f5ac4502ac9c4d2d6e0b8d1a2cbcda9f37752176"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/track/PanParameterProvider.java",
+      "sha256": "040a63df8f73fddaba7229ff46b92af267da1e4e58cef7cdb65377cbbc1e8215"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/track/SelectedTrackParameterProvider.java",
+      "sha256": "628a3b909ea6443007a895e5ffd647bf4403ef7394b7edcabca8e97c2069dbdd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/track/SendParameterProvider.java",
+      "sha256": "19f3f0571e11a2ac19d260ddf5818a7e0c529a5898f5fc15787d5bd0fd972687"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/parameterprovider/track/VolumeParameterProvider.java",
+      "sha256": "24bd8c8b5be60222a3b5d99a518b6ca2feeb17cfb19f390483dd4e9e5b97fa18"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/scale/ChordGrid.java",
+      "sha256": "21905b68832a763b6e8b1cb8f27d50e1580533bebe2570b679fc67878ccf0326"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/scale/Scale.java",
+      "sha256": "95d49e23c5f5f53a9ffaefe62865075fd37d55daf1e8e295b8d5f956e05b3a6f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/scale/ScaleGrid.java",
+      "sha256": "e46504804c7b53bdf2f20fe0ca255350e2440cec87e931edd40e4fa8b4e7e960"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/scale/ScaleLayout.java",
+      "sha256": "8aaa1a8d7de99fde49b55f2c8db37dc75d3b1e9e42d9396e0266758df2f1ae4a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/scale/Scales.java",
+      "sha256": "59e2772957d6cc5011a8f5ddb3fdff58d77b53ed5cc7c30815724cdbb4dcd8fa"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/usb/IHidCallback.java",
+      "sha256": "6a4269011e6eeef487565d33ab0cfef34396e4ddaaeec3f1b2064dd73db5c086"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/usb/IHidDevice.java",
+      "sha256": "d5dc041d37dae25c19c34c3a62a383a89fb27d97d51b0598f3636bf8402bb768"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/usb/IUsbCallback.java",
+      "sha256": "776efb03d7830eed3881df164e0d01d8c745fd1b0348d9ed616a17926fc2cc6c"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/usb/IUsbDevice.java",
+      "sha256": "1d1cce9be2a9aa7bdf95fbeae3a40c43a67581f49c26371f742cf45f0adf5046"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/usb/IUsbEndpoint.java",
+      "sha256": "2a80ab580175123cda9acc89034002bc2bc9b46bf9702d957af85bbde1824ee3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/usb/UsbException.java",
+      "sha256": "b22e4840d16ca9fe7681fc3365052dcf0a11a4629ed1b0024b54cc02cd5271ff"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/usb/UsbMatcher.java",
+      "sha256": "2e227af68a77bf7facc1f36c1fac157a1b04f350557fbf640c8abbe6b39adde2"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/ButtonEvent.java",
+      "sha256": "101b92e51a4c364ac025841438d9dc2fa754ed9ec098de7ac4a7ec5e14a489fc"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/ConsoleLogger.java",
+      "sha256": "28439031460b57e685c339f3b6baa78482a371e36e2577d5154d0403d869bf27"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/ContinuousInfo.java",
+      "sha256": "affc7559958eae16758d340ad1a289299d986a87fbd960a53369e529ebda2002"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/FileEx.java",
+      "sha256": "1f5aa89ba2c384c926a9422ceb897adf81573b64db3aeb4821799fefcefc714f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/FrameworkException.java",
+      "sha256": "156288421aaa6f5225dce4274703bd8ab96978d244d911d6c8011ca75564d013"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/IntConsumerSupplier.java",
+      "sha256": "eb6f1ac10010986c59f3f9134f2723bd2580a383febdb4e4515bea7be39c2697"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/KeyManager.java",
+      "sha256": "e4a12456384c347b687d7c1d6561a4d256082327b77f76f11547c9b5c261733b"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/LatestTaskException.java",
+      "sha256": "39875a67a86f63189e205ef2abb3fcdc628322759afbe516713a063b8efeaab5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/LatestTaskExecutor.java",
+      "sha256": "b0c24e38d20e444677190ed726f4e8a1fc16d9cb4dfa881326bf9e784590f1a1"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/OperatingSystem.java",
+      "sha256": "5f419e6b9cd28560086522edebd9083586b46d8b58a3551ceade7727a76f63f7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/Pair.java",
+      "sha256": "d3fbccb594aa6da2dd3c77bae05799f0b94d88d25a4182c36c61f941725e55d4"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/StringUtils.java",
+      "sha256": "127f2f79133b6d8fc06f319e25eac8d0781d1f2feb3a703f0913d002374349bd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/TestCallback.java",
+      "sha256": "99f66a9423dba6acb34606b8fcba36497a92373f8c28b8bb2bdc3d0e16eca5dd"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/TestFramework.java",
+      "sha256": "ec44cd803e54005f208bc3987081983fbe8bf187ae01c09e4dba2283db121949"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/Timeout.java",
+      "sha256": "b00cf79b5e862669104eb89ea7e9c726ee048dade1aced6af5c28bf48608ce79"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/TimeoutOptimizer.java",
+      "sha256": "2e0badbd22a8d83511d23398efaa76f5c6994959cc0703da50fa30d661dddfc9"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/utils/TimerCallback.java",
+      "sha256": "6213a98b86620b4f90dc82ab912a932e539766864d3f67f7f68caf2c85c7e4f7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/AbstractChordView.java",
+      "sha256": "1204668e358d4bd02a9ea50101e87e1ff6c605db40688f684b29199ba458431f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java",
+      "sha256": "b9329ce38920fbea0c4868a0aea0d5f06ed39181d93d210254f922d67f6bb3ba"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/AbstractNumberDisplayView.java",
+      "sha256": "33dca3c7f33111c16c7429ae5c8eea6155d8a90699a316a2dc414c77cc2b1c1d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/AbstractPlayView.java",
+      "sha256": "cdb38797b05b7993bc9106d15f6b778fa9b143e88a3383fbb4da0843c7a779ca"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/AbstractSessionView.java",
+      "sha256": "799aa68475318ad71a1fe150547937f6e4a07063d92f4d081aaf051a5ef31f3d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/BrowserView.java",
+      "sha256": "1c4c33aa1d2d65e94dda8b58c91c8dd49e00aa62f6ef6127a0b025730a7f606f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/ColorSelectMode.java",
+      "sha256": "b5efa60edc37ed258bee71adbddf36a9bac1359584a2a7e65d7c7bdc69050e2d"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/ColorView.java",
+      "sha256": "b7e368560f44ffff444be8403bd831e69305c7004c4cb6f970e061da6a197929"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/ControlOnlyView.java",
+      "sha256": "f77692164b3398c7c32afae721fd411ada45b2b98a14564056ea30f2c849b7e3"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/DummyView.java",
+      "sha256": "c6aedfc54f512ce50bc8e32ecf721dc87f21d7c9571ada733b054b4c1bb90102"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/PianoViewHelper.java",
+      "sha256": "8a6de28bc7c6ef19e6bfbc13bca70dd98fe821984bfe396a791c793e51e245a0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/ScenePlayView.java",
+      "sha256": "37d272569751d0d5395140b834432b7bd40f1084f35d19d3f272856a0de1cd18"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/ShuffleView.java",
+      "sha256": "52e3382f7d0d79d2de9e6dc0d64afb1cf2ae63c79507635cb0458482d9f5816f"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/TempoView.java",
+      "sha256": "c0b252608c5a988a45268ff90e2ea547bc0f841046f365bec45a348bd8403424"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/TransposeView.java",
+      "sha256": "8bfb67e6f468217f94c077c812557ee8ee3dd7f1cbf601f576a25aa14a19a8e7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/Views.java",
+      "sha256": "ef86174335890375ccb8d2e9c2c266441d3a66732e2b14938b45fe0bc1db7fef"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrum4View.java",
+      "sha256": "4f00b7c23458d5e4848ae15ce85c765accf778aec5469d93b9be928c992d9ac7"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrum8View.java",
+      "sha256": "ca71ca57db5b6a2f28181133dc8ed89ddce43184c11e7d2285a6206cd0421c00"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumExView.java",
+      "sha256": "17b0b0e2805d380d1e4068b265da36d5a850715c0f86da26dd336624fb48d466"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumLaneView.java",
+      "sha256": "73d393f6edfc43d8a55832067ef63aee5bc53b6da8341087df74f936b8644f96"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java",
+      "sha256": "5778973667395002dd2f0c4e9623957b777c318017946a12080be4a733ada624"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractMonophonicSequencerView.java",
+      "sha256": "6b6f73f31b6eb8e05390ac1442b63fd072fd0d85943a148a72b7bcff31761ce6"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractNoteSequencerView.java",
+      "sha256": "c7a9a2305388b6777d09f58ee4f0cf01b1a9ead13376257464dd1f00e9de803a"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractPolySequencerView.java",
+      "sha256": "795eab050980fc8ad67514762817efc06dea6aab4e67398c56d73ac6f508ff52"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractRaindropsView.java",
+      "sha256": "90b3f9dfc938bd7fbadd6795802c05124517089075dbaac910db0b94034ff7c5"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractSequencerView.java",
+      "sha256": "24f024913b36631ea5ad1608c4940c758ff0171aa39e058ce00c54719f6a61d0"
+    },
+    {
+      "path": "src/main/java/de/mossgrabers/framework/view/sequencer/ClipLengthView.java",
+      "sha256": "4c9e3a93400172beeaac2d3e705d956a6bdf0903a01248beb8caf768abe21201"
+    },
+    {
+      "path": "src/main/resources/Documentation/DrivenByMoss-Manual.pdf",
+      "sha256": "eb89bb869aa7bea3c24da6d32223aa2f03b65b5c619dd2e9c9f822c13ca87937"
+    },
+    {
+      "path": "src/main/resources/devices/AudioEffects.txt",
+      "sha256": "94e29d02123647ed936d648ee0a94fcea8e8afbd4a36ce1a0098c1caa7f8344e"
+    },
+    {
+      "path": "src/main/resources/devices/Instruments.txt",
+      "sha256": "3f33ec7901316f13a169b120ead1ab2200f65b54a9bd9520e82b459fd135205b"
+    },
+    {
+      "path": "src/main/resources/images/channel/mute.svg",
+      "sha256": "fafdc9db6bb62a12006a317d117e313d8e7db1f75c74b42d8044dfca127b5e73"
+    },
+    {
+      "path": "src/main/resources/images/channel/record_arm.svg",
+      "sha256": "823d05d7c75efa750872f3a1c9f33a9ff1e383778f5e3c94558027edfe99de87"
+    },
+    {
+      "path": "src/main/resources/images/channel/solo.svg",
+      "sha256": "dee7ed6de43deb3fb01c6435cdd2b629db3a7c68a7ae69738850504a49462041"
+    },
+    {
+      "path": "src/main/resources/images/device/device_analysis.svg",
+      "sha256": "e9692deb570cbdc337c50923d4c90c2236c71a958bf28cab94f1de8f9463b915"
+    },
+    {
+      "path": "src/main/resources/images/device/device_audio.svg",
+      "sha256": "02f7a800ac3e06db31c997c29aa0a0a4ed4186936da9e4135eb3004fd5d76f1e"
+    },
+    {
+      "path": "src/main/resources/images/device/device_container.svg",
+      "sha256": "a2d364c3c3218530e9f1e7bfe5529aacb85b81c680eb554c9fe3768b51d099c9"
+    },
+    {
+      "path": "src/main/resources/images/device/device_drum_machine.svg",
+      "sha256": "708c229bf300c1df6a32c300d11da1565e8014bc5ce0ddfa1a415ad4bf71376e"
+    },
+    {
+      "path": "src/main/resources/images/device/device_drum_module.svg",
+      "sha256": "9e206bf7b575ada67db92d6bdb9acd4f63577d330dcdc314f63ff882dd0b1995"
+    },
+    {
+      "path": "src/main/resources/images/device/device_generic.svg",
+      "sha256": "e385987df44843fda3297986eef6a24569ca367073262f9d63864f1591523f26"
+    },
+    {
+      "path": "src/main/resources/images/device/device_instrument.svg",
+      "sha256": "94c7f0fdf06e3bc1704ab8ec47437218f3591ea987503135f69fa2fe58c3366e"
+    },
+    {
+      "path": "src/main/resources/images/device/device_io.svg",
+      "sha256": "1a329bc48202668d43a530bba1cba71145fc19c51393b57c2467bd9ed57c248e"
+    },
+    {
+      "path": "src/main/resources/images/device/device_note.svg",
+      "sha256": "043e52b66ed8df2d0b7be8a2d757ca58134e8d8d4416b92a07ad70b09bd29396"
+    },
+    {
+      "path": "src/main/resources/images/device/device_plugin.svg",
+      "sha256": "f93a6de1b711f9e5ad29ee9135929043a108bc6a63a168ec0115726cf953dc85"
+    },
+    {
+      "path": "src/main/resources/images/pin.svg",
+      "sha256": "72ad8988c55b13bd40839f1d23a519ddf15d51f71fe0cf185cde8d88dd1aa8c9"
+    },
+    {
+      "path": "src/main/resources/images/track/audio_track.svg",
+      "sha256": "771a8c735299edc67dd4cde2f260916433256bd5148c3e57043123948903eb06"
+    },
+    {
+      "path": "src/main/resources/images/track/crossfade_a.svg",
+      "sha256": "6482f2b14ff9d1f230ed164d326877a84a2bb28c08e1b4869bedcd1c1aca78ed"
+    },
+    {
+      "path": "src/main/resources/images/track/crossfade_ab.svg",
+      "sha256": "3d62b98b80ec0cf0c85cf82693b61892385f77bd3d8e93d627aad0a3617d5e66"
+    },
+    {
+      "path": "src/main/resources/images/track/crossfade_b.svg",
+      "sha256": "653a1648632253d3bc5c2c6cb5ca4e2cf475d5f58b25a9b8f8a442c688be94bb"
+    },
+    {
+      "path": "src/main/resources/images/track/group_track.svg",
+      "sha256": "a42a7cd7782760b36910224f6959ac1339b49039f95692820077c0dbd503de0a"
+    },
+    {
+      "path": "src/main/resources/images/track/group_track_open.svg",
+      "sha256": "da277b525c37a5055ef2ea84fdb15b3350ca09a6a0651a5761b899335f11b21e"
+    },
+    {
+      "path": "src/main/resources/images/track/hybrid_track.svg",
+      "sha256": "b9300889ba3caa559e610bd97f10bd92f3d6745504174f3b40dbe5b0a3dbb004"
+    },
+    {
+      "path": "src/main/resources/images/track/instrument_track.svg",
+      "sha256": "898a6ef93bf863f071335bd1c52edee0f376d308443f32747d91abe4333247cb"
+    },
+    {
+      "path": "src/main/resources/images/track/master_track.svg",
+      "sha256": "4d8affeb2b2dd7aaee4ffa0e9f1b6fd397e6011f6d08535f61c4b9b47a8db9de"
+    },
+    {
+      "path": "src/main/resources/images/track/multi_layer.svg",
+      "sha256": "a7751e6f90e5c65f59ba0b0e132fdd5ebcca3c6e47b4aa1b29eed816652659ec"
+    },
+    {
+      "path": "src/main/resources/images/track/return_track.svg",
+      "sha256": "d1bcfa7443f65d1dc8508321fa60e1c203ed02faf00b61afa1635a82b180aac4"
+    },
+    {
+      "path": "src/main/resources/images/user.svg",
+      "sha256": "55b56dd20cf007e577f338bada065fb077400da3ddabff6540c32ee8dde1394a"
+    }
+  ],
+  "license": "LGPL-3.0",
+  "repository": "https://github.com/git-moss/DrivenByMoss",
+  "version": "19.2.2"
+}
