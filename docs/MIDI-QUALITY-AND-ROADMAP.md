@@ -20,7 +20,8 @@ References:
 3. Channel arguments are validated before adding them to status bytes. This prevents channel 16 from carrying into the next status family (for example, Note On 0x90 + 16 becoming Polyphonic Aftertouch 0xA0).
 4. Program changes validate channel, bank MSB/LSB and program number before sending either bank-select CC, preventing partial output when an argument is invalid.
 5. MPE zone operations are restricted to the defined lower/upper master-channel status bytes and validate member count/range values before any RPN messages are emitted.
-6. Tests cover all 1,835,008 three-byte channel-voice combinations and both boundary channels (0 and 15), plus malformed SysEx and out-of-range channel/value inputs.
+6. Tests cover all 1,835,008 valid three-byte channel-voice combinations, every invalid 8-bit status, out-of-range data-byte values, and both boundary channels (0 and 15). Binary and hexadecimal SysEx payload validation exhausts every byte value: 0–127 accepted, 128–255 rejected.
+7. MPE regression tests emit 896 valid lower/upper-zone RPN messages, examine all 256 possible zone/status values (only 0xB0 and 0xBF accepted), and reject out-of-range member counts and pitch-bend ranges without partial output.
 
 ## Next qualification and optimization areas
 
