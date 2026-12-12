@@ -167,6 +167,7 @@ public final class VirtualPush1RuntimeTest
         boolean fillModeActive;
         boolean writingClipLauncherAutomation;
         boolean writingArrangerAutomation;
+        int crossfade = 64;
         int automationOverrideResetCount;
         AutomationMode automationWriteMode = AutomationMode.READ;
         final MixerModel.ParameterState metronomeVolume = new MixerModel.ParameterState ("Metronome Volume");
@@ -260,6 +261,8 @@ public final class VirtualPush1RuntimeTest
                     case "startRecording": state.recording = true; return null;
                     case "isRecording": return state.recording;
                     case "getQuartersPerMeasure": return 4;
+                    case "getCrossfade": return state.crossfade;
+                    case "setCrossfade": state.crossfade = Math.max (0, Math.min (127, (int) callArgs[0])); return null;
                     case "getMetronomeVolumeParameter": return state.metronomeVolume.parameter;
                     case "isLauncherOverdub": return state.launcherOverdub;
                     case "toggleLauncherOverdub": state.launcherOverdub = !state.launcherOverdub; return null;
