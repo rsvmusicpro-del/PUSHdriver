@@ -20,6 +20,7 @@ import de.mossgrabers.framework.controller.hardware.IHwRelativeKnob;
 import de.mossgrabers.framework.controller.valuechanger.RelativeEncoding;
 import de.mossgrabers.framework.controller.hardware.IHwSurfaceFactory;
 import de.mossgrabers.framework.daw.IApplication;
+import de.mossgrabers.framework.daw.IArranger;
 import de.mossgrabers.framework.daw.IProject;
 import de.mossgrabers.framework.daw.clip.IClip;
 import de.mossgrabers.framework.daw.data.IMasterTrack;
