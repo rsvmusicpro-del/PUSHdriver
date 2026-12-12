@@ -169,6 +169,7 @@ public final class VirtualPush1RuntimeTest
         boolean writingArrangerAutomation;
         int automationOverrideResetCount;
         AutomationMode automationWriteMode = AutomationMode.READ;
+        final MixerModel.ParameterState metronomeVolume = new MixerModel.ParameterState ("Metronome Volume");
         final ArrayDeque<ScheduledTask> scheduled = new ArrayDeque<> ();
         final List<String> errors = new java.util.ArrayList<> ();
         // Monotonic virtual time for hardware-button hold semantics. This is
@@ -259,6 +260,7 @@ public final class VirtualPush1RuntimeTest
                     case "startRecording": state.recording = true; return null;
                     case "isRecording": return state.recording;
                     case "getQuartersPerMeasure": return 4;
+                    case "getMetronomeVolumeParameter": return state.metronomeVolume.parameter;
                     case "isLauncherOverdub": return state.launcherOverdub;
                     case "toggleLauncherOverdub": state.launcherOverdub = !state.launcherOverdub; return null;
                     case "setLauncherOverdub": state.launcherOverdub = (boolean) callArgs[0]; return null;
