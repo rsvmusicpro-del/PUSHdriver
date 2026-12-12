@@ -3613,6 +3613,9 @@ public final class VirtualPush1RuntimeTest
         private final Map<String, Double> durations = new java.util.HashMap<> ();
         private final Map<String, Boolean> repeatEnabled = new java.util.HashMap<> ();
         private final Map<String, Integer> repeatCounts = new java.util.HashMap<> ();
+        private final Map<String, Double> repeatCurves = new java.util.HashMap<> ();
+        private final Map<String, Double> repeatVelocityCurves = new java.util.HashMap<> ();
+        private final Map<String, Double> repeatVelocityEnds = new java.util.HashMap<> ();
         private final Map<String, Integer> recurrenceLengths = new java.util.HashMap<> ();
         private final Map<String, Integer> recurrenceMasks = new java.util.HashMap<> ();
         private final Map<String, Boolean> recurrenceEnabled = new java.util.HashMap<> ();
@@ -3713,6 +3716,29 @@ public final class VirtualPush1RuntimeTest
                         case "updateStepRepeatCount":
                             this.repeatCounts.put (this.key ((NotePosition) args[0]), Math.max (-127, Math.min (127, (int) args[1])));
                             return null;
+                        case "changeStepRepeatVelocityCurve":
+                        case "changeStepRepeatCurve":
+                        case "changeStepRepeatVelocityEnd": {
+                            final String key = this.key ((NotePosition) args[0]);
+                            final int raw = (int) args[1];
+                            final int delta = raw > 64 ? raw - 128 : raw;
+                            final Map<String, Double> values = method.getName ().equals ("changeStepRepeatCurve")
+                                ? this.repeatCurves : method.getName ().equals ("changeStepRepeatVelocityCurve")
+                                    ? this.repeatVelocityCurves : this.repeatVelocityEnds;
+                            values.put (key, Math.max (-1.0, Math.min (1.0,
+                                values.getOrDefault (key, 0.0) + delta / 127.0)));
+                            return null;
+                        }
+                        case "updateStepRepeatCurve":
+                        case "updateStepRepeatVelocityCurve":
+                        case "updateStepRepeatVelocityEnd": {
+                            final String key = this.key ((NotePosition) args[0]);
+                            final Map<String, Double> values = method.getName ().equals ("updateStepRepeatCurve")
+                                ? this.repeatCurves : method.getName ().equals ("updateStepRepeatVelocityCurve")
+                                    ? this.repeatVelocityCurves : this.repeatVelocityEnds;
+                            values.put (key, Math.max (-1.0, Math.min (1.0, ((Number) args[1]).doubleValue ())));
+                            return null;
+                        }
                         case "updateStepRecurrenceLength":
                             this.recurrenceLengths.put (this.key ((NotePosition) args[0]), Math.max (1, Math.min (8, (int) args[1])));
                             return null;
@@ -3977,8 +4003,10 @@ public final class VirtualPush1RuntimeTest
                     case "getDuration" -> this.durations.getOrDefault (key, 0.25);
                     case "getVelocity" -> 100.0;
                     case "getVelocitySpread", "getReleaseVelocity", "getPressure", "getTimbre", "getPan",
-                         "getTranspose", "getGain", "getChance", "getRepeatCurve", "getRepeatVelocityCurve",
-                         "getRepeatVelocityEnd" -> 0.0;
+                         "getTranspose", "getGain", "getChance" -> 0.0;
+                    case "getRepeatCurve" -> this.repeatCurves.getOrDefault (key, 0.0);
+                    case "getRepeatVelocityCurve" -> this.repeatVelocityCurves.getOrDefault (key, 0.0);
+                    case "getRepeatVelocityEnd" -> this.repeatVelocityEnds.getOrDefault (key, 0.0);
                     case "isChanceEnabled", "isOccurrenceEnabled" -> false;
                     case "isRecurrenceEnabled" -> this.recurrenceEnabled.getOrDefault (key, false);
                     case "isRepeatEnabled" -> this.repeatEnabled.getOrDefault (key, false);
