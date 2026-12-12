@@ -58,6 +58,13 @@ class Chords2ViewTests(unittest.TestCase):
         self.assertIn("final int [] originalMatrix = this.getOriginalScaleMatrix ();", self.source)
         self.assertIn("clearRow (", self.source)
 
+    def test_delete_respects_blocked_or_unmapped_pads(self):
+        delete = self.source.split("if (this.isButtonCombination (ButtonID.DELETE))", 1)[1]
+        delete = delete.split("// An unmapped pad can occur", 1)[0]
+        self.assertIn("final int mappedNote = this.keyManager.map (note);", delete)
+        self.assertIn("if (mappedNote < 0 || mappedNote > 127)", delete)
+        self.assertLess(delete.index("if (mappedNote < 0"), delete.index("clearRow ("))
+
     def test_delete_remains_bound_to_the_launcher_note_clip(self):
         self.assertIn("this.model.getNoteClip (8, 128).clearRow", self.upstream_chords)
         self.assertNotIn("isArrangerEditMode", self.source)
