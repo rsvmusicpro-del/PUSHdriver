@@ -1,6 +1,8 @@
 # DrivenByMoss dependency and ownership audit
 
 Status: audited against the repository's `custom` branch and pinned upstream source.
+
+> Historical architecture baseline. The submodule-based acquisition model described in this audit has since been superseded by the controlled, SHA-256-verified vendor snapshot documented in [UPSTREAM.md](../UPSTREAM.md). The source ownership conclusions remain in force; the migration changes source delivery, not runtime ownership or behavior.
 Upstream: DrivenByMoss 19.2.2, commit `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`.
 Target: Push 1 / Bitwig Extension API 17 / Java 17.
 

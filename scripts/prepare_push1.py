@@ -2,24 +2,15 @@
 """Assemble the DrivenByMoss 19.2.2 sources required by the Push 1 extension."""
 from pathlib import Path
 import shutil
-import subprocess
 from push1_drum_track_state import apply as apply_drum_track_state
 
 root = Path.cwd()
-upstream = root / "upstream"
-EXPECTED_UPSTREAM_COMMIT = "013620c1330cdcf896e96ef8fdc8a2123e4fce6a"
-try:
-    actual_upstream_commit = subprocess.run(
-        ["git", "-C", str(upstream), "rev-parse", "HEAD"],
-        check=True, capture_output=True, text=True,
-    ).stdout.strip()
-except (OSError, subprocess.CalledProcessError) as error:
-    raise SystemExit(f"Cannot verify DrivenByMoss submodule revision: {error}") from error
-if actual_upstream_commit != EXPECTED_UPSTREAM_COMMIT:
-    raise SystemExit(
-        f"Unexpected DrivenByMoss revision: {actual_upstream_commit}; "
-        f"expected {EXPECTED_UPSTREAM_COMMIT}"
-    )
+from vendor_drivenbymoss import verify_vendor
+
+upstream = root / "vendor/DrivenByMoss"
+vendor_errors = verify_vendor(upstream)
+if vendor_errors:
+    raise SystemExit("\\n".join(vendor_errors))
 
 # Rebuild generated inputs from a clean state so repeated local builds cannot
 # retain Java sources, service registrations or Maven artifacts from old runs.

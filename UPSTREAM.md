@@ -1,37 +1,59 @@
-# Upstream source provenance
+# DrivenByMoss source provenance
 
-PUSHdriver assembles its Java source tree during the build from the upstream
-DrivenByMoss 19.2.2 source revision:
+PUSHdriver builds from a controlled, minimal vendor snapshot of DrivenByMoss
+19.2.2 at the immutable upstream commit
+`013620c1330cdcf896e96ef8fdc8a2123e4fce6a`.
 
-- Repository: https://github.com/git-moss/DrivenByMoss
+- Upstream repository: https://github.com/git-moss/DrivenByMoss
 - Release: 19.2.2
-- Immutable commit: `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`
-- License: LGPL-3.0 (see upstream source headers and repository license)
+- Source commit: `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`
+- License: GNU Lesser General Public License v3.0 (LGPL-3.0)
+- Vendored location: `vendor/DrivenByMoss/`
+- Integrity inventory: `vendor/DrivenByMoss/UPSTREAM-MANIFEST.json`
+- Commit marker: `vendor/DrivenByMoss/UPSTREAM-COMMIT.txt`
 
-The complete upstream repository is now attached to this project as the `upstream/`
-Git submodule, pinned to the immutable commit above. Clone with
-`git clone --recurse-submodules` (or initialize submodules after cloning) to
-retrieve all external source files and upstream build resources alongside this
-project. GitHub Actions checks out submodules recursively, so builds no longer
-need a separate checkout of a moving external reference.
+## What is vendored
 
-The `scripts/prepare_push1.py` step gathers the shared framework, Bitwig adapter,
-Push controller implementation, Maven metadata, local Maven repository and
-required resources from `upstream/` into this project's build tree. It then
-applies the Push 1-only adaptations, removes Push 2 display/HID and
-unrelated controller implementations, and retains the upstream Raindrops view
-for the Push 1 Note menu. The package verifier requires that view and its
-registration to remain in the assembled extension. The package verifier checks that every assembled Java source
-has a corresponding compiled class in `PUSHdriver.bwextension`, and that only
-the Push 1 Bitwig extension entry point is registered.
+The snapshot contains the exact upstream inputs consumed by
+`scripts/prepare_push1.py`: the shared framework, Bitwig framework adapter,
+Bitwig Push adapter, Push controller implementation, device and image
+resources, DrivenByMoss manual, assembly dependency descriptor, Maven POM,
+local Maven repository, and upstream LGPL license text.
 
-Project-maintained Java overrides live under `overrides/java/` and are copied
-into the generated source tree after the upstream selection. The Push 1 LCD SysEx framing is isolated in `Push1DisplayProtocol`, while
-`Push1DisplayLayout` is the shared physical geometry contract: four LCD
-modules side by side, each four rows by 17 characters, with eight logical
-cells per row of alternating 9/8-character widths. `Push1DisplayGlyphs`
-contains the eight reverse-engineered 5x8 programmable glyph bitmaps. The
-production display and virtual hardware simulator share that geometry and
-test every module, cell, character coordinate and custom glyph. Their
-standalone Java regression tests run before the Maven build. See [the Push 1 hardware and protocol profile](docs/PUSH1-HARDWARE.md)
-for the evidence and architecture boundaries used by this implementation.
+It is deliberately a build-input snapshot, not an unfiltered mirror of every
+file in the upstream repository. The vendoring script
+`scripts/vendor_drivenbymoss.py` checks the source checkout's Git commit
+before copying, then writes a SHA-256 manifest for every included upstream
+file. The assembly and source-ownership gates verify the pin, exact inventory,
+and every digest before using the snapshot. An edited, missing, unexpected,
+or incorrectly pinned upstream file fails closed.
+
+## Local ownership and modifications
+
+PUSHdriver-specific behavior remains in `overrides/java/` and the reviewed
+assembly transformations in `scripts/prepare_push1.py` and
+`scripts/push1_drum_track_state.py`. Those files are not silently folded
+into the upstream snapshot. The upstream files remain attributable to their
+original author and LGPL-3.0 terms; PUSHdriver modifications remain
+identifiable in the project-owned layer.
+
+The build copies the upstream LGPL license and the project's GPL-3.0 license
+into the extension package and includes a NOTICE identifying the incorporated
+DrivenByMoss source and its provenance.
+
+## Reproducing or refreshing the snapshot
+
+The current project build does not need a Git submodule, a network checkout,
+or a moving upstream branch. To reproduce the vendored snapshot from the
+original pinned repository, check out the exact commit into `upstream/` and
+run:
+
+```bash
+python3 scripts/vendor_drivenbymoss.py --source upstream --destination vendor/DrivenByMoss
+python3 scripts/vendor_drivenbymoss.py --verify-only
+```
+
+A future upstream refresh is a separate reviewed migration: change the pin
+only with an explicit compatibility audit, update the provenance and
+manifest, review all assembly patch targets, and pass the full Linux and
+Intel macOS quality gates. Never update the vendored source from a branch tip.

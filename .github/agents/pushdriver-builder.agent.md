@@ -17,7 +17,7 @@ Never commit directly to `custom`; never merge a PR, publish a release, change r
 
 Before changing code, inspect the current checkout and read the relevant parts of:
 1. `docs/PROJECT-CONTEXT.md`, `docs/MATHEMATICAL-MODEL.md`, `docs/ARCHITECTURE-OWNERSHIP.md`, `docs/SOURCE-OWNERSHIP.md`, `docs/DEVELOPMENT-QUALITY-GATE.md`, and the feature-specific docs.
-2. `UPSTREAM.md`, `.gitmodules`, the pinned `upstream/` source at DrivenByMoss 19.2.2 commit `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`.
+2. `UPSTREAM.md` and the SHA-256-verified `vendor/DrivenByMoss/` snapshot at DrivenByMoss 19.2.2 commit `013620c1330cdcf896e96ef8fdc8a2123e4fce6a`.
 3. Bitwig Extension API 17 interfaces and the current Java source/callers in the assembled or upstream tree.
 4. `overrides/java/`, `scripts/prepare_push1.py`, exact allowlists and architecture guards.
 5. `tests/java/`, `tests/python/`, virtual device/MIDI bench/runtime simulator and CI workflow.
@@ -28,7 +28,7 @@ These repository sources and pinned upstream/API contracts outrank general model
 ## Non-negotiable architecture and compatibility
 
 - Product target: original Ableton Push 1, Bitwig Studio 4.3.10, Bitwig Extension API 17, Java 17.
-- Preserve the immutable DrivenByMoss 19.2.2 submodule pin unless the owner explicitly approves a separate upstream upgrade.
+- Preserve the immutable DrivenByMoss 19.2.2 source pin and verify the vendored file manifest; any upstream revision change requires explicit owner approval.
 - `scripts/prepare_push1.py` is the authoritative source assembly pipeline. Never edit generated assembly output as if it were source of truth.
 - Respect exact source ownership and patch-target allowlists. Do not recreate project-owned DeviceParamsMode, DeviceChainsMode or DeviceBrowserMode duplicates. Avoid shadow classes and duplicate FQCNs.
 - Keep production state with its documented owner. Do not create parallel DAW state, MIDI listeners, mode registries, navigation cursors, LCD writers or LED owners.

@@ -3,7 +3,9 @@
 from pathlib import Path
 import re, subprocess, sys
 ROOT=Path(__file__).resolve().parents[1]
-UPSTREAM=ROOT/"upstream"
+UPSTREAM=ROOT/"vendor/DrivenByMoss"
+sys.path.insert(0, str(ROOT / "scripts"))
+from vendor_drivenbymoss import verify_vendor
 ASSEMBLED=ROOT/"src/main/java"
 EXPECTED="013620c1330cdcf896e96ef8fdc8a2123e4fce6a"
 OVERRIDE_ALLOWLIST={
@@ -356,10 +358,7 @@ def validate_unique_types(files):
  return errors
 def main():
  errors=[]
- if not (UPSTREAM/".git").exists(): errors.append("Pinned upstream submodule missing; initialize recursively.")
- else:
-  actual=subprocess.run(["git","-C",str(UPSTREAM),"rev-parse","HEAD"],check=True,capture_output=True,text=True).stdout.strip()
-  if actual!=EXPECTED: errors.append(f"Unexpected upstream revision {actual}; expected {EXPECTED}.")
+ errors += verify_vendor(UPSTREAM)
  root=ROOT/"overrides/java"
  actual_overrides={p.relative_to(root).as_posix() for p in root.rglob("*.java")} if root.exists() else set()
  errors += validate_override_inventory(actual_overrides)

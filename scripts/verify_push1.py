@@ -146,6 +146,22 @@ with ZipFile(jar) as archive:
     if service != "de.mossgrabers.bitwig.controller.ableton.push.Push1ControllerExtensionDefinition":
         raise SystemExit(f"Unexpected extension registrations: {service}")
 
+    # Preserve the upstream and project license texts and attribution in the
+    # installable extension, not only in the source repository.
+    required_notices = ("META-INF/LICENSE", "META-INF/GPL-3.0.txt", "META-INF/NOTICE")
+    missing_notices = [name for name in required_notices if name not in entries]
+    if missing_notices:
+        raise SystemExit(f"Required packaged license/provenance notices are missing: {missing_notices}")
+    upstream_license = archive.read("META-INF/LICENSE").decode("utf-8", errors="replace")
+    project_license = archive.read("META-INF/GPL-3.0.txt").decode("utf-8", errors="replace")
+    provenance_notice = archive.read("META-INF/NOTICE").decode("utf-8", errors="replace")
+    if "GNU LESSER GENERAL PUBLIC LICENSE" not in upstream_license:
+        raise SystemExit("Packaged DrivenByMoss license is not the upstream LGPL-3.0 text")
+    if "GNU GENERAL PUBLIC LICENSE" not in project_license:
+        raise SystemExit("Packaged PUSHdriver GPL-3.0 license text is missing or invalid")
+    if "DrivenByMoss 19.2.2" not in provenance_notice or "GNU LGPL version 3.0" not in provenance_notice:
+        raise SystemExit("Packaged NOTICE does not identify the upstream source and license")
+
     # Verify every copied runtime resource is present byte-for-byte. This covers
     # device metadata, all SVG UI assets, and the extension help PDF.
     resource_root = Path("src/main/resources")
