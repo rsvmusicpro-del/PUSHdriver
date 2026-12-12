@@ -2651,6 +2651,8 @@ public final class VirtualPush1RuntimeTest
         // selected track changes; this exercises the observer path directly.
         viewManager.setActive (Views.DRUM64);
         drainScheduled (state, 1);
+        final java.lang.reflect.Method drum64RangeText = drum64View.getClass ().getSuperclass ().getDeclaredMethod ("getDrumRangeText");
+        drum64RangeText.setAccessible (true);
         require (musicalModel.scrollPosition[0] == 36,
             "Drum64 did not start at the C1 bank position");
         require ((Scales.formatDrumNote (36) + " to " + Scales.formatDrumNote (99)).equals (drum64RangeText.invoke (drum64View)),
@@ -2664,8 +2666,6 @@ public final class VirtualPush1RuntimeTest
         selectedPadField.setInt (drum64View, 21);
         require (musicalModel.scrollPosition[0] == 52,
             "Drum64 octave-up did not move the bank by one 16-pad block");
-        final java.lang.reflect.Method drum64RangeText = drum64View.getClass ().getSuperclass ().getDeclaredMethod ("getDrumRangeText");
-        drum64RangeText.setAccessible (true);
         require ((Scales.formatDrumNote (52) + " to " + Scales.formatDrumNote (115)).equals (drum64RangeText.invoke (drum64View)),
             "Drum64 LCD range did not follow its actual 16-pad bank offset");
         mixerModel.selectTrack (3);
