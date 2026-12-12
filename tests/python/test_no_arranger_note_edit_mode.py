@@ -23,6 +23,7 @@ class NoArrangerNoteEditModeTests(unittest.TestCase):
                 self.assertNotIn(symbol, source)
 
         self.assertFalse((ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/ModelImpl.java").exists())
+        self.assertFalse((ROOT / "overrides/java/de/mossgrabers/framework/daw/IModel.java").exists())
         self.assertFalse((ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java").exists())
         self.assertFalse((ROOT / "tests/python/test_arranger_clip_mode.py").exists())
 

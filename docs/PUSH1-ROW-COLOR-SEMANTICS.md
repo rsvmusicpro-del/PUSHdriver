@@ -55,8 +55,7 @@ capability; white is reserved for the neutral information action.
 
 scripts/check_push1_menu_row_contract.py verifies LCD-half/button-row
 alignment, the Device static-versus-RGB palette split and action-to-color
-mapping, Device Chains selectors, Browser row ownership, the menu row roles,
-and the Push 1 Shift+CLIP Arranger guard. It runs from
+mapping, Device Chains selectors, Browser row ownership, the menu row roles. It runs from
 scripts/run_virtual_push1.py before assembly, build and runtime tests.
 
 The virtual bench is controller-side evidence. Final LED readability,
