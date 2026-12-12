@@ -3,6 +3,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
+ASSEMBLY = ROOT / "scripts/prepare_push1.py"
 KNOB_DISPATCH = ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/command/continuous/KnobRowModeCommand.java"
 FADER = ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/command/continuous/FaderAbsoluteCommand.java"
 DEVICE_PARAMETER = ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/command/trigger/device/DeviceParamsKnobRowCommand.java"
@@ -12,7 +13,9 @@ TRACK_MODE = ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/controller
 class Push1MixEditMidiSemanticsTests(unittest.TestCase):
     def test_push_setup_uses_signed_twos_complement_relative_encoder(self):
         source = SOURCE.read_text(encoding="utf-8")
-        self.assertIn("new Push1RelativeValueChanger (1024, 10)", source)
+        assembly = ASSEMBLY.read_text(encoding="utf-8")
+        self.assertIn("new TwosComplementValueChanger (1024, 10)", source)
+        self.assertIn("new Push1RelativeValueChanger (1024, 10)", assembly)
 
     def test_every_relative_knob_event_is_dispatched_to_the_active_mode(self):
         source = KNOB_DISPATCH.read_text(encoding="utf-8")
