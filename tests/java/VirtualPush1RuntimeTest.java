@@ -593,6 +593,29 @@ public final class VirtualPush1RuntimeTest
         // selected Arranger cursor while the context is enabled. This covers
         // the classic, polyphonic, Raindrops and drum sequencer layouts rather
         // than proving only the currently active classic sequencer.
+        final de.mossgrabers.framework.view.Views [] arrangerPlayableViews = {
+            Views.PLAY,
+            Views.CHORDS,
+            Views.PIANO,
+            Views.DRUM64,
+            Views.SEQUENCER,
+            Views.POLY_SEQUENCER,
+            Views.RAINDROPS,
+            Views.DRUM,
+            Views.DRUM4,
+            Views.DRUM8
+        };
+        for (final Views viewID: arrangerPlayableViews)
+        {
+            require (arrangerViewManager.get (viewID) != null,
+                "Push playable view is not registered for Arranger workflow: " + viewID);
+            arrangerViewManager.setActive (viewID);
+            require (arrangerViewManager.isActive (viewID),
+                "Push playable view could not be activated in Arranger edit context: " + viewID);
+        }
+
+        // Every Push 1 step-entry view must resolve its note clip through the
+        // selected Arranger cursor while the context is enabled.
         final de.mossgrabers.framework.view.Views [] arrangerNoteViews = {
             Views.SEQUENCER,
             Views.POLY_SEQUENCER,
@@ -603,10 +626,10 @@ public final class VirtualPush1RuntimeTest
         };
         for (final Views viewID: arrangerNoteViews)
         {
+            arrangerViewManager.setActive (viewID);
             final var noteView = arrangerViewManager.get (viewID);
             require (noteView instanceof de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>,
                 "Push note-entry view is not backed by the shared sequencer clip contract: " + viewID);
-            arrangerViewManager.setActive (viewID);
             final int arrangerRequestsBefore = arrangerClipRequests[0];
             ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) noteView).getClip ();
             require (arrangerClipRequests[0] == arrangerRequestsBefore + 1,
