@@ -1071,6 +1071,20 @@ public final class VirtualPush1RuntimeTest
         require (sessionSlot.launches == 1 && sessionSlot.playing,
             "Session pad release did not launch the corresponding virtual clip slot");
 
+        // Select+pad is a Push performance gesture: launch immediately on
+        // pad-down, then do not launch a second time when the pad is released.
+        final int launchesBeforeImmediate = sessionSlot.launches;
+        final int immediateBefore = sessionSlot.immediateLaunches;
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        midi.device ().pressPad (0, 0, 100);
+        require (sessionSlot.immediateLaunches == immediateBefore + 1,
+            "Select+Session pad did not launch the clip immediately on pad-down");
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        midi.device ().releasePad (0, 0);
+        require (sessionSlot.launches == launchesBeforeImmediate
+                && sessionSlot.immediateLaunches == immediateBefore + 1,
+            "Select+Session pad release duplicated the immediate clip launch");
+
         // Named end-to-end musician journey: launch a Session clip, start the
         // transport, switch to Mixer control and change the selected track,
         // return to Session, stop that clip, then stop transport. Every input
