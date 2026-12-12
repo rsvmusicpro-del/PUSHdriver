@@ -513,6 +513,26 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.ACCENT);
         require (!modes.isActive (Modes.ACCENT), "Accent long-press release did not restore previous mode");
 
+        // Only encoder 8 has an Accent parameter. The seven empty positions
+        // must be inert; the assigned encoder must stay within MIDI velocity
+        // bounds and respond in both directions.
+        modes.setActive (Modes.ACCENT);
+        final var pushConfig = setup.getSurface ().getConfiguration ();
+        final int accentBeforeEmptyEncoders = pushConfig.getFixedAccentValue ();
+        for (int encoder = 0; encoder < 7; encoder++)
+            midi.device ().turnEncoderBy (encoder, 1);
+        require (pushConfig.getFixedAccentValue () == accentBeforeEmptyEncoders,
+            "An unassigned Accent encoder changed fixed velocity");
+        midi.device ().turnEncoderBy (7, -1);
+        final int accentAfterDecrease = pushConfig.getFixedAccentValue ();
+        require (accentAfterDecrease >= 1 && accentAfterDecrease < accentBeforeEmptyEncoders,
+            "Accent encoder 8 did not decrease fixed velocity within [1,127]");
+        for (int repeat = 0; repeat < 256; repeat++)
+            midi.device ().turnEncoderBy (7, 1);
+        require (pushConfig.getFixedAccentValue () == 127,
+            "Accent velocity did not saturate at MIDI maximum 127");
+        modes.setActive (Modes.TRACK);
+
         modes.setActive (Modes.REC_ARM);
         require (modes.isActive (Modes.REC_ARM), "Record/Groove mode was not activated");
         modes.setTemporary (Modes.GROOVE);
