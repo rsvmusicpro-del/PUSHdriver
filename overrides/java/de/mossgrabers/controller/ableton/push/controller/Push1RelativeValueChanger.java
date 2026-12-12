@@ -20,6 +20,9 @@ public final class Push1RelativeValueChanger extends TwosComplementValueChanger
     @Override
     public int decode (final int control)
     {
+        // The framework also calls decode with values from the DAW's parameter
+        // domain (typically 0..1023), not only raw MIDI bytes. Keep its domain
+        // guard here; MIDI data bytes are already seven-bit at the input layer.
         if (control < 0 || control >= this.getUpperBound ())
             throw new IllegalArgumentException ("Push 1 relative encoder value is outside the host value range: " + control);
         return super.decode (control);
