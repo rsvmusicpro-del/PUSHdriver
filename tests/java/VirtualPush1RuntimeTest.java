@@ -174,6 +174,7 @@ public final class VirtualPush1RuntimeTest
         double tempo = 120.0;
         double positionBeats;
         boolean tempoIndicated;
+        int prerollMeasures;
         boolean effectTrackBankActive;
         int automationOverrideResetCount;
         AutomationMode automationWriteMode = AutomationMode.READ;
@@ -268,6 +269,13 @@ public final class VirtualPush1RuntimeTest
                     case "startRecording": state.recording = true; return null;
                     case "isRecording": return state.recording;
                     case "getQuartersPerMeasure": return 4;
+                    case "getPrerollMeasures": return state.prerollMeasures;
+                    case "setPrerollMeasures":
+                        final int preroll = ((Number) callArgs[0]).intValue ();
+                        if (preroll != 0 && preroll != 1 && preroll != 2 && preroll != 4)
+                            throw new AssertionError ("Invalid Bitwig preroll measure value: " + preroll);
+                        state.prerollMeasures = preroll;
+                        return null;
                     case "setTempoIndication": state.tempoIndicated = (boolean) callArgs[0]; return null;
                     case "getBeatText": return "1.1.1";
                     case "getPositionText": return "00:00.000";
