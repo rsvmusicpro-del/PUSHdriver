@@ -328,8 +328,10 @@ public class ModelImpl extends AbstractModel
         if (this.arrangerEditMode == enable)
             return;
 
-        // Finish/cancel every pending Arranger gesture before changing the
-        // active note-clip context. Scheduled callbacks become stale at once.
+        // Finish/cancel pending gestures on both clip contexts before
+        // changing the active note-clip context. Scheduled callbacks become stale.
+        for (final INoteClip clip: this.cursorClips.values ())
+            clip.stopEdit ();
         for (final INoteClip clip: this.arrangerCursorClips.values ())
             clip.stopEdit ();
         this.arrangerEditMode = enable;
