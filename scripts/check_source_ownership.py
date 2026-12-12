@@ -95,7 +95,7 @@ def patch_targets(source):
   string_assignment=re.match(r'^\s*(\w+)\s*=\s*"src/main/java/([^"]+)"',line)
   if string_assignment:
    current[string_assignment.group(1)]=string_assignment.group(2)
-  call=re.search(r"(?:replace_once|replace_menu_fragment)\s*\(\s*(\w+)",line)
+  call=re.search(r"(?:replace_once|replace_menu_fragment|replace_java_method)\s*\(\s*(\w+)",line)
   if call and call.group(1) in current:
    targets.add(current[call.group(1)])
   for name,path in current.items():
