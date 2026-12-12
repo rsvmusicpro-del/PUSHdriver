@@ -212,7 +212,7 @@ def guard_physical_drum_grid(path: Path, label: str) -> None:
     guard = "if (!this.isActive () || note < 36 || note > 99 || velocity < 0 || velocity > 127)"
     if guard in source[brace:brace + 400]:
         return
-    source = source[:brace + 1] + "\\n        " + guard + "\\n            return;\\n" + source[brace + 1:]
+    source = source[:brace + 1] + "\n        " + guard + "\n            return;\n" + source[brace + 1:]
     path.write_text(source)
 
 
