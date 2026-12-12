@@ -165,7 +165,7 @@ public final class VirtualPush1RuntimeTest
         boolean writingClipLauncherAutomation;
         boolean writingArrangerAutomation;
         int automationOverrideResetCount;
-        AutomationMode automationWriteMode = AutomationMode.TRIM_READ;
+        AutomationMode automationWriteMode = AutomationMode.READ;
         final ArrayDeque<ScheduledTask> scheduled = new ArrayDeque<> ();
         final List<String> errors = new java.util.ArrayList<> ();
         // Monotonic virtual time for hardware-button hold semantics. This is
