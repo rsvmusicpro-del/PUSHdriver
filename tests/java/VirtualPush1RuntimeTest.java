@@ -2283,10 +2283,27 @@ public final class VirtualPush1RuntimeTest
         final java.lang.reflect.Method aggregatePolyStep = AbstractPolySequencerView.class.getDeclaredMethod (
             "getStep", INoteClip.class, int.class);
         aggregatePolyStep.setAccessible (true);
+        final int [] aggregateReads = { 0 };
+        final INoteClip measuredClip = (INoteClip) java.lang.reflect.Proxy.newProxyInstance (
+            INoteClip.class.getClassLoader (), new Class<?> [] { INoteClip.class }, (proxy, method, arguments) -> {
+                if ("getStep".equals (method.getName ()))
+                    aggregateReads[0]++;
+                try
+                {
+                    return method.invoke (musicalModel.noteClip (), arguments);
+                }
+                catch (final java.lang.reflect.InvocationTargetException failure)
+                {
+                    throw failure.getCause ();
+                }
+            });
         final IStepInfo occupiedAggregate = (IStepInfo) aggregatePolyStep.invoke (
-            polySequencerView, musicalModel.noteClip (), 0);
+            polySequencerView, measuredClip, 0);
         require (occupiedAggregate.getState () == StepState.START,
             "Poly Sequencer aggregate did not report an occupied multi-note step");
+        require (aggregateReads[0] == 38,
+            "Poly Sequencer did not stop after the first unmuted START pitch: expected 38 reads, got "
+                + aggregateReads[0]);
         final IStepInfo emptyAggregate = (IStepInfo) aggregatePolyStep.invoke (
             polySequencerView, musicalModel.noteClip (), 63);
         require (emptyAggregate.getState () == StepState.OFF && emptyAggregate.isMuted (),
