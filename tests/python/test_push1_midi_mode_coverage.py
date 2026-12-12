@@ -20,7 +20,6 @@ class Push1MidiModeCoverageTests(unittest.TestCase):
             "DRUM",
             "DRUM4",
             "DRUM8",
-            "RAINDROPS",
             "CHORDS_2",
             "DRUM64",
         )
@@ -34,7 +33,7 @@ class Push1MidiModeCoverageTests(unittest.TestCase):
         end = source.index("# Use the Push-specific relative encoder codec", start)
         patch = source[start:end]
 
-        for view in ("SEQUENCER", "POLY_SEQUENCER", "PRG_CHANGE", "SESSION", "SCENE_PLAY"):
+        for view in ("SEQUENCER", "POLY_SEQUENCER", "RAINDROPS", "PRG_CHANGE", "SESSION", "SCENE_PLAY"):
             with self.subTest(view=view):
                 self.assertNotIn(f'"            Views.{view},\\n"', patch)
 
