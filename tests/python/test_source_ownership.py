@@ -290,6 +290,25 @@ class SourceOwnershipTests(unittest.TestCase):
         self.assertIn("newlyAdded", errors[0])
         self.assertNotIn("upstreamHelper", errors[0])
 
+    def test_override_api_guard_checks_implicit_public_interface_methods(self):
+        upstream = """
+            public interface Model {
+                void retained();
+                String upstreamContract(int index);
+            }
+        """
+        project = """
+            public interface Model {
+                void retained();
+                void arrangerExtension();
+            }
+        """
+        errors = MODULE.validate_override_api_surface(
+            project, upstream, "de/mossgrabers/framework/daw/IModel.java"
+        )
+        self.assertEqual(len(errors), 1)
+        self.assertIn("upstreamContract", errors[0])
+
     def test_override_api_guard_allows_project_additions(self):
         upstream = "public class Adapter { public void retained() {} }"
         project = "public class Adapter { public void retained() {} public void added() {} }"
