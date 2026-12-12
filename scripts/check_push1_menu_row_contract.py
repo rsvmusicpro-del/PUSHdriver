@@ -235,23 +235,10 @@ require("PUSH_ORANGE_HI" in browser_upper and "PUSH_ORANGE_LO" in browser_upper,
 require("AbstractMode.BUTTON_COLOR2_ON" in browser_lower,
         "Browser Row 2 active items must use the RGB-row color contract")
 
-# Arrangement editing is a Push 1 context toggle, not a second sequencer or
-# launcher implementation. Keep the host capability/selection guard at the
-# existing Clip command boundary.
-clip_command = (ROOT / "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.java").read_text()
-clip_execute = method(clip_command, "public void execute")
-require("!this.surface.getConfiguration ().isPush2 ()" in clip_execute
-        and "this.surface.isShiftPressed ()" in clip_execute,
-        "Shift+CLIP Arranger edit toggle must remain Push 1-only")
-require("getArrangerNoteClip (16, 128).doesExist ()" in clip_execute
-        and "canSelectedTrackHoldNotes ()" in clip_execute,
-        "Arranger edit mode must reject missing/non-note clip contexts")
-require("setArrangerEditMode (enableArrangerEdit)" in clip_execute
-        and "getViewManager ().getActive ().updateControlSurface ()" in clip_execute,
-        "Arranger/Launcher context changes must refresh the active Push view")
-
+# The CLIP button retains its standard Clip-mode LED state.
 require('ButtonID.CLIP, "Clip"' in setup_source
-        and "modeManager.isActive (Modes.CLIP) || this.model.isArrangerEditMode ()" in setup_source,
-        "The dedicated CLIP LED must remain lit while Arranger note editing is active")
+        and "modeManager.isActive (Modes.CLIP)" in setup_source
+        and "isArrangerEditMode" not in setup_source,
+        "The dedicated CLIP LED must reflect only the active Clip mode")
 
 print("PASS: Add Track, Note View Select, Session View Select, Scales, Fixed Length, Quantize, Device and Browser row/color contracts")

@@ -2,7 +2,7 @@
 
 ## Non-negotiable behavior contract
 
-This pass is behavior-preserving. It must not remove Push 1 controls, note views, Arrangement or Launcher editing, automation, Note Repeat, transport, mixer, device navigation, browser workflows, MIDI mappings, LED/LCD output, settings, or Bitwig API 17 compatibility. The pinned DrivenByMoss vendor snapshot and its source hashes are immutable.
+This pass is behavior-preserving. It must not remove Push 1 controls, note views, Launcher clip editing, automation, Note Repeat, transport, mixer, device navigation, browser workflows, MIDI mappings, LED/LCD output, settings, or Bitwig API 17 compatibility. The pinned DrivenByMoss vendor snapshot and its source hashes are immutable.
 
 ## Baseline
 

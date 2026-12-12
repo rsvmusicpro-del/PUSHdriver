@@ -636,59 +636,11 @@ replace_java_method(add_track_mode, "public int getButtonColor", '''    public i
 # Apply the small, reviewed Push 1 protocol override maintained by this project.
 shutil.copytree(root / "overrides/java", root / "src/main/java", dirs_exist_ok=True)
 
-# Expose the selected Arranger clip through the same note-editing views. On
-# Push 1, Shift+CLIP switches the note editor between the selected Arrangement
-# clip and the Launcher cursor clip; Push 2 keeps its existing piano-roll action.
-sequencer_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractSequencerView.java"
-replace_java_method(sequencer_view, "public final INoteClip getClip ()", """    public final INoteClip getClip ()
-    {
-        return this.model.isArrangerEditMode ()
-            ? this.model.getArrangerNoteClip (this.clipCols, this.clipRows)
-            : this.model.getNoteClip (this.clipCols, this.clipRows);
-    }""", "Route Push note views to the selected Arranger clip when enabled")
-
-clip_command = root / "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.java"
-replace_java_method(clip_command, "public void execute", """    public void execute (final ButtonEvent event, final int velocity)
-    {
-        if (event != ButtonEvent.DOWN)
-            return;
-
-        if (!this.surface.getConfiguration ().isPush2 () && this.surface.isShiftPressed ())
-        {
-            final boolean enableArrangerEdit = !this.model.isArrangerEditMode ();
-            if (enableArrangerEdit && (!this.model.getArrangerNoteClip (16, 128).doesExist () || !this.model.canSelectedTrackHoldNotes ()))
-            {
-                this.surface.getDisplay ().notify ("Select a MIDI note clip in the Arranger first");
-                return;
-            }
-
-            this.model.setArrangerEditMode (enableArrangerEdit);
-            this.surface.getViewManager ().getActive ().updateControlSurface ();
-            this.surface.getDisplay ().notify (enableArrangerEdit ? "ARRANGER EDIT ON" : "LAUNCHER EDIT ON");
-            return;
-        }
-
-        final ModeManager modeManager = this.surface.getModeManager ();
-        if (modeManager.isActive (Modes.CLIP))
-        {
-            if (this.surface.getConfiguration ().isPush2 ())
-                ((ClipMode) modeManager.get (Modes.CLIP)).togglePianoRoll ();
-            else
-                modeManager.restore ();
-        }
-        else
-            modeManager.setActive (Modes.CLIP);
-    }""", "Push 1 Shift+CLIP toggles selected Arranger note editing")
-
 # Keep note-grid offsets independent for each global track position. The
 # selection observer's visible slot index changes when the bank is scrolled;
 # IItem.getPosition() supplies the global track position instead.
 setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
 source = setup.read_text()
-replace_once(setup,
-    """this.addButton (ButtonID.CLIP, "Clip", new ClipCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_CLIP, () -> modeManager.isActive (Modes.CLIP));""",
-    """this.addButton (ButtonID.CLIP, "Clip", new ClipCommand (this.model, surface), PushControlSurface.PUSH_BUTTON_CLIP, () -> modeManager.isActive (Modes.CLIP) || this.model.isArrangerEditMode ());""",
-    "Push 1 CLIP LED indicates the active Arranger note-edit context")
 replace_once(source_path := setup,
     "import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;\n",
     "import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;\n"
@@ -2928,92 +2880,6 @@ replace_once(chord_view,
     "    /**\n     * Get the root used to generate chord extension tones.\n     *\n     * @param key The physical grid key\n     * @param mappedNote The note mapped for the played root\n     * @return The scale-mapped root for chord extensions\n     */\n    protected int getChordBaseNote (final int key, final int mappedNote)\n    {\n        return mappedNote;\n    }\n\n    /** {@inheritDoc} */\n    @Override\n    public void onGridNote (final int key, final int velocity)",
     "Chords 2 chord-root extension hook")
 
-
-# Chords (including Chords 2) must delete notes from the same clip context
-# used for note entry. AbstractSequencerView already routes its clip accessor
-# through the selected Arranger cursor; ChordsView has its own DELETE path.
-chords_view = root / "src/main/java/de/mossgrabers/controller/ableton/push/view/ChordsView.java"
-replace_java_method(chords_view, "public void onGridNote", """    public void onGridNote (final int note, final int velocity)
-    {
-        if (this.isButtonCombination (ButtonID.DELETE))
-        {
-            final int editMidiChannel = this.surface.getConfiguration ().getMidiEditChannel ();
-            (this.model.isArrangerEditMode ()
-                ? this.model.getArrangerNoteClip (8, 128)
-                : this.model.getNoteClip (8, 128)).clearRow (editMidiChannel, this.keyManager.map (note));
-            return;
-        }
-        super.onGridNote (note, velocity);
-    }""", "Route Chords DELETE to the active Arranger or Launcher clip")
-
-
-# Arrangement edit context is visible on the Push 1 LCD, and Shift+ROW2
-# exposes the Bitwig Arranger's supported presentation/follow controls.
-note_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/NoteMode.java"
-replace_once(note_mode,
-    "    public void updateDisplay1 (final ITextDisplay display)\n    {\n",
-    "    public void updateDisplay1 (final ITextDisplay display)\n    {\n"
-    "        if (this.model.isArrangerEditMode ())\n"
-    "        {\n"
-    "            display.setCell (3, 2, StringUtils.optimizeName (this.model.getCursorTrack ().getName (), 8));\n"
-    "            display.setCell (3, 3, \"ARR\");\n"
-    "        }\n",
-    "Push 1 Arrangement LCD context")
-replace_once(note_mode,
-    "        if (event != ButtonEvent.UP)\n"
-    "            return;\n\n"
-    "        switch (index)\n",
-    "        if (event != ButtonEvent.UP)\n"
-    "            return;\n\n"
-    "        if (this.model.isArrangerEditMode () && this.surface.isShiftPressed ())\n"
-    "        {\n"
-    "            switch (index)\n"
-    "            {\n"
-    "                case 0: this.model.getArranger ().togglePlaybackFollow (); break;\n"
-    "                case 1: this.model.getArranger ().toggleCueMarkerVisibility (); break;\n"
-    "                case 2: this.model.getArranger ().toggleTimeLine (); break;\n"
-    "                case 3: this.model.getArranger ().toggleClipLauncher (); break;\n"
-    "                case 4: this.model.getArranger ().toggleIoSection (); break;\n"
-    "                case 5: this.model.getArranger ().toggleEffectTracks (); break;\n"
-    "                case 6: this.model.getArranger ().toggleTrackRowHeight (); break;\n"
-    "                default: break;\n"
-    "            }\n"
-    "            return;\n"
-    "        }\n\n"
-    "        switch (index)\n",
-    "Push 1 Shift+ROW2 Arranger controls")
-
-replace_once(note_mode,
-    "    public void updateDisplay2 (final IGraphicDisplay display)\n    {\n",
-    "    public void updateDisplay2 (final IGraphicDisplay display)\n    {\n"
-    "        if (this.model.isArrangerEditMode () && this.surface.isShiftPressed ())\n"
-    "        {\n"
-    "            display.addOptionElement (\"Follow\", this.model.getArranger ().isPlaybackFollowEnabled () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
-    "            display.addOptionElement (\"Cues\", this.model.getArranger ().areCueMarkersVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
-    "            display.addOptionElement (\"Timeline\", this.model.getArranger ().isTimelineVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
-    "            display.addOptionElement (\"Launcher\", this.model.getArranger ().isClipLauncherVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
-    "            display.addOptionElement (\"IO\", this.model.getArranger ().isIoSectionVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
-    "            display.addOptionElement (\"FX Tracks\", this.model.getArranger ().areEffectTracksVisible () ? \"On\" : \"Off\", false, \"\", \"\", false, true);\n"
-    "            display.addOptionElement (\"Track Ht\", this.model.getArranger ().hasDoubleRowTrackHeight () ? \"2x\" : \"1x\", false, \"\", \"\", false, true);\n"
-    "            display.addOptionElement (\"\", \"\", false, \"\", \"\", false, true);\n"
-    "            return;\n"
-    "        }\n",
-    "Push 1 Arrangement Shift+ROW2 labels")
-
-replace_once(note_mode,
-    "        if (notes.isEmpty ())\n"
-    "        {\n"
-    "            display.setRow (1, \"                     Please selecta note...                         \");\n"
-    "            return;\n"
-    "        }\n",
-    "        if (notes.isEmpty ())\n"
-    "        {\n"
-    "            display.setRow (1, \"                     Please selecta note...                         \");\n"
-    "            return;\n"
-    "        }\n"
-    "        if (this.model.isArrangerEditMode ())\n"
-    "            display.setCell (3, 4, \"Pg \" + (this.noteEditor.getClip ().getEditPage () + 1));\n",
-    "Push 1 Arrangement active note-editor page")
 
 # Channel numbers are zero-based. Validate them before adding them to status
 # nibbles: otherwise channel 16 can silently become a different MIDI command

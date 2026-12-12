@@ -34,9 +34,6 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java",
 "io/pushdriver/bitwig/Push1ControllerExtension.java",
 "de/mossgrabers/framework/view/TrackStateStore.java",
-"de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java",
-"de/mossgrabers/framework/daw/IModel.java",
-"de/mossgrabers/bitwig/framework/daw/ModelImpl.java",
 }
 PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
@@ -51,7 +48,6 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceParamsMode.java",
 "de/mossgrabers/controller/ableton/push/mode/ConfigurationMode.java",
 "de/mossgrabers/framework/view/AbstractChordView.java",
-"de/mossgrabers/controller/ableton/push/view/ChordsView.java",
 "de/mossgrabers/framework/view/sequencer/AbstractSequencerView.java",
 "de/mossgrabers/framework/view/sequencer/AbstractPolySequencerView.java",
 "de/mossgrabers/framework/view/sequencer/AbstractDrumView.java",
@@ -71,7 +67,6 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/PushControllerSetup.java",
 "de/mossgrabers/controller/ableton/push/mode/NoteViewSelectMode.java",
 "de/mossgrabers/framework/view/Views.java",
-"de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.java",
 "de/mossgrabers/controller/ableton/push/mode/track/AddTrackMode.java",
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java",
 "de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.java",

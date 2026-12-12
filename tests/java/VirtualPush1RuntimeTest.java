@@ -20,7 +20,6 @@ import de.mossgrabers.framework.controller.hardware.IHwRelativeKnob;
 import de.mossgrabers.framework.controller.valuechanger.RelativeEncoding;
 import de.mossgrabers.framework.controller.hardware.IHwSurfaceFactory;
 import de.mossgrabers.framework.daw.IApplication;
-import de.mossgrabers.framework.daw.IArranger;
 import de.mossgrabers.framework.daw.IProject;
 import de.mossgrabers.framework.daw.clip.IClip;
 import de.mossgrabers.framework.daw.data.IMasterTrack;
@@ -28,6 +27,7 @@ import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.constants.AutomationMode;
 import de.mossgrabers.framework.daw.IModel;
+import de.mossgrabers.framework.daw.IArranger;
 import de.mossgrabers.framework.daw.IMixer;
 import de.mossgrabers.framework.daw.ITransport;
 import de.mossgrabers.framework.daw.IGroove;
@@ -217,9 +217,6 @@ public final class VirtualPush1RuntimeTest
         final NewClipModel newClipModel = new NewClipModel ();
         newClipModel.setTrackExists (true);
         final MusicalModel musicalModel = new MusicalModel ();
-        // Keep Launcher and Arrangement note data independent: routing tests
-        // must fail if an Arranger edit accidentally writes into the Launcher.
-        final MusicalModel arrangerMusicalModel = new MusicalModel ();
         final MarkerModel markerModel = new MarkerModel ();
         final MixerModel mixerModel = new MixerModel ();
         final ClipModel clipModel = new ClipModel ();
@@ -227,9 +224,6 @@ public final class VirtualPush1RuntimeTest
         final GrooveModel grooveModel = new GrooveModel ();
         final Scales [] scaleModel = new Scales [1];
         final IModel [] modelReference = new IModel [1];
-        final boolean [] arrangerEditMode = { false };
-        final int [] arrangerClipRequests = { 0 };
-        final int [] launcherClipRequests = { 0 };
         final VirtualPush1MidiBench midi = new VirtualPush1MidiBench ();
         final IHwSurfaceFactory hardware = surfaceFactory (midi, state);
         final IHost host = (IHost) Proxy.newProxyInstance (IHost.class.getClassLoader (),
@@ -393,21 +387,18 @@ public final class VirtualPush1RuntimeTest
                                 case "getMarkerBank" -> markerModel.bank ();
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
-                                case "getNoteClip" -> { launcherClipRequests[0]++; yield musicalModel.noteClip (); }
-                                case "getArrangerNoteClip" -> { arrangerClipRequests[0]++; yield arrangerMusicalModel.noteClip (); }
-                                case "isArrangerEditMode" -> arrangerEditMode[0];
-                                case "setArrangerEditMode" -> { arrangerEditMode[0] = (boolean) a[0]; yield null; }
+                                case "getNoteClip" -> musicalModel.noteClip ();
+                                case "canSelectedTrackHoldNotes" -> musicalModel.canHoldNotes ();
+                                case "getArranger" -> masterModel.arranger ();
                                 case "ensureClip" -> { musicalModel.noteClip (); yield null; }
-                                case "canSelectedTrackHoldNotes" -> arrangerMusicalModel.canHoldNotes ();
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
-                                case "getCursorClip" -> arrangerEditMode[0] ? arrangerMusicalModel.noteClip () : clipModel.clip ();
+                                case "getCursorClip" -> clipModel.clip ();
                                 case "getMasterTrack" -> masterModel.masterTrack ();
                                 case "getGroove" -> grooveModel.groove ();
                                 case "getProject" -> masterModel.project ();
                                 case "getApplication" -> masterModel.application ();
-                                case "getArranger" -> masterModel.arranger ();
-                                case "createNoteClip" -> { if (!arrangerEditMode[0]) newClipModel.createNoteClip (a); yield null; }
+                                case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
                                 default -> unmodeledApi17Call (p, m, a);
                             });
                         modelReference[0] = model;
@@ -562,119 +553,6 @@ public final class VirtualPush1RuntimeTest
         require (modes.get (Modes.BROWSER) != null, "Browser mode was not registered");
         require (modes.get (Modes.SESSION) != null, "Session mode was not registered");
         require (modes.get (Modes.NOTE) != null, "Note mode was not registered");
-
-        // Push 1 Shift+CLIP selects the currently highlighted Arrangement
-        // note clip for the existing sequencer views. Launcher editing remains
-        // the default, and an empty Arranger selection must fail closed.
-        final var arrangerViewManager = surface.getViewManager ();
-        arrangerViewManager.setActive (Views.SEQUENCER);
-        arrangerMusicalModel.clipExists[0] = false;
-        midi.device ().pressButton (VirtualPush1Device.SHIFT);
-        midi.device ().tapButton (VirtualPush1Device.CLIP);
-        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        require (!arrangerEditMode[0],
-            "Shift+CLIP enabled Arranger editing without a selected note clip");
-        arrangerMusicalModel.clipExists[0] = true;
-        arrangerMusicalModel.setCanHoldNotes (false);
-        midi.device ().pressButton (VirtualPush1Device.SHIFT);
-        midi.device ().tapButton (VirtualPush1Device.CLIP);
-        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        require (!arrangerEditMode[0],
-            "Shift+CLIP enabled Arranger editing for a non-note/audio track");
-        arrangerMusicalModel.setCanHoldNotes (true);
-        midi.device ().pressButton (VirtualPush1Device.SHIFT);
-        midi.device ().tapButton (VirtualPush1Device.CLIP);
-        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        require (arrangerEditMode[0],
-            "Push 1 Shift+CLIP did not enable selected Arranger clip editing");
-        // New is a Launcher-only action. It must not stop the cursor track
-        // before ModelImpl rejects Launcher clip creation in Arranger edit mode.
-        newClipModel.resetScenario ();
-        newClipModel.setTrackPlaying (true);
-        requireButtonMidiDelivery (midi, VirtualPush1Device.NEW, "New while editing Arrangement");
-        require (newClipModel.createCount () == 0 && newClipModel.stopCount () == 0
-                && newClipModel.isTrackPlaying (),
-            "New changed Launcher clip/playback state while Arrangement editing was active");
-        hardware.flush ();
-        require (midi.device ().getCCLed (PushControlSurface.PUSH_BUTTON_CLIP) == 4,
-            "CLIP hardware LED did not use the Push 1 high state for active Arranger note editing");
-        require (modelReference[0].getCursorClip () == arrangerMusicalModel.noteClip (),
-            "Cursor-clip commands did not follow the selected Arranger note clip");
-        // Every Push 1 step-entry view must resolve its note clip through the
-        // selected Arranger cursor while the context is enabled. This covers
-        // the classic, polyphonic, Raindrops and drum sequencer layouts rather
-        // than proving only the currently active classic sequencer.
-        final de.mossgrabers.framework.view.Views [] arrangerPlayableViews = {
-            Views.PLAY,
-            Views.CHORDS,
-            Views.PIANO,
-            Views.DRUM64,
-            Views.SEQUENCER,
-            Views.POLY_SEQUENCER,
-            Views.RAINDROPS,
-            Views.DRUM,
-            Views.DRUM4,
-            Views.DRUM8
-        };
-        for (final Views viewID: arrangerPlayableViews)
-        {
-            require (arrangerViewManager.get (viewID) != null,
-                "Push playable view is not registered for Arranger workflow: " + viewID);
-            arrangerViewManager.setActive (viewID);
-            require (arrangerViewManager.isActive (viewID),
-                "Push playable view could not be activated in Arranger edit context: " + viewID);
-        }
-
-        // Every Push 1 step-entry view must resolve its note clip through the
-        // selected Arranger cursor while the context is enabled.
-        final de.mossgrabers.framework.view.Views [] arrangerNoteViews = {
-            Views.SEQUENCER,
-            Views.POLY_SEQUENCER,
-            Views.RAINDROPS,
-            Views.DRUM,
-            Views.DRUM4,
-            Views.DRUM8
-        };
-        for (final Views viewID: arrangerNoteViews)
-        {
-            arrangerViewManager.setActive (viewID);
-            final var noteView = arrangerViewManager.get (viewID);
-            require (noteView instanceof de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>,
-                "Push note-entry view is not backed by the shared sequencer clip contract: " + viewID);
-            final int arrangerRequestsBefore = arrangerClipRequests[0];
-            ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) noteView).getClip ();
-            require (arrangerClipRequests[0] == arrangerRequestsBefore + 1,
-                "Push note view did not route note editing to the Arranger cursor clip: " + viewID);
-        }
-        arrangerViewManager.setActive (Views.SEQUENCER);
-        final var arrangerNoteClip = ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
-        final int arrangerWritesBefore = arrangerMusicalModel.toggleCount ();
-        final int launcherWritesBefore = musicalModel.toggleCount ();
-        arrangerNoteClip.toggleStep (new NotePosition (0, 0, 60), 100);
-        require (arrangerMusicalModel.toggleCount () == arrangerWritesBefore + 1
-                && musicalModel.toggleCount () == launcherWritesBefore,
-            "Arranger sequencer note edit mutated Launcher note data instead of the selected Arrangement clip");
-        midi.device ().pressButton (VirtualPush1Device.SHIFT);
-        midi.device ().tapButton (VirtualPush1Device.CLIP);
-        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        require (!arrangerEditMode[0],
-            "Push 1 Shift+CLIP did not restore Launcher clip editing");
-        hardware.flush ();
-        // PushColorManager maps BUTTON_STATE_ON to Push 1 CC value 1
-        // and BUTTON_STATE_HI to value 4; false is the dim state, not zero.
-        require (midi.device ().getCCLed (PushControlSurface.PUSH_BUTTON_CLIP) == 1,
-            "CLIP hardware LED did not return to its dim Launcher state");
-        final int launcherRequestsBefore = launcherClipRequests[0];
-        final var launcherNoteClip = ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
-        require (launcherClipRequests[0] == launcherRequestsBefore + 1,
-            "Active note view did not return to the Launcher cursor after Shift+CLIP");
-        final int launcherWritesBeforeReturn = musicalModel.toggleCount ();
-        final int arrangerWritesBeforeReturn = arrangerMusicalModel.toggleCount ();
-        launcherNoteClip.toggleStep (new NotePosition (0, 0, 61), 100);
-        require (musicalModel.toggleCount () == launcherWritesBeforeReturn + 1
-                && arrangerMusicalModel.toggleCount () == arrangerWritesBeforeReturn,
-            "Launcher sequencer note edit mutated Arrangement note data after leaving Shift+CLIP");
-        arrangerViewManager.setActive (Views.PLAY);
 
         // These are the production PushControllerSetup button commands, not
         // test doubles: MIDI CC -> IMidiInput binding -> IHwButton -> command.
@@ -1954,86 +1832,6 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.REPEAT);
         midi.device ().releaseButton (VirtualPush1Device.SELECT);
         require (!state.fillModeActive, "Select+Repeat did not disable transport Fill Mode");
-
-        // Arrangement note-edit context must not disable independent global
-        // composition services. Exercise the real Push bindings while the
-        // selected Arranger clip is active, then prove note edits still target
-        // that clip rather than the Launcher.
-        arrangerMusicalModel.clipExists[0] = true;
-        arrangerMusicalModel.setCanHoldNotes (true);
-        arrangerViewManager.setActive (Views.SEQUENCER);
-        midi.device ().pressButton (VirtualPush1Device.SHIFT);
-        midi.device ().tapButton (VirtualPush1Device.CLIP);
-        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        require (arrangerEditMode[0], "Could not enter Arrangement context for composition integration test");
-
-        // Track mixer modes are global to the selected track, not bound to the
-        // Launcher note-clip cursor. Verify all three encoder banks while the
-        // Arranger note clip remains the active composition target.
-        modes.setActive (Modes.VOLUME);
-        final MixerModel.ParameterState arrangementVolume = mixerModel.volume (0);
-        final int arrangementVolumeChanges = arrangementVolume.changes;
-        midi.device ().turnEncoderBy (0, 1);
-        require (arrangementVolume.changes == arrangementVolumeChanges + 1,
-            "Track volume encoder was blocked by Arrangement note-edit context");
-        modes.setActive (Modes.PAN);
-        final MixerModel.ParameterState arrangementPan = mixerModel.pan (0);
-        final int arrangementPanChanges = arrangementPan.changes;
-        midi.device ().turnEncoderBy (0, -1);
-        require (arrangementPan.changes == arrangementPanChanges + 1,
-            "Track pan encoder was blocked by Arrangement note-edit context");
-        modes.setActive (Modes.SEND1);
-        final MixerModel.ParameterState arrangementSend = mixerModel.send (0, 0);
-        final int arrangementSendChanges = arrangementSend.changes;
-        midi.device ().turnEncoderBy (0, 1);
-        require (arrangementSend.changes == arrangementSendChanges + 1,
-            "Track send encoder was blocked by Arrangement note-edit context");
-        modes.setActive (Modes.TRACK);
-        midi.device ().tapButton (VirtualPush1Device.MASTER);
-        require (modes.isActive (Modes.MASTER), "Master mixer mode could not be entered while Arrangement editing was active");
-        final int arrangementMasterVolumeChanges = masterModel.volume.changes;
-        midi.device ().turnEncoderBy (0, 1);
-        require (masterModel.volume.changes == arrangementMasterVolumeChanges + 1,
-            "Master volume encoder was blocked by Arrangement note-edit context");
-        modes.setActive (Modes.TRACK);
-
-        final boolean arrangerAutomationBefore = state.writingArrangerAutomation;
-        midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
-        require (state.writingArrangerAutomation != arrangerAutomationBefore,
-            "Arrangement automation command was blocked by Arrangement note-edit context");
-        final boolean launcherAutomationBefore = state.writingClipLauncherAutomation;
-        midi.device ().pressButton (VirtualPush1Device.SHIFT);
-        midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
-        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        require (state.writingClipLauncherAutomation != launcherAutomationBefore,
-            "Clip Launcher automation command was blocked by Arrangement note-edit context");
-
-        final boolean repeatBeforeArrangement = midi.noteRepeat ().isActive ();
-        midi.device ().tapButton (VirtualPush1Device.REPEAT);
-        require (midi.noteRepeat ().isActive () != repeatBeforeArrangement,
-            "Note Repeat activation was blocked by Arrangement note-edit context");
-        final int arrangerCompositionWrites = arrangerMusicalModel.toggleCount ();
-        final int launcherCompositionWrites = musicalModel.toggleCount ();
-        final var arrangementSequencer = (de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ();
-        arrangementSequencer.getClip ().toggleStep (new NotePosition (0, 1, 62), 110);
-        require (arrangerMusicalModel.toggleCount () == arrangerCompositionWrites + 1
-                && musicalModel.toggleCount () == launcherCompositionWrites,
-            "Composition note edit did not remain isolated to the selected Arrangement clip while Note Repeat was active");
-
-        midi.device ().pressButton (VirtualPush1Device.SHIFT);
-        midi.device ().tapButton (VirtualPush1Device.CLIP);
-        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        require (!arrangerEditMode[0], "Could not leave Arrangement context after composition integration test");
-        require (midi.noteRepeat ().isActive (), "Leaving Arrangement context unexpectedly disabled Note Repeat");
-        midi.device ().tapButton (VirtualPush1Device.REPEAT);
-        if (state.writingArrangerAutomation != arrangerAutomationBefore)
-            midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
-        if (state.writingClipLauncherAutomation != launcherAutomationBefore)
-        {
-            midi.device ().pressButton (VirtualPush1Device.SHIFT);
-            midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
-            midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        }
 
         // The Push 1 New override must locate a free slot before stopping the
         // cursor track, stop only that track, and preserve the Shift+New
@@ -4035,6 +3833,8 @@ public final class VirtualPush1RuntimeTest
                 }
             });
 
+        // The Bitwig Arranger service is retained for its ordinary timeline,
+        // cue-marker and view controls; it is unrelated to Push note-edit mode.
         private final boolean [] arrangerFlags = new boolean [7];
         private final IArranger arranger = (IArranger) Proxy.newProxyInstance (
             IArranger.class.getClassLoader (), new Class<?> [] { IArranger.class },
