@@ -39,7 +39,7 @@ class RuntimeDependencyMinimalityTests(unittest.TestCase):
             services = Path(directory) / "resources" / "META-INF" / "services"
             services.mkdir(parents=True)
             (services / "example.Service").write_text(
-                "com.sun.jna.Native\\n",
+                "com.sun.jna.Native\n",
                 encoding="utf-8",
             )
             failures = MODULE.find_forbidden_references(source_root)
