@@ -1421,6 +1421,10 @@ replace_once(drum64,
     "        if (note >= 0 && note < this.pressedKeys.length && this.pressedKeys[note] > 0)\n"
     "            return isRecording ? AbstractDrumView.COLOR_PAD_RECORD : AbstractDrumView.COLOR_PAD_PLAY;",
     "Drum64View LED lookup bounds")
+replace_once(drum64,
+    "        final int s = DRUM_START_KEY + this.drumOctave * 64;",
+    "        final int s = this.offsetY;",
+    "Drum64View LCD range follows the actual 16-pad bank scroll step")
 
 # Keep the upstream Raindrops view registered and available to the Push 1 Note menu.
 setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
