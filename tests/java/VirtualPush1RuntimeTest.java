@@ -2554,6 +2554,13 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drum4View.updateControlSurface ();
         require (drum4View.isActive (), "Drum 4 view did not become active");
+        final int drum4BeforeInvalidGridNotes = musicalModel.toggleCount ();
+        drum4View.onGridNote (35, 100);
+        drum4View.onGridNote (35, 0);
+        drum4View.onGridNote (100, 100);
+        drum4View.onGridNote (100, 0);
+        require (musicalModel.toggleCount () == drum4BeforeInvalidGridNotes,
+            "Drum 4 accepted out-of-range Push pad notes and mutated the clip");
         drum4View.onGridNoteLongPress (35);
         drum4View.onGridNoteLongPress (100);
         final int drum4ToggleStart = musicalModel.toggleCount ();
@@ -2584,6 +2591,13 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drum8View.updateControlSurface ();
         require (drum8View.isActive (), "Drum 8 view did not become active");
+        final int drum8BeforeInvalidGridNotes = musicalModel.toggleCount ();
+        drum8View.onGridNote (35, 100);
+        drum8View.onGridNote (35, 0);
+        drum8View.onGridNote (100, 100);
+        drum8View.onGridNote (100, 0);
+        require (musicalModel.toggleCount () == drum8BeforeInvalidGridNotes,
+            "Drum 8 accepted out-of-range Push pad notes and mutated the clip");
         drum8View.onGridNoteLongPress (35);
         drum8View.onGridNoteLongPress (100);
         final int drum8ToggleStart = musicalModel.toggleCount ();
