@@ -26,6 +26,7 @@ class VirtualPush1RunnerTest(unittest.TestCase):
         expected = [
             [sys.executable, "scripts/check_push1_led_safety.py"],
             [sys.executable, "-m", "unittest", "discover", "-s", "tests/python", "-v"],
+            [sys.executable, "scripts/check_build_ownership.py"],
             [sys.executable, "scripts/prepare_push1.py"],
             [sys.executable, "scripts/check_push1_color_palette.py"],
             [sys.executable, "scripts/check_source_ownership.py"],
