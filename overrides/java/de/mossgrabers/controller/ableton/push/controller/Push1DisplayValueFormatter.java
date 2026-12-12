@@ -64,7 +64,7 @@ public final class Push1DisplayValueFormatter
     {
         final String [] fields = fillFields (value, maxParam, barsNon, barsOne, barsTwo);
         if (maxParam <= 0)
-            return String.join ("", fields);
+            return joinFields (fields);
 
         final int noOfBarsModulated = toHalfSteps (modulated, maxParam);
         final int pos = noOfBarsModulated / 2;
@@ -89,7 +89,7 @@ public final class Push1DisplayValueFormatter
                 fields[pos] = barsTwo;
         }
 
-        return String.join ("", fields);
+        return joinFields (fields);
     }
 
 
@@ -159,6 +159,16 @@ public final class Push1DisplayValueFormatter
 
         final String result = barsNon.repeat (BAR_CELLS / 2) + side;
         return isLeft ? new StringBuilder (result).reverse ().toString () : result;
+    }
+
+
+    /** Join the fixed eight-cell buffer without the intermediate StringJoiner. */
+    private static String joinFields (final String [] fields)
+    {
+        final StringBuilder result = new StringBuilder (BAR_CELLS);
+        for (final String field: fields)
+            result.append (field);
+        return result.toString ();
     }
 
 
