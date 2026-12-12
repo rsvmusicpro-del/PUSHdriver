@@ -588,6 +588,10 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (!arrangerEditMode[0],
             "Push 1 Shift+CLIP did not restore Launcher clip editing");
+        final int launcherRequestsBefore = launcherClipRequests[0];
+        ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
+        require (launcherClipRequests[0] == launcherRequestsBefore + 1,
+            "Active note view did not return to the Launcher cursor after Shift+CLIP");
         arrangerViewManager.setActive (Views.PLAY);
 
         // These are the production PushControllerSetup button commands, not
