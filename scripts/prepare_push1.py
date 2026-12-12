@@ -2895,13 +2895,8 @@ replace_once(setup,
     "        final Views [] views =\n"
     "        {\n"
     "            Views.PLAY,\n"
-    "            Views.CHORDS,\n"
     "            Views.PIANO,\n"
     "            Views.DRUM,\n"
-    "            Views.DRUM4,\n"
-    "            Views.DRUM8,\n"
-    "            Views.RAINDROPS,\n"
-    "            Views.CHORDS_2,\n"
     "            Views.DRUM64\n"
     "        };",
     "        final Views [] views =\n"
