@@ -32,6 +32,20 @@ class RuntimeDependencyMinimalityTests(unittest.TestCase):
             )
             self.assertEqual(MODULE.find_forbidden_references(Path(directory)), [])
 
+    def test_service_descriptors_are_scanned(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source_root = Path(directory) / "java"
+            source_root.mkdir()
+            services = Path(directory) / "resources" / "META-INF" / "services"
+            services.mkdir(parents=True)
+            (services / "example.Service").write_text(
+                "com.sun.jna.Native\\n",
+                encoding="utf-8",
+            )
+            failures = MODULE.find_forbidden_references(source_root)
+        self.assertEqual(len(failures), 1)
+        self.assertIn("example.Service:1", failures[0])
+
     def test_missing_source_directory_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             missing = Path(directory) / "missing"
