@@ -437,7 +437,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void toggleStep (final NotePosition notePosition, final int velocity)
     {
-        this.getClip ().toggleStep (notePosition.getChannel (), notePosition.getStep (), notePosition.getNote (), velocity);
+        if (this.canEditNoteData ())
+            this.getClip ().toggleStep (notePosition.getChannel (), notePosition.getStep (), notePosition.getNote (), velocity);
     }
 
 
@@ -445,7 +446,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void setStep (final NotePosition notePosition, final int velocity, final double duration)
     {
-        this.getClip ().setStep (notePosition.getChannel (), notePosition.getStep (), notePosition.getNote (), velocity, duration);
+        if (this.canEditNoteData ())
+            this.getClip ().setStep (notePosition.getChannel (), notePosition.getStep (), notePosition.getNote (), velocity, duration);
     }
 
 
@@ -453,6 +455,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void setStep (final NotePosition notePosition, final IStepInfo noteStep)
     {
+        if (!this.canEditNoteData ())
+            return;
         final NotePosition destinationPosition = new NotePosition (notePosition);
         final IStepInfo noteStepCopy = noteStep.createCopy ();
 
@@ -475,7 +479,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void clearStep (final NotePosition notePosition)
     {
-        this.getClip ().clearStep (notePosition.getChannel (), notePosition.getStep (), notePosition.getNote ());
+        if (this.canEditNoteData ())
+            this.getClip ().clearStep (notePosition.getChannel (), notePosition.getStep (), notePosition.getNote ());
     }
 
 
@@ -483,6 +488,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void moveStepY (final NotePosition notePosition, final int newRow)
     {
+        if (!this.canEditNoteData ())
+            return;
         final int row = notePosition.getNote ();
         this.getClip ().moveStep (notePosition.getChannel (), notePosition.getStep (), row, 0, newRow - row);
     }
@@ -932,7 +939,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void clearAll ()
     {
-        this.getClip ().clearSteps ();
+        if (this.canEditNoteData ())
+            this.getClip ().clearSteps ();
     }
 
 
@@ -940,7 +948,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void clearRow (final int channel, final int row)
     {
-        this.getClip ().clearStepsAtY (channel, row);
+        if (this.canEditNoteData ())
+            this.getClip ().clearStepsAtY (channel, row);
     }
 
 
@@ -1028,6 +1037,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void scrollToPage (final int page)
     {
+        if (page < 0)
+            return;
         this.getClip ().scrollToStep (page * this.numSteps);
         this.editPage = page;
     }
@@ -1045,10 +1056,10 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void scrollStepsPageBackwards ()
     {
-        if (this.editPage <= 0)
+        if (!this.canScrollStepsBackwards ())
             return;
         this.getClip ().scrollStepsPageBackwards ();
-        this.editPage--;
+        this.editPage = Math.max (0, this.editPage - 1);
     }
 
 
@@ -1056,6 +1067,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void scrollStepsPageForward ()
     {
+        if (!this.canScrollStepsForwards ())
+            return;
         this.getClip ().scrollStepsPageForward ();
         this.editPage++;
     }
@@ -1065,7 +1078,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public boolean canScrollStepsBackwards ()
     {
-        return this.getEditPage () > 0;
+        return this.getEditPage () > 0 && this.getClip ().canScrollStepsBackwards ().get ();
     }
 
 
@@ -1073,7 +1086,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public boolean canScrollStepsForwards ()
     {
-        return true;
+        return this.getClip ().canScrollStepsForwards ().get ();
     }
 
 
@@ -1107,10 +1120,9 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void transpose (final int semitones)
     {
-        final Clip clip = this.getClip ();
-        // Workaround Bitwig crashing when it is not a MIDI clip
-        if (clip.getTrack ().canHoldNoteData ().get ())
-            clip.transpose (semitones);
+        if (!this.canEditNoteData ())
+            return;
+        this.getClip ().transpose (semitones);
     }
 
 
@@ -1118,6 +1130,8 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void startEdit (final List<NotePosition> editSteps)
     {
+        if (!this.canEditNoteData ())
+            return;
         // Is there a previous edit, which is not stopped yet?
         this.stopEdit ();
 
@@ -1153,6 +1167,8 @@ public class CursorClipImpl implements INoteClip
      */
     private void sendClipData (final NotePosition notePosition)
     {
+        if (!this.canEditNoteData ())
+            return;
         final NoteStep noteInfo = this.getNoteStep (notePosition);
         if (noteInfo == null)
             return;
@@ -1256,7 +1272,20 @@ public class CursorClipImpl implements INoteClip
      */
     private NoteStep getNoteStep (final NotePosition notePosition)
     {
+        if (!this.canEditNoteData ())
+            return null;
         return this.getClip ().getStep (notePosition.getChannel (), notePosition.getStep (), notePosition.getNote ());
+    }
+
+
+    /**
+     * Whether the selected clip still exists on a note-capable track.
+     *
+     * @return True if note data can safely be edited
+     */
+    private boolean canEditNoteData ()
+    {
+        return this.getClip ().exists ().get () && this.getClip ().getTrack ().canHoldNoteData ().get ();
     }
 
 
