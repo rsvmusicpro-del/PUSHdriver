@@ -84,6 +84,7 @@ import de.mossgrabers.framework.mode.Modes;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceParamsMode;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceChainsMode;
 import de.mossgrabers.controller.ableton.push.mode.device.DeviceBrowserMode;
+import de.mossgrabers.controller.ableton.push.mode.QuantizeMode;
 import de.mossgrabers.controller.ableton.push.controller.Push1Display;
 import de.mossgrabers.controller.ableton.push.controller.PushColorManager;
 import de.mossgrabers.framework.featuregroup.AbstractFeatureGroup;
@@ -447,9 +448,11 @@ public final class VirtualPush1RuntimeTest
         require (!modes.isActive (Modes.ACCENT), "Accent long-press release did not restore previous mode");
 
         newClipModel.setTrackExists (true);
+        require (modelReference[0].getCursorTrack ().doesExist (), "Virtual cursor track was not available for record quantization");
         modes.setActive (Modes.REC_ARM);
         require (modes.isActive (Modes.REC_ARM), "Record Quantize mode was not activated");
-        modes.get (Modes.REC_ARM).onButton (0, 2, ButtonEvent.UP);
+        require (modes.get (Modes.REC_ARM) instanceof QuantizeMode, "REC_ARM did not resolve to the registered QuantizeMode");
+        ((QuantizeMode) modes.get (Modes.REC_ARM)).onFirstRow (2, ButtonEvent.UP);
         require (newClipModel.recordQuantization == RecordQuantization.RES_1_16,
             "Record Quantize top-row button did not select 1/16");
         modes.get (Modes.REC_ARM).onButton (1, 1, ButtonEvent.UP);
