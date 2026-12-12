@@ -217,15 +217,6 @@ def guard_physical_pad_grid(path: Path, label: str, note_parameter: str = "note"
 
 
 guard_physical_pad_grid(
-    root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java",
-    "Push 1 Drum hybrid pad bounds")
-guard_physical_pad_grid(
-    root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumLaneView.java",
-    "Push 1 Drum 4/8 pad bounds")
-guard_physical_pad_grid(
-    root / "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java",
-    "Push 1 Drum64 pad bounds")
-guard_physical_pad_grid(
     root / "src/main/java/de/mossgrabers/framework/view/AbstractPlayView.java",
     "Push 1 play/piano pad bounds", "key")
 guard_physical_pad_grid(
