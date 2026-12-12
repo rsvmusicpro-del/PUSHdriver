@@ -99,19 +99,19 @@ midi_output = root / "src/main/java/de/mossgrabers/bitwig/framework/midi/MidiOut
 replace_java_method(midi_output, "    public void sendSysex (final byte [] data)",
     """    public void sendSysex (final byte [] data)
     {
-        Push1MidiMessage.validateSysEx (data);
+        de.mossgrabers.framework.daw.midi.Push1MidiMessage.validateSysEx (data);
         this.port.sendSysex (data.clone ());
     }""", "Push 1 byte-array SysEx output validation")
 replace_java_method(midi_output, "    public void sendSysex (final String data)",
     """    public void sendSysex (final String data)
     {
-        Push1MidiMessage.validateSysEx (data);
+        de.mossgrabers.framework.daw.midi.Push1MidiMessage.validateSysEx (data);
         this.port.sendSysex (data);
     }""", "Push 1 string SysEx output validation")
 replace_java_method(midi_output, "    protected void sendMidiShort",
     """    protected void sendMidiShort (final int status, final int data1, final int data2)
     {
-        Push1MidiMessage.validateShortMessage (status, data1, data2);
+        de.mossgrabers.framework.daw.midi.Push1MidiMessage.validateShortMessage (status, data1, data2);
         this.port.sendMidi (status, data1, data2);
     }""", "Push 1 short MIDI output validation")
 
