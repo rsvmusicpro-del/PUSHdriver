@@ -169,6 +169,7 @@ public final class VirtualPush1RuntimeTest
         boolean writingArrangerAutomation;
         int crossfade = 64;
         double tempo = 120.0;
+        double positionBeats;
         boolean tempoIndicated;
         int automationOverrideResetCount;
         AutomationMode automationWriteMode = AutomationMode.READ;
@@ -264,6 +265,9 @@ public final class VirtualPush1RuntimeTest
                     case "isRecording": return state.recording;
                     case "getQuartersPerMeasure": return 4;
                     case "setTempoIndication": state.tempoIndicated = (boolean) callArgs[0]; return null;
+                    case "getBeatText": return "1.1.1";
+                    case "getPositionText": return "00:00.000";
+                    case "changePosition": state.positionBeats = Math.max (0.0, state.positionBeats + ((boolean) callArgs[0] ? 1.0 : -1.0) / ((boolean) callArgs[1] ? 4.0 : 1.0)); return null;
                     case "getTempo": return state.tempo;
                     case "setTempo": state.tempo = Math.max (20.0, Math.min (999.0, ((Number) callArgs[0]).doubleValue ())); return null;
                     case "changeTempo": state.tempo = Math.max (20.0, Math.min (999.0, state.tempo + ((boolean) callArgs[0] ? 1.0 : -1.0) / ((boolean) callArgs[1] ? 10.0 : 1.0))); return null;
