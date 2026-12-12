@@ -110,60 +110,60 @@ with (columns>0), (rows>0), (0\le x<columns), (0\le y<rows). Compute in 64-bit a
 
 The Push 1 physical matrix is addressed bottom-up with columns and rows in
 `[0,7]`. For Drum64, the 8×8 surface is grouped into four 4×4 banks. Let
-physical grid coordinate be ((x,y)), where (y=0) is the bottom row:
+physical grid coordinate be \((x,y)\), where \(y=0\) is the bottom row:
 
-[
+$
 x_b=\left\lfloor\frac{x}{4}\right\rfloor,\quad
 y_b=\left\lfloor\frac{y}{4}\right\rfloor
-]
+$
 
-[
+$
 padIndex=16(2x_b+y_b)+4(y\bmod4)+(x\bmod4)
-]
+$
 
 This preserves the Push/DrivenByMoss block order: bottom-left 4×4, top-left
 4×4, bottom-right 4×4, top-right 4×4. The inverse mapping for a bank index
-(p\in[0,63]) is:
+\(p\in[0,63]\) is:
 
-[
+$
 block=\left\lfloor\frac{p}{16}\right\rfloor,\quad
 local=p\bmod16,\quad
 x=4\left\lfloor\frac{block}{2}\right\rfloor+(local\bmod4)
-]
+$
 
-[
+$
 y=4(block\bmod2)+\left\lfloor\frac{local}{4}\right\rfloor
-]
+$
 
 The Drum64 octave/page selector does **not** move by 64 pads. It scrolls the
-drum-pad bank by one 16-pad block per step. With octave/page state (o\in[-2,1]):
+drum-pad bank by one 16-pad block per step. With octave/page state \(o\in[-2,1]\):
 
-[
+$
 offsetY=36+16o
-]
+$
 
-[
+$
 midiNote=offsetY+padIndex,\quad
 range=[offsetY,offsetY+63]
-]
+$
 
-The LCD range must use the same (offsetY) as the actual note map. Using
-(36+64o) for the display would desynchronize the displayed range from the
+The LCD range must use the same \(offsetY\) as the actual note map. Using
+\(36+64o\) for the display would desynchronize the displayed range from the
 16-pad bank scroll. This mismatch is covered by the Drum64 virtual regression.
 
 Drum4 sequencer coordinates map two 4-row halves onto a 16-step page. For
-physical (x,y\in[0,7]), the lane and step are:
+physical \(x,y\in[0,7]\), the lane and step are:
 
-[
+$
 lane=drumOffset+(y\bmod4),\quad
 step=8\left(1-\left\lfloor\frac{y}{4}\right\rfloor\right)+x
-]
+$
 
 Drum8 uses all eight rows as lanes and the eight columns as steps:
 
-[
+$
 lane=drumOffset+y,\quad step=x
-]
+$
 
 These are note-clip coordinates, not physical MIDI note numbers. Drum pad
 playing, drum sequencer entry and Drum64 pad-bank browsing are distinct
