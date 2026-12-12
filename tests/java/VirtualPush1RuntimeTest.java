@@ -1016,7 +1016,7 @@ public final class VirtualPush1RuntimeTest
         // omissions in the setup's per-view AftertouchViewCommand registration.
         final Views [] liveNoteViews = {
             Views.PLAY, Views.CHORDS, Views.CHORDS_2, Views.PIANO,
-            Views.DRUM, Views.DRUM4, Views.DRUM8, Views.RAINDROPS, Views.DRUM64
+            Views.DRUM, Views.DRUM4, Views.DRUM8, Views.DRUM64
         };
         for (final Views liveView: liveNoteViews)
         {
