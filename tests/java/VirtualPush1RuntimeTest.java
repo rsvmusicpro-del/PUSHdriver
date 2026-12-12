@@ -541,6 +541,23 @@ public final class VirtualPush1RuntimeTest
         for (int repeat = 0; repeat < 8; repeat++)
             midi.device ().turnEncoderBy (2, 1);
         require (grooveModel.shuffleAmount.value != shuffleBefore, "Groove encoder 3 did not edit shuffle amount");
+
+        final int shuffleRateBefore = grooveModel.shuffleRate.value;
+        final int accentAmountBefore = grooveModel.accentAmount.value;
+        final int accentPhaseBefore = grooveModel.accentPhase.value;
+        final int accentRateBefore = grooveModel.accentRate.value;
+        midi.device ().turnEncoderBy (3, 1);
+        midi.device ().turnEncoderBy (5, 1);
+        midi.device ().turnEncoderBy (6, 1);
+        midi.device ().turnEncoderBy (7, 1);
+        require (grooveModel.shuffleRate.value != shuffleRateBefore,
+            "Groove encoder 4 did not edit shuffle rate");
+        require (grooveModel.accentAmount.value != accentAmountBefore,
+            "Groove encoder 6 did not edit accent amount");
+        require (grooveModel.accentPhase.value != accentPhaseBefore,
+            "Groove encoder 7 did not edit accent phase");
+        require (grooveModel.accentRate.value != accentRateBefore,
+            "Groove encoder 8 did not edit accent rate");
         modes.get (Modes.GROOVE).onButton (0, 0, ButtonEvent.UP);
         require (grooveModel.enabled.value > 0, "Groove top-row action did not enable Groove");
         midi.device ().pressButton (VirtualPush1Device.DELETE);
