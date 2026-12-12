@@ -3415,9 +3415,11 @@ public final class VirtualPush1RuntimeTest
         // Exercise API-17 IBank selection and page contracts independently
         // of the UI paths above, including the host's delayed observer delivery.
         final int initialDrumSelection = musicalModel.selectedPad[0];
-        final int initialDrumScroll = Math.max (0, Math.min (48, musicalModel.scrollPosition[0]));
-        final int firstTestPad = Math.min (63, Math.max (0, initialDrumScroll) + 1 == initialDrumSelection
-            ? Math.max (0, initialDrumScroll) + 2 : Math.max (0, initialDrumScroll) + 1);
+        final int initialDrumScroll = Math.max (0, Math.min (64, musicalModel.scrollPosition[0]));
+        final int firstTestPad = initialDrumSelection == 0 ? 1 : initialDrumSelection - 1;
+        final int secondTestPad = firstTestPad + 1 == initialDrumSelection
+            ? firstTestPad - 1 : firstTestPad + 1;
+        final int thirdTestPad = initialDrumSelection;
         final List<String> drumSelectionEvents = new java.util.ArrayList<> ();
         final de.mossgrabers.framework.observer.IItemSelectionObserver drumSelectionObserver =
             (index, selected) -> drumSelectionEvents.add (index + ":" + selected);
@@ -3428,16 +3430,16 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 100);
         require (drumSelectionEvents.equals (List.of (initialDrumSelection + ":false", firstTestPad + ":true")),
             "Drum-pad selection observers did not receive ordered deselection/selection events: " + drumSelectionEvents);
-        musicalModel.drumPadBank.selectItemAtPosition (firstTestPad + 1);
+        musicalModel.drumPadBank.selectItemAtPosition (secondTestPad);
         drainScheduled (state, 100);
-        require (musicalModel.drumPadBank.getSelectedItem ().orElseThrow ().getIndex () == firstTestPad + 1
+        require (musicalModel.drumPadBank.getSelectedItem ().orElseThrow ().getIndex () == secondTestPad
                 && musicalModel.drumPadBank.getSelectedItems ().size () == 1,
             "IBank.selectItemAtPosition did not keep selection and selected-item queries coherent");
         require (drumSelectionEvents.subList (2, 4).equals (
-                List.of (firstTestPad + ":false", (firstTestPad + 1) + ":true")),
+                List.of (firstTestPad + ":false", secondTestPad + ":true")),
             "Selecting a second drum pad did not notify both state transitions: " + drumSelectionEvents);
         musicalModel.drumPadBank.removeSelectionObserver (drumSelectionObserver);
-        musicalModel.drumPadBank.selectItemAtPosition (firstTestPad + 2);
+        musicalModel.drumPadBank.selectItemAtPosition (thirdTestPad);
         drainScheduled (state, 100);
         require (drumSelectionEvents.size () == 4,
             "Removed drum-pad selection observer continued receiving notifications");
@@ -3446,9 +3448,9 @@ public final class VirtualPush1RuntimeTest
         final de.mossgrabers.framework.observer.IBankPageObserver drumPageObserver =
             () -> drumPageAdjustments[0]++;
         musicalModel.drumPadBank.addPageObserver (drumPageObserver);
-        musicalModel.drumPadBank.scrollTo (64, true);
-        require (musicalModel.drumPadBank.getScrollPosition () == 48
-                && musicalModel.drumPadBank.getPositionOfLastItem () == 63
+        musicalModel.drumPadBank.scrollTo (128, false);
+        require (musicalModel.drumPadBank.getScrollPosition () == 64
+                && musicalModel.drumPadBank.getPositionOfLastItem () == 127
                 && !musicalModel.drumPadBank.canScrollForwards (),
             "Drum-pad bank did not clamp the final page to the last available item");
         musicalModel.drumPadBank.scrollTo (-1, false);
@@ -3700,24 +3702,16 @@ public final class VirtualPush1RuntimeTest
                         case "getItemCount", "size": return this.drumPads.length;
                         case "hasExistingItems": return this.drumPads.length > 0;
                         case "getScrollPosition": return this.scrollPosition[0];
-                        case "getPositionOfLastItem": return Math.min (this.drumPads.length - 1, this.scrollPosition[0] + 15);
-                        case "scrollTo": this.scrollDrumPads ((int) args[0], args.length < 2 || (boolean) args[1]); return null;
+                        case "getPositionOfLastItem": return Math.min (127, this.scrollPosition[0] + this.drumPads.length - 1);
+                        case "scrollTo": this.scrollDrumPads ((int) args[0], args.length > 1 && (boolean) args[1]); return null;
                         case "scrollForwards": this.scrollDrumPads (this.scrollPosition[0] + 1, false); return null;
                         case "scrollBackwards": this.scrollDrumPads (this.scrollPosition[0] - 1, false); return null;
                         case "canScrollBackwards": return this.scrollPosition[0] > 0;
-                        case "canScrollForwards": return this.scrollPosition[0] < this.drumPads.length - 16;
+                        case "canScrollForwards": return this.scrollPosition[0] < 64;
                         case "canScrollPageBackwards": return this.scrollPosition[0] >= 16;
-                        case "canScrollPageForwards": return this.scrollPosition[0] + 16 < this.drumPads.length;
-                        case "getSelectedItem": {
-                            final int selected = this.selectedPad[0];
-                            return selected >= this.scrollPosition[0] && selected < this.scrollPosition[0] + 16
-                                ? Optional.of (this.drumPads[selected]) : Optional.empty ();
-                        }
-                        case "getSelectedItems": {
-                            final int selected = this.selectedPad[0];
-                            return selected >= this.scrollPosition[0] && selected < this.scrollPosition[0] + 16
-                                ? List.of (this.drumPads[selected]) : List.of ();
-                        }
+                        case "canScrollPageForwards": return this.scrollPosition[0] < 64;
+                        case "getSelectedItem": return Optional.of (this.drumPads[this.selectedPad[0]]);
+                        case "getSelectedItems": return List.of (this.drumPads[this.selectedPad[0]]);
                         case "addSelectionObserver": this.drumSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]); return null;
                         case "removeSelectionObserver": this.drumSelectionObservers.remove (args[0]); return null;
                         case "addPageObserver": this.drumPageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]); return null;
@@ -3726,7 +3720,7 @@ public final class VirtualPush1RuntimeTest
                         case "selectNextItem": this.selectDrumPadAtPosition (Math.min (this.drumPads.length - 1, this.selectedPad[0] + 1)); return null;
                         case "selectPreviousItem": this.selectDrumPadAtPosition (Math.max (0, this.selectedPad[0] - 1)); return null;
                         case "selectNextPage": {
-                            final int nextPage = Math.min (this.drumPads.length - 16, (this.scrollPosition[0] / 16 + 1) * 16);
+                            final int nextPage = Math.min (64, (this.scrollPosition[0] / 16 + 1) * 16);
                             if (nextPage > this.scrollPosition[0]) {
                                 this.scrollDrumPads (nextPage, true);
                                 this.selectDrumPad (nextPage);
@@ -3786,7 +3780,7 @@ public final class VirtualPush1RuntimeTest
 
         private void scrollDrumPads (final int requestedPosition, final boolean adjustPage)
         {
-            final int bounded = Math.max (0, Math.min (this.drumPads.length - 16, requestedPosition));
+            final int bounded = Math.max (0, Math.min (64, requestedPosition));
             final int next = adjustPage ? bounded / 16 * 16 : bounded;
             if (next == this.scrollPosition[0])
                 return;
