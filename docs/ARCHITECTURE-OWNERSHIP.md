@@ -76,6 +76,27 @@ Do not create engines for individual buttons, encoders, LCD cells, menu rows or 
 6. Check Linux and Intel macOS CI, then qualify the explicitly physical-only cases on Bitwig/Push 1.
 7. Update this matrix and the feature-specific contract when ownership changes.
 
+## Override compatibility boundary
+
+PUSHdriver does not use a Git submodule. It vendors a minimal, immutable DrivenByMoss
+19.2.2 source snapshot under `vendor/DrivenByMoss/`, pinned by
+`UPSTREAM.md` and protected by the SHA-256 inventory. Project-owned replacements
+live under `overrides/java/` and are applied after upstream source selection.
+
+Every override whose path corresponds to an upstream Java source is checked by
+`scripts/check_source_ownership.py`:
+- its Java type identity must remain the same;
+- every public/protected method exposed by the pinned upstream class must remain
+  present in the replacement;
+- PUSHdriver may add methods, but it may not silently drop an upstream API method;
+- the upstream vendor snapshot itself must still match its pinned commit and
+  complete hash manifest.
+
+This is a compatibility guard, not a proof of behavioral equivalence. The Java
+compiler, focused regression tests and full virtual Push 1 quality gate remain
+required. Any future upstream refresh must rerun the same checks against the
+new immutable revision before the pin is changed.
+
 ## Current known limits
 
 - The sequencer engines are still a first isolation slice. They do not yet own all sequencer gestures or rendering decisions.

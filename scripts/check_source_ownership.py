@@ -221,6 +221,30 @@ def validate_mode_method_inventory(project_source, upstream_source, path):
   return []
  return [f"Device mode method inventory differs from upstream in {path}: added={sorted(set(project_methods)-set(upstream_methods))}, removed={sorted(set(upstream_methods)-set(project_methods))}"]
 
+def api_method_inventory(source):
+ """Return externally callable method names exposed by a Java type."""
+ code = mask_java_comments_and_literals(source)
+ if re.search(r"\binterface\b", code):
+  # Interface methods are implicitly public and commonly omit the modifier.
+  return sorted(re.findall(
+   r"(?m)^\s*(?:[\w<>, ?\[\].]+)\s+(\w+)\s*\([^;{}]*\)\s*;",
+   code,
+  ))
+ return sorted(re.findall(
+  r"\b(?:public|protected)\s+(?:(?:static|final|abstract|synchronized|native)\s+)*"
+  r"[\w<>, ?\[\].]+\s+(\w+)\s*\(",
+  code,
+ ))
+
+
+def validate_override_api_surface(project_source, upstream_source, path):
+ """Ensure a project-owned replacement does not silently drop upstream API methods."""
+ project_methods = set(api_method_inventory(project_source))
+ upstream_methods = set(api_method_inventory(upstream_source))
+ missing = sorted(upstream_methods - project_methods)
+ if missing:
+  return [f"Override drops upstream public/protected methods in {path}: {missing}"]
+ return []
 
 
 def validate_device_chains_guard(source):
@@ -373,9 +397,13 @@ def main():
  for rel in sorted(actual_overrides):
   own=root/rel; upstream=UPSTREAM/"src/main/java"/rel
   try:
-   errors += validate_forbidden_navigation(own.read_text(encoding="utf-8"))
-   if upstream.is_file() and java_types(own)!=java_types(upstream):
-    errors.append(f"Override changes upstream type identity: {rel}")
+   own_source = own.read_text(encoding="utf-8")
+   errors += validate_forbidden_navigation(own_source)
+   if upstream.is_file():
+    upstream_source = upstream.read_text(encoding="utf-8")
+    if java_types(own)!=java_types(upstream):
+     errors.append(f"Override changes upstream type identity: {rel}")
+    errors += validate_override_api_surface(own_source, upstream_source, rel)
   except ValueError as e: errors.append(str(e))
  prepare=(ROOT/"scripts/prepare_push1.py").read_text(encoding="utf-8")
  drum_patches=(ROOT/"scripts/push1_drum_track_state.py").read_text(encoding="utf-8")
