@@ -629,9 +629,9 @@ replace_java_method(clip_command, "public void execute", """    public void exec
         if (!this.surface.getConfiguration ().isPush2 () && this.surface.isShiftPressed ())
         {
             final boolean enableArrangerEdit = !this.model.isArrangerEditMode ();
-            if (enableArrangerEdit && !this.model.getArrangerNoteClip (16, 128).doesExist ())
+            if (enableArrangerEdit && (!this.model.getArrangerNoteClip (16, 128).doesExist () || !this.model.canSelectedTrackHoldNotes ()))
             {
-                this.surface.getDisplay ().notify ("Select a note clip in the Arranger first");
+                this.surface.getDisplay ().notify ("Select a MIDI note clip in the Arranger first");
                 return;
             }
 
