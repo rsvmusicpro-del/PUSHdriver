@@ -10,7 +10,7 @@ from vendor_drivenbymoss import verify_vendor
 upstream = root / "vendor/DrivenByMoss"
 vendor_errors = verify_vendor(upstream)
 if vendor_errors:
-    raise SystemExit("\\n".join(vendor_errors))
+    raise SystemExit("\n".join(vendor_errors))
 
 # Rebuild generated inputs from a clean state so repeated local builds cannot
 # retain Java sources, service registrations or Maven artifacts from old runs.
@@ -155,21 +155,21 @@ for path, signature, label in (
     remove_java_method(path, signature, label)
 
 replace_once(midi_output_base,
-    "    /** The MIDI status byte for MPE Zone 1. */\\n"
-    "    public static final int    ZONE_1                                  = 0xB0;\\n"
-    "    /** The MIDI status byte for MPE Zone 2. */\\n"
-    "    public static final int    ZONE_2                                  = 0xBF;\\n\\n"
-    "    protected static final int REGISTERED_PARAMETER_NUMBER_MSB         = 0x65;\\n"
-    "    protected static final int REGISTERED_PARAMETER_NUMBER_LSB         = 0x64;\\n"
-    "    protected static final int DATA_ENTRY_MPE                          = 0x06;\\n"
-    "    protected static final int PARAMETER_MPE_CONFIG_MSB                = 0x00;\\n"
-    "    protected static final int PARAMETER_MPE_CONFIG_LSB                = 0x06;\\n"
-    "    protected static final int PARAMETER_MPE_PITCHBEND_SENSITIVITY_MSB = 0x00;\\n"
-    "    protected static final int PARAMETER_MPE_PITCHBEND_SENSITIVITY_LSB = 0x00;\\n",
+    "    /** The MIDI status byte for MPE Zone 1. */\n"
+    "    public static final int    ZONE_1                                  = 0xB0;\n"
+    "    /** The MIDI status byte for MPE Zone 2. */\n"
+    "    public static final int    ZONE_2                                  = 0xBF;\n\n"
+    "    protected static final int REGISTERED_PARAMETER_NUMBER_MSB         = 0x65;\n"
+    "    protected static final int REGISTERED_PARAMETER_NUMBER_LSB         = 0x64;\n"
+    "    protected static final int DATA_ENTRY_MPE                          = 0x06;\n"
+    "    protected static final int PARAMETER_MPE_CONFIG_MSB                = 0x00;\n"
+    "    protected static final int PARAMETER_MPE_CONFIG_LSB                = 0x06;\n"
+    "    protected static final int PARAMETER_MPE_PITCHBEND_SENSITIVITY_MSB = 0x00;\n"
+    "    protected static final int PARAMETER_MPE_PITCHBEND_SENSITIVITY_LSB = 0x00;\n",
     "", "Push 1 unused expressive-MIDI constants cleanup")
 replace_once(note_input_base,
-    "    protected boolean     isMPEEnabled            = false;\\n"
-    "    protected int         mpePitchBendSensitivity = 48;\\n",
+    "    protected boolean     isMPEEnabled            = false;\n"
+    "    protected int         mpePitchBendSensitivity = 48;\n",
     "", "Push 1 unused expressive-MIDI state cleanup")
 
 # Validate every short-message and SysEx frame at the final Push 1 MIDI output

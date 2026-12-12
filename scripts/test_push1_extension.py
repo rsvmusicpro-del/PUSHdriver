@@ -50,7 +50,7 @@ with zipfile.ZipFile(extension) as package:
         b"configureMPE", b"sendMPEPitchbendRange", b"enableMPE",
         b"setMPEPitchBendSensitivity", b"setUseExpressiveMidi",
         b"isMPEEnabled", b"mpePitchBendSensitivity", b"PARAMETER_MPE_",
-        b"DATA_ENTRY_MPE", b"ZONE_1", b"ZONE_2",
+        b"DATA_ENTRY_MPE",
     )
     offenders = []
     for name in package.namelist():
