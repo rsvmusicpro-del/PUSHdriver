@@ -14,96 +14,24 @@
       "sha256": "f61eaa2411d7f7bd673cf1877d48bf077ec68185ec83757a8a1ce5ca74051f91"
     },
     {
-      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.jar.md5",
-      "sha256": "3a478a297f209512221ffac2e486bdddf43b4df3a2a20b72e0c4b443a6a3f095"
-    },
-    {
-      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.jar.sha1",
-      "sha256": "6a244e4426a31f1f9006ba2d8145ff329b34474309c039879597b846a913b72a"
-    },
-    {
       "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.pom",
       "sha256": "d0c5ed13e1d9d3214f20d2fc6493cce5ea09869812ac67f9d3e1f3430ef82ad6"
-    },
-    {
-      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.pom.md5",
-      "sha256": "cfcf0cea278efb0abec7c9a569fc66ceddafe25156f7c8263054505a9e5bfb8c"
-    },
-    {
-      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/1.3.1/nativefilechooser-1.3.1.pom.sha1",
-      "sha256": "2da015197eeb6f093bcdb75d946f7ed6d696e2efbb34f76140b89e63cd60a1c7"
     },
     {
       "path": "maven-local-repository/de/mossgrabers/nativefilechooser/maven-metadata.xml",
       "sha256": "6f782cc030f439cd3faf37924c08a4531e3564c8c89ed26b7892a7da3e10c0b6"
     },
     {
-      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/maven-metadata.xml.md5",
-      "sha256": "148b159b81d1aacd5837e93dba7fc01e701f98cd78ddb1d78c62190178ce1b5a"
-    },
-    {
-      "path": "maven-local-repository/de/mossgrabers/nativefilechooser/maven-metadata.xml.sha1",
-      "sha256": "bedb4c15b598c86bdef6a098bacdbb474fdf0cb22b46fc89f972f76c6113d1c8"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-javadoc.jar",
-      "sha256": "82d7a4a1ad4f585772fd95e9190e2039b66a2f24bc71e79c6fd0c42823a98e4e"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-javadoc.jar.md5",
-      "sha256": "3e6d99d59a9d1d12270ed351a985c0540a82d8f1aa64a2907e1dc2ec77bda6be"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-javadoc.jar.sha1",
-      "sha256": "7b85fc55af9196b73df6a5739c47813553b529def9a9cd4702989c337134d6b5"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-sources.jar",
-      "sha256": "278b92c18b6af142b95f90bfdde5685fc9a509c4336b984b6d306c8117761706"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-sources.jar.md5",
-      "sha256": "0fefe08f9fa40593069a1fd34a46e9b75e6a540f9e10c6d2defeaa7d000536a7"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21-sources.jar.sha1",
-      "sha256": "3645adc5efaf85564e1d3721add073e4badaecb4b2527cf5f7cb9626dca4f2cc"
-    },
-    {
       "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.jar",
       "sha256": "e33eb3ff98034ae25f41970dee711c21a93773d00429c5ae649e61b0b36a2936"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.jar.md5",
-      "sha256": "848a7eb6e3e218640f623b739509a6d10219aa5a2e746b4d1171f9b41b9f9eac"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.jar.sha1",
-      "sha256": "26b5523e012e6e837f9acede24e1939021e6a384d68e3e54fc6fb9b697fe0928"
     },
     {
       "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.pom",
       "sha256": "9316a7a04adc690740d5a20dbe59fc9085da2d0ab59f60f5c931e8e9596d7985"
     },
     {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.pom.md5",
-      "sha256": "a72477551d03ff78bd1459698955ce19517768fa31f46fbe616df7b222e4e675"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/0.0.21/purejavahidapi-0.0.21.pom.sha1",
-      "sha256": "14f8ffb7ee8cd02273f56b823e72603685d897a4fdf3eb534050c6a9b1bd9ae0"
-    },
-    {
       "path": "maven-local-repository/purejavahidapi/purejavahidapi/maven-metadata.xml",
       "sha256": "91eb364875b8f60276b07de478655b331a41bc3b05455ccf3b2e554d6d327555"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/maven-metadata.xml.md5",
-      "sha256": "cf2c6808213e3b5d8447a26b1ce125ad76827979a6cb05fd1d31dcd5e8687fa2"
-    },
-    {
-      "path": "maven-local-repository/purejavahidapi/purejavahidapi/maven-metadata.xml.sha1",
-      "sha256": "793d488b419e761e61e9bc8849a56c763fb67b67f69750febf580c79310b4972"
     },
     {
       "path": "pom.xml",
