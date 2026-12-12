@@ -224,6 +224,9 @@ public final class VirtualPush1RuntimeTest
         final GrooveModel grooveModel = new GrooveModel ();
         final Scales [] scaleModel = new Scales [1];
         final IModel [] modelReference = new IModel [1];
+        final boolean [] arrangerEditMode = { false };
+        final int [] arrangerClipRequests = { 0 };
+        final int [] launcherClipRequests = { 0 };
         final VirtualPush1MidiBench midi = new VirtualPush1MidiBench ();
         final IHwSurfaceFactory hardware = surfaceFactory (midi, state);
         final IHost host = (IHost) Proxy.newProxyInstance (IHost.class.getClassLoader (),
@@ -387,7 +390,10 @@ public final class VirtualPush1RuntimeTest
                                 case "getMarkerBank" -> markerModel.bank ();
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
-                                case "getNoteClip" -> musicalModel.noteClip ();
+                                case "getNoteClip" -> { launcherClipRequests[0]++; yield musicalModel.noteClip (); }
+                                case "getArrangerNoteClip" -> { arrangerClipRequests[0]++; yield musicalModel.noteClip (); }
+                                case "isArrangerEditMode" -> arrangerEditMode[0];
+                                case "setArrangerEditMode" -> { arrangerEditMode[0] = (boolean) a[0]; yield null; }
                                 case "ensureClip" -> { musicalModel.noteClip (); yield null; }
                                 case "canSelectedTrackHoldNotes" -> musicalModel.canHoldNotes ();
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
@@ -553,6 +559,34 @@ public final class VirtualPush1RuntimeTest
         require (modes.get (Modes.BROWSER) != null, "Browser mode was not registered");
         require (modes.get (Modes.SESSION) != null, "Session mode was not registered");
         require (modes.get (Modes.NOTE) != null, "Note mode was not registered");
+
+        // Push 1 Shift+CLIP selects the currently highlighted Arrangement
+        // note clip for the existing sequencer views. Launcher editing remains
+        // the default, and an empty Arranger selection must fail closed.
+        final var viewManager = surface.getViewManager ();
+        viewManager.setActive (Views.SEQUENCER);
+        musicalModel.clipExists[0] = false;
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (!arrangerEditMode[0],
+            "Shift+CLIP enabled Arranger editing without a selected note clip");
+        musicalModel.clipExists[0] = true;
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (arrangerEditMode[0],
+            "Push 1 Shift+CLIP did not enable selected Arranger clip editing");
+        final int arrangerRequestsBefore = arrangerClipRequests[0];
+        ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) viewManager.getActive ()).getClip ();
+        require (arrangerClipRequests[0] == arrangerRequestsBefore + 1,
+            "Active note view did not route note editing to the Arranger cursor clip");
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (!arrangerEditMode[0],
+            "Push 1 Shift+CLIP did not restore Launcher clip editing");
+        viewManager.setActive (Views.PLAY);
 
         // These are the production PushControllerSetup button commands, not
         // test doubles: MIDI CC -> IMidiInput binding -> IHwButton -> command.
