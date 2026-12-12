@@ -12,6 +12,20 @@ public final class Push1MidiMessageTest
                 for (int data2 = 0; data2 <= 0x7F; data2++)
                     Push1MidiMessage.validateShortMessage (status, data1, data2);
 
+        for (int status = 0; status <= 0xFF; status++)
+            if (status < 0x80 || status > 0xEF)
+            {
+                final int invalidStatus = status;
+                expectInvalid (() -> Push1MidiMessage.validateShortMessage (invalidStatus, 0, 0));
+            }
+        for (int value = -1; value <= 256; value++)
+            if (value < 0 || value > 0x7F)
+            {
+                final int invalidValue = value;
+                expectInvalid (() -> Push1MidiMessage.validateShortMessage (0x90, invalidValue, 0));
+                expectInvalid (() -> Push1MidiMessage.validateShortMessage (0x90, 0, invalidValue));
+            }
+
         expectInvalid (() -> Push1MidiMessage.validateShortMessage (0x7F, 0, 0));
         expectInvalid (() -> Push1MidiMessage.validateShortMessage (0xF0, 0, 0));
         expectInvalid (() -> Push1MidiMessage.validateShortMessage (0x100, 0, 0));
