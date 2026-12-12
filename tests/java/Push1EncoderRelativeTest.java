@@ -59,11 +59,13 @@ public final class Push1EncoderRelativeTest
             throw new AssertionError ("Encoder acceleration magnitude was discarded");
 
         assertInvalidDecode (changer, -1);
-        assertInvalidDecode (changer, 1024);
+        assertInvalidDecode (changer, 128);
+        assertInvalidDecode (changer, 255);
+        assertInvalidDecode (changer, 1023);
         assertInvalidEncode (changer, -65);
         assertInvalidEncode (changer, 64);
 
-        System.out.println ("Push 1 relative encoder passed: all 128 values decoded, repeated ticks accumulated, zero ignored, acceleration and bounds preserved.");
+        System.out.println ("Push 1 relative encoder passed: all 128 values decoded, malformed bytes rejected, repeated ticks accumulated, zero ignored, acceleration and bounds preserved.");
     }
     private static void assertInvalidDecode (final Push1RelativeValueChanger changer, final int value)
     {
@@ -74,7 +76,7 @@ public final class Push1EncoderRelativeTest
         }
         catch (final IllegalArgumentException expected)
         {
-            // Expected: reject malformed data rather than silently decoding it.
+            // Expected: reject malformed data outside the seven-bit wire domain.
         }
     }
 
