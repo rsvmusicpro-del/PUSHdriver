@@ -19,11 +19,10 @@ the physical pad pressure addresses the MIDI note played by that pad.
 | Drum 4 | Yes | Yes |
 | Drum 8 | Yes | Yes |
 | Drum 64 | Yes | Yes |
-| Raindrops | Yes | Yes |
 
-Clip-editing sequencers (Sequencer and Poly Sequencer) and non-note utility
-views are intentionally excluded: their pads edit steps or trigger actions
-rather than playing the mapped instrument note.
+Clip-editing sequencers (Sequencer, Poly Sequencer and Raindrops) and non-note
+utility views are intentionally excluded: their pads edit steps or trigger
+actions rather than playing the mapped instrument note.
 
 ## Validation
 
