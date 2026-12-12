@@ -2887,10 +2887,10 @@ replace_once(setup,
     '                "B040??" /* Sustain pedal */);',
     "Push 1 polyphonic aftertouch MIDI input filter")
 
-# Polyphonic aftertouch belongs to every live note-playing view. Chords,
-# Chords 2 and Raindrops were previously omitted even though their pads play
-# scale-mapped MIDI notes; Drum4 and Drum8 were also absent upstream. Keep
-# clip-editing sequencers and non-note utility views out of this dispatch.
+# Polyphonic aftertouch belongs to every live note-playing view. Chords and
+# Chords 2 were omitted even though their pads play scale-mapped MIDI notes;
+# Drum4 and Drum8 were also absent upstream. Raindrops is a clip-editing
+# sequencer, so it must not receive the live-note aftertouch command.
 replace_once(setup,
     "        final Views [] views =\n"
     "        {\n"
@@ -2907,7 +2907,6 @@ replace_once(setup,
     "            Views.DRUM,\n"
     "            Views.DRUM4,\n"
     "            Views.DRUM8,\n"
-    "            Views.RAINDROPS,\n"
     "            Views.CHORDS_2,\n"
     "            Views.DRUM64\n"
     "        };",
