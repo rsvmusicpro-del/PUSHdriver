@@ -107,6 +107,7 @@ class ArrangerClipModeTests(unittest.TestCase):
         model = (ROOT / "overrides/java/de/mossgrabers/bitwig/framework/daw/ModelImpl.java").read_text(encoding="utf-8")
 
         self.assertIn("identityClip.selectClip (this.getClip ())", cursor)
+        self.assertIn("this.identityTrack.isPinned ().set (true)", cursor)
         self.assertIn("this.identityClip.isPinned ().set (true)", cursor)
         self.assertIn("this.clip.createEqualsValue (this.identityClip)", cursor)
         self.assertIn("this.clipIdentityEquals.addValueObserver (this::handleClipIdentityChanged)", cursor)
