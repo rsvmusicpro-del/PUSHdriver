@@ -91,7 +91,14 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
                 this.aggregateStep.setState (StepState.CONTINUE);
 
             if ((state == StepState.START || state == StepState.CONTINUE) && !stepInfo.isMuted ())
+            {
                 this.aggregateStep.setMuted (false);
+                // START + unmuted is the strongest possible aggregate. No
+                // later pitch can change either result, so avoid the remaining
+                // API-17 note reads on the common occupied-step path.
+                if (this.aggregateStep.getState () == StepState.START)
+                    break;
+            }
         }
         return this.aggregateStep;
     }
