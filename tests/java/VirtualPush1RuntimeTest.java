@@ -407,7 +407,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getProject" -> masterModel.project ();
                                 case "getApplication" -> masterModel.application ();
                                 case "getArranger" -> masterModel.arranger ();
-                                case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
+                                case "createNoteClip" -> { if (!arrangerEditMode[0]) newClipModel.createNoteClip (a); yield null; }
                                 default -> unmodeledApi17Call (p, m, a);
                             });
                         modelReference[0] = model;
@@ -587,6 +587,14 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (arrangerEditMode[0],
             "Push 1 Shift+CLIP did not enable selected Arranger clip editing");
+        // New is a Launcher-only action. It must not stop the cursor track
+        // before ModelImpl rejects Launcher clip creation in Arranger edit mode.
+        newClipModel.resetScenario ();
+        newClipModel.setTrackPlaying (true);
+        requireButtonMidiDelivery (midi, VirtualPush1Device.NEW, "New while editing Arrangement");
+        require (newClipModel.createCount () == 0 && newClipModel.stopCount () == 0
+                && newClipModel.isTrackPlaying (),
+            "New changed Launcher clip/playback state while Arrangement editing was active");
         hardware.flush ();
         require (midi.device ().getCCLed (PushControlSurface.PUSH_BUTTON_CLIP) == 4,
             "CLIP hardware LED did not use the Push 1 high state for active Arranger note editing");
