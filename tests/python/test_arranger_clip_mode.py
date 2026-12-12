@@ -103,7 +103,10 @@ class ArrangerClipModeTests(unittest.TestCase):
         assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
         self.assertIn("Push 1 Arrangement LCD context", assembly)
         self.assertIn("display.setCell (3, 2,", assembly)
-        self.assertIn("ARR EDIT", assembly)
+        self.assertIn("StringUtils.optimizeName (this.model.getCursorTrack ().getName (), 8)", assembly)
+        self.assertIn("display.setCell (3, 3,", assembly)
+        self.assertIn("ARR", assembly)
+        self.assertIn("display.setCell (3, 4,", assembly)
         self.assertIn("this.noteEditor.getClip ().getEditPage ()", assembly)
         self.assertIn("Push 1 Arrangement Shift+ROW2 labels", assembly)
         for label in ("Follow", "Cues", "Timeline", "Launcher", "FX Tracks", "Track Ht"):
