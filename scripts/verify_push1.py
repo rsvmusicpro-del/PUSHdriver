@@ -185,6 +185,21 @@ with ZipFile(jar) as archive:
     if "Implementation-Version: 19.2.2" not in manifest:
         raise SystemExit("The extension manifest does not identify the pinned 19.2.2 runtime")
 
+# The upstream PDF is human-readable documentation, not a runtime classpath
+# resource. Keep it byte-for-byte in the separate Bitwig distribution archive.
+distribution = Path("target/PUSHdriver-19.2.2-Bitwig.zip")
+manual = Path("DrivenByMoss-Manual.pdf")
+if not distribution.is_file() or distribution.stat().st_size == 0:
+    raise SystemExit("PUSHdriver distribution archive is missing")
+if not manual.is_file():
+    raise SystemExit("Separate DrivenByMoss manual is missing")
+with ZipFile(distribution) as distribution_archive:
+    manual_name = "DrivenByMoss-Manual.pdf"
+    if manual_name not in distribution_archive.namelist():
+        raise SystemExit("Distribution archive is missing DrivenByMoss-Manual.pdf")
+    if distribution_archive.read(manual_name) != manual.read_bytes():
+        raise SystemExit("Distribution archive manual differs from the verified source PDF")
+
 # Resolve every class-level dependency against the JDK, the Bitwig API and the
 # shaded extension itself. A successful compile alone cannot detect missing
 # runtime classes hidden behind reflective or rarely used controller paths.
