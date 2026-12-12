@@ -92,6 +92,29 @@ def replace_java_method(path: Path, signature: str, replacement: str, label: str
 
 copy_tree("src/main/java/de/mossgrabers/framework", "src/main/java/de/mossgrabers/framework")
 copy_tree("src/main/java/de/mossgrabers/bitwig/framework", "src/main/java/de/mossgrabers/bitwig/framework")
+
+# Validate every short-message and SysEx frame at the final Push 1 MIDI output
+# adapter. The pinned upstream vendor snapshot remains byte-for-byte unchanged.
+midi_output = root / "src/main/java/de/mossgrabers/bitwig/framework/midi/MidiOutputImpl.java"
+replace_java_method(midi_output, "    public void sendSysex (final byte [] data)",
+    """    public void sendSysex (final byte [] data)
+    {
+        de.mossgrabers.framework.daw.midi.Push1MidiMessage.validateSysEx (data);
+        this.port.sendSysex (data.clone ());
+    }""", "Push 1 byte-array SysEx output validation")
+replace_java_method(midi_output, "    public void sendSysex (final String data)",
+    """    public void sendSysex (final String data)
+    {
+        de.mossgrabers.framework.daw.midi.Push1MidiMessage.validateSysEx (data);
+        this.port.sendSysex (data);
+    }""", "Push 1 string SysEx output validation")
+replace_java_method(midi_output, "    protected void sendMidiShort",
+    """    protected void sendMidiShort (final int status, final int data1, final int data2)
+    {
+        de.mossgrabers.framework.daw.midi.Push1MidiMessage.validateShortMessage (status, data1, data2);
+        this.port.sendMidi (status, data1, data2);
+    }""", "Push 1 short MIDI output validation")
+
 # Push 1 uses MIDI only; the Bitwig USB-HID adapter exists for other hardware.
 shutil.rmtree(root / "src/main/java/de/mossgrabers/bitwig/framework/usb", ignore_errors=True)
 copy_tree("src/main/java/de/mossgrabers/bitwig/controller/ableton/push",

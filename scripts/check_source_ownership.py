@@ -19,6 +19,7 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/controller/Push1DisplayText.java",
 "de/mossgrabers/controller/ableton/push/controller/Push1DisplayValueFormatter.java",
 "de/mossgrabers/controller/ableton/push/controller/Push1FirmwareVersion.java",
+"de/mossgrabers/framework/daw/midi/Push1MidiMessage.java",
 "de/mossgrabers/controller/ableton/push/controller/PushTrackScaleState.java",
 "de/mossgrabers/controller/ableton/push/engine/Push1PadGrid.java",
 "de/mossgrabers/controller/ableton/push/engine/sequencer/SequencerEngine.java",
@@ -38,6 +39,7 @@ OVERRIDE_ALLOWLIST={
 }
 PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
+"de/mossgrabers/bitwig/framework/midi/MidiOutputImpl.java",
 "de/mossgrabers/framework/featuregroup/AbstractMode.java",
 "de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java",
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceLayerMode.java",
