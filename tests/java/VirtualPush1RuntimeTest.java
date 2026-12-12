@@ -3832,8 +3832,8 @@ public final class VirtualPush1RuntimeTest
                             case "isPlaying": return false;
                             case "setMute": this.drumPadMuted[index] = (boolean) args[0]; return null;
                             case "setSolo": this.drumPadSolo[index] = (boolean) args[0]; return null;
-                            case "toggleMute": this.drumPadMuted[index] = !this.drumPadMuted[index]; return null;
-                            case "toggleSolo": this.drumPadSolo[index] = !this.drumPadSolo[index]; return null;
+                            case "toggleMute": this.drumPads[index].setMute (!this.drumPads[index].isMute ()); return null;
+                            case "toggleSolo": this.drumPads[index].setSolo (!this.drumPads[index].isSolo ()); return null;
                             case "isSelected": return this.selectedPad[0] == index;
                             case "getColor": return ColorEx.BLUE;
                             case "getIndex": return index;
