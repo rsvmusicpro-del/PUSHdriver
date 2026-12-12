@@ -2921,3 +2921,20 @@ replace_once(note_mode,
     "        }\\n\\n"
     "        switch (index)\\n",
     "Push 1 Shift+ROW2 Arranger controls")
+
+replace_once(note_mode,
+    "    public void updateDisplay2 (final IGraphicDisplay display)\\n    {\\n",
+    "    public void updateDisplay2 (final IGraphicDisplay display)\\n    {\\n"
+    "        if (this.model.isArrangerEditMode () && this.surface.isShiftPressed ())\\n"
+    "        {\\n"
+    "            display.addOptionElement (\\"Follow\\", this.model.getArranger ().isPlaybackFollowEnabled () ? \\"On\\" : \\"Off\\", false, \\"\\", \\"\\", false, true);\\n"
+    "            display.addOptionElement (\\"Cues\\", this.model.getArranger ().areCueMarkersVisible () ? \\"On\\" : \\"Off\\", false, \\"\\", \\"\\", false, true);\\n"
+    "            display.addOptionElement (\\"Timeline\\", this.model.getArranger ().isTimelineVisible () ? \\"On\\" : \\"Off\\", false, \\"\\", \\"\\", false, true);\\n"
+    "            display.addOptionElement (\\"Launcher\\", this.model.getArranger ().isClipLauncherVisible () ? \\"On\\" : \\"Off\\", false, \\"\\", \\"\\", false, true);\\n"
+    "            display.addOptionElement (\\"IO\\", this.model.getArranger ().isIoSectionVisible () ? \\"On\\" : \\"Off\\", false, \\"\\", \\"\\", false, true);\\n"
+    "            display.addOptionElement (\\"FX Tracks\\", this.model.getArranger ().areEffectTracksVisible () ? \\"On\\" : \\"Off\\", false, \\"\\", \\"\\", false, true);\\n"
+    "            display.addOptionElement (\\"Track Ht\\", this.model.getArranger ().hasDoubleRowTrackHeight () ? \\"2x\\" : \\"1x\\", false, \\"\\", \\"\\", false, true);\\n"
+    "            display.addOptionElement (\\"\\", \\"\\", false, \\"\\", \\"\\", false, true);\\n"
+    "            return;\\n"
+    "        }\\n",
+    "Push 1 Arrangement Shift+ROW2 labels")
