@@ -198,6 +198,34 @@ copy_tree("src/main/java/de/mossgrabers/bitwig/controller/ableton/push",
 copy_tree("src/main/java/de/mossgrabers/controller/ableton/push",
           "src/main/java/de/mossgrabers/controller/ableton/push")
 
+# Guard all inherited Push drum grid entry points before translating MIDI notes
+# into matrix coordinates. The physical Push 1 pad protocol is exactly 36..99.
+def guard_physical_pad_grid(path: Path, label: str, note_parameter: str = "note") -> None:
+    source = path.read_text()
+    signature = f"    public void onGridNote (final int {note_parameter}, final int velocity)"
+    start = source.find(signature)
+    if start < 0:
+        raise SystemExit(f"{label}: onGridNote method not found")
+    brace = source.find("{", start)
+    if brace < 0:
+        raise SystemExit(f"{label}: onGridNote body not found")
+    guard = f"if ({note_parameter} < 36 || {note_parameter} > 99 || velocity < 0 || velocity > 127)"
+    if guard in source[brace:brace + 400]:
+        return
+    source = source[:brace + 1] + "\n        " + guard + "\n            return;\n" + source[brace + 1:]
+    path.write_text(source)
+
+
+guard_physical_pad_grid(
+    root / "src/main/java/de/mossgrabers/framework/view/AbstractPlayView.java",
+    "Push 1 play/piano pad bounds", "key")
+guard_physical_pad_grid(
+    root / "src/main/java/de/mossgrabers/framework/view/AbstractChordView.java",
+    "Push 1 chord pad bounds", "key")
+guard_physical_pad_grid(
+    root / "src/main/java/de/mossgrabers/controller/ableton/push/view/PrgChangeView.java",
+    "Push 1 Program Change pad bounds")
+
 # Apply the 19.2.2 Push 1 firmware inquiry parser and LCD row-width fixes.
 device_inquiry = root / "src/main/java/de/mossgrabers/framework/daw/midi/DeviceInquiry.java"
 replace_once(device_inquiry,
@@ -1526,7 +1554,7 @@ replace_once(drum_lane_view,
     "        final int index = note - DRUM_START_KEY;\n"
     "        final int x = index % this.numColumns;",
     "        final int index = note - DRUM_START_KEY;\n"
-    "        if (index < 0 || index >= this.numColumns * this.allRows)\n"
+    "        if (index < 0 || index >= this.numColumns * this.allRows || velocity < 0 || velocity > 127)\n"
     "            return;\n"
     "        final int x = index % this.numColumns;",
     "Drum4/Drum8 incoming grid-note bounds")
@@ -1536,7 +1564,7 @@ replace_once(drum64,
     "        final int index = note - 36;\n"
     "        final int x = index % this.columns;",
     "        final int index = note - 36;\n"
-    "        if (index < 0 || index >= this.columns * this.rows)\n"
+    "        if (index < 0 || index >= this.columns * this.rows || velocity < 0 || velocity > 127)\n"
     "            return;\n"
     "        final int x = index % this.columns;",
     "Drum64View incoming grid-note bounds")
@@ -1580,7 +1608,7 @@ replace_once(drum_view,
     "        if (!this.model.canSelectedTrackHoldNotes ())\n"
     "            return;\n\n"
     "        final int index = note - DRUM_START_KEY;\n"
-    "        if (index < 0 || index >= GRID_COLUMNS * this.allRows)\n"
+    "        if (index < 0 || index >= GRID_COLUMNS * this.allRows || velocity < 0 || velocity > 127)\n"
     "            return;",
     "Drum hybrid incoming grid-note bounds")
 source = drum_view.read_text()

@@ -2187,6 +2187,30 @@ public final class VirtualPush1RuntimeTest
         require (mappedRoot >= 0 && Math.floorMod (mappedRoot, 12) == scaleModel[0].getScaleOffset (),
             "Poly Sequencer lower grid did not map its root note from the active Scale");
 
+        // Invalid MIDI notes must never be converted into negative Poly clip steps.
+        // Seed the lower keyboard's chord memory so the inherited handler would
+        // otherwise attempt to write notes when an out-of-grid note is released.
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        polySequencerView.onGridNote (35, 0);
+        polySequencerView.onGridNote (100, 0);
+        polySequencerView.onGridNote (127, 0);
+        polySequencerView.onGridNote (36, 128);
+        final NotePosition invalidPolyStep = new NotePosition (0, -8, 0);
+        for (int note = 0; note < 128; note++)
+        {
+            invalidPolyStep.setNote (note);
+            require (musicalModel.noteClip ().getStep (invalidPolyStep).getState () == StepState.OFF,
+                "Poly Sequencer accepted an out-of-grid MIDI event and wrote a negative clip step " + note);
+        }
+        invalidPolyStep.setStep (-29);
+        for (int note = 0; note < 128; note++)
+        {
+            invalidPolyStep.setNote (note);
+            require (musicalModel.noteClip ().getStep (invalidPolyStep).getState () == StepState.OFF,
+                "Poly Sequencer accepted MIDI note 127 and wrote a negative clip step " + note);
+        }
+
         // Exercise the real API-17 ITrackBank observer installed by the pinned
         // DrivenByMoss Poly view. The callback must update only its active view.
         require (!TRACK_NOTE_OBSERVERS.isEmpty (),
@@ -2283,10 +2307,27 @@ public final class VirtualPush1RuntimeTest
         final java.lang.reflect.Method aggregatePolyStep = AbstractPolySequencerView.class.getDeclaredMethod (
             "getStep", INoteClip.class, int.class);
         aggregatePolyStep.setAccessible (true);
+        final int [] aggregateReads = { 0 };
+        final INoteClip measuredClip = (INoteClip) java.lang.reflect.Proxy.newProxyInstance (
+            INoteClip.class.getClassLoader (), new Class<?> [] { INoteClip.class }, (proxy, method, arguments) -> {
+                if ("getStep".equals (method.getName ()))
+                    aggregateReads[0]++;
+                try
+                {
+                    return method.invoke (musicalModel.noteClip (), arguments);
+                }
+                catch (final java.lang.reflect.InvocationTargetException failure)
+                {
+                    throw failure.getCause ();
+                }
+            });
         final IStepInfo occupiedAggregate = (IStepInfo) aggregatePolyStep.invoke (
-            polySequencerView, musicalModel.noteClip (), 0);
+            polySequencerView, measuredClip, 0);
         require (occupiedAggregate.getState () == StepState.START,
             "Poly Sequencer aggregate did not report an occupied multi-note step");
+        require (aggregateReads[0] == 38,
+            "Poly Sequencer did not stop after the first unmuted START pitch: expected 38 reads, got "
+                + aggregateReads[0]);
         final IStepInfo emptyAggregate = (IStepInfo) aggregatePolyStep.invoke (
             polySequencerView, musicalModel.noteClip (), 63);
         require (emptyAggregate.getState () == StepState.OFF && emptyAggregate.isMuted (),
@@ -2364,6 +2405,19 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         assertSequencerNotes (sequencerView, musicalModel,
             new int [] { 36, 37, 38, 39, 40, 41, 42 }, "chromatic");
+
+        // Out-of-range MIDI notes must not become negative step coordinates
+        // or false loop-page gestures in the inherited Push note sequencer.
+        musicalModel.setEditPage (2);
+        sequencerView.onGridNote (35, 0);
+        sequencerView.onGridNote (100, 127);
+        sequencerView.onGridNote (100, 0);
+        sequencerView.onGridNote (127, 127);
+        sequencerView.onGridNote (127, 0);
+        sequencerView.onGridNote (36, 128);
+        require (musicalModel.editPage () == 2,
+            "Classic Sequencer treated out-of-range MIDI notes as loop-page pads");
+        musicalModel.setEditPage (0);
 
         // A moving playhead must alter the production pad-grid feedback, not
         // merely update an internal clip cursor.
@@ -2555,6 +2609,7 @@ public final class VirtualPush1RuntimeTest
         drumView.onGridNote (35, 0);
         drumView.onGridNote (100, 100);
         drumView.onGridNote (100, 0);
+        drumView.onGridNote (36, 128);
         require (musicalModel.toggleCount () == drumBeforeInvalidGridNotes,
             "Drum hybrid accepted out-of-range Push pad notes and mutated the clip");
         // The MIDI boundary is 36..99. Long-press callbacks outside it must be ignored
@@ -2587,6 +2642,7 @@ public final class VirtualPush1RuntimeTest
         drum4View.onGridNote (35, 0);
         drum4View.onGridNote (100, 100);
         drum4View.onGridNote (100, 0);
+        drum4View.onGridNote (36, 128);
         require (musicalModel.toggleCount () == drum4BeforeInvalidGridNotes,
             "Drum 4 accepted out-of-range Push pad notes and mutated the clip");
         drum4View.onGridNoteLongPress (35);
@@ -2624,6 +2680,7 @@ public final class VirtualPush1RuntimeTest
         drum8View.onGridNote (35, 0);
         drum8View.onGridNote (100, 100);
         drum8View.onGridNote (100, 0);
+        drum8View.onGridNote (36, 128);
         require (musicalModel.toggleCount () == drum8BeforeInvalidGridNotes,
             "Drum 8 accepted out-of-range Push pad notes and mutated the clip");
         drum8View.onGridNoteLongPress (35);
@@ -2704,6 +2761,16 @@ public final class VirtualPush1RuntimeTest
                 "Drum64 pad note " + note + " mapped to " + selectedPadField.getInt (drum64View)
                     + " instead of " + expectedPad);
         }
+        final int selectedPadBeforeInvalidInput = selectedPadField.getInt (drum64View);
+        drum64View.onGridNote (35, 100);
+        drum64View.onGridNote (35, 0);
+        drum64View.onGridNote (100, 100);
+        drum64View.onGridNote (100, 0);
+        drum64View.onGridNote (127, 100);
+        drum64View.onGridNote (127, 0);
+        drum64View.onGridNote (36, 128);
+        require (selectedPadField.getInt (drum64View) == selectedPadBeforeInvalidInput,
+            "Drum64 changed its selected pad in response to MIDI notes outside the physical Push grid");
         // API-17 track-note observers are another external boundary: malformed
         // note numbers must not index the fixed 128-entry Drum64 pressed-key array.
         final java.lang.reflect.Method drum64NoteObserver = drum64View.getClass ().getSuperclass ()
@@ -3018,6 +3085,13 @@ public final class VirtualPush1RuntimeTest
                 "Reference Chords row " + row + " emitted no chord-tone MIDI events");
         }
 
+        final int invalidChordEventsBefore = midi.rawInputOutput ().size ();
+        chordsView.onGridNote (35, 100);
+        chordsView.onGridNote (100, 100);
+        chordsView.onGridNote (36, 128);
+        require (midi.rawInputOutput ().size () == invalidChordEventsBefore,
+            "Chords view accepted an out-of-range pad or velocity and emitted MIDI");
+
         viewManager.setActive (Views.CHORDS_2);
         chords2View.updateNoteMapping ();
         drainScheduled (state, 100);
@@ -3053,6 +3127,11 @@ public final class VirtualPush1RuntimeTest
         final PrgChangeView programChangeView = (PrgChangeView) viewManager.get (Views.PRG_CHANGE);
         viewManager.setActive (Views.PRG_CHANGE);
         int programEventStart = midi.rawInputOutput ().size ();
+        programChangeView.onGridNote (35, 100);
+        programChangeView.onGridNote (100, 100);
+        programChangeView.onGridNote (36, 128);
+        require (midi.rawInputOutput ().size () == programEventStart,
+            "Program Change view emitted an invalid program for an out-of-range pad or velocity");
         programChangeView.onGridNote (36, 100);
         List<int []> programEvents = midi.rawInputOutput ();
         require (programEvents.size () == programEventStart + 1
