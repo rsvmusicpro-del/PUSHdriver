@@ -116,8 +116,19 @@ class ArrangerClipModeTests(unittest.TestCase):
         bind_identity = cursor[cursor.index("private void bindIdentityToCurrentClip"):cursor.index("private void handleClipIdentityChanged")]
         self.assertNotIn("createEqualsValue", bind_identity)
         self.assertIn("this.editGeneration++", cursor)
+        self.assertIn("this.editGestureActive = true", cursor)
+        self.assertIn("this.editGestureInvalidated = false", cursor)
+        self.assertIn("return this.canReadNoteData () && !this.editGestureInvalidated", cursor)
+        self.assertIn("if (this.editGestureActive)", cursor)
+        self.assertIn("this.editGestureInvalidated = true", cursor)
         self.assertIn("this.editSteps.clear ()", cursor)
         self.assertIn("this.clearStepCache ()", cursor)
+        step_observer = cursor[cursor.index("private void handleStepData"):cursor.index("private StepInfoImpl getUpdateableStep")]
+        self.assertIn("if (!this.canReadNoteData ())", step_observer)
+        velocity_update = cursor[cursor.index("public void updateStepVelocity"):cursor.index("public void changeStepVelocitySpread")]
+        self.assertIn("if (!this.canEditNoteData ())", velocity_update)
+        pitch_update = cursor[cursor.index("public void moveStepY"):cursor.index("public void updateStepMuteState")]
+        self.assertIn("if (!this.canEditNoteData ())", pitch_update)
         self.assertIn("Arrays.fill (channel, null)", cursor)
         step_cache = cursor[cursor.index("private IStepInfo [] [] [] getStepInfos"):cursor.rindex("}")]
         self.assertIn("else", step_cache)
