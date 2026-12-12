@@ -51,19 +51,6 @@ capability; white is reserved for the neutral information action.
 | Device Chains | Slot-chain selectors | Inherited Device action row | ROW1 static low yellow for existing chains, black for empty slots |
 | Device Browser | Filter-column navigation and preview | Filter/result item selection | ROW1 static on/off with orange preview state; ROW2 active item indication |
 
-## Arrangement editing
-
-Arrangement note editing is a context of the existing Note/Sequencer/Drum
-views, not a second sequencer. **Shift+CLIP** toggles the selected Arranger
-note clip versus the Launcher cursor clip. The command refuses to enter
-Arranger mode without an existing selected note clip on a note-capable track,
-then refreshes the active view and announces the new context. The dedicated
-CLIP button LED also stays lit while Arranger note editing is active, making
-the selected editing context visible without changing pad/LED ownership.
-
-The API-17 implementation edits notes in the selected Arrangement clip. It
-does not claim to create, move, trim, split or delete timeline clip blocks.
-
 ## Regression contract
 
 scripts/check_push1_menu_row_contract.py verifies LCD-half/button-row

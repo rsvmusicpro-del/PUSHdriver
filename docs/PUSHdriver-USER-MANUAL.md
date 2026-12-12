@@ -119,15 +119,6 @@ Les boutons dédiés **DOUBLE** et **QUANTIZE** restent disponibles hors du mode
 
 Les réglages de plage, boucle et accent sont transmis au modèle de clip Bitwig ; PUSHdriver ne simule pas les fonctions de clip propres à Ableton Live qui ne sont pas exposées par l'API 17.
 
-### Édition de notes dans l’Arrangement (Push 1)
-1. Dans Bitwig, sélectionnez un clip MIDI dans la timeline **Arranger**.
-2. Appuyez sur **Shift + CLIP** sur le Push 1 : les vues Play, Chords, Piano, Drum 64, Sequencer, Poly Sequencer, Raindrops, Drum, Drum 4 et Drum 8 ciblent alors le curseur du clip Arrangement sélectionné.
-3. Utilisez les pads comme d’habitude pour ajouter, modifier ou supprimer les notes.
-4. Appuyez à nouveau sur **Shift + CLIP** pour revenir au curseur de clip **Launcher/Session**.
-
-Si aucun clip de notes n’est sélectionné dans l’Arranger, PUSHdriver refuse le changement de contexte. Le mode Session/Launcher reste le mode par défaut. Cette fonction édite le contenu musical du clip sélectionné ; elle ne permet pas de créer, déplacer, rogner, scinder ou supprimer les blocs de clips sur la timeline.
-
-Ce contexte d’édition ne désactive pas les fonctions globales de composition et de mixage : le transport, le mixeur des pistes, le mode Master, les appareils, l’écriture d’automation de l’Arrangement et Note Repeat restent accessibles par leurs commandes habituelles. Note Repeat traite les notes jouées en direct sur l’entrée MIDI ; pour enregistrer ces répétitions dans l’Arrangement, armez la piste et lancez l’enregistrement Bitwig. Il ne réécrit pas les notes déjà présentes dans le clip sélectionné.
 
 
 La couverture runtime vérifie une banque virtuelle de huit pistes × huit emplacements et une banque de 64 scènes. Le lancement réel, la quantification, les transitions et le moteur audio restent ceux de Bitwig Studio.
@@ -162,7 +153,7 @@ Le comportement précis dépend de l’état du transport et des fonctions expos
 - **Delete + Automation** réinitialise les overrides d’automation.
 - Un appui long sur **Automation** ouvre temporairement le choix du mode d’écriture ; relâcher le bouton restaure le mode précédent.
 
-Ces commandes pilotent le transport Bitwig et restent indépendantes du contexte d’édition de notes activé par **Shift + CLIP**. Le banc virtuel vérifie le routage des commandes et leur coexistence avec l’édition Arrangement ; seul Bitwig en direct peut confirmer l’enregistrement effectif des courbes et leur comportement temporel.
+Ces commandes pilotent le transport Bitwig. Le banc virtuel vérifie le routage des commandes ; seul Bitwig en direct peut confirmer l’enregistrement effectif des courbes et leur comportement temporel.
 
 ### Mode Master (bouton MASTER)
 Le bouton **MASTER** ouvre le mode de la piste Master. Les quatre premiers encodeurs contrôlent :
@@ -324,7 +315,7 @@ Les sons et la réponse audio sont gérés par Bitwig et les plug-ins chargés.
 
 Le service Note Repeat peut être fourni par Bitwig après le démarrage du contrôleur. PUSHdriver résout alors le service courant lors des changements de réglage au lieu de conserver une référence initialement absente.
 
-Note Repeat est un traitement global de l’entrée MIDI et reste utilisable lorsque **Shift + CLIP** cible un clip Arrangement. Il répète les notes jouées en direct ; il ne transforme pas les notes déjà enregistrées du clip en répétitions. Pour capturer le jeu répété dans la timeline, armez la piste et enregistrez avec le transport Bitwig.
+Note Repeat est un traitement global de l’entrée MIDI. Il répète les notes jouées en direct ; il ne transforme pas les notes déjà enregistrées du clip en répétitions. Pour capturer le jeu répété dans la timeline, armez la piste et enregistrez avec le transport Bitwig.
 
 Le séquenceur classique programme des notes dans un clip via la grille.
 - Les rangées représentent les notes disponibles ; les colonnes représentent les pas.
