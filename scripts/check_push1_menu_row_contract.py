@@ -227,7 +227,7 @@ browser_lower = browser_colors.split("index = this.isButtonRow (1", 1)[1]
 require("isButtonRow (0, buttonID)" in browser_upper
         and "getFilterColumn (index)" in browser_upper,
         "Browser Row 1 must indicate the upper filter-column selectors")
-require("isButtonRow (1, buttonID)" in browser_lower
+require("index = this.isButtonRow (1, buttonID)" in browser_colors
         and "getFilterColumn (index)" in browser_lower,
         "Browser Row 2 must indicate the lower item-selector row")
 require("PUSH_ORANGE_HI" in browser_upper and "PUSH_ORANGE_LO" in browser_upper,
