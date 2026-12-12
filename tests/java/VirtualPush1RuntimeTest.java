@@ -2151,7 +2151,10 @@ public final class VirtualPush1RuntimeTest
         musicalModel.setEditPage (3);
         midi.device ().tapButton (VirtualPush1Device.IN);
         require (musicalModel.editPage () == 4 && musicalModel.pageForwardCount () == 2,
-            "Push 1 In did not advance the active Poly Sequencer clip page");
+            "Push 1 In did not advance the active Poly Sequencer clip page; page="
+                + musicalModel.editPage () + ", forwards=" + musicalModel.pageForwardCount ()
+                + ", mode=" + modes.getActiveID () + ", view=" + viewManager.getActiveID ()
+                + ", activeViewClass=" + (viewManager.getActive () == null ? "null" : viewManager.getActive ().getClass ().getName ()));
         midi.device ().tapButton (VirtualPush1Device.OUT);
         require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == 2,
             "Push 1 Out did not return the active Poly Sequencer clip page");
