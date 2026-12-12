@@ -3396,25 +3396,30 @@ public final class VirtualPush1RuntimeTest
 
         // Exercise API-17 IBank selection and page contracts independently
         // of the UI paths above, including the host's delayed observer delivery.
+        final int initialDrumSelection = musicalModel.selectedPad[0];
+        final int initialDrumScroll = musicalModel.scrollPosition[0];
+        final int firstTestPad = Math.min (63, Math.max (0, initialDrumScroll) + 1 == initialDrumSelection
+            ? Math.max (0, initialDrumScroll) + 2 : Math.max (0, initialDrumScroll) + 1);
         final List<String> drumSelectionEvents = new java.util.ArrayList<> ();
         final de.mossgrabers.framework.observer.IItemSelectionObserver drumSelectionObserver =
             (index, selected) -> drumSelectionEvents.add (index + ":" + selected);
         musicalModel.drumPadBank.addSelectionObserver (drumSelectionObserver);
-        musicalModel.drumPads[37].select ();
-        require (musicalModel.drumPadBank.getSelectedItem ().orElseThrow ().getIndex () == 37,
+        musicalModel.drumPads[firstTestPad].select ();
+        require (musicalModel.drumPadBank.getSelectedItem ().orElseThrow ().getIndex () == firstTestPad,
             "Drum-pad selection did not update the selected item on the visible page");
         drainScheduled (state, 100);
-        require (drumSelectionEvents.equals (List.of ("0:false", "37:true")),
+        require (drumSelectionEvents.equals (List.of (initialDrumSelection + ":false", firstTestPad + ":true")),
             "Drum-pad selection observers did not receive ordered deselection/selection events: " + drumSelectionEvents);
-        musicalModel.drumPadBank.selectItemAtPosition (42);
+        musicalModel.drumPadBank.selectItemAtPosition (firstTestPad + 1);
         drainScheduled (state, 100);
-        require (musicalModel.drumPadBank.getSelectedItem ().orElseThrow ().getIndex () == 42
+        require (musicalModel.drumPadBank.getSelectedItem ().orElseThrow ().getIndex () == firstTestPad + 1
                 && musicalModel.drumPadBank.getSelectedItems ().size () == 1,
             "IBank.selectItemAtPosition did not keep selection and selected-item queries coherent");
-        require (drumSelectionEvents.subList (2, 4).equals (List.of ("37:false", "42:true")),
+        require (drumSelectionEvents.subList (2, 4).equals (
+                List.of (firstTestPad + ":false", (firstTestPad + 1) + ":true")),
             "Selecting a second drum pad did not notify both state transitions: " + drumSelectionEvents);
         musicalModel.drumPadBank.removeSelectionObserver (drumSelectionObserver);
-        musicalModel.drumPadBank.selectItemAtPosition (43);
+        musicalModel.drumPadBank.selectItemAtPosition (firstTestPad + 2);
         drainScheduled (state, 100);
         require (drumSelectionEvents.size () == 4,
             "Removed drum-pad selection observer continued receiving notifications");
@@ -3435,8 +3440,8 @@ public final class VirtualPush1RuntimeTest
         require (drumPageAdjustments[0] == 2,
             "Drum-pad bank page observers did not receive exactly one callback per page change");
         musicalModel.drumPadBank.removePageObserver (drumPageObserver);
-        musicalModel.drumPadBank.selectItemAtPosition (0);
-        musicalModel.drumPadBank.scrollTo (36, false);
+        musicalModel.drumPadBank.selectItemAtPosition (initialDrumSelection);
+        musicalModel.drumPadBank.scrollTo (initialDrumScroll, false);
         drainScheduled (state, 100);
 
         // Exercise the complete Swing simulator in memory on every CI run.
