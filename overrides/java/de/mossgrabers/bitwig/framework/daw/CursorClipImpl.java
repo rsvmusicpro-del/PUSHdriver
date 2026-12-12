@@ -1256,7 +1256,7 @@ public class CursorClipImpl implements INoteClip
             {
                 if (generation != this.editGeneration)
                     break;
-                this.sendClipData (editStep);
+                this.sendClipData (editStep, generation);
                 if (generation != this.editGeneration)
                     break;
             }
@@ -1280,7 +1280,7 @@ public class CursorClipImpl implements INoteClip
             }
             return;
         }
-        this.sendClipData (editStep);
+        this.sendClipData (editStep, generation);
         if (generation == this.editGeneration && !this.editSteps.isEmpty ())
             this.host.scheduleTask ( () -> this.delayedUpdate (new NotePosition (editStep.getChannel (), editStep.getStep (), editStep.getNote ()), generation), 100);
     }
@@ -1291,9 +1291,12 @@ public class CursorClipImpl implements INoteClip
      *
      * @param notePosition The position of the note
      */
-    private void sendClipData (final NotePosition notePosition)
+    private void sendClipData (final NotePosition notePosition, final long generation)
     {
-        if (!this.canEditNoteData ())
+        // Re-check the generation after canEditNoteData(): resolving a changed
+        // identity may rebind the pinned cursor and make the new clip editable.
+        // The stale gesture must still be rejected before the first API write.
+        if (generation != this.editGeneration || !this.canEditNoteData () || generation != this.editGeneration)
             return;
         final NoteStep noteInfo = this.getNoteStep (notePosition);
         if (noteInfo == null)
