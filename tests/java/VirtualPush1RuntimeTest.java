@@ -1955,6 +1955,86 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SELECT);
         require (!state.fillModeActive, "Select+Repeat did not disable transport Fill Mode");
 
+        // Arrangement note-edit context must not disable independent global
+        // composition services. Exercise the real Push bindings while the
+        // selected Arranger clip is active, then prove note edits still target
+        // that clip rather than the Launcher.
+        arrangerMusicalModel.clipExists[0] = true;
+        arrangerMusicalModel.setCanHoldNotes (true);
+        arrangerViewManager.setActive (Views.SEQUENCER);
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (arrangerEditMode[0], "Could not enter Arrangement context for composition integration test");
+
+        // Track mixer modes are global to the selected track, not bound to the
+        // Launcher note-clip cursor. Verify all three encoder banks while the
+        // Arranger note clip remains the active composition target.
+        modes.setActive (Modes.VOLUME);
+        final MixerModel.ParameterState arrangementVolume = mixerModel.volume (0);
+        final int arrangementVolumeChanges = arrangementVolume.changes;
+        midi.device ().turnEncoderBy (0, 1);
+        require (arrangementVolume.changes == arrangementVolumeChanges + 1,
+            "Track volume encoder was blocked by Arrangement note-edit context");
+        modes.setActive (Modes.PAN);
+        final MixerModel.ParameterState arrangementPan = mixerModel.pan (0);
+        final int arrangementPanChanges = arrangementPan.changes;
+        midi.device ().turnEncoderBy (0, -1);
+        require (arrangementPan.changes == arrangementPanChanges + 1,
+            "Track pan encoder was blocked by Arrangement note-edit context");
+        modes.setActive (Modes.SEND1);
+        final MixerModel.ParameterState arrangementSend = mixerModel.send (0, 0);
+        final int arrangementSendChanges = arrangementSend.changes;
+        midi.device ().turnEncoderBy (0, 1);
+        require (arrangementSend.changes == arrangementSendChanges + 1,
+            "Track send encoder was blocked by Arrangement note-edit context");
+        modes.setActive (Modes.TRACK);
+        midi.device ().tapButton (VirtualPush1Device.MASTER);
+        require (modes.isActive (Modes.MASTER), "Master mixer mode could not be entered while Arrangement editing was active");
+        final int arrangementMasterVolumeChanges = masterModel.volume.changes;
+        midi.device ().turnEncoderBy (0, 1);
+        require (masterModel.volume.changes == arrangementMasterVolumeChanges + 1,
+            "Master volume encoder was blocked by Arrangement note-edit context");
+        modes.setActive (Modes.TRACK);
+
+        final boolean arrangerAutomationBefore = state.writingArrangerAutomation;
+        midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
+        require (state.writingArrangerAutomation != arrangerAutomationBefore,
+            "Arrangement automation command was blocked by Arrangement note-edit context");
+        final boolean launcherAutomationBefore = state.writingClipLauncherAutomation;
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (state.writingClipLauncherAutomation != launcherAutomationBefore,
+            "Clip Launcher automation command was blocked by Arrangement note-edit context");
+
+        final boolean repeatBeforeArrangement = midi.noteRepeat ().isActive ();
+        midi.device ().tapButton (VirtualPush1Device.REPEAT);
+        require (midi.noteRepeat ().isActive () != repeatBeforeArrangement,
+            "Note Repeat activation was blocked by Arrangement note-edit context");
+        final int arrangerCompositionWrites = arrangerMusicalModel.toggleCount ();
+        final int launcherCompositionWrites = musicalModel.toggleCount ();
+        final var arrangementSequencer = (de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ();
+        arrangementSequencer.getClip ().toggleStep (new NotePosition (0, 1, 62), 110);
+        require (arrangerMusicalModel.toggleCount () == arrangerCompositionWrites + 1
+                && musicalModel.toggleCount () == launcherCompositionWrites,
+            "Composition note edit did not remain isolated to the selected Arrangement clip while Note Repeat was active");
+
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (!arrangerEditMode[0], "Could not leave Arrangement context after composition integration test");
+        require (midi.noteRepeat ().isActive (), "Leaving Arrangement context unexpectedly disabled Note Repeat");
+        midi.device ().tapButton (VirtualPush1Device.REPEAT);
+        if (state.writingArrangerAutomation != arrangerAutomationBefore)
+            midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
+        if (state.writingClipLauncherAutomation != launcherAutomationBefore)
+        {
+            midi.device ().pressButton (VirtualPush1Device.SHIFT);
+            midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
+            midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        }
+
         // The Push 1 New override must locate a free slot before stopping the
         // cursor track, stop only that track, and preserve the Shift+New
         // no-overdub behavior. The other track is deliberately playing.
