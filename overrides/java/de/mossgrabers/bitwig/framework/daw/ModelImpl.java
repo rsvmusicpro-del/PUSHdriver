@@ -113,17 +113,17 @@ public class ModelImpl extends AbstractModel
 
         // Create the Arranger cursors during extension initialization. Bitwig
         // cursor objects are host resources and must not be created from a MIDI
-        // callback after init has completed. The identity cursor has its own
-        // track so it can be pinned without pinning the controller's live track.
-        final CursorTrack arrangerIdentityTrack = controllerHost.createCursorTrack (
-            "PUSHdriverArrangerIdentity", "PUSHdriver Arranger Identity", 0, 0, true);
+        // callback after init has completed. Each identity snapshot owns its
+        // cursor track so the different grid sizes cannot interfere when pinned.
         for (final int columns: new int [] { 8, 16, 32, 128 })
         {
             final int rows = 128;
             final String key = columns + "-" + rows;
-            final PinnableCursorClip identityClip = arrangerIdentityTrack.createLauncherCursorClip (columns, rows);
+            final CursorTrack identityTrack = controllerHost.createCursorTrack (
+                "PUSHdriverArrangerIdentity" + columns, "PUSHdriver Arranger Identity " + columns, 0, 0, true);
+            final PinnableCursorClip identityClip = identityTrack.createLauncherCursorClip (columns, rows);
             this.arrangerCursorClips.put (key, new CursorClipImpl (this.host,
-                controllerHost.createArrangerCursorClip (columns, rows), this.valueChanger, columns, rows, arrangerIdentityTrack, identityClip));
+                controllerHost.createArrangerCursorClip (columns, rows), this.valueChanger, columns, rows, identityTrack, identityClip));
         }
         this.cursorTrack = new CursorTrackImpl (this, this.host, this.valueChanger, this.bwCursorTrack, this.rootTrackGroup, (ApplicationImpl) this.application, numSends, numScenes);
 
