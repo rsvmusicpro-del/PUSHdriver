@@ -113,7 +113,7 @@ public class ModelImpl extends AbstractModel
         // Create the Arranger cursors during extension initialization. Bitwig
         // cursor objects are host resources and must not be created from a MIDI
         // callback after init has completed.
-        for (final int columns: new int [] { 8, 16, 32 })
+        for (final int columns: new int [] { 8, 16, 32, 128 })
         {
             final int rows = 128;
             final String key = columns + "-" + rows;
