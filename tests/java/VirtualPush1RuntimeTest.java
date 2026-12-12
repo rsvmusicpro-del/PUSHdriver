@@ -3781,8 +3781,8 @@ public final class VirtualPush1RuntimeTest
                             return null;
                         }
                         case "setSkipDisabledItems": return null;
-                        case "hasSoloedPads": return java.util.Arrays.stream (this.drumPadSolo).anyMatch (value -> value);
-                        case "hasMutedPads": return java.util.Arrays.stream (this.drumPadMuted).anyMatch (value -> value);
+                        case "hasSoloedPads": return this.hasSoloedDrumPads ();
+                        case "hasMutedPads": return this.hasMutedDrumPads ();
                         case "setIndication": this.indication[0] = (boolean) args[0]; return null;
                         case "clearMute": java.util.Arrays.fill (this.drumPadMuted, false); return null;
                         case "clearSolo": java.util.Arrays.fill (this.drumPadSolo, false); return null;
@@ -3834,6 +3834,22 @@ public final class VirtualPush1RuntimeTest
                     || requestedPosition == this.scrollPosition[0])
                 return;
             this.scrollPosition[0] = requestedPosition;
+        }
+
+        private boolean hasSoloedDrumPads ()
+        {
+            for (final boolean solo: this.drumPadSolo)
+                if (solo)
+                    return true;
+            return false;
+        }
+
+        private boolean hasMutedDrumPads ()
+        {
+            for (final boolean muted: this.drumPadMuted)
+                if (muted)
+                    return true;
+            return false;
         }
 
         private void notifyDrumPageObservers ()
