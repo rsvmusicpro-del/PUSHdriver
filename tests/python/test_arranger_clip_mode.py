@@ -108,8 +108,12 @@ class ArrangerClipModeTests(unittest.TestCase):
 
         self.assertIn("identityClip.selectClip (this.getClip ())", cursor)
         self.assertIn("this.identityClip.isPinned ().set (true)", cursor)
-        self.assertIn("this.getClip ().createEqualsValue (this.identityClip)", cursor)
+        self.assertIn("this.clip.createEqualsValue (this.identityClip)", cursor)
         self.assertIn("this.clipIdentityEquals.addValueObserver (this::handleClipIdentityChanged)", cursor)
+        constructor = cursor[cursor.index("public CursorClipImpl (final IHost host, final Clip clip"):cursor.index("public void enableObservers")]
+        self.assertIn("this.clip.createEqualsValue (this.identityClip)", constructor)
+        bind_identity = cursor[cursor.index("private void bindIdentityToCurrentClip"):cursor.index("private void handleClipIdentityChanged")]
+        self.assertNotIn("createEqualsValue", bind_identity)
         self.assertIn("this.editGeneration++", cursor)
         self.assertIn("this.editSteps.clear ()", cursor)
         self.assertIn("this.clearStepCache ()", cursor)
