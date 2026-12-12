@@ -129,6 +129,16 @@ public class CursorClipImpl implements INoteClip
             this.pinnableClip.isPinned ().markInterested ();
 
         this.clip.getTrack ().canHoldNoteData ().markInterested ();
+
+        // Create the equality observer during extension initialization. The
+        // cursor proxies are host resources and must not be created lazily from
+        // a Push MIDI callback.
+        if (this.identityClip != null)
+        {
+            this.clipIdentityEquals = this.clip.createEqualsValue (this.identityClip);
+            this.clipIdentityEquals.markInterested ();
+            this.clipIdentityEquals.addValueObserver (this::handleClipIdentityChanged);
+        }
     }
 
 
@@ -1421,10 +1431,7 @@ public class CursorClipImpl implements INoteClip
             return true;
 
         if (this.clipIdentityEquals == null)
-        {
-            this.bindIdentityToCurrentClip ();
-            return this.clipIdentityEquals != null && this.clipIdentityEquals.get ();
-        }
+            return false;
 
         if (!this.clipIdentityEquals.get ())
             this.handleClipIdentityChanged (false);
@@ -1444,12 +1451,6 @@ public class CursorClipImpl implements INoteClip
         this.identityClip.selectClip (this.getClip ());
         this.identityTrack.isPinned ().set (true);
         this.identityClip.isPinned ().set (true);
-        if (this.clipIdentityEquals == null)
-        {
-            this.clipIdentityEquals = this.getClip ().createEqualsValue (this.identityClip);
-            this.clipIdentityEquals.markInterested ();
-            this.clipIdentityEquals.addValueObserver (this::handleClipIdentityChanged);
-        }
     }
 
 
