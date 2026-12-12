@@ -217,6 +217,17 @@ public final class VirtualPush1RuntimeTest
         final NewClipModel newClipModel = new NewClipModel ();
         newClipModel.setTrackExists (true);
         final MusicalModel musicalModel = new MusicalModel (state);
+        final NotePosition transposeProbe = new NotePosition ();
+        musicalModel.noteClip ().setStep (transposeProbe, 100, 0.25);
+        musicalModel.noteClip ().updateStepTranspose (transposeProbe, 23.5);
+        require (Math.abs (musicalModel.noteClip ().getStep (transposeProbe).getTranspose () - 23.5) < 0.000001,
+            "INoteClip transpose update did not retain the requested semitone offset");
+        musicalModel.noteClip ().updateStepTranspose (transposeProbe, 30.0);
+        require (Math.abs (musicalModel.noteClip ().getStep (transposeProbe).getTranspose () - 24.0) < 0.000001,
+            "INoteClip transpose update did not clamp to +24 semitones");
+        musicalModel.noteClip ().updateStepTranspose (transposeProbe, -30.0);
+        require (Math.abs (musicalModel.noteClip ().getStep (transposeProbe).getTranspose () + 24.0) < 0.000001,
+            "INoteClip transpose update did not clamp to -24 semitones");
         final NotePosition recurrenceMaskProbe = new NotePosition ();
         musicalModel.noteClip ().setStep (recurrenceMaskProbe, 100, 0.25);
         musicalModel.noteClip ().updateStepRecurrenceMask (recurrenceMaskProbe, 0);
@@ -3616,6 +3627,7 @@ public final class VirtualPush1RuntimeTest
         private final Map<String, Double> repeatCurves = new java.util.HashMap<> ();
         private final Map<String, Double> repeatVelocityCurves = new java.util.HashMap<> ();
         private final Map<String, Double> repeatVelocityEnds = new java.util.HashMap<> ();
+        private final Map<String, Double> transposes = new java.util.HashMap<> ();
         private final Map<String, Integer> recurrenceLengths = new java.util.HashMap<> ();
         private final Map<String, Integer> recurrenceMasks = new java.util.HashMap<> ();
         private final Map<String, Boolean> recurrenceEnabled = new java.util.HashMap<> ();
@@ -3710,6 +3722,19 @@ public final class VirtualPush1RuntimeTest
                         case "updateStepDuration":
                             this.durations.put (this.key ((NotePosition) args[0]), ((Number) args[1]).doubleValue ());
                             return null;
+                        case "changeStepTranspose": {
+                            final String key = this.key ((NotePosition) args[0]);
+                            final int raw = (int) args[1];
+                            final int delta = raw < 64 ? raw : raw - 128;
+                            final double next = this.transposes.getOrDefault (key, 0.0) + (delta < 0 ? -1.0 : 1.0);
+                            this.transposes.put (key, Math.max (-24.0, Math.min (24.0, next)));
+                            return null;
+                        }
+                        case "updateStepTranspose": {
+                            final String key = this.key ((NotePosition) args[0]);
+                            this.transposes.put (key, Math.max (-24.0, Math.min (24.0, ((Number) args[1]).doubleValue ())));
+                            return null;
+                        }
                         case "updateStepIsRepeatEnabled":
                             this.repeatEnabled.put (this.key ((NotePosition) args[0]), (boolean) args[1]);
                             return null;
@@ -4003,7 +4028,8 @@ public final class VirtualPush1RuntimeTest
                     case "getDuration" -> this.durations.getOrDefault (key, 0.25);
                     case "getVelocity" -> 100.0;
                     case "getVelocitySpread", "getReleaseVelocity", "getPressure", "getTimbre", "getPan",
-                         "getTranspose", "getGain", "getChance" -> 0.0;
+                         "getGain", "getChance" -> 0.0;
+                    case "getTranspose" -> this.transposes.getOrDefault (key, 0.0);
                     case "getRepeatCurve" -> this.repeatCurves.getOrDefault (key, 0.0);
                     case "getRepeatVelocityCurve" -> this.repeatVelocityCurves.getOrDefault (key, 0.0);
                     case "getRepeatVelocityEnd" -> this.repeatVelocityEnds.getOrDefault (key, 0.0);
