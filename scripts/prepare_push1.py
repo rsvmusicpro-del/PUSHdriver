@@ -2895,7 +2895,6 @@ replace_once(note_mode,
     "        {\n"
     "            display.setCell (2, 2, StringUtils.optimizeName (this.model.getCursorTrack ().getName (), 8));\n"
     "            display.setCell (3, 2, \"ARR EDIT\");\n"
-    "            display.setCell (3, 3, \"Pg \" + (this.model.getArrangerNoteClip (16, 128).getEditPage () + 1));\n"
     "        }\n",
     "Push 1 Arrangement LCD context")
 replace_once(note_mode,
@@ -2938,3 +2937,18 @@ replace_once(note_mode,
     "            return;\n"
     "        }\n",
     "Push 1 Arrangement Shift+ROW2 labels")
+
+replace_once(note_mode,
+    "        if (notes.isEmpty ())\n"
+    "        {\n"
+    "            display.setRow (1, \"                     Please selecta note...                         \");\n"
+    "            return;\n"
+    "        }\n",
+    "        if (notes.isEmpty ())\n"
+    "        {\n"
+    "            display.setRow (1, \"                     Please selecta note...                         \");\n"
+    "            return;\n"
+    "        }\n"
+    "        if (this.model.isArrangerEditMode ())\n"
+    "            display.setCell (3, 3, \"Pg \" + (this.noteEditor.getClip ().getEditPage () + 1));\n",
+    "Push 1 Arrangement active note-editor page")
