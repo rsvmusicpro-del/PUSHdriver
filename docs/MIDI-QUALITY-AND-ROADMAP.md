@@ -31,13 +31,31 @@ Clip-editing layouts (Classic Sequencer, Poly Sequencer and Raindrops) are delib
 
 Virtual source-contract tests verify the input subscription, six-view registration, and the conversion paths. They do not measure pressure curves, pad calibration, event latency, or the behavior of a physical Push 1 in Bitwig 4.3.10.
 
+## Mix and edit controls: repeated-motion semantics
+
+The Push 1's rotary encoders use signed 7-bit two's-complement relative deltas: 0 is no movement, 1..63 are positive increments, and 64..127 are negative increments (-64..-1). The Push setup already selects `TwosComplementValueChanger`; the new exhaustive regression test now verifies all 128 values, encode/decode round-trips, zero-delta no-op, repeated identical ticks, acceleration magnitude and parameter-bound saturation.
+
+**Do not deduplicate relative encoder packets by equal bytes or short time windows.** Two consecutive CC messages with the same controller and value (for example, two successive +1 ticks) are two deliberate detents. Suppressing them would lose user movement. A value of zero is a genuine no-op. Larger magnitudes are deliberate acceleration and must not be reduced to a one-step change.
+
+Control types must be treated separately:
+
+- Relative encoders (volume, pan, sends, device parameters, browser navigation and edit controls): decode each valid delta exactly once and accumulate it against the current DAW value. Clamp at the parameter's legal range; never wrap.
+- Absolute controls (fader-like values): the value describes a target position, not a delta. Repeated identical positions are idempotent state assignments, but must not be globally suppressed before touch/automation handling.
+- Momentary buttons and touch sensors: pair DOWN/UP edges; do not convert a held control into repeated toggles. A legitimate press after a release remains a new action.
+- Musical pads and note-repeat: repeated note events are musical data, not duplicates. Never debounce or coalesce Note On/Off, pressure or ordered note events.
+- Feedback (LED/LCD): redundant state frames may be coalesced only after the newest state is known, while preserving required ordering and critical note/control traffic.
+
+Ableton Live's documented Relative (lin 2's Comp.) mapping for Push User Mode matches the controller's two's-complement family. Live also supports acceleration-aware relative encoders and absolute-control takeover modes (Pick-Up / Value Scaling) for bank switching. PUSHdriver's native Bitwig integration instead uses the host API's parameter observers and relative value changer; it must not pretend to offer Live's exact MIDI-map takeover setting where Bitwig's controller API does not expose it.
+
+The mixer and device-edit paths share the same relative value changer, so the same decoder contract applies to track volume/pan/send, device parameter pages, browser columns, loop/tempo and other encoder-driven edits. The regression test is intentionally independent of wall-clock timing: event timing is not a safe basis for deciding whether equal relative deltas are duplicates.
+
 ## Next qualification and optimization areas
 
 These require distinct tests and must preserve MIDI data semantics:
 
 - Note lifecycle: note-on/off pairing, velocity-zero note-off, duplicate note handling, all-notes-off recovery, and cleanup when the controller disconnects or changes mode.
 - Expression: polyphonic aftertouch versus channel pressure routing, pressure threshold/curve settings, and per-pad expression fidelity.
-- Encoder input: exact relative-encoding semantics, zero/no-op values, wraparound, acceleration and duplicate suppression.
+- Encoder input: exact relative-encoding semantics, zero/no-op values, wraparound and acceleration; never suppress repeated equal relative deltas. Duplicate detection must be specific to the semantic event class.
 - SysEx: Push-specific LCD/RGB command shape, payload length, manufacturer/device identity, safe startup/shutdown and response timeouts.
 - Feedback traffic: diff-based LED updates, redundant message suppression, ordering of static and blink layers, and bounded bursts without dropping critical note/control events.
 - Scheduling: event-loop ownership, bounded queues, coalescing only idempotent display/control feedback, and never coalescing Note On/Off or ordered SysEx.
