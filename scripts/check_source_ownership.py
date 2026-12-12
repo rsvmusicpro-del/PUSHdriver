@@ -73,6 +73,7 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/mode/ScalesMode.java",
 "de/mossgrabers/controller/ableton/push/mode/FixedMode.java",
 "de/mossgrabers/controller/ableton/push/mode/QuantizeMode.java",
+"de/mossgrabers/controller/ableton/push/mode/AccentMode.java",
 "de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java",
 "de/mossgrabers/bitwig/controller/ableton/push/Push2ControllerExtensionDefinition.java",
 "de/mossgrabers/controller/ableton/push/controller/Push2Display.java",
