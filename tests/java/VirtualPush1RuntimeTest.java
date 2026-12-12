@@ -3685,28 +3685,21 @@ public final class VirtualPush1RuntimeTest
                         case "canScrollPageForwards": return this.scrollPosition[0] + 16 < this.drumPads.length;
                         case "getSelectedItem": {
                             final int selected = this.selectedPad[0];
-                            yield selected >= this.scrollPosition[0] && selected < this.scrollPosition[0] + 16
+                            return selected >= this.scrollPosition[0] && selected < this.scrollPosition[0] + 16
                                 ? Optional.of (this.drumPads[selected]) : Optional.empty ();
                         }
                         case "getSelectedItems": {
                             final int selected = this.selectedPad[0];
-                            yield selected >= this.scrollPosition[0] && selected < this.scrollPosition[0] + 16
+                            return selected >= this.scrollPosition[0] && selected < this.scrollPosition[0] + 16
                                 ? List.of (this.drumPads[selected]) : List.of ();
                         }
                         case "addSelectionObserver": this.drumSelectionObservers.add ((de.mossgrabers.framework.observer.IItemSelectionObserver) args[0]); return null;
                         case "removeSelectionObserver": this.drumSelectionObservers.remove (args[0]); return null;
                         case "addPageObserver": this.drumPageObservers.add ((de.mossgrabers.framework.observer.IBankPageObserver) args[0]); return null;
                         case "removePageObserver": this.drumPageObservers.remove (args[0]); return null;
-                        case "selectItemAtPosition": {
-                            final int selected = (int) args[0];
-                            if (selected >= 0 && selected < this.drumPads.length) {
-                                this.scrollDrumPads (selected, true);
-                                this.selectDrumPad (selected);
-                            }
-                            return null;
-                        }
-                        case "selectNextItem": this.selectItemAtPosition (Math.min (this.drumPads.length - 1, this.selectedPad[0] + 1)); return null;
-                        case "selectPreviousItem": this.selectItemAtPosition (Math.max (0, this.selectedPad[0] - 1)); return null;
+                        case "selectItemAtPosition": this.selectDrumPadAtPosition ((int) args[0]); return null;
+                        case "selectNextItem": this.selectDrumPadAtPosition (Math.min (this.drumPads.length - 1, this.selectedPad[0] + 1)); return null;
+                        case "selectPreviousItem": this.selectDrumPadAtPosition (Math.max (0, this.selectedPad[0] - 1)); return null;
                         case "selectNextPage": {
                             final int nextPage = Math.min (this.drumPads.length - 16, (this.scrollPosition[0] / 16 + 1) * 16);
                             if (nextPage > this.scrollPosition[0]) {
@@ -3752,6 +3745,14 @@ public final class VirtualPush1RuntimeTest
                 this.state.scheduled.add (new ScheduledTask (100, () -> observer.call (previous, false)));
             for (final var observer: List.copyOf (this.drumSelectionObservers))
                 this.state.scheduled.add (new ScheduledTask (100, () -> observer.call (index, true)));
+        }
+
+        private void selectDrumPadAtPosition (final int selected)
+        {
+            if (selected < 0 || selected >= this.drumPads.length)
+                return;
+            this.scrollDrumPads (selected, true);
+            this.selectDrumPad (selected);
         }
 
         private void scrollDrumPads (final int requestedPosition, final boolean adjustPage)
