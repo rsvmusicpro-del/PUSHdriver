@@ -42,8 +42,7 @@ public class CursorClipImpl implements INoteClip
     private final int                numRows;
 
     private final IStepInfo [] [] [] launcherData;
-    private final Clip              clip;
-    private final PinnableCursorClip pinnableClip;
+    private final PinnableCursorClip launcherClip;
     private int                      editPage  = 0;
     private double                   stepLength;
     private final List<NotePosition> editSteps = new ArrayList<> ();
@@ -60,25 +59,8 @@ public class CursorClipImpl implements INoteClip
      */
     public CursorClipImpl (final IHost host, final CursorTrack cursorTrack, final IValueChanger valueChanger, final int numSteps, final int numRows)
     {
-        this (host, cursorTrack.createLauncherCursorClip (numSteps, numRows), valueChanger, numSteps, numRows);
-    }
-
-
-    /**
-     * Constructor for a Bitwig clip cursor, including the selected Arranger clip.
-     *
-     * @param host The host
-     * @param clip The API clip cursor
-     * @param valueChanger The value changer
-     * @param numSteps The number of steps of the clip to monitor
-     * @param numRows The number of note rows of the clip to monitor
-     */
-    public CursorClipImpl (final IHost host, final Clip clip, final IValueChanger valueChanger, final int numSteps, final int numRows)
-    {
         this.host = host;
         this.valueChanger = valueChanger;
-        this.clip = clip;
-        this.pinnableClip = clip instanceof PinnableCursorClip ? (PinnableCursorClip) clip : null;
 
         this.numSteps = numSteps;
         this.numRows = numRows;
@@ -86,24 +68,26 @@ public class CursorClipImpl implements INoteClip
 
         this.launcherData = new IStepInfo [16] [this.numSteps] [];
 
-        this.clip.addNoteStepObserver (this::handleStepData);
+        // TODO Bugfix required: https://github.com/teotigraphix/Framework4Bitwig/issues/140
+        this.launcherClip = cursorTrack.createLauncherCursorClip (this.numSteps, this.numRows);
 
-        this.clip.exists ().markInterested ();
-        this.clip.playingStep ().markInterested ();
-        this.clip.getPlayStart ().markInterested ();
-        this.clip.getPlayStop ().markInterested ();
-        this.clip.getLoopStart ().markInterested ();
-        this.clip.getLoopLength ().markInterested ();
-        this.clip.isLoopEnabled ().markInterested ();
-        this.clip.getShuffle ().markInterested ();
-        this.clip.getAccent ().markInterested ();
-        this.clip.canScrollStepsBackwards ().markInterested ();
-        this.clip.canScrollStepsForwards ().markInterested ();
-        this.clip.color ().markInterested ();
-        if (this.pinnableClip != null)
-            this.pinnableClip.isPinned ().markInterested ();
+        this.launcherClip.addNoteStepObserver (this::handleStepData);
 
-        this.clip.getTrack ().canHoldNoteData ().markInterested ();
+        this.launcherClip.exists ().markInterested ();
+        this.launcherClip.playingStep ().markInterested ();
+        this.launcherClip.getPlayStart ().markInterested ();
+        this.launcherClip.getPlayStop ().markInterested ();
+        this.launcherClip.getLoopStart ().markInterested ();
+        this.launcherClip.getLoopLength ().markInterested ();
+        this.launcherClip.isLoopEnabled ().markInterested ();
+        this.launcherClip.getShuffle ().markInterested ();
+        this.launcherClip.getAccent ().markInterested ();
+        this.launcherClip.canScrollStepsBackwards ().markInterested ();
+        this.launcherClip.canScrollStepsForwards ().markInterested ();
+        this.launcherClip.color ().markInterested ();
+        this.launcherClip.isPinned ().markInterested ();
+
+        this.launcherClip.getTrack ().canHoldNoteData ().markInterested ();
     }
 
 
@@ -111,22 +95,21 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void enableObservers (final boolean enable)
     {
-        Util.setIsSubscribed (this.clip.exists (), enable);
-        Util.setIsSubscribed (this.clip.playingStep (), enable);
-        Util.setIsSubscribed (this.clip.getPlayStart (), enable);
-        Util.setIsSubscribed (this.clip.getPlayStop (), enable);
-        Util.setIsSubscribed (this.clip.getLoopStart (), enable);
-        Util.setIsSubscribed (this.clip.getLoopLength (), enable);
-        Util.setIsSubscribed (this.clip.isLoopEnabled (), enable);
-        Util.setIsSubscribed (this.clip.getShuffle (), enable);
-        Util.setIsSubscribed (this.clip.getAccent (), enable);
-        Util.setIsSubscribed (this.clip.canScrollStepsBackwards (), enable);
-        Util.setIsSubscribed (this.clip.canScrollStepsForwards (), enable);
-        Util.setIsSubscribed (this.clip.color (), enable);
-        if (this.pinnableClip != null)
-            Util.setIsSubscribed (this.pinnableClip.isPinned (), enable);
+        Util.setIsSubscribed (this.launcherClip.exists (), enable);
+        Util.setIsSubscribed (this.launcherClip.playingStep (), enable);
+        Util.setIsSubscribed (this.launcherClip.getPlayStart (), enable);
+        Util.setIsSubscribed (this.launcherClip.getPlayStop (), enable);
+        Util.setIsSubscribed (this.launcherClip.getLoopStart (), enable);
+        Util.setIsSubscribed (this.launcherClip.getLoopLength (), enable);
+        Util.setIsSubscribed (this.launcherClip.isLoopEnabled (), enable);
+        Util.setIsSubscribed (this.launcherClip.getShuffle (), enable);
+        Util.setIsSubscribed (this.launcherClip.getAccent (), enable);
+        Util.setIsSubscribed (this.launcherClip.canScrollStepsBackwards (), enable);
+        Util.setIsSubscribed (this.launcherClip.canScrollStepsForwards (), enable);
+        Util.setIsSubscribed (this.launcherClip.color (), enable);
+        Util.setIsSubscribed (this.launcherClip.isPinned (), enable);
 
-        Util.setIsSubscribed (this.clip.getTrack ().canHoldNoteData (), enable);
+        Util.setIsSubscribed (this.launcherClip.getTrack ().canHoldNoteData (), enable);
     }
 
 
@@ -159,7 +142,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public boolean isPinned ()
     {
-        return this.pinnableClip != null && this.pinnableClip.isPinned ().get ();
+        return this.launcherClip.isPinned ().get ();
     }
 
 
@@ -167,8 +150,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void togglePinned ()
     {
-        if (this.pinnableClip != null)
-            this.pinnableClip.isPinned ().toggle ();
+        this.launcherClip.isPinned ().toggle ();
     }
 
 
@@ -176,8 +158,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public void setPinned (final boolean isPinned)
     {
-        if (this.pinnableClip != null)
-            this.pinnableClip.isPinned ().set (isPinned);
+        this.launcherClip.isPinned ().set (isPinned);
     }
 
 
@@ -399,7 +380,7 @@ public class CursorClipImpl implements INoteClip
     public void setStepLength (final double length)
     {
         this.stepLength = length;
-        this.clip.setStepSize (length);
+        this.launcherClip.setStepSize (length);
     }
 
 
@@ -1267,7 +1248,7 @@ public class CursorClipImpl implements INoteClip
      */
     private Clip getClip ()
     {
-        return this.clip;
+        return this.launcherClip;
     }
 
 
