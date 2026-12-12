@@ -2609,6 +2609,7 @@ public final class VirtualPush1RuntimeTest
         drumView.onGridNote (35, 0);
         drumView.onGridNote (100, 100);
         drumView.onGridNote (100, 0);
+        drumView.onGridNote (36, 128);
         require (musicalModel.toggleCount () == drumBeforeInvalidGridNotes,
             "Drum hybrid accepted out-of-range Push pad notes and mutated the clip");
         // The MIDI boundary is 36..99. Long-press callbacks outside it must be ignored
@@ -2641,6 +2642,7 @@ public final class VirtualPush1RuntimeTest
         drum4View.onGridNote (35, 0);
         drum4View.onGridNote (100, 100);
         drum4View.onGridNote (100, 0);
+        drum4View.onGridNote (36, 128);
         require (musicalModel.toggleCount () == drum4BeforeInvalidGridNotes,
             "Drum 4 accepted out-of-range Push pad notes and mutated the clip");
         drum4View.onGridNoteLongPress (35);
@@ -2678,6 +2680,7 @@ public final class VirtualPush1RuntimeTest
         drum8View.onGridNote (35, 0);
         drum8View.onGridNote (100, 100);
         drum8View.onGridNote (100, 0);
+        drum8View.onGridNote (36, 128);
         require (musicalModel.toggleCount () == drum8BeforeInvalidGridNotes,
             "Drum 8 accepted out-of-range Push pad notes and mutated the clip");
         drum8View.onGridNoteLongPress (35);
@@ -2765,6 +2768,7 @@ public final class VirtualPush1RuntimeTest
         drum64View.onGridNote (100, 0);
         drum64View.onGridNote (127, 100);
         drum64View.onGridNote (127, 0);
+        drum64View.onGridNote (36, 128);
         require (selectedPadField.getInt (drum64View) == selectedPadBeforeInvalidInput,
             "Drum64 changed its selected pad in response to MIDI notes outside the physical Push grid");
         // API-17 track-note observers are another external boundary: malformed
