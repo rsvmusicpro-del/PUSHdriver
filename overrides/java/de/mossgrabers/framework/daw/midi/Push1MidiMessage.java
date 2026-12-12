@@ -9,8 +9,20 @@ package de.mossgrabers.framework.daw.midi;
  */
 public final class Push1MidiMessage
 {
-    private Push1MidiMessage ()
+    private Push1MidiMessage () { }
+
+    /** Validate a zero-based MIDI channel number without allowing status-byte carry. */
+    public static void validateChannel (final int channel)
     {
+        if (channel < 0 || channel > 15)
+            throw new IllegalArgumentException ("MIDI channel must be in [0,15]");
+    }
+
+    /** Validate a MIDI data byte. */
+    public static void validateDataByte (final int value, final String label)
+    {
+        if (value < 0 || value > 0x7F)
+            throw new IllegalArgumentException (label + " must be in [0,127]");
     }
 
     /** Validate a three-byte channel-voice message before it reaches Bitwig. */
@@ -18,8 +30,8 @@ public final class Push1MidiMessage
     {
         if (status < 0x80 || status > 0xEF)
             throw new IllegalArgumentException ("MIDI channel status must be in [0x80,0xEF]");
-        requireSevenBit (data1, "MIDI data1");
-        requireSevenBit (data2, "MIDI data2");
+        validateDataByte (data1, "MIDI data1");
+        validateDataByte (data2, "MIDI data2");
     }
 
     /** Validate a complete MIDI SysEx byte frame. */
@@ -52,10 +64,7 @@ public final class Push1MidiMessage
             if (token.length () != 2)
                 throw new IllegalArgumentException ("MIDI SysEx tokens must be two hexadecimal digits");
             final int value;
-            try
-            {
-                value = Integer.parseInt (token, 16);
-            }
+            try { value = Integer.parseInt (token, 16); }
             catch (final NumberFormatException exception)
             {
                 throw new IllegalArgumentException ("MIDI SysEx contains a non-hexadecimal token", exception);
@@ -63,11 +72,5 @@ public final class Push1MidiMessage
             if (index > 0 && index < tokens.length - 1 && value > 0x7F)
                 throw new IllegalArgumentException ("MIDI SysEx payload bytes must be seven-bit values");
         }
-    }
-
-    private static void requireSevenBit (final int value, final String label)
-    {
-        if (value < 0 || value > 0x7F)
-            throw new IllegalArgumentException (label + " must be in [0,127]");
     }
 }

@@ -2979,3 +2979,50 @@ replace_once(note_mode,
     "        if (this.model.isArrangerEditMode ())\n"
     "            display.setCell (3, 4, \"Pg \" + (this.noteEditor.getClip ().getEditPage () + 1));\n",
     "Push 1 Arrangement active note-editor page")
+
+# Channel numbers are zero-based. Validate them before adding them to status
+# nibbles: otherwise channel 16 can silently become a different MIDI command
+# (for example Note On 0x90 + 16 becomes Polyphonic Aftertouch 0xA0).
+midi_output_base = root / "src/main/java/de/mossgrabers/framework/daw/midi/AbstractMidiOutput.java"
+replace_java_method(midi_output_base, "    public void sendCCEx (final int channel, final int cc, final int value)",
+    """    public void sendCCEx (final int channel, final int cc, final int value)
+    {
+        Push1MidiMessage.validateChannel (channel);
+        this.sendMidiShort (MidiConstants.CMD_CC + channel, cc, value);
+    }""", "Push 1 CC channel bounds")
+replace_java_method(midi_output_base, "    public void sendNoteEx (final int channel, final int note, final int velocity)",
+    """    public void sendNoteEx (final int channel, final int note, final int velocity)
+    {
+        Push1MidiMessage.validateChannel (channel);
+        this.sendMidiShort (MidiConstants.CMD_NOTE_ON + channel, note, velocity);
+    }""", "Push 1 note channel bounds")
+replace_java_method(midi_output_base, "    public void sendPolyphonicAftertouch (final int channel, final int data1, final int data2)",
+    """    public void sendPolyphonicAftertouch (final int channel, final int data1, final int data2)
+    {
+        Push1MidiMessage.validateChannel (channel);
+        this.sendMidiShort (MidiConstants.CMD_POLY_AFTERTOUCH + channel, data1, data2);
+    }""", "Push 1 polyphonic aftertouch channel bounds")
+replace_java_method(midi_output_base, "    public void sendChannelAftertouch (final int channel, final int data1, final int data2)",
+    """    public void sendChannelAftertouch (final int channel, final int data1, final int data2)
+    {
+        Push1MidiMessage.validateChannel (channel);
+        this.sendMidiShort (MidiConstants.CMD_CHANNEL_AFTERTOUCH + channel, data1, data2);
+    }""", "Push 1 channel aftertouch channel bounds")
+replace_java_method(midi_output_base, "    public void sendPitchbend (final int channel, final int data1, final int data2)",
+    """    public void sendPitchbend (final int channel, final int data1, final int data2)
+    {
+        Push1MidiMessage.validateChannel (channel);
+        this.sendMidiShort (MidiConstants.CMD_PITCHBEND + channel, data1, data2);
+    }""", "Push 1 pitch-bend channel bounds")
+replace_java_method(midi_output_base, "    public void sendProgramChange (final int channel, final int bankMSB, final int bankLSB, final int value)",
+    """    public void sendProgramChange (final int channel, final int bankMSB, final int bankLSB, final int value)
+    {
+        Push1MidiMessage.validateChannel (channel);
+        Push1MidiMessage.validateDataByte (bankMSB, "MIDI bank MSB");
+        Push1MidiMessage.validateDataByte (bankLSB, "MIDI bank LSB");
+        Push1MidiMessage.validateDataByte (value, "MIDI program");
+        this.sendCCEx (channel, 0, bankMSB);
+        this.sendCCEx (channel, 32, bankLSB);
+        this.sendMidiShort (MidiConstants.CMD_PROGRAM_CHANGE + channel, value, 0);
+    }""", "Push 1 program-change transaction validation")
+
