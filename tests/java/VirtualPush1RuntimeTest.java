@@ -2529,6 +2529,13 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drumView.updateControlSurface ();
         require (drumView.isActive () && musicalModel.canHoldNotes (), "Drum view or note-capable track was not active");
+        final int drumBeforeInvalidGridNotes = musicalModel.toggleCount ();
+        drumView.onGridNote (35, 100);
+        drumView.onGridNote (35, 0);
+        drumView.onGridNote (100, 100);
+        drumView.onGridNote (100, 0);
+        require (musicalModel.toggleCount () == drumBeforeInvalidGridNotes,
+            "Drum hybrid accepted out-of-range Push pad notes and mutated the clip");
         // The MIDI boundary is 36..99. Long-press callbacks outside it must be ignored
         // before ButtonID.get() or clip editing can receive an invalid pad index.
         drumView.onGridNoteLongPress (35);
@@ -2554,6 +2561,13 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drum4View.updateControlSurface ();
         require (drum4View.isActive (), "Drum 4 view did not become active");
+        final int drum4BeforeInvalidGridNotes = musicalModel.toggleCount ();
+        drum4View.onGridNote (35, 100);
+        drum4View.onGridNote (35, 0);
+        drum4View.onGridNote (100, 100);
+        drum4View.onGridNote (100, 0);
+        require (musicalModel.toggleCount () == drum4BeforeInvalidGridNotes,
+            "Drum 4 accepted out-of-range Push pad notes and mutated the clip");
         drum4View.onGridNoteLongPress (35);
         drum4View.onGridNoteLongPress (100);
         final int drum4ToggleStart = musicalModel.toggleCount ();
@@ -2584,6 +2598,13 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drum8View.updateControlSurface ();
         require (drum8View.isActive (), "Drum 8 view did not become active");
+        final int drum8BeforeInvalidGridNotes = musicalModel.toggleCount ();
+        drum8View.onGridNote (35, 100);
+        drum8View.onGridNote (35, 0);
+        drum8View.onGridNote (100, 100);
+        drum8View.onGridNote (100, 0);
+        require (musicalModel.toggleCount () == drum8BeforeInvalidGridNotes,
+            "Drum 8 accepted out-of-range Push pad notes and mutated the clip");
         drum8View.onGridNoteLongPress (35);
         drum8View.onGridNoteLongPress (100);
         final int drum8ToggleStart = musicalModel.toggleCount ();
@@ -2606,6 +2627,40 @@ public final class VirtualPush1RuntimeTest
         }
         require (musicalModel.toggleCount () == drum8ToggleStart + drum8PadIndices.length,
             "Drum 8 did not write exactly one clip step for each released sequencer pad");
+
+        // Push 1 In/Out are clip-page controls in every drum sequencer view.
+        // Exercise the real MIDI bindings in Drum, Drum 4 and Drum 8, including
+        // the DOWN+UP tap contract: one tap must move exactly one page, with
+        // In moving forward and Out returning to the previous page.
+        final Views [] drumSequencerViews = { Views.DRUM, Views.DRUM4, Views.DRUM8 };
+        for (final Views drumViewID: drumSequencerViews)
+        {
+            viewManager.setActive (drumViewID);
+            musicalModel.setEditPage (3);
+            final int forwardBefore = musicalModel.pageForwardCount ();
+            final int backwardBefore = musicalModel.pageBackCount ();
+            requireButtonMidiDelivery (midi, VirtualPush1Device.IN, drumViewID + " page In");
+            require (musicalModel.editPage () == 4 && musicalModel.pageForwardCount () == forwardBefore + 1,
+                drumViewID + " In must advance exactly one clip page");
+            requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, drumViewID + " page Out");
+            require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == backwardBefore + 1,
+                drumViewID + " Out must return exactly one clip page");
+        }
+
+        // Drum 64 is a pad-playing view, not a clip-step sequencer. Its In/Out
+        // buttons must not accidentally page the note clip; pad-bank octave
+        // navigation remains owned by the existing Drum64 view controls.
+        viewManager.setActive (Views.DRUM64);
+        musicalModel.setEditPage (3);
+        final int drum64ForwardBefore = musicalModel.pageForwardCount ();
+        final int drum64BackwardBefore = musicalModel.pageBackCount ();
+        requireButtonMidiDelivery (midi, VirtualPush1Device.IN, "Drum64 page In");
+        requireButtonMidiDelivery (midi, VirtualPush1Device.OUT, "Drum64 page Out");
+        require (musicalModel.editPage () == 3
+                && musicalModel.pageForwardCount () == drum64ForwardBefore
+                && musicalModel.pageBackCount () == drum64BackwardBefore,
+            "Drum64 In/Out must not change clip-step pages");
+
         viewManager.setPreferredView (mixerModel.selectedTrack, Views.DRUM);
 
         navigationContext = true;

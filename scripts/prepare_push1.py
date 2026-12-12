@@ -1443,6 +1443,18 @@ replace_once(drum_view,
     "        this.surface.getButton (ButtonID.get (ButtonID.PAD1, index)).setConsumed ();",
     "DrumView long-press 8x8 pad bounds")
 
+# Drum4/Drum8 share AbstractDrumLaneView: reject malformed physical pad notes
+# before deriving a lane, reading button velocity or mutating the note clip.
+drum_lane_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumLaneView.java"
+replace_once(drum_lane_view,
+    "        final int index = note - DRUM_START_KEY;\n"
+    "        final int x = index % this.numColumns;",
+    "        final int index = note - DRUM_START_KEY;\n"
+    "        if (index < 0 || index >= this.numColumns * this.allRows)\n"
+    "            return;\n"
+    "        final int x = index % this.numColumns;",
+    "Drum4/Drum8 incoming grid-note bounds")
+
 drum64 = root / "src/main/java/de/mossgrabers/framework/view/AbstractDrum64View.java"
 replace_once(drum64,
     "        final int index = note - 36;\n"
@@ -1481,6 +1493,20 @@ setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControl
 # Upstream AbstractDrumView had an accidental compile-time dependency on Maschine.
 # Resolve its two velocity-pad colors via the active controller's color manager.
 drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
+replace_once(drum_view,
+    "    public void onGridNote (final int note, final int velocity)\n"
+    "    {\n"
+    "        if (!this.model.canSelectedTrackHoldNotes ())\n"
+    "            return;\n\n"
+    "        final int index = note - DRUM_START_KEY;",
+    "    public void onGridNote (final int note, final int velocity)\n"
+    "    {\n"
+    "        if (!this.model.canSelectedTrackHoldNotes ())\n"
+    "            return;\n\n"
+    "        final int index = note - DRUM_START_KEY;\n"
+    "        if (index < 0 || index >= GRID_COLUMNS * this.allRows)\n"
+    "            return;",
+    "Drum hybrid incoming grid-note bounds")
 source = drum_view.read_text()
 maschine_import = "import de.mossgrabers.controller.ni.maschine.core.MaschineColorManager;\n"
 if source.count(maschine_import) != 1:
