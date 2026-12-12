@@ -29,7 +29,12 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/view/RaindropsView.java",
 "de/mossgrabers/controller/ableton/push/view/Chords2View.java",
 "de/mossgrabers/controller/ableton/push/view/SequencerView.java",
+"de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java",
+"io/pushdriver/bitwig/Push1ControllerExtension.java",
 "de/mossgrabers/framework/view/TrackStateStore.java",
+"de/mossgrabers/bitwig/framework/daw/CursorClipImpl.java",
+"de/mossgrabers/framework/daw/IModel.java",
+"de/mossgrabers/bitwig/framework/daw/ModelImpl.java",
 }
 PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
@@ -61,6 +66,8 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/PushControllerSetup.java",
 "de/mossgrabers/controller/ableton/push/mode/NoteViewSelectMode.java",
 "de/mossgrabers/framework/view/Views.java",
+"de/mossgrabers/controller/ableton/push/command/trigger/ClipCommand.java",
+"de/mossgrabers/controller/ableton/push/mode/track/AddTrackMode.java",
 "de/mossgrabers/controller/ableton/push/mode/device/DeviceBrowserMode.java",
 "de/mossgrabers/controller/ableton/push/mode/SessionViewSelectMode.java",
 "de/mossgrabers/controller/ableton/push/mode/ScalesMode.java",
@@ -89,7 +96,7 @@ def patch_targets(source):
   string_assignment=re.match(r'^\s*(\w+)\s*=\s*"src/main/java/([^"]+)"',line)
   if string_assignment:
    current[string_assignment.group(1)]=string_assignment.group(2)
-  call=re.search(r"(?:replace_once|replace_menu_fragment)\s*\(\s*(\w+)",line)
+  call=re.search(r"(?:replace_once|replace_menu_fragment|replace_java_method)\s*\(\s*(\w+)",line)
   if call and call.group(1) in current:
    targets.add(current[call.group(1)])
   for name,path in current.items():

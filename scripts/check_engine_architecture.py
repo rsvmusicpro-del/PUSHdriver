@@ -61,12 +61,29 @@ def main():
         if not re.search(declaration, grid_source):
             errors.append(f"Push 1 grid contract missing declaration: {declaration}")
 
-    for path in (classic_view, poly_view):
-        source = path.read_text(encoding="utf-8")
+    classic_source = classic_view.read_text(encoding="utf-8")
+    poly_source = poly_view.read_text(encoding="utf-8")
+    for path, source in ((classic_view, classic_source), (poly_view, poly_source)):
         if "Push1PadGrid.indexForNote (note)" not in source:
             errors.append(f"View bypasses shared Push pad-note validation: {path.relative_to(ROOT)}")
         if re.search(r"\bnote\s*-\s*36\b", source):
             errors.append(f"View duplicates the Push pad MIDI offset: {path.relative_to(ROOT)}")
+
+    # These are deliberate same-FQCN overlays of the pinned DrivenByMoss
+    # concrete views. Keep their inherited framework owner and lifecycle
+    # delegation explicit so a future refactor cannot silently fork the
+    # view manager or leave feature-local state alive after deactivation.
+    if "extends AbstractNoteSequencerView<PushControlSurface, PushConfiguration>" not in classic_source:
+        errors.append("Classic sequencer overlay must retain the upstream AbstractNoteSequencerView base.")
+    if "extends AbstractPolySequencerView<PushControlSurface, PushConfiguration>" not in poly_source:
+        errors.append("Poly sequencer overlay must retain the upstream AbstractPolySequencerView base.")
+    for label, source in (("Classic", classic_source), ("Poly", poly_source)):
+        if "super.onActivate ();" not in source or "this.engine.activate ();" not in source:
+            errors.append(f"{label} sequencer overlay must delegate activation and activate its local engine.")
+        if "this.engine.deactivate ();" not in source or "super.onDeactivate ();" not in source:
+            errors.append(f"{label} sequencer overlay must invalidate its local engine before delegating deactivation.")
+    if "this.keyManager.clearPressedKeys ();" not in poly_source or "this.noteMemory.clear ();" not in poly_source:
+        errors.append("Poly sequencer overlay must clear transient pressed-key and note-memory state on deactivation.")
 
     lifecycle = base.read_text(encoding="utf-8")
     for contract in ("Math.incrementExact (this.generation)", "this.onDeactivated ();",

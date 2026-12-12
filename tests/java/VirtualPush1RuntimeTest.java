@@ -20,6 +20,7 @@ import de.mossgrabers.framework.controller.hardware.IHwRelativeKnob;
 import de.mossgrabers.framework.controller.valuechanger.RelativeEncoding;
 import de.mossgrabers.framework.controller.hardware.IHwSurfaceFactory;
 import de.mossgrabers.framework.daw.IApplication;
+import de.mossgrabers.framework.daw.IArranger;
 import de.mossgrabers.framework.daw.IProject;
 import de.mossgrabers.framework.daw.clip.IClip;
 import de.mossgrabers.framework.daw.data.IMasterTrack;
@@ -27,6 +28,7 @@ import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.constants.Capability;
 import de.mossgrabers.framework.daw.constants.AutomationMode;
 import de.mossgrabers.framework.daw.IModel;
+import de.mossgrabers.framework.daw.IMixer;
 import de.mossgrabers.framework.daw.ITransport;
 import de.mossgrabers.framework.daw.IGroove;
 import de.mossgrabers.framework.daw.GrooveParameterID;
@@ -127,6 +129,7 @@ public final class VirtualPush1RuntimeTest
     private static int lightsUpdated;
     private static final List<String> MODEL_ACTIONS = new java.util.ArrayList<> ();
     private static final List<INoteObserver> TRACK_NOTE_OBSERVERS = new java.util.ArrayList<> ();
+    private static final List<IValueObserver<ITrackBank>> TRACK_BANK_OBSERVERS = new java.util.ArrayList<> ();
     private static boolean navigationContext;
     private static int deviceIndex = 4;
     private static int sceneIndex = 4;
@@ -163,11 +166,20 @@ public final class VirtualPush1RuntimeTest
         boolean launcherOverdub;
         boolean metronome;
         boolean metronomeTicks;
+        boolean prerollMetronomeEnabled;
         boolean fillModeActive;
         boolean writingClipLauncherAutomation;
         boolean writingArrangerAutomation;
+        int crossfade = 64;
+        int tapTempoCount;
+        double tempo = 120.0;
+        double positionBeats;
+        boolean tempoIndicated;
+        int prerollMeasures;
+        boolean effectTrackBankActive;
         int automationOverrideResetCount;
         AutomationMode automationWriteMode = AutomationMode.READ;
+        final MixerModel.ParameterState metronomeVolume = new MixerModel.ParameterState ("Metronome Volume");
         final ArrayDeque<ScheduledTask> scheduled = new ArrayDeque<> ();
         final List<String> errors = new java.util.ArrayList<> ();
         // Monotonic virtual time for hardware-button hold semantics. This is
@@ -194,6 +206,7 @@ public final class VirtualPush1RuntimeTest
 
         lightsCreated = 0;
         lightsUpdated = 0;
+        TRACK_BANK_OBSERVERS.clear ();
         virtualCursorDeviceEnabled = true;
         virtualCursorDeviceExpanded = false;
         virtualCursorDeviceParametersVisible = false;
@@ -211,6 +224,9 @@ public final class VirtualPush1RuntimeTest
         final GrooveModel grooveModel = new GrooveModel ();
         final Scales [] scaleModel = new Scales [1];
         final IModel [] modelReference = new IModel [1];
+        final boolean [] arrangerEditMode = { false };
+        final int [] arrangerClipRequests = { 0 };
+        final int [] launcherClipRequests = { 0 };
         final VirtualPush1MidiBench midi = new VirtualPush1MidiBench ();
         final IHwSurfaceFactory hardware = surfaceFactory (midi, state);
         final IHost host = (IHost) Proxy.newProxyInstance (IHost.class.getClassLoader (),
@@ -243,7 +259,7 @@ public final class VirtualPush1RuntimeTest
                     case "println": case "showNotification": case "releaseUsbDevices": return null;
                     case "getInstrumentMetadata": return List.of (deviceMetadata ("Virtual Instrument"));
                     case "getAudioEffectMetadata": return List.of (deviceMetadata ("Virtual Effect"));
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return unmodeledApi17Call (proxy, method, callArgs);
                 }
             });
 
@@ -257,6 +273,26 @@ public final class VirtualPush1RuntimeTest
                     case "startRecording": state.recording = true; return null;
                     case "isRecording": return state.recording;
                     case "getQuartersPerMeasure": return 4;
+                    case "isPrerollMetronomeEnabled": return state.prerollMetronomeEnabled;
+                    case "togglePrerollMetronome": state.prerollMetronomeEnabled = !state.prerollMetronomeEnabled; return null;
+                    case "getPrerollMeasures": return state.prerollMeasures;
+                    case "setPrerollMeasures":
+                        final int preroll = ((Number) callArgs[0]).intValue ();
+                        if (preroll != 0 && preroll != 1 && preroll != 2 && preroll != 4)
+                            throw new AssertionError ("Invalid Bitwig preroll measure value: " + preroll);
+                        state.prerollMeasures = preroll;
+                        return null;
+                    case "setTempoIndication": state.tempoIndicated = (boolean) callArgs[0]; return null;
+                    case "getBeatText": return "1.1.1";
+                    case "getPositionText": return "00:00.000";
+                    case "changePosition": state.positionBeats = Math.max (0.0, state.positionBeats + ((boolean) callArgs[0] ? 1.0 : -1.0) / ((boolean) callArgs[1] ? 4.0 : 1.0)); return null;
+                    case "tapTempo": state.tapTempoCount++; return null;
+                    case "getTempo": return state.tempo;
+                    case "setTempo": state.tempo = Math.max (20.0, Math.min (999.0, ((Number) callArgs[0]).doubleValue ())); return null;
+                    case "changeTempo": state.tempo = Math.max (20.0, Math.min (999.0, state.tempo + ((boolean) callArgs[0] ? 1.0 : -1.0) / ((boolean) callArgs[1] ? 10.0 : 1.0))); return null;
+                    case "getCrossfade": return state.crossfade;
+                    case "setCrossfade": state.crossfade = Math.max (0, Math.min (127, (int) callArgs[0])); return null;
+                    case "getMetronomeVolumeParameter": return state.metronomeVolume.parameter;
                     case "isLauncherOverdub": return state.launcherOverdub;
                     case "toggleLauncherOverdub": state.launcherOverdub = !state.launcherOverdub; return null;
                     case "setLauncherOverdub": state.launcherOverdub = (boolean) callArgs[0]; return null;
@@ -277,7 +313,7 @@ public final class VirtualPush1RuntimeTest
                     case "isFillModeActive": return state.fillModeActive;
                     case "setFillModeActive": state.fillModeActive = (boolean) callArgs[0]; return null;
                     case "toggleFillModeActive": state.fillModeActive = !state.fillModeActive; return null;
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return unmodeledApi17Call (proxy, method, callArgs);
                 }
             });
 
@@ -307,31 +343,69 @@ public final class VirtualPush1RuntimeTest
                         final ISceneBank sceneBank = mixerModel.sceneBank ();
                         final IParameterBank parameterBank = parameterBankProxy ();
                         final ICursorDevice cursorDevice = cursorDeviceProxy (parameterBank, state);
+                        final boolean [] mixerSections = { true, true, true, true, true, true };
+                        final IMixer mixer = (IMixer) Proxy.newProxyInstance (IMixer.class.getClassLoader (),
+                            new Class<?> [] { IMixer.class }, (mixerProxy, mixerMethod, mixerArgs) -> {
+                                final String name = mixerMethod.getName ();
+                                if (name.equals ("enableObservers") || name.equals ("disableObservers"))
+                                    return null;
+                                final String [] sectionNames = { "ClipLauncher", "Io", "CrossFade", "Device", "Meter", "Send" };
+                                for (int section = 0; section < sectionNames.length; section++)
+                                {
+                                    if (name.equals ("is" + sectionNames[section] + "SectionVisible"))
+                                        return mixerSections[section];
+                                    final String toggleName = section == 5 ? "toggleSendsSectionVisibility"
+                                        : "toggle" + sectionNames[section] + "SectionVisibility";
+                                    if (name.equals (toggleName))
+                                    {
+                                        mixerSections[section] = !mixerSections[section];
+                                        return null;
+                                    }
+                                }
+                                return unmodeledApi17Call (mixerProxy, mixerMethod, mixerArgs);
+                            });
                         final IModel model = (IModel) Proxy.newProxyInstance (IModel.class.getClassLoader (),
                             new Class<?> [] { IModel.class }, (p, m, a) -> switch (m.getName ())
                             {
                                 case "getHost" -> host;
                                 case "getTransport" -> transport;
+                                case "getMixer" -> mixer;
                                 case "getValueChanger" -> valueChanger;
                                 case "getColorManager" -> colorManager;
                                 case "getScales" -> scales;
                                 case "getCurrentTrackBank", "getTrackBank", "getEffectTrackBank" -> trackBank;
+                                case "isEffectTrackBankActive" -> state.effectTrackBankActive;
+                                case "toggleCurrentTrackBank" -> { state.effectTrackBankActive = !state.effectTrackBankActive; yield null; }
+                                case "hasRecordingState" -> state.recording || state.launcherOverdub;
+                                case "addTrackBankObserver" -> {
+                                    TRACK_BANK_OBSERVERS.add ((IValueObserver<ITrackBank>) a[0]);
+                                    yield null;
+                                }
+                                case "removeTrackBankObserver" -> {
+                                    TRACK_BANK_OBSERVERS.remove (a[0]);
+                                    yield null;
+                                }
                                 case "getSceneBank" -> sceneBank;
                                 case "getCursorDevice" -> cursorDevice;
                                 case "getMarkerBank" -> markerModel.bank ();
                                 case "getUserParameterBank" -> parameterBank;
                                 case "getBrowser" -> browserModel.browser ();
-                                case "getNoteClip" -> musicalModel.noteClip ();
+                                case "getNoteClip" -> { launcherClipRequests[0]++; yield musicalModel.noteClip (); }
+                                case "getArrangerNoteClip" -> { arrangerClipRequests[0]++; yield musicalModel.noteClip (); }
+                                case "isArrangerEditMode" -> arrangerEditMode[0];
+                                case "setArrangerEditMode" -> { arrangerEditMode[0] = (boolean) a[0]; yield null; }
+                                case "ensureClip" -> { musicalModel.noteClip (); yield null; }
                                 case "canSelectedTrackHoldNotes" -> musicalModel.canHoldNotes ();
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
-                                case "getCursorClip" -> clipModel.clip ();
+                                case "getCursorClip" -> arrangerEditMode[0] ? musicalModel.noteClip () : clipModel.clip ();
                                 case "getMasterTrack" -> masterModel.masterTrack ();
                                 case "getGroove" -> grooveModel.groove ();
                                 case "getProject" -> masterModel.project ();
                                 case "getApplication" -> masterModel.application ();
+                                case "getArranger" -> masterModel.arranger ();
                                 case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
-                                default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                                default -> unmodeledApi17Call (p, m, a);
                             });
                         modelReference[0] = model;
                         return model;
@@ -485,6 +559,47 @@ public final class VirtualPush1RuntimeTest
         require (modes.get (Modes.BROWSER) != null, "Browser mode was not registered");
         require (modes.get (Modes.SESSION) != null, "Session mode was not registered");
         require (modes.get (Modes.NOTE) != null, "Note mode was not registered");
+
+        // Push 1 Shift+CLIP selects the currently highlighted Arrangement
+        // note clip for the existing sequencer views. Launcher editing remains
+        // the default, and an empty Arranger selection must fail closed.
+        final var arrangerViewManager = surface.getViewManager ();
+        arrangerViewManager.setActive (Views.SEQUENCER);
+        musicalModel.clipExists[0] = false;
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (!arrangerEditMode[0],
+            "Shift+CLIP enabled Arranger editing without a selected note clip");
+        musicalModel.clipExists[0] = true;
+        musicalModel.setCanHoldNotes (false);
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (!arrangerEditMode[0],
+            "Shift+CLIP enabled Arranger editing for a non-note/audio track");
+        musicalModel.setCanHoldNotes (true);
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (arrangerEditMode[0],
+            "Push 1 Shift+CLIP did not enable selected Arranger clip editing");
+        require (modelReference[0].getCursorClip () == musicalModel.noteClip (),
+            "Cursor-clip commands did not follow the selected Arranger note clip");
+        final int arrangerRequestsBefore = arrangerClipRequests[0];
+        ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
+        require (arrangerClipRequests[0] == arrangerRequestsBefore + 1,
+            "Active note view did not route note editing to the Arranger cursor clip");
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.CLIP);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (!arrangerEditMode[0],
+            "Push 1 Shift+CLIP did not restore Launcher clip editing");
+        final int launcherRequestsBefore = launcherClipRequests[0];
+        ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
+        require (launcherClipRequests[0] == launcherRequestsBefore + 1,
+            "Active note view did not return to the Launcher cursor after Shift+CLIP");
+        arrangerViewManager.setActive (Views.PLAY);
 
         // These are the production PushControllerSetup button commands, not
         // test doubles: MIDI CC -> IMidiInput binding -> IHwButton -> command.
@@ -2549,8 +2664,12 @@ public final class VirtualPush1RuntimeTest
         // selected track changes; this exercises the observer path directly.
         viewManager.setActive (Views.DRUM64);
         drainScheduled (state, 1);
+        final java.lang.reflect.Method drum64RangeText = drum64View.getClass ().getSuperclass ().getDeclaredMethod ("getDrumRangeText");
+        drum64RangeText.setAccessible (true);
         require (musicalModel.scrollPosition[0] == 36,
             "Drum64 did not start at the C1 bank position");
+        require ((Scales.formatDrumNote (36) + " to " + Scales.formatDrumNote (99)).equals (drum64RangeText.invoke (drum64View)),
+            "Drum64 default LCD range did not match the first 64-note pad bank");
 
         // Drum64: octave, selected pad and the actual bank scroll position must
         // be restored independently for two tracks.
@@ -2560,6 +2679,8 @@ public final class VirtualPush1RuntimeTest
         selectedPadField.setInt (drum64View, 21);
         require (musicalModel.scrollPosition[0] == 52,
             "Drum64 octave-up did not move the bank by one 16-pad block");
+        require ((Scales.formatDrumNote (52) + " to " + Scales.formatDrumNote (115)).equals (drum64RangeText.invoke (drum64View)),
+            "Drum64 LCD range did not follow its actual 16-pad bank offset");
         mixerModel.selectTrack (3);
         drainScheduled (state, 1);
         require (viewManager.isActive (Views.PLAY),
@@ -2690,6 +2811,8 @@ public final class VirtualPush1RuntimeTest
         selectedPadField.setInt (drum64View, 11);
         require (drum64View.getDrumOctave () == -2 && musicalModel.scrollPosition[0] == 4,
             "Drum64 octave-down did not move the bank to the lowest supported block");
+        require ((Scales.formatDrumNote (4) + " to " + Scales.formatDrumNote (67)).equals (drum64RangeText.invoke (drum64View)),
+            "Drum64 lower-bound LCD range did not match the actual bank offset");
         mixerModel.selectTrackWithStaleSelection (4);
         drainScheduled (state, 1);
         viewManager.setPreferredView (6, Views.PLAY);
@@ -3757,6 +3880,28 @@ public final class VirtualPush1RuntimeTest
                 }
             });
 
+        private final boolean [] arrangerFlags = new boolean [7];
+        private final IArranger arranger = (IArranger) Proxy.newProxyInstance (
+            IArranger.class.getClassLoader (), new Class<?> [] { IArranger.class },
+            (proxy, method, args) -> switch (method.getName ())
+            {
+                case "areCueMarkersVisible" -> this.arrangerFlags[0];
+                case "isPlaybackFollowEnabled" -> this.arrangerFlags[1];
+                case "hasDoubleRowTrackHeight" -> this.arrangerFlags[2];
+                case "isClipLauncherVisible" -> this.arrangerFlags[3];
+                case "isTimelineVisible" -> this.arrangerFlags[4];
+                case "isIoSectionVisible" -> this.arrangerFlags[5];
+                case "areEffectTracksVisible" -> this.arrangerFlags[6];
+                case "toggleCueMarkerVisibility" -> { this.arrangerFlags[0] = !this.arrangerFlags[0]; yield null; }
+                case "togglePlaybackFollow" -> { this.arrangerFlags[1] = !this.arrangerFlags[1]; yield null; }
+                case "toggleTrackRowHeight" -> { this.arrangerFlags[2] = !this.arrangerFlags[2]; yield null; }
+                case "toggleClipLauncher" -> { this.arrangerFlags[3] = !this.arrangerFlags[3]; yield null; }
+                case "toggleTimeLine" -> { this.arrangerFlags[4] = !this.arrangerFlags[4]; yield null; }
+                case "toggleIoSection" -> { this.arrangerFlags[5] = !this.arrangerFlags[5]; yield null; }
+                case "toggleEffectTracks" -> { this.arrangerFlags[6] = !this.arrangerFlags[6]; yield null; }
+                default -> defaultValue (method.getReturnType (), method.getGenericReturnType ());
+            });
+
         private final IApplication application = (IApplication) Proxy.newProxyInstance (
             IApplication.class.getClassLoader (), new Class<?> [] { IApplication.class },
             (proxy, method, args) -> switch (method.getName ())
@@ -3770,6 +3915,7 @@ public final class VirtualPush1RuntimeTest
         IMasterTrack masterTrack () { return this.masterTrack; }
         IProject project () { return this.project; }
         IApplication application () { return this.application; }
+        IArranger arranger () { return this.arranger; }
     }
 
     private static final class GrooveModel
@@ -4977,6 +5123,27 @@ public final class VirtualPush1RuntimeTest
                     default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                 }
             }));
+    }
+
+    /**
+     * Fail closed for the three top-level API-17 collaborators that represent
+     * the real host/model boundary. A Java-default response can otherwise
+     * make an unimplemented host contract look like a legitimate empty state.
+     * Smaller leaf proxies retain their deliberate defaults until they have
+     * their own explicit contract inventory.
+     */
+    private static Object unmodeledApi17Call (final Object proxy, final java.lang.reflect.Method method, final Object [] args)
+    {
+        if (method.getDeclaringClass () == Object.class)
+            return switch (method.getName ())
+            {
+                case "toString" -> "Virtual API-17 proxy for " + method.getDeclaringClass ().getName ();
+                case "hashCode" -> System.identityHashCode (proxy);
+                case "equals" -> Boolean.valueOf (args != null && args.length == 1 && args[0] == proxy);
+                default -> throw new AssertionError ("Unexpected Object method: " + method);
+            };
+        throw new AssertionError ("Unmodeled Bitwig API-17 call: " + method.toGenericString ()
+            + " arguments=" + Arrays.deepToString (args));
     }
 
     private static Object defaultValue (final Class<?> type, final Type genericType)
