@@ -217,6 +217,19 @@ public final class VirtualPush1RuntimeTest
         final NewClipModel newClipModel = new NewClipModel ();
         newClipModel.setTrackExists (true);
         final MusicalModel musicalModel = new MusicalModel (state);
+        final NotePosition recurrenceMaskProbe = new NotePosition ();
+        musicalModel.noteClip ().setStep (recurrenceMaskProbe, 100, 0.25);
+        musicalModel.noteClip ().updateStepRecurrenceMask (recurrenceMaskProbe, 0);
+        musicalModel.noteClip ().updateStepRecurrenceMaskToggleBit (recurrenceMaskProbe, 6);
+        require (musicalModel.noteClip ().getStep (recurrenceMaskProbe).getRecurrenceMask () == 64,
+            "INoteClip default recurrence-mask toggle did not set the requested bit");
+        musicalModel.noteClip ().updateStepRecurrenceMaskToggleBit (recurrenceMaskProbe, 6);
+        require (musicalModel.noteClip ().getStep (recurrenceMaskProbe).getRecurrenceMask () == 0,
+            "INoteClip default recurrence-mask toggle did not clear the requested bit");
+        musicalModel.noteClip ().clearStep (recurrenceMaskProbe);
+        musicalModel.noteClip ().updateStepRecurrenceMaskToggleBit (recurrenceMaskProbe, 6);
+        require (musicalModel.noteClip ().getStep (recurrenceMaskProbe).getRecurrenceMask () == 0,
+            "INoteClip recurrence-mask toggle changed a step with no note");
         final MarkerModel markerModel = new MarkerModel ();
         final MixerModel mixerModel = new MixerModel ();
         final ClipModel clipModel = new ClipModel ();
