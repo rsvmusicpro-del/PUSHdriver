@@ -20,7 +20,7 @@ def find_forbidden_references(source_root: Path) -> list[str]:
     if not source_root.is_dir():
         return [f"Runtime source directory is missing: {source_root}"]
     candidates = list(source_root.rglob("*.java"))
-    services = source_root / "META-INF" / "services"
+    services = source_root.parent / "resources" / "META-INF" / "services"
     if services.is_dir():
         candidates.extend(path for path in services.rglob("*") if path.is_file())
     for path in sorted(candidates):
