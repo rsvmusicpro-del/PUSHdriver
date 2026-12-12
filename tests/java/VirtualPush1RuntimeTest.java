@@ -589,10 +589,53 @@ public final class VirtualPush1RuntimeTest
             "CLIP hardware LED did not use the Push 1 high state for active Arranger note editing");
         require (modelReference[0].getCursorClip () == musicalModel.noteClip (),
             "Cursor-clip commands did not follow the selected Arranger note clip");
-        final int arrangerRequestsBefore = arrangerClipRequests[0];
-        ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
-        require (arrangerClipRequests[0] == arrangerRequestsBefore + 1,
-            "Active note view did not route note editing to the Arranger cursor clip");
+        // Every Push 1 step-entry view must resolve its note clip through the
+        // selected Arranger cursor while the context is enabled. This covers
+        // the classic, polyphonic, Raindrops and drum sequencer layouts rather
+        // than proving only the currently active classic sequencer.
+        final de.mossgrabers.framework.view.Views [] arrangerPlayableViews = {
+            Views.PLAY,
+            Views.CHORDS,
+            Views.PIANO,
+            Views.DRUM64,
+            Views.SEQUENCER,
+            Views.POLY_SEQUENCER,
+            Views.RAINDROPS,
+            Views.DRUM,
+            Views.DRUM4,
+            Views.DRUM8
+        };
+        for (final Views viewID: arrangerPlayableViews)
+        {
+            require (arrangerViewManager.get (viewID) != null,
+                "Push playable view is not registered for Arranger workflow: " + viewID);
+            arrangerViewManager.setActive (viewID);
+            require (arrangerViewManager.isActive (viewID),
+                "Push playable view could not be activated in Arranger edit context: " + viewID);
+        }
+
+        // Every Push 1 step-entry view must resolve its note clip through the
+        // selected Arranger cursor while the context is enabled.
+        final de.mossgrabers.framework.view.Views [] arrangerNoteViews = {
+            Views.SEQUENCER,
+            Views.POLY_SEQUENCER,
+            Views.RAINDROPS,
+            Views.DRUM,
+            Views.DRUM4,
+            Views.DRUM8
+        };
+        for (final Views viewID: arrangerNoteViews)
+        {
+            arrangerViewManager.setActive (viewID);
+            final var noteView = arrangerViewManager.get (viewID);
+            require (noteView instanceof de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>,
+                "Push note-entry view is not backed by the shared sequencer clip contract: " + viewID);
+            final int arrangerRequestsBefore = arrangerClipRequests[0];
+            ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) noteView).getClip ();
+            require (arrangerClipRequests[0] == arrangerRequestsBefore + 1,
+                "Push note view did not route note editing to the Arranger cursor clip: " + viewID);
+        }
+        arrangerViewManager.setActive (Views.SEQUENCER);
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
         midi.device ().tapButton (VirtualPush1Device.CLIP);
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
