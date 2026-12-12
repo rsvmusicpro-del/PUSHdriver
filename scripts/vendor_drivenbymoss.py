@@ -141,7 +141,7 @@ def create_vendor(source: Path, destination: Path) -> None:
         f"- Release: {UPSTREAM_VERSION}\n"
         f"- Commit: `{UPSTREAM_COMMIT}`\n"
         "- License: GNU Lesser General Public License v3.0 (LGPL-3.0).\n"
-        "- Scope: only the source, resources, Maven metadata and local artifacts consumed by PUSHdriver's assembly pipeline.\n"
+        "- Scope: only the source, runtime resources and local dependency cache consumed by PUSHdriver's assembly pipeline.\n"
         "- Integrity: every included upstream file is listed with its SHA-256 digest in `UPSTREAM-MANIFEST.json`.\n"
         "- Local adaptations are maintained separately in PUSHdriver's `overrides/` and `scripts/` directories.\n",
         encoding="utf-8",
