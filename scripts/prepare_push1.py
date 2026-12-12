@@ -1600,7 +1600,7 @@ drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/Abstra
 replace_once(drum_view,
     "    public void onGridNote (final int note, final int velocity)\n"
     "    {\n"
-    "        if (!this.isActive () || !this.model.canSelectedTrackHoldNotes ())\n"
+    "        if (!this.model.canSelectedTrackHoldNotes ())\n"
     "            return;\n\n"
     "        final int index = note - DRUM_START_KEY;",
     "    public void onGridNote (final int note, final int velocity)\n"
