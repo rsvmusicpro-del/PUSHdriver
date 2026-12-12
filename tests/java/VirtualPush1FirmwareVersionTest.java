@@ -17,6 +17,8 @@ public final class VirtualPush1FirmwareVersionTest
 
     public static void main (final String [] args)
     {
+        testVersionValueBounds ();
+
         final int [] packet = createAbletonPush1Identity ();
         final DeviceInquiry inquiry = new DeviceInquiry (packet);
         require (inquiry.isValid (), "Valid extended Push 1 identity packet was rejected");
@@ -81,6 +83,34 @@ public final class VirtualPush1FirmwareVersionTest
             "Invalid null identity payload did not return empty defensive data");
 
         System.out.println ("Virtual Push 1 firmware identity parser passed: Ableton ID, extended packet, defensive ownership and revision digits.");
+    }
+
+
+    private static void testVersionValueBounds ()
+    {
+        require (new Push1FirmwareVersion (0, 0).equals (new Push1FirmwareVersion (0, 0)),
+            "Minimum two-digit firmware version was rejected");
+        require (new Push1FirmwareVersion (99, 99).major () == 99
+                && new Push1FirmwareVersion (99, 99).minor () == 99,
+            "Maximum two-digit firmware version was rejected");
+        expectInvalidVersion (-1, 0, "negative major version");
+        expectInvalidVersion (100, 0, "major version above two digits");
+        expectInvalidVersion (0, -1, "negative minor version");
+        expectInvalidVersion (0, 100, "minor version above two digits");
+    }
+
+
+    private static void expectInvalidVersion (final int major, final int minor, final String label)
+    {
+        try
+        {
+            new Push1FirmwareVersion (major, minor);
+        }
+        catch (final IllegalArgumentException expected)
+        {
+            return;
+        }
+        throw new AssertionError ("Invalid " + label + " was accepted");
     }
 
 
