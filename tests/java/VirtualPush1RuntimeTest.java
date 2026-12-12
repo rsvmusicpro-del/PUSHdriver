@@ -25,6 +25,7 @@ import de.mossgrabers.framework.daw.clip.IClip;
 import de.mossgrabers.framework.daw.data.IMasterTrack;
 import de.mossgrabers.framework.daw.IHost;
 import de.mossgrabers.framework.daw.constants.Capability;
+import de.mossgrabers.framework.daw.constants.AutomationMode;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.ITransport;
 import de.mossgrabers.framework.daw.data.bank.ITrackBank;
@@ -161,6 +162,10 @@ public final class VirtualPush1RuntimeTest
         boolean metronome;
         boolean metronomeTicks;
         boolean fillModeActive;
+        boolean writingClipLauncherAutomation;
+        boolean writingArrangerAutomation;
+        int automationOverrideResetCount;
+        AutomationMode automationWriteMode = AutomationMode.READ;
         final ArrayDeque<ScheduledTask> scheduled = new ArrayDeque<> ();
         final List<String> errors = new java.util.ArrayList<> ();
         // Monotonic virtual time for hardware-button hold semantics. This is
@@ -258,6 +263,14 @@ public final class VirtualPush1RuntimeTest
                     case "isMetronomeTicksOn": return state.metronomeTicks;
                     case "toggleMetronomeTicks": state.metronomeTicks = !state.metronomeTicks; return null;
                     case "setMetronomeTicks": state.metronomeTicks = (boolean) callArgs[0]; return null;
+                    case "isWritingClipLauncherAutomation": return state.writingClipLauncherAutomation;
+                    case "isWritingArrangerAutomation": return state.writingArrangerAutomation;
+                    case "toggleWriteClipLauncherAutomation": state.writingClipLauncherAutomation = !state.writingClipLauncherAutomation; return null;
+                    case "toggleWriteArrangerAutomation": state.writingArrangerAutomation = !state.writingArrangerAutomation; return null;
+                    case "resetAutomationOverrides": state.automationOverrideResetCount++; return null;
+                    case "getAutomationWriteModes": return AutomationMode.values ();
+                    case "getAutomationWriteMode": return state.automationWriteMode;
+                    case "setAutomationWriteMode": state.automationWriteMode = (AutomationMode) callArgs[0]; return null;
                     case "isFillModeActive": return state.fillModeActive;
                     case "setFillModeActive": state.fillModeActive = (boolean) callArgs[0]; return null;
                     case "toggleFillModeActive": state.fillModeActive = !state.fillModeActive; return null;
@@ -383,6 +396,39 @@ public final class VirtualPush1RuntimeTest
 
         final PushControlSurface surface = setup.getSurface ();
         final var modes = surface.getModeManager ();
+
+        // Automation is a user-facing Push workflow, not merely an imported
+        // upstream class. Exercise its real MIDI command, temporary settings
+        // mode, mode selection, and non-destructive reset chord.
+        require (modes.get (Modes.AUTOMATION) != null,
+            "Automation selection mode was not registered");
+        midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
+        require (state.writingArrangerAutomation,
+            "Automation button did not toggle arranger automation writing");
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        midi.device ().tapButton (VirtualPush1Device.AUTOMATION);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (state.writingClipLauncherAutomation,
+            "Shift+Automation did not toggle clip-launcher automation writing");
+
+        final int automationResetsBefore = state.automationOverrideResetCount;
+        midi.device ().pressButton (VirtualPush1Device.DELETE);
+        midi.device ().pressButton (VirtualPush1Device.AUTOMATION);
+        midi.device ().releaseButton (VirtualPush1Device.AUTOMATION);
+        midi.device ().releaseButton (VirtualPush1Device.DELETE);
+        require (state.automationOverrideResetCount == automationResetsBefore + 1,
+            "Delete+Automation did not reset automation overrides");
+
+        midi.device ().pressButton (VirtualPush1Device.AUTOMATION);
+        advanceButtonTime (state, 300);
+        require (modes.isActive (Modes.AUTOMATION),
+            "Long-press Automation did not open the automation settings mode");
+        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST);
+        require (state.automationWriteMode == AutomationMode.TRIM_READ,
+            "Automation settings row did not select the requested write mode");
+        midi.device ().releaseButton (VirtualPush1Device.AUTOMATION);
+        require (!modes.isActive (Modes.AUTOMATION),
+            "Releasing the Automation long-press did not restore the previous mode");
 
         // Exercise the real PadGridImpl screen-coordinate transform. Its y=0
         // is the top display row, while physical MIDI note 36 is bottom-left.
