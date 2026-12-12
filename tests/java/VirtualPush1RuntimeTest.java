@@ -3694,6 +3694,9 @@ public final class VirtualPush1RuntimeTest
                         case "updateStepMuteState":
                             this.muted.put (this.key ((NotePosition) args[0]), (boolean) args[1]);
                             return null;
+                        case "changeStepMuteState":
+                            this.muted.put (this.key ((NotePosition) args[0]), (int) args[1] > 0);
+                            return null;
                         case "updateStepDuration":
                             this.durations.put (this.key ((NotePosition) args[0]), ((Number) args[1]).doubleValue ());
                             return null;
