@@ -398,7 +398,7 @@ public final class VirtualPush1RuntimeTest
                                 case "canSelectedTrackHoldNotes" -> musicalModel.canHoldNotes ();
                                 case "getDrumDevice" -> musicalModel.drumDevice ();
                                 case "getCursorTrack" -> newClipModel.cursorTrack ();
-                                case "getCursorClip" -> clipModel.clip ();
+                                case "getCursorClip" -> arrangerEditMode[0] ? musicalModel.noteClip () : clipModel.clip ();
                                 case "getMasterTrack" -> masterModel.masterTrack ();
                                 case "getGroove" -> grooveModel.groove ();
                                 case "getProject" -> masterModel.project ();
@@ -577,6 +577,8 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (arrangerEditMode[0],
             "Push 1 Shift+CLIP did not enable selected Arranger clip editing");
+        require (modelReference[0].getCursorClip () == musicalModel.noteClip (),
+            "Cursor-clip commands did not follow the selected Arranger note clip");
         final int arrangerRequestsBefore = arrangerClipRequests[0];
         ((de.mossgrabers.framework.view.sequencer.AbstractSequencerView<?, ?>) arrangerViewManager.getActive ()).getClip ();
         require (arrangerClipRequests[0] == arrangerRequestsBefore + 1,
