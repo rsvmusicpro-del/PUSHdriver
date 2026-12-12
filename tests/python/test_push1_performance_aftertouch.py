@@ -21,7 +21,7 @@ class Push1PerformanceAftertouchTests(unittest.TestCase):
         patch = assembly[start - 1100:start]
         for view in (
             "Views.PLAY", "Views.CHORDS", "Views.CHORDS_2", "Views.PIANO",
-            "Views.DRUM", "Views.DRUM4", "Views.DRUM8", "Views.RAINDROPS", "Views.DRUM64",
+            "Views.DRUM", "Views.DRUM4", "Views.DRUM8", "Views.DRUM64",
         ):
             with self.subTest(view=view):
                 self.assertIn(view, patch)
@@ -29,6 +29,7 @@ class Push1PerformanceAftertouchTests(unittest.TestCase):
         self.assertIn("view.registerAftertouchCommand", UPSTREAM_SETUP.read_text(encoding="utf-8"))
         self.assertNotIn("Views.SEQUENCER", patch)
         self.assertNotIn("Views.POLY_SEQUENCER", patch)
+        self.assertNotIn("Views.RAINDROPS", patch)
         self.assertNotIn("Views.SESSION", patch)
 
     def test_pressure_conversion_preserves_per_pad_note_mapping(self):
