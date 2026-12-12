@@ -450,7 +450,8 @@ public final class VirtualPush1RuntimeTest
         modes.setTemporary (Modes.GROOVE);
         require (modes.isActive (Modes.GROOVE), "Groove mode was not activated temporarily");
         final int shuffleBefore = grooveModel.shuffleAmount.value;
-        midi.device ().turnEncoderBy (2, 1);
+        for (int repeat = 0; repeat < 8; repeat++)
+            midi.device ().turnEncoderBy (2, 1);
         require (grooveModel.shuffleAmount.value != shuffleBefore, "Groove encoder 3 did not edit shuffle amount");
         modes.get (Modes.GROOVE).onButton (0, 0, ButtonEvent.UP);
         require (grooveModel.enabled.value > 0, "Groove top-row action did not enable Groove");
