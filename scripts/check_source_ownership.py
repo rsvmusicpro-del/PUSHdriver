@@ -39,6 +39,7 @@ OVERRIDE_ALLOWLIST={
 }
 PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
+"de/mossgrabers/framework/daw/midi/AbstractMidiOutput.java",
 "de/mossgrabers/bitwig/framework/midi/MidiOutputImpl.java",
 "de/mossgrabers/framework/featuregroup/AbstractMode.java",
 "de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java",
