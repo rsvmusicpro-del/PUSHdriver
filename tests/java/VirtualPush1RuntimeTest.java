@@ -243,7 +243,7 @@ public final class VirtualPush1RuntimeTest
                     case "println": case "showNotification": case "releaseUsbDevices": return null;
                     case "getInstrumentMetadata": return List.of (deviceMetadata ("Virtual Instrument"));
                     case "getAudioEffectMetadata": return List.of (deviceMetadata ("Virtual Effect"));
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return unmodeledApi17Call (method, callArgs);
                 }
             });
 
@@ -277,7 +277,7 @@ public final class VirtualPush1RuntimeTest
                     case "isFillModeActive": return state.fillModeActive;
                     case "setFillModeActive": state.fillModeActive = (boolean) callArgs[0]; return null;
                     case "toggleFillModeActive": state.fillModeActive = !state.fillModeActive; return null;
-                    default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
+                    default: return unmodeledApi17Call (method, callArgs);
                 }
             });
 
@@ -331,7 +331,7 @@ public final class VirtualPush1RuntimeTest
                                 case "getProject" -> masterModel.project ();
                                 case "getApplication" -> masterModel.application ();
                                 case "createNoteClip" -> { newClipModel.createNoteClip (a); yield null; }
-                                default -> defaultValue (m.getReturnType (), m.getGenericReturnType ());
+                                default -> unmodeledApi17Call (m, a);
                             });
                         modelReference[0] = model;
                         return model;
@@ -4977,6 +4977,27 @@ public final class VirtualPush1RuntimeTest
                     default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                 }
             }));
+    }
+
+    /**
+     * Fail closed for the three top-level API-17 collaborators that represent
+     * the real host/model boundary. A Java-default response can otherwise
+     * make an unimplemented host contract look like a legitimate empty state.
+     * Smaller leaf proxies retain their deliberate defaults until they have
+     * their own explicit contract inventory.
+     */
+    private static Object unmodeledApi17Call (final java.lang.reflect.Method method, final Object [] args)
+    {
+        if (method.getDeclaringClass () == Object.class)
+            return switch (method.getName ())
+            {
+                case "toString" -> "Virtual API-17 proxy";
+                case "hashCode" -> System.identityHashCode (method);
+                case "equals" -> Boolean.valueOf (args != null && args.length == 1 && args[0] == method);
+                default -> throw new AssertionError ("Unexpected Object method: " + method);
+            };
+        throw new AssertionError ("Unmodeled Bitwig API-17 call: " + method.toGenericString ()
+            + " arguments=" + Arrays.deepToString (args));
     }
 
     private static Object defaultValue (final Class<?> type, final Type genericType)
