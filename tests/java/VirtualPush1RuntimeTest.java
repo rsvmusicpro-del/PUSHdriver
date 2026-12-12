@@ -2406,6 +2406,19 @@ public final class VirtualPush1RuntimeTest
         assertSequencerNotes (sequencerView, musicalModel,
             new int [] { 36, 37, 38, 39, 40, 41, 42 }, "chromatic");
 
+        // Out-of-range MIDI notes must not become negative step coordinates
+        // or false loop-page gestures in the inherited Push note sequencer.
+        musicalModel.setEditPage (2);
+        sequencerView.onGridNote (35, 0);
+        sequencerView.onGridNote (100, 127);
+        sequencerView.onGridNote (100, 0);
+        sequencerView.onGridNote (127, 127);
+        sequencerView.onGridNote (127, 0);
+        sequencerView.onGridNote (36, 128);
+        require (musicalModel.editPage () == 2,
+            "Classic Sequencer treated out-of-range MIDI notes as loop-page pads");
+        musicalModel.setEditPage (0);
+
         // A moving playhead must alter the production pad-grid feedback, not
         // merely update an internal clip cursor.
         scaleModel[0].setChromatic (false);
