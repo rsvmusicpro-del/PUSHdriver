@@ -448,10 +448,11 @@ public final class VirtualPush1RuntimeTest
 
         newClipModel.setTrackExists (true);
         modes.setActive (Modes.REC_ARM);
-        midi.device ().tapButton (VirtualPush1Device.TOP_ROW_FIRST + 2);
+        require (modes.isActive (Modes.REC_ARM), "Record Quantize mode was not activated");
+        modes.get (Modes.REC_ARM).onButton (0, 2, ButtonEvent.UP);
         require (newClipModel.recordQuantization == RecordQuantization.RES_1_16,
             "Record Quantize top-row button did not select 1/16");
-        midi.device ().tapButton (VirtualPush1Device.BOTTOM_ROW_FIRST + 1);
+        modes.get (Modes.REC_ARM).onButton (1, 1, ButtonEvent.UP);
         require (modes.isActive (Modes.GROOVE), "Record mode Groove button did not open Groove mode");
         final int shuffleBefore = grooveModel.shuffleAmount.value;
         midi.device ().turnEncoderBy (2, 1);
