@@ -39,8 +39,24 @@ This change does not remove a Push 1 mode or controller function. The pinned ups
 - Reduction in the identically named Actions artifact: 2,996,761 bytes (52.62%). These are GitHub Actions artifact-container sizes, not raw `.bwextension` file sizes.
 - Maven Shade output no longer reports `nativefilechooser`, `jna` or `jna-platform` as included artifacts.
 - The package verifier confirms Push 1-only classes/resources and no unresolved class dependencies.
+- The verifier's new raw package metric on Linux was 2,827,061 bytes before separating the manual PDF.
 
-Intel macOS validation is still running at the time of this report update. No live hardware timing or CPU measurement has been made.
+## Change 2 — keep documentation outside the runtime JAR
+
+The 1,755,486-byte upstream manual PDF had no Java runtime references. It was being copied into `src/main/resources`, causing it to inflate the installable extension even though it is documentation rather than runtime data.
+
+The assembly process now copies the exact pinned PDF to the distribution root. The existing Bitwig distribution ZIP includes it there, and CI publishes a separate `PUSHdriver-manual` artifact with a SHA-256 sidecar. The runtime package verifier rejects the PDF inside the JAR and verifies that the distribution ZIP contains the exact upstream PDF. The source vendor snapshot remains unchanged.
+
+### Measurement after documentation separation (Linux CI)
+
+- Raw installable JAR: 1,265,368 bytes.
+- Package: 681 classes, 813 entries, 127,736 uncompressed resource bytes.
+- GitHub Actions extension artifact ZIP: 1,136,531 bytes.
+- Separate manual artifact ZIP: 1,566,185 bytes.
+- The extension-only Actions artifact is 80.04% smaller than the original 5,695,497-byte Actions artifact. The manual remains available as a separate verified download.
+- Python tests, full virtual Push 1 runtime/fuzz bench, feature audit, package verification, distribution-manual verification and Linux build all passed.
+
+Intel macOS validation for the latest manual-separation revision is still running. No live hardware timing or CPU measurement has been made.
 
 ## Measurement discipline
 
@@ -48,7 +64,6 @@ Do not infer CPU/latency improvements from package size. Runtime performance cha
 
 ## Deferred candidates
 
-- The 1.76 MB upstream manual PDF is copied into the runtime JAR as a resource. It is not referenced by assembled Java source, but it is retained in this pass until the distribution/help contract is verified and a separate change can preserve the manual outside the installable runtime package.
 - The 8,192 possible note reads in a Poly Sequencer full-grid refresh remain unchanged. A cache without reliable API-17 invalidation risks stale note display.
 - SysEx output is not coalesced or dropped; this could leave stale LCD/LED state or change controller responsiveness.
 - No controller modes, views, resource families, or upstream framework packages are removed based only on package-size heuristics.
