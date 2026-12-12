@@ -1094,6 +1094,11 @@ public class CursorClipImpl implements INoteClip
     @Override
     public int getEditPage ()
     {
+        // The Arranger cursor follows the currently selected clip. Bitwig
+        // resets its step viewport for a newly selected clip; mirror that
+        // boundary so a prior clip's local page number is not carried over.
+        if (!this.getClip ().canScrollStepsBackwards ().get ())
+            this.editPage = 0;
         return this.editPage;
     }
 
@@ -1124,7 +1129,7 @@ public class CursorClipImpl implements INoteClip
     @Override
     public boolean canScrollStepsBackwards ()
     {
-        return this.getEditPage () > 0 && this.getClip ().canScrollStepsBackwards ().get ();
+        return this.getClip ().canScrollStepsBackwards ().get ();
     }
 
 
