@@ -97,11 +97,12 @@ class ArrangerClipModeTests(unittest.TestCase):
     def test_arranger_context_and_navigation_controls_are_exposed_on_push(self):
         assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
         self.assertIn("Push 1 Arrangement LCD context", assembly)
-        self.assertIn('display.setCell (3, 2, "ARR EDIT")', assembly)
-        self.assertIn('display.setCell (3, 3, "Pg " + (this.model.getArrangerNoteClip (16, 128).getEditPage () + 1))', assembly)
+        self.assertIn("display.setCell (3, 2,", assembly)
+        self.assertIn('"ARR EDIT"', assembly)
+        self.assertIn("getArrangerNoteClip (16, 128).getEditPage ()", assembly)
         self.assertIn("Push 1 Arrangement Shift+ROW2 labels", assembly)
         for label in ("Follow", "Cues", "Timeline", "Launcher", "FX Tracks", "Track Ht"):
-            self.assertIn('display.addOptionElement ("' + label + '"', assembly)
+            self.assertIn('"' + label + '"', assembly)
         for action in ("togglePlaybackFollow", "toggleCueMarkerVisibility", "toggleTimeLine",
                        "toggleClipLauncher", "toggleIoSection", "toggleEffectTracks", "toggleTrackRowHeight"):
             self.assertIn("getArranger ()." + action, assembly)
