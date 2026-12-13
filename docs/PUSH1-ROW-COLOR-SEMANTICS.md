@@ -62,7 +62,6 @@ The virtual bench is controller-side evidence. Final LED readability,
 Bitwig Studio 4.3.10 scheduling and Push 1 hardware behavior still require the
 manual qualification checklist.
 
-
 ## Ribbon / Touchstrip context menu (Push 1)
 
 The Ribbon menu is the deliberate exception to the general menu-row layouts
@@ -74,11 +73,9 @@ physical ROW2. The display text and its order are unchanged.
 - ROW1 Note Repeat Off/Period/Length: static red low/high (selected = high).
 - ROW2 Function choices: RGB green/white (available = green, selected = white). The selected white is limited to the single active Function; the other positions use the standard green palette, not a boosted brightness mode.
 - Empty positions remain off.
-- Push 2 keeps its upstream row mapping and color behavior.
 
 This mapping uses the existing Push 1 static and RGB color registrations; it
 does not send RGB palette identifiers through the static ROW1 CC protocol.
-
 
 ## Conservative brightness policy
 
