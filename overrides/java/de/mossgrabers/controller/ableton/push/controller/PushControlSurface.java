@@ -538,14 +538,10 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
 
         if (status >= 0x80 && status <= 0xEF)
         {
-            try
-            {
-                Push1SignalProcessing.validateChannelVoice (status, data1, data2);
-            }
-            catch (final IllegalArgumentException invalidMidi)
-            {
+            final int command = status & 0xF0;
+            if ((command == 0xC0 || command == 0xD0) ? data1 < 0 || data1 > 127
+                    : !isValidChannelVoice (status, data1, data2))
                 return;
-            }
         }
 
         if (!this.configuration.isPush2 ())
@@ -677,6 +673,20 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
             for (int i = 0; i < PAD_VELOCITY_CURVE_CHUNK_SIZE; i++)
                 args[i + 2] = velocities[index + i];
             this.sendPush2SysEx (args);
+        }
+    }
+
+
+    private static boolean isValidChannelVoice (final int status, final int data1, final int data2)
+    {
+        try
+        {
+            Push1SignalProcessing.validateChannelVoice (status, data1, data2);
+            return true;
+        }
+        catch (final IllegalArgumentException invalidMidi)
+        {
+            return false;
         }
     }
 
