@@ -305,3 +305,134 @@ def apply(root, replace_once):
         "    @Override\n"
         "    protected void createSurface ()\n",
         "Push setup defers track-dependent view and mode restoration")
+
+
+    # Add a contextual Touch Strip Drum mode. Shift+Touch Strip already opens
+    # RibbonMode through ConfigurePitchbendCommand; the seventh lower-row item
+    # maps the ribbon to the classic Drum view's 16-note bank offsets.
+    push_config = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushConfiguration.java"
+    replace_once(push_config,
+        "    public static final int         RIBBON_MODE_LAST_TOUCHED        = 5;\\n",
+        "    public static final int         RIBBON_MODE_LAST_TOUCHED        = 5;\\n"
+        "    /** Use ribbon to navigate classic Drum pad-bank offsets. */\\n"
+        "    public static final int         RIBBON_MODE_DRUM                = 6;\\n",
+        "Touch Strip Drum mode configuration constant")
+    replace_once(push_config,
+        '        "Last Touched"\\n'
+        "    };",
+        '        "Last Touched",\\n'
+        '        "Drum"\\n'
+        "    };",
+        "Touch Strip Drum mode configuration value")
+
+    ribbon_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/RibbonMode.java"
+    replace_once(ribbon_mode,
+        "        PushConfiguration.RIBBON_MODE_LAST_TOUCHED\\n"
+        "    };",
+        "        PushConfiguration.RIBBON_MODE_LAST_TOUCHED,\\n"
+        "        PushConfiguration.RIBBON_MODE_DRUM\\n"
+        "    };",
+        "Ribbon menu Drum mode entry")
+    replace_once(ribbon_mode,
+        '        " Touched"\\n'
+        "    };",
+        '        " Touched",\\n'
+        '        "  Drum  " \\n'
+        "    };",
+        "Ribbon menu Drum mode label")
+    replace_once(ribbon_mode,
+        '        " Touched"\\n'
+        "    };",
+        '        " Touched",\\n'
+        '        Push1Display.SELECT_ARROW + "Drum" \\n'
+        "    };",
+        "Ribbon menu Drum selected label")
+    replace_once(ribbon_mode,
+        "        display.setCell (3, 5, ribbonMode == PushConfiguration.RIBBON_MODE_LAST_TOUCHED ? FUNCTION_NAMES_SELECTED[5] : FUNCTION_NAMES[5]);\\n",
+        "        display.setCell (3, 5, ribbonMode == PushConfiguration.RIBBON_MODE_LAST_TOUCHED ? FUNCTION_NAMES_SELECTED[5] : FUNCTION_NAMES[5]);\\n"
+        "        display.setCell (3, 6, ribbonMode == PushConfiguration.RIBBON_MODE_DRUM ? FUNCTION_NAMES_SELECTED[6] : FUNCTION_NAMES[6]);\\n",
+        "Ribbon LCD Drum mode selection feedback")
+    replace_once(ribbon_mode,
+        '        "Last Touched",\\n'
+        '        "",\\n'
+        '        ""',
+        '        "Last Touched",\\n'
+        '        "Drum",\\n'
+        '        ""',
+        "Ribbon graphic menu Drum mode label")
+
+    touchstrip = root / "src/main/java/de/mossgrabers/controller/ableton/push/command/pitchbend/TouchstripCommand.java"
+    replace_once(touchstrip,
+        "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\\n",
+        "            case PushConfiguration.RIBBON_MODE_DRUM:\\n"
+        "                if (this.surface.getViewManager ().isActive (Views.DRUM))\\n"
+        "                {\\n"
+        "                    // The classic Drum view exposes seven 16-note banks\\n"
+        "                    // from MIDI note 4 through 100. Quantize the ribbon\\n"
+        "                    // to those bank boundaries and keep Bitwig's bank\\n"
+        "                    // and the Push note mapping on the same offset.\\n"
+        "                    final int bank = (int) Math.round (data2 * 6.0 / 127.0);\\n"
+        "                    final int targetOffset = 4 + bank * 16;\\n"
+        "                    final int currentOffset = this.model.getScales ().getDrumOffset ();\\n"
+        "                    if (targetOffset > currentOffset)\\n"
+        "                        this.model.getScales ().incDrumOffset (targetOffset - currentOffset);\\n"
+        "                    else if (targetOffset < currentOffset)\\n"
+        "                        this.model.getScales ().decDrumOffset (currentOffset - targetOffset);\\n"
+        "                    final int drumOffset = this.model.getScales ().getDrumOffset ();\\n"
+        "                    this.model.getDrumDevice ().getDrumPadBank ().scrollTo (drumOffset, true);\\n"
+        "                    this.surface.getViewManager ().get (Views.DRUM).updateNoteMapping ();\\n"
+        "                    this.surface.setRibbonValue (data2);\\n"
+        "                }\\n"
+        "                else\\n"
+        "                    this.surface.sendMidiEvent (MidiConstants.CMD_PITCHBEND, data1, data2);\\n"
+        "                return;\\n\\n"
+        "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\\n",
+        "Touch Strip Drum mode offset navigation")
+    replace_once(touchstrip,
+        "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\\n"
+        "                final IMode activeMode = this.surface.getModeManager ().getActive ();",
+        "            case PushConfiguration.RIBBON_MODE_DRUM:\\n"
+        "                if (this.surface.getViewManager ().isActive (Views.DRUM))\\n"
+        "                {\\n"
+        "                    final int offset = this.model.getScales ().getDrumOffset ();\\n"
+        "                    this.surface.setRibbonValue ((int) Math.round ((offset - 4) * 127.0 / 96.0));\\n"
+        "                }\\n"
+        "                else\\n"
+        "                    this.surface.setRibbonValue (64);\\n"
+        "                break;\\n\\n"
+        "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\\n"
+        "                final IMode activeMode = this.surface.getModeManager ().getActive ();",
+        "Touch Strip Drum mode current offset feedback")
+
+    push_setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
+    replace_once(push_setup,
+        "        if (ribbonMode == PushConfiguration.RIBBON_MODE_CC || ribbonMode == PushConfiguration.RIBBON_MODE_FADER || ribbonMode == PushConfiguration.RIBBON_MODE_LAST_TOUCHED)\\n",
+        "        if (ribbonMode == PushConfiguration.RIBBON_MODE_CC || ribbonMode == PushConfiguration.RIBBON_MODE_FADER || ribbonMode == PushConfiguration.RIBBON_MODE_LAST_TOUCHED || ribbonMode == PushConfiguration.RIBBON_MODE_DRUM)\\n",
+        "Touch Strip Drum mode discrete hardware feedback")
+
+    runtime_test = root / "tests/java/VirtualPush1RuntimeTest.java"
+    replace_once(runtime_test,
+        "        require (musicalModel.scrollPosition[0] == 36,\\n"
+        '            "Active classic Drum view did not keep Bitwig\'s bank aligned with its Scales offset");\\n'
+        "        viewManager.setActive (Views.DRUM64);",
+        "        require (musicalModel.scrollPosition[0] == 36,\\n"
+        '            "Active classic Drum view did not keep Bitwig\'s bank aligned with its Scales offset");\\n'
+        "        // Shift+Touch Strip opens RibbonMode; its Drum entry must browse\\n"
+        "        // the seven 16-note offsets and synchronize both host and pad map.\\n"
+        "        final de.mossgrabers.controller.ableton.push.PushConfiguration ribbonConfig = surface.getConfiguration ();\\n"
+        "        ribbonConfig.setRibbonMode (de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM);\\n"
+        "        final PitchbendCommand ribbonCommand = surface.getContinuous (ContinuousID.TOUCHSTRIP).getPitchbendCommand ();\\n"
+        "        ribbonCommand.onPitchbend (0, 127);\\n"
+        "        require (scaleModel[0].getDrumOffset () == 100 && musicalModel.scrollPosition[0] == 100,\\n"
+        '            "Touch Strip Drum mode did not navigate to the highest 16-pad bank");\\n'
+        "        ribbonCommand.onPitchbend (0, 64);\\n"
+        "        require (scaleModel[0].getDrumOffset () == 52 && musicalModel.scrollPosition[0] == 52,\\n"
+        '            "Touch Strip Drum mode did not navigate to the middle 16-pad bank");\\n'
+        "        ribbonCommand.onPitchbend (0, 0);\\n"
+        "        require (scaleModel[0].getDrumOffset () == 4 && musicalModel.scrollPosition[0] == 4,\\n"
+        '            "Touch Strip Drum mode did not navigate to the lowest 16-pad bank");\\n'
+        "        ribbonCommand.onPitchbend (0, 42);\\n"
+        "        require (scaleModel[0].getDrumOffset () == 36 && musicalModel.scrollPosition[0] == 36,\\n"
+        '            "Touch Strip Drum mode did not restore the default bank position");\\n'
+        "        viewManager.setActive (Views.DRUM64);",
+        "Virtual Push regression for Touch Strip Drum bank navigation")
