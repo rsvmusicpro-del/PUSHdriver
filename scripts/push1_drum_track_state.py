@@ -362,29 +362,6 @@ def apply(root, replace_once):
         '        ""',
         "Ribbon graphic menu Drum mode label")
 
-    replace_once(ribbon_mode,
-        "    public void onFirstRow (final int index, final ButtonEvent event)\\n"
-        "    {\\n"
-        "        if (event != ButtonEvent.UP)\\n"
-        "            return;\\n"
-        "        if (index < RibbonMode.FUNCTION_IDS.length)\\n"
-        "            this.configuration.setRibbonMode (index);\\n"
-        "        else\\n"
-        "            this.surface.getModeManager ().restore ();\\n"
-        "    }",
-        "    public void onFirstRow (final int index, final ButtonEvent event)\\n"
-        "    {\\n"
-        "        if (event != ButtonEvent.UP)\\n"
-        "            return;\\n"
-        "        if (index == 6)\\n"
-        "            this.configuration.setRibbonMode (PushConfiguration.RIBBON_MODE_DRUM);\\n"
-        "        else if (index < RibbonMode.FUNCTION_IDS.length)\\n"
-        "            this.configuration.setRibbonMode (index);\\n"
-        "        else\\n"
-        "            this.surface.getModeManager ().restore ();\\n"
-        "    }",
-        "Ribbon menu explicitly selects Drum function")
-
     touchstrip = root / "src/main/java/de/mossgrabers/controller/ableton/push/command/pitchbend/TouchstripCommand.java"
     replace_once(touchstrip,
         "import de.mossgrabers.controller.ableton.push.PushConfiguration;\n",
