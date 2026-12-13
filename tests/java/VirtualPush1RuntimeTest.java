@@ -2829,7 +2829,7 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 15,
             "Drum did not restore track B's selected pad after switching back from A");
         require (musicalModel.selectedPad[0] == 15,
-            "Drum did not reselect track B's saved pad in the host Drum Pad Bank");
+            "Drum did not reselect track B's saved pad in the host Drum Pad Bank; selected bank index was " + musicalModel.selectedPad[0]);
 
         // Classic Drum must restore the note offset per track as well as the
         // selected pad. Reconcile again after a simulated late Bitwig bank
