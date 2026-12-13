@@ -2065,9 +2065,8 @@ public class PushControllerDefinition extends DefaultControllerDefinition
 
 push1_definition = root / "src/main/java/de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java"
 source = push1_definition.read_text()
-if source.count("new PushControllerDefinition (false)") != 1:
-    raise SystemExit("Push1ControllerExtensionDefinition: expected Push 1 definition constructor was not found")
-source = source.replace("new PushControllerDefinition (false)", "new PushControllerDefinition ()", 1)
+if source.count("new PushControllerDefinition ()") != 1:
+    raise SystemExit("Push1ControllerExtensionDefinition: expected no-argument Push 1 definition constructor was not found")
 old_setup = "new PushControllerSetup (new HostImpl (host), new BitwigSetupFactory (host), new SettingsUIImpl (host, host.getPreferences ()), new SettingsUIImpl (host, host.getDocumentState ()), false)"
 new_setup = "new PushControllerSetup (new HostImpl (host), new BitwigSetupFactory (host), new SettingsUIImpl (host, host.getPreferences ()), new SettingsUIImpl (host, host.getDocumentState ()))"
 if source.count(old_setup) != 1:
