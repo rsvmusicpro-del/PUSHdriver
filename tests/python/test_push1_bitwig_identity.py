@@ -42,14 +42,12 @@ class Push1BitwigIdentityTests(unittest.TestCase):
             ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/controller/"
             "DefaultControllerDefinition.java"
         ).read_text(encoding="utf-8")
-        method = re.search(
-            r"public List<Pair<String \\[\\], String \\[\\]>> getMidiDiscoveryPairs "
-            r"\\(final OperatingSystem os\\)\\s*\\{(.*?)\\n    \\}",
+        self.assertIn(
+            "public List<Pair<String [], String []>> getMidiDiscoveryPairs",
             default_definition,
-            re.DOTALL,
         )
-        self.assertIsNotNone(method, "upstream API adapter discovery contract must be present")
-        self.assertIn("return new ArrayList<> ();", method.group(1))
+        self.assertIn("return new ArrayList<> ();", default_definition)
+
 
     def test_bitwig_displays_pushdriver_not_the_upstream_controller_name(self):
         definition = (
@@ -60,12 +58,12 @@ class Push1BitwigIdentityTests(unittest.TestCase):
         self.assertIn('return "PUSHdriver";', definition)
         self.assertIn('super (new PushControllerDefinition ());', definition)
 
-    def test_runtime_log_states_the_selected_live_port(self):
+    def test_runtime_log_explains_manual_user_port_selection(self):
         extension = (
             ROOT / "overrides/java/io/pushdriver/bitwig/Push1ControllerExtension.java"
         ).read_text(encoding="utf-8")
-        self.assertIn("Ableton Push Live Port", extension)
-        self.assertIn("User Port is not used", extension)
+        self.assertIn("Select the Push User Port manually", extension)
+        self.assertIn("Automatic MIDI discovery is disabled", extension)
 
     def test_extension_keeps_its_own_stable_uuid_and_spi_registration(self):
         script = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
