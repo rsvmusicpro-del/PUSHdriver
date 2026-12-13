@@ -230,8 +230,7 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
     protected void createSurface ()
     {
         final IMidiAccess midiAccess = this.factory.createMidiAccess ();
-        final IMidiOutput rawOutput = midiAccess.createOutput ();
-        final IMidiOutput output = this.isPush2 ? rawOutput : new de.mossgrabers.controller.ableton.push.controller.Push1VisualDiffMidiOutput (rawOutput);
+        final IMidiOutput output = midiAccess.createOutput ();
         final IMidiInput input = midiAccess.createInput ("Pads", "80????" /* Note off */,
                 "90????" /* Note on */, "B040??" /* Sustain pedal */);
         final PushControlSurface surface = new PushControlSurface (this.host, this.colorManager, this.configuration, output, input);
