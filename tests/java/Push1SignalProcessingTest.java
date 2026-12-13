@@ -39,9 +39,12 @@ public final class Push1SignalProcessingTest
         check (first == 20 && smoothed >= first && smoothed <= 100, "One Euro filter bounded response");
         check (dsp.processPressure (0, 61, 100, 1_010_000_000L) == 100, "pressure filters are per note");
         dsp.noteOn (0, 60);
-        check (dsp.isNoteActive (0, 60), "note-on tracking");
+        dsp.noteOn (0, 60);
+        check (dsp.isNoteActive (0, 60), "overlapping note-on tracking");
         dsp.noteOff (0, 60);
-        check (!dsp.isNoteActive (0, 60), "note-off immediately clears active note");
+        check (dsp.isNoteActive (0, 60), "first note-off retains overlapping note");
+        dsp.noteOff (0, 60);
+        check (!dsp.isNoteActive (0, 60), "final note-off clears active note");
         dsp.onReconnect ();
         check (!dsp.isNoteActive (0, 60), "reconnect clears note state");
 
