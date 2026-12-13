@@ -536,6 +536,18 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
         if (status == 254)
             return;
 
+        if (status >= 0x80 && status <= 0xEF)
+        {
+            try
+            {
+                Push1SignalProcessing.validateChannelVoice (status, data1, data2);
+            }
+            catch (final IllegalArgumentException invalidMidi)
+            {
+                return;
+            }
+        }
+
         if (!this.configuration.isPush2 ())
         {
             this.updateSignalProcessingSettings ();
@@ -904,7 +916,23 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
      */
     private void handleSysEx (final String data)
     {
-        final int [] byteData = StringUtils.fromHexStr (data);
+        if (data == null || !data.startsWith ("F0") || !data.endsWith ("F7"))
+            return;
+
+        final int [] byteData;
+        try
+        {
+            byteData = StringUtils.fromHexStr (data);
+            if (byteData.length < 2)
+                return;
+            for (int i = 1; i < byteData.length - 1; i++)
+                if (byteData[i] < 0 || byteData[i] > 127)
+                    return;
+        }
+        catch (final RuntimeException invalidSysEx)
+        {
+            return;
+        }
         final DeviceInquiry deviceInquiry = new DeviceInquiry (byteData);
         if (deviceInquiry.isValid ())
         {
