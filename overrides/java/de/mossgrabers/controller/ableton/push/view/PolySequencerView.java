@@ -126,6 +126,17 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         super.onGridNote (note, velocity);
     }
 
+    /**
+     * Preserve the inherited whole-beat floor contract with exact rational
+     * arithmetic for the Push grid's binary and triplet resolutions.
+     */
+    @Override
+    protected int getLengthOfOnePage (final int numOfSteps)
+    {
+        return Push1RhythmicMath.floorPageLength (numOfSteps, this.getResolutionIndex ());
+    }
+
+
     public PolySequencerView (final PushControlSurface surface, final IModel model, final boolean useTrackColor)
     {
         super (surface, model, useTrackColor);
