@@ -19,8 +19,8 @@ class Chords2ViewTests(unittest.TestCase):
     def test_extensions_are_built_from_unshifted_scale_root(self):
         self.assertIn("protected int getChordBaseNote", self.source)
         self.assertIn("super.getScaleMatrix ()", self.source)
-        self.assertIn("getChordBaseNote (key, note)", self.assembly)
-        self.assertIn("this.scales.getChord (this.getChordBaseNote (key, note), CHORD_INTERVALS[row])", self.assembly)
+        self.assertIn("getChordNotes (key, note, row, velocity)", self.assembly)
+        self.assertIn("this.scales.getChord (this.getChordBaseNote (key, mappedNote), CHORD_INTERVALS[row])", self.assembly)
 
     def test_upper_midi_range_keeps_root_on_top_by_lowering_chord_base(self):
         self.assertIn("originalRoot > MAX_SHIFTABLE_ROOT ? originalRoot - OCTAVE : originalRoot", self.source)
