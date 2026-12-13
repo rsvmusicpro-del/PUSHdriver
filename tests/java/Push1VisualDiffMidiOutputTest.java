@@ -72,6 +72,24 @@ public final class Push1VisualDiffMidiOutputTest
         check (!lcd.isAlive (), "LCD worker did not finish");
     }
 
+    private static void testMusicalNoteIsNotBlockedByLcd (final String row) throws Exception
+    {
+        final CountDownLatch lcdEntered = new CountDownLatch (1);
+        final CountDownLatch releaseLcd = new CountDownLatch (1);
+        final CountDownLatch noteSent = new CountDownLatch (1);
+        final IMidiOutput raw = blockingOutput ("sendSysex", lcdEntered, releaseLcd, noteSent);
+        final Push1VisualDiffMidiOutput output = new Push1VisualDiffMidiOutput (raw);
+        final Thread lcd = new Thread (() -> output.sendSysex (row), "blocked-lcd-musical-note");
+        lcd.start ();
+        await (lcdEntered, "LCD did not enter delegate");
+        // Channel 1 / note 60 is a musical note, not a Push pad LED address.
+        output.sendNoteEx (1, 60, 100);
+        check (noteSent.getCount () == 0, "musical note must pass while LCD delegate is blocked");
+        releaseLcd.countDown ();
+        lcd.join (2000);
+        check (!lcd.isAlive (), "LCD worker did not finish");
+    }
+
     private static void testLcdIsNotBlockedByLed (final String row) throws Exception
     {
         final CountDownLatch ledEntered = new CountDownLatch (1);
