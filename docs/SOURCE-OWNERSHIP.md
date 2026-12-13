@@ -43,6 +43,7 @@ These are explicit, reviewed overlays or additions, not parallel classes loaded 
 | `SequencerView`, `PolySequencerView` | Push 1-specific sequencer presentation and note/step editing built on DrivenByMoss abstract sequencer views. They replace the upstream concrete view classes at the same FQCN. |
 | `PushNewCommand` | New Push 1 clip-launcher command extending the upstream New command; not a second mode. |
 | `Push1DisplayGlyphs`, `Push1DisplayLayout`, `Push1DisplayProtocol`, `Push1DisplayText`, `Push1DisplayValueFormatter`, `Push1FirmwareVersion` | New Push 1 LCD/protocol support types; no upstream class is shadowed. |
+| `Push1SignalProcessing` | Pure, opt-in MIDI-domain DSP, note-state and output-queue primitives. Defaults are identity/bypass; production wiring remains owned by existing setup/surface/view adapters. |
 
 The two sequencer views are the largest remaining full-class overlays. They are not simultaneously registered beside another class with the same FQCN, but they can drift from future upstream changes. Their exact allowlist entry and the production runtime bench are mandatory until they can be reduced to smaller extension points.
 
