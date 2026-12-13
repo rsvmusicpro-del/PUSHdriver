@@ -2818,10 +2818,14 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
+        require (musicalModel.selectedPad[0] == 11,
+            "Drum did not reselect track A's saved pad in the host Drum Pad Bank");
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 15,
             "Drum did not restore track B's selected pad after switching back from A");
+        require (musicalModel.selectedPad[0] == 15,
+            "Drum did not reselect track B's saved pad in the host Drum Pad Bank");
 
         // Classic Drum must restore the note offset per track as well as the
         // selected pad. Reconcile again after a simulated late Bitwig bank
@@ -2853,6 +2857,8 @@ public final class VirtualPush1RuntimeTest
             drainScheduled (state, delay);
         require (musicalModel.scrollPosition[0] == 52,
             "Classic Drum did not reconcile a late host bank rebind to the track's saved offset");
+        require (drumSelectedPadField.getInt (drumView) == 11 && musicalModel.selectedPad[0] == 11,
+            "Classic Drum did not preserve and reselect track A's last pad after the late bank rebind");
         mixerModel.selectTrack (2);
         for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
             drainScheduled (state, delay);
