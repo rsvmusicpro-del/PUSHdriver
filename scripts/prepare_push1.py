@@ -754,13 +754,34 @@ for old, new, label in (
     replace_once(push_colors, old + "\n", new + "\n", label)
 
 
+# The piano keyboard keeps its familiar white/black-key geometry, but in
+# scale mode only keys belonging to the selected scale are playable. Chromatic
+# mode remains the explicit opt-in for all semitones.
+piano_view = root / "src/main/java/de/mossgrabers/controller/ableton/push/view/PianoView.java"
+replace_java_method(piano_view, "public void updateNoteMapping ()", '''    public void updateNoteMapping ()
+    {
+        final int [] matrix = this.scales.getPianoMatrix (8, 8);
+        if (!this.scales.isChromatic ())
+        {
+            for (int pad = this.scales.getStartNote (); pad < this.scales.getEndNote (); pad++)
+            {
+                final int mappedNote = matrix[pad];
+                if (mappedNote >= 0 && this.scales.getScaleIndex (mappedNote) < 0)
+                    matrix[pad] = -1;
+            }
+        }
+        this.delayedUpdateNoteMapping (this.model.canSelectedTrackHoldNotes () ? matrix : EMPTY_TABLE);
+    }''', "Piano view selected-scale mapping")
+
 # Root notes in the piano layout must inherit the selected track color on every row.
 piano_helper = root / "src/main/java/de/mossgrabers/framework/view/PianoViewHelper.java"
 replace_once(piano_helper,
     "                final int color;\n"
     "                if (row % 2 == 0)",
     "                final int color;\n"
-    "                if (keyManager.isKeyPressed (n))\n"
+    "                if (keyManager.map (n) < 0)\n"
+    "                    color = offKeyColor;\n"
+    "                else if (keyManager.isKeyPressed (n))\n"
     "                    color = playKeyColor;\n"
     "                else if (Scales.SCALE_COLOR_OCTAVE.equals (keyManager.getColor (n)))\n"
     "                    color = colorManager.getColorIndex (AbstractView.replaceOctaveColorWithTrackColor (track, Scales.SCALE_COLOR_OCTAVE));\n"
