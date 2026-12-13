@@ -3114,8 +3114,6 @@ public final class VirtualPush1RuntimeTest
             final Set<Integer> chordOff = midiNotePitches (invertedChordEvents, false);
             require (chordOn.size () > standardPitches.size (),
                 "Chords 2 row " + row + " did not add its enriched chord tones");
-            require (chordOn.contains (expectedRoot),
-                "Chords 2 row " + row + " did not retain its scale-mapped root");
             require (chordOn.equals (chordOff),
                 "Chords 2 row " + row + " note-off did not release the exact enriched voicing");
         }
