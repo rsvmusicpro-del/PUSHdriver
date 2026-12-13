@@ -61,7 +61,6 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/view/ColorView.java",
 "de/mossgrabers/framework/controller/display/AbstractTextDisplay.java",
 "de/mossgrabers/framework/view/PianoViewHelper.java",
-"de/mossgrabers/controller/ableton/push/view/PianoView.java",
 "de/mossgrabers/controller/ableton/push/controller/Push1Display.java",
 "de/mossgrabers/controller/ableton/push/command/pitchbend/TouchstripCommand.java",
 "de/mossgrabers/framework/controller/AbstractControllerSetup.java",
