@@ -2,9 +2,6 @@ package de.mossgrabers.controller.ableton.push.controller;
 
 import de.mossgrabers.framework.daw.midi.IMidiOutput;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
  * Push 1 visual-output diff adapter. It suppresses only unchanged pad LED states
  * and unchanged four-line LCD frames. All musical/critical MIDI and all non-display
@@ -13,21 +10,25 @@ import java.util.Map;
 public final class Push1VisualDiffMidiOutput implements IMidiOutput
 {
     private final IMidiOutput delegate;
-    private final Map<Integer, Integer> padStates = new HashMap<> ();
-    private final Map<Integer, String> displayRows = new HashMap<> ();
+    // Fixed-size state tables avoid boxing/hash allocation in the visual hot path.
+    // -1 marks an LED state that has not yet been sent since startup/reset.
+    private final int [][] padStates = new int [3][64];
+    private final String [] displayRows = new String [4];
 
     public Push1VisualDiffMidiOutput (final IMidiOutput delegate)
     {
         if (delegate == null)
             throw new IllegalArgumentException ("MIDI output delegate is required");
         this.delegate = delegate;
+        this.resetVisualState ();
     }
 
     /** Invalidate the visual cache after a device reconnect or full device reset. */
     public synchronized void resetVisualState ()
     {
-        this.padStates.clear ();
-        this.displayRows.clear ();
+        for (final int [] channel: this.padStates)
+            java.util.Arrays.fill (channel, -1);
+        java.util.Arrays.fill (this.displayRows, null);
     }
 
     @Override public void sendCC (int cc, int value) { this.delegate.sendCC (cc, value); }
@@ -37,13 +38,17 @@ public final class Push1VisualDiffMidiOutput implements IMidiOutput
     @Override
     public synchronized void sendNoteEx (final int channel, final int note, final int velocity)
     {
-        if (note >= 36 && note <= 99 && (channel == 0 || channel == 10 || channel == 14))
+        final int channelIndex = channel == 0 ? 0 : channel == 10 ? 1 : channel == 14 ? 2 : -1;
+        final int padIndex = note - 36;
+        if (channelIndex >= 0 && padIndex >= 0 && padIndex < 64)
         {
-            final int key = channel * 128 + note;
-            final Integer previous = this.padStates.get (key);
-            if (previous != null && previous.intValue () == velocity)
+            if (this.padStates[channelIndex][padIndex] == velocity)
                 return;
-            this.padStates.put (key, Integer.valueOf (velocity));
+            // Update only after the transport accepts the message. If it throws,
+            // the next refresh will retry rather than treating it as delivered.
+            this.delegate.sendNoteEx (channel, note, velocity);
+            this.padStates[channelIndex][padIndex] = velocity;
+            return;
         }
         this.delegate.sendNoteEx (channel, note, velocity);
     }
@@ -64,10 +69,12 @@ public final class Push1VisualDiffMidiOutput implements IMidiOutput
         final int row = displayRow (data);
         if (row >= 0)
         {
-            final String previous = this.displayRows.get (row);
-            if (data.equals (previous))
+            if (data.equals (this.displayRows[row]))
                 return;
-            this.displayRows.put (row, data);
+            this.delegate.sendSysex (data);
+            // Cache only successfully dispatched display frames.
+            this.displayRows[row] = data;
+            return;
         }
         this.delegate.sendSysex (data);
     }
