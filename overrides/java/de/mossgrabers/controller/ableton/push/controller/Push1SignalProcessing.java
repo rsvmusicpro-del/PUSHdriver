@@ -15,27 +15,33 @@ public final class Push1SignalProcessing
     // Push 1 has a finite MIDI address space: fixed tables avoid boxing, hash
     // lookups and map growth on the pressure/encoder hot paths.
     private final Filter [][] filters = new Filter [16][128];
+    private final Object [] channelLocks = new Object [16];
     private final long [] encoderTimes = new long [11];
     private final boolean [] encoderTimeInitialized = new boolean [11];
+    private final long [] encoderConfigGeneration = new long [11];
+    private final Object [] encoderLocks = new Object [11];
     private final int [][] activeNotes = new int [16][128];
     private final Map<String, byte []> visual = new HashMap<> ();
     private final Map<String, byte []> lastVisualSent = new HashMap<> ();
     private final ArrayDeque<byte []> critical = new ArrayDeque<> ();
     private final int criticalCapacity;
-    private int [] velocity = identity ();
-    private int [] pressureMapping = identity ();
-    private boolean filterEnabled;
-    private double minCutoff = 1, beta, derivativeCutoff = 1;
-    private double acceleration, accelerationExponent = 1, maxGain = 1;
+    // Immutable lookup tables are safely published; reads on the MIDI hot path need no monitor.
+    private volatile int [] velocity = identity ();
+    private volatile int [] pressureMapping = identity ();
+    private volatile PressureFilterSettings pressureSettings = new PressureFilterSettings (false, 1, 0, 1, 0);
+    private volatile EncoderAccelerationSettings accelerationSettings = new EncoderAccelerationSettings (0, 1, 1, 0);
 
     public Push1SignalProcessing () { this (256); }
     public Push1SignalProcessing (final int capacity)
     {
         if (capacity < 1) throw new IllegalArgumentException ("Critical queue capacity must be positive");
         this.criticalCapacity = capacity;
+        Arrays.setAll (this.channelLocks, ignored -> new Object ());
+        Arrays.setAll (this.encoderLocks, ignored -> new Object ());
+        Arrays.fill (this.encoderConfigGeneration, -1);
     }
 
-    public synchronized void setVelocityGamma (final double gamma)
+    public void setVelocityGamma (final double gamma)
     {
         positive (gamma, "Velocity gamma");
         final int [] lut = new int [128];
@@ -46,13 +52,13 @@ public final class Push1SignalProcessing
         lut[127] = 127;
         this.velocity = lut;
     }
-    public synchronized int processVelocity (final int value)
+    public int processVelocity (final int value)
     {
         byteValue (value, "Velocity");
         return this.velocity[value];
     }
 
-    public synchronized void setPressureMapping (final int threshold, final double gamma)
+    public void setPressureMapping (final int threshold, final double gamma)
     {
         if (threshold < 0 || threshold > 127) throw new IllegalArgumentException ("Pressure threshold outside [0,127]");
         positive (gamma, "Pressure gamma");
@@ -70,92 +76,117 @@ public final class Push1SignalProcessing
         // now perform a bounded array read instead of Math.pow on every sample.
         this.pressureMapping = mapping;
     }
-    public synchronized void configurePressureFilter (final boolean enabled, final double minCutoff,
+    public void configurePressureFilter (final boolean enabled, final double minCutoff,
             final double beta, final double derivativeCutoff)
     {
         positive (minCutoff, "Minimum cutoff");
         if (!Double.isFinite (beta) || beta < 0) throw new IllegalArgumentException ("Invalid beta");
         positive (derivativeCutoff, "Derivative cutoff");
-        this.filterEnabled = enabled;
-        this.minCutoff = minCutoff;
-        this.beta = beta;
-        this.derivativeCutoff = derivativeCutoff;
-        for (final Filter [] channelFilters: this.filters)
-            Arrays.fill (channelFilters, null);
+        final PressureFilterSettings previous = this.pressureSettings;
+        this.pressureSettings = new PressureFilterSettings (enabled, minCutoff, beta, derivativeCutoff,
+                previous.generation + 1);
     }
-    public synchronized int processPressure (final int channel, final int note, final int raw, final long timeNanos)
+    public int processPressure (final int channel, final int note, final int raw, final long timeNanos)
     {
         channel (channel); byteValue (note, "Note"); byteValue (raw, "Pressure");
-        final int mapped = this.pressureMapping[raw];
-        if (!this.filterEnabled) return mapped;
-        Filter filter = this.filters[channel][note];
-        if (filter == null)
+        synchronized (this.channelLocks[channel])
         {
-            filter = new Filter (this.minCutoff, this.beta, this.derivativeCutoff);
-            this.filters[channel][note] = filter;
+            final int mapped = this.pressureMapping[raw];
+            final PressureFilterSettings settings = this.pressureSettings;
+            if (!settings.enabled) return mapped;
+            Filter filter = this.filters[channel][note];
+            if (filter == null || filter.generation != settings.generation)
+            {
+                filter = new Filter (settings);
+                this.filters[channel][note] = filter;
+            }
+            return clamp ((int) Math.round (filter.apply (mapped, timeNanos)));
         }
-        return clamp ((int) Math.round (filter.apply (mapped, timeNanos)));
     }
 
-    public synchronized void noteOn (final int channel, final int note)
+    public void noteOn (final int channel, final int note)
     {
         channel (channel); byteValue (note, "Note");
-        if (this.activeNotes[channel][note] == 0)
-            this.filters[channel][note] = null;
-        // Saturate rather than allowing a pathological repeated note-on stream
-        // to wrap the overlap counter negative.
-        if (this.activeNotes[channel][note] < Integer.MAX_VALUE)
-            this.activeNotes[channel][note]++;
+        synchronized (this.channelLocks[channel])
+        {
+            if (this.activeNotes[channel][note] == 0)
+                this.filters[channel][note] = null;
+            // Saturate rather than allowing a pathological repeated note-on stream
+            // to wrap the overlap counter negative.
+            if (this.activeNotes[channel][note] < Integer.MAX_VALUE)
+                this.activeNotes[channel][note]++;
+        }
     }
-    public synchronized void noteOff (final int channel, final int note)
+    public void noteOff (final int channel, final int note)
     {
         channel (channel); byteValue (note, "Note");
-        if (this.activeNotes[channel][note] > 0 && --this.activeNotes[channel][note] == 0)
-            this.filters[channel][note] = null;
+        synchronized (this.channelLocks[channel])
+        {
+            if (this.activeNotes[channel][note] > 0 && --this.activeNotes[channel][note] == 0)
+                this.filters[channel][note] = null;
+        }
     }
-    public synchronized boolean isNoteActive (final int channel, final int note)
+    public boolean isNoteActive (final int channel, final int note)
     {
         channel (channel); byteValue (note, "Note");
-        return this.activeNotes[channel][note] > 0;
+        synchronized (this.channelLocks[channel])
+        {
+            return this.activeNotes[channel][note] > 0;
+        }
     }
 
-    public synchronized void configureEncoderAcceleration (final double strength,
+    public void configureEncoderAcceleration (final double strength,
             final double exponent, final double maximumGain)
     {
         if (!Double.isFinite (strength) || strength < 0) throw new IllegalArgumentException ("Invalid acceleration strength");
         positive (exponent, "Acceleration exponent");
         if (!Double.isFinite (maximumGain) || maximumGain < 1) throw new IllegalArgumentException ("Maximum gain must be >= 1");
-        this.acceleration = strength; this.accelerationExponent = exponent; this.maxGain = maximumGain;
-        Arrays.fill (this.encoderTimeInitialized, false);
+        final EncoderAccelerationSettings previous = this.accelerationSettings;
+        this.accelerationSettings = new EncoderAccelerationSettings (strength, exponent, maximumGain,
+                previous.generation + 1);
     }
-    public synchronized int processEncoderDelta (final int control, final long timestampNanos)
+    public int processEncoderDelta (final int control, final long timestampNanos)
     {
         return processEncoderDelta (0, control, timestampNanos);
     }
-    public synchronized int processEncoderDelta (final int encoderId, final int control, final long timestampNanos)
+    public int processEncoderDelta (final int encoderId, final int control, final long timestampNanos)
     {
         if (encoderId < 0 || encoderId > 10) throw new IllegalArgumentException ("Encoder ID outside [0,10]");
         if (control < 0 || control > 127) throw new IllegalArgumentException ("Encoder byte outside [0,127]");
         final int delta = control < 64 ? control : control - 128;
-        if (delta == 0 || this.acceleration == 0) return delta;
-        final boolean hadPrior = this.encoderTimeInitialized[encoderId];
-        final long prior = this.encoderTimes[encoderId];
-        this.encoderTimes[encoderId] = timestampNanos;
-        this.encoderTimeInitialized[encoderId] = true;
-        if (!hadPrior || timestampNanos <= prior) return delta;
-        final long elapsedNanos = timestampNanos - prior;
-        if (elapsedNanos <= 0) return delta; // Guard nanoTime wrap/overflow.
-        final double dt = Math.max (0.001, Math.min (10, elapsedNanos / 1e9));
-        final double speed = 1 / dt;
-        final double speedFactor = this.accelerationExponent == 1.0
-                ? speed : Math.pow (speed, this.accelerationExponent);
-        final double gain = Math.min (this.maxGain, 1 + this.acceleration * speedFactor);
-        final double result = delta * gain;
-        return result >= 0 ? (int) Math.floor (result + .5) : (int) Math.ceil (result - .5);
+        if (delta == 0) return delta;
+        synchronized (this.encoderLocks[encoderId])
+        {
+            final EncoderAccelerationSettings settings = this.accelerationSettings;
+            if (this.encoderConfigGeneration[encoderId] != settings.generation)
+            {
+                this.encoderTimeInitialized[encoderId] = false;
+                this.encoderConfigGeneration[encoderId] = settings.generation;
+            }
+            if (settings.strength == 0) return delta;
+            final boolean hadPrior = this.encoderTimeInitialized[encoderId];
+            final long prior = this.encoderTimes[encoderId];
+            this.encoderTimes[encoderId] = timestampNanos;
+            this.encoderTimeInitialized[encoderId] = true;
+            if (!hadPrior || timestampNanos <= prior) return delta;
+            final long elapsedNanos = timestampNanos - prior;
+            if (elapsedNanos <= 0) return delta; // Guard nanoTime wrap/overflow.
+            final double dt = Math.max (0.001, Math.min (10, elapsedNanos / 1e9));
+            final double speed = 1 / dt;
+            final double speedFactor = settings.exponent == 1.0
+                    ? speed : Math.pow (speed, settings.exponent);
+            final double gain = Math.min (settings.maximumGain, 1 + settings.strength * speedFactor);
+            final double result = delta * gain;
+            return result >= 0 ? (int) Math.floor (result + .5) : (int) Math.ceil (result - .5);
+        }
     }
-    public synchronized void resetEncoderTiming ()
+    public void resetEncoderTiming ()
     {
-        Arrays.fill (this.encoderTimeInitialized, false);
+        for (int encoder = 0; encoder < this.encoderLocks.length; encoder++)
+            synchronized (this.encoderLocks[encoder])
+            {
+                this.encoderTimeInitialized[encoder] = false;
+            }
     }
 
     /** Latest-wins state per visual key; bounded to 512 independent keys. */
@@ -194,11 +225,13 @@ public final class Push1SignalProcessing
 
     public synchronized void onReconnect ()
     {
-        for (final Filter [] channelFilters: this.filters)
-            Arrays.fill (channelFilters, null);
-        for (final int [] channelNotes: this.activeNotes)
-            Arrays.fill (channelNotes, 0);
-        Arrays.fill (this.encoderTimeInitialized, false);
+        for (int channel = 0; channel < this.channelLocks.length; channel++)
+            synchronized (this.channelLocks[channel])
+            {
+                Arrays.fill (this.filters[channel], null);
+                Arrays.fill (this.activeNotes[channel], 0);
+            }
+        resetEncoderTiming ();
         this.visual.clear ();
         this.lastVisualSent.clear ();
     }
@@ -235,14 +268,50 @@ public final class Push1SignalProcessing
     private static void positive (final double x, final String label)
     { if (!Double.isFinite (x) || x <= 0) throw new IllegalArgumentException (label + " must be finite and positive"); }
 
+    private static final class PressureFilterSettings
+    {
+        private final boolean enabled;
+        private final double minCutoff, beta, derivativeCutoff;
+        private final long generation;
+        PressureFilterSettings (final boolean enabled, final double minCutoff, final double beta,
+                final double derivativeCutoff, final long generation)
+        {
+            this.enabled = enabled;
+            this.minCutoff = minCutoff;
+            this.beta = beta;
+            this.derivativeCutoff = derivativeCutoff;
+            this.generation = generation;
+        }
+    }
+
+    private static final class EncoderAccelerationSettings
+    {
+        private final double strength, exponent, maximumGain;
+        private final long generation;
+        EncoderAccelerationSettings (final double strength, final double exponent,
+                final double maximumGain, final long generation)
+        {
+            this.strength = strength;
+            this.exponent = exponent;
+            this.maximumGain = maximumGain;
+            this.generation = generation;
+        }
+    }
+
     private static final class Filter
     {
+        private final long generation;
         private final double minCutoff, beta, derivativeCutoff;
         private boolean initialized;
         private double raw, filtered, derivative;
         private long time;
-        Filter (double minCutoff, double beta, double derivativeCutoff)
-        { this.minCutoff=minCutoff; this.beta=beta; this.derivativeCutoff=derivativeCutoff; }
+        Filter (final PressureFilterSettings settings)
+        {
+            this.generation = settings.generation;
+            this.minCutoff = settings.minCutoff;
+            this.beta = settings.beta;
+            this.derivativeCutoff = settings.derivativeCutoff;
+        }
         double apply (double value, long timestamp)
         {
             if (!this.initialized || timestamp <= this.time)
