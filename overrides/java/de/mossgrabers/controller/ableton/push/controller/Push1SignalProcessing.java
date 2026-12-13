@@ -85,7 +85,9 @@ public final class Push1SignalProcessing
     {
         channel (channel); byteValue (note, "Note");
         final int key = channel * 128 + note;
-        this.activeNotes.merge (key, 1, Integer::sum); this.filters.remove (key);
+        if (!this.activeNotes.containsKey (key))
+            this.filters.remove (key);
+        this.activeNotes.merge (key, 1, Integer::sum);
     }
     public synchronized void noteOff (final int channel, final int note)
     {
@@ -94,10 +96,14 @@ public final class Push1SignalProcessing
         final Integer count = this.activeNotes.get (key);
         if (count != null)
         {
-            if (count <= 1) this.activeNotes.remove (key);
-            else this.activeNotes.put (key, count - 1);
+            if (count <= 1)
+            {
+                this.activeNotes.remove (key);
+                this.filters.remove (key);
+            }
+            else
+                this.activeNotes.put (key, count - 1);
         }
-        this.filters.remove (key);
     }
     public synchronized boolean isNoteActive (final int channel, final int note)
     {
