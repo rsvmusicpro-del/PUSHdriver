@@ -204,6 +204,8 @@ public final class Chords2View extends ChordsView
             return;
         }
 
+        // An unmapped pad can occur at the edge of a scale or after a mapping
+        // change. Do not pass -1 into Scales.getChord (or emit malformed MIDI).
         final int mappedNote = this.keyManager.map (note);
         if (mappedNote < 0 || mappedNote > 127 || velocity < 0 || velocity > 127)
             return;
