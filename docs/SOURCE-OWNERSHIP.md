@@ -64,3 +64,6 @@ Push 1 Accent mode is adapted in place rather than shadowed: only the eighth enc
 - The view reuses upstream chord qualities, active-scale chord-tone calculation, scene buttons, accent and velocity behavior.
 - Its only note-layout change is a MIDI-safe octave displacement of the mapped root. The delete gesture deliberately uses the unshifted scale map so editing still clears the original note row.
 - `Views.CHORDS_2` is appended to the enum to preserve existing enum ordinals, registered by `PushControllerSetup`, and placed in the final available Note-view selector slot.
+
+
+The Push 1 Ribbon context menu is another narrowly scoped upstream adaptation: `RibbonMode` is patched in place so the physical upper/lower button rows select the matching upper/lower LCD choices. Its Push 1-only LED feedback uses the existing static orange/red palette on ROW1 and the existing RGB green/white palette on ROW2. Push 2 retains the upstream behavior. `RibbonMode.java` is explicitly listed in the patch target allowlist and covered by the menu-row regression guard.

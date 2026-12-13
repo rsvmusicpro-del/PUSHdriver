@@ -46,6 +46,10 @@ class SourceOwnershipTests(unittest.TestCase):
         }
         self.assertTrue(expected.issubset(MODULE.PATCH_TARGET_ALLOWLIST))
 
+    def test_push1_ribbon_row_mapping_patch_is_reviewed(self):
+        path = "de/mossgrabers/controller/ableton/push/mode/RibbonMode.java"
+        self.assertIn(path, MODULE.PATCH_TARGET_ALLOWLIST)
+
     def test_accent_velocity_mode_patch_is_reviewed(self):
         path = "de/mossgrabers/controller/ableton/push/mode/AccentMode.java"
         self.assertIn(path, MODULE.PATCH_TARGET_ALLOWLIST)
