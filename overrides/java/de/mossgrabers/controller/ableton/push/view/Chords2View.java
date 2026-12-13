@@ -128,36 +128,48 @@ public final class Chords2View extends ChordsView
             Arrays.sort (tones);
         }
 
-        // Chords 2 retains its characteristic top root; fold extensions below it.
-        for (int i = 0; i < tones.length; i++)
-            while (tones[i] >= topRoot && tones[i] - OCTAVE >= 0)
-                tones[i] -= OCTAVE;
-        Arrays.sort (tones);
+        // The pad's raised root is already sent by AbstractChordView. When an
+        // inversion moves that root into the top voice, omit the duplicate pitch;
+        // the third/fifth/seventh may legitimately sit above it in later inversions.
+        final int [] filtered = new int [tones.length];
+        int count = 0;
+        for (int tone: tones)
+        {
+            if (tone == topRoot)
+                continue;
+            while (tone > 127 && tone - OCTAVE >= 0)
+                tone -= OCTAVE;
+            if (tone >= 0 && tone <= 127)
+                filtered[count++] = tone;
+        }
+        final int [] playable = Arrays.copyOf (filtered, count);
+        Arrays.sort (playable);
 
         if (column == 0 || key <= 36)
-            return tones;
+            return playable;
         final int previousRoot = matrix[key - 1];
         if (previousRoot < 0 || previousRoot > 127)
             return tones;
         final int previousBase = previousRoot > MAX_SHIFTABLE_ROOT ? previousRoot - OCTAVE : previousRoot;
         final int previousTop = previousRoot > MAX_SHIFTABLE_ROOT ? previousRoot : previousRoot + OCTAVE;
         final int [] previous = this.buildVoiceLedVoicing (matrix, key - 1, row, column - 1, previousBase, previousTop);
-        return this.minimizeVoiceMotion (tones, previous, topRoot);
+        return this.minimizeVoiceMotion (playable, previous);
     }
 
     /** Move each ordered voice by the smallest octave displacement toward its prior pitch. */
-    private int [] minimizeVoiceMotion (final int [] tones, final int [] previous, final int topRoot)
+    private int [] minimizeVoiceMotion (final int [] tones, final int [] previous)
     {
         final int [] result = tones.clone ();
         for (int i = 0; i < result.length; i++)
         {
-            final int target = i < previous.length ? previous[i] : tones[i];
+            final int previousIndex = Math.max (0, previous.length - tones.length) + i;
+            final int target = previousIndex < previous.length ? previous[previousIndex] : tones[i];
             int best = tones[i];
             int bestDistance = Integer.MAX_VALUE;
             for (int octave = -4; octave <= 4; octave++)
             {
                 final int candidate = tones[i] + octave * OCTAVE;
-                if (candidate < 0 || candidate >= topRoot || candidate > 127)
+                if (candidate < 0 || candidate > 127)
                     continue;
                 if (i > 0 && candidate <= result[i - 1])
                     continue;
