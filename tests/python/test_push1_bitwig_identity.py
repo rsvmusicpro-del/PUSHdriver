@@ -8,15 +8,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class Push1BitwigIdentityTests(unittest.TestCase):
-            r'definition\.write_text\("""(.*?)"""\)',
+    def test_controller_definition_does_not_register_duplicate_auto_discovery(self):
         script = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
-        match = re.search(
-            r'definition\\.write_text\\("""(.*?)"""\\)',
-            script,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(match, "generated Push 1 definition must be present")
-        definition = match.group(1)
+        marker = 'definition.write_text("""'
+        start = script.index(marker) + len(marker)
+        end = script.index('""")', start)
+        definition = script[start:end]
 
         # Bitwig's manual port selectors remain available through the declared
         # one-in/one-out contract; only automatic discovery is disabled.
@@ -26,13 +23,13 @@ class Push1BitwigIdentityTests(unittest.TestCase):
         )
         self.assertIn("public PushControllerDefinition ()", definition)
         self.assertNotIn("getMidiDiscoveryPairs", definition)
-            script.count("Push1ControllerExtensionDefinition\n"),
+        self.assertNotIn("addDeviceDiscoveryPair", definition)
         self.assertNotIn("createWindowsDeviceDiscoveryPairs", definition)
         self.assertNotIn("createLinuxDeviceDiscoveryPairs", definition)
         self.assertIn("public UsbMatcher claimUSBDevice ()", definition)
         self.assertIn('(resources / "com.bitwig.extension.ExtensionDefinition").write_text(', script)
         self.assertEqual(
-            script.count("Push1ControllerExtensionDefinition\\\\n"),
+            script.count("Push1ControllerExtensionDefinition\\n"),
             1,
             "the assembly must register one PUSHdriver extension provider",
         )
@@ -47,7 +44,6 @@ class Push1BitwigIdentityTests(unittest.TestCase):
             default_definition,
         )
         self.assertIn("return new ArrayList<> ();", default_definition)
-
 
     def test_bitwig_displays_pushdriver_not_the_upstream_controller_name(self):
         definition = (
