@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Guard the Push 1 / Push 2 LED-brightness protocol boundary."""
+"""Guard the Push 1 LED output contract against unrelated brightness protocols."""
 from pathlib import Path
 import re
 
@@ -35,11 +35,11 @@ def validate(setup: str, surface: str, colors: str) -> list[str]:
     errors = []
     marker = "if (this.configuration.isPush2 ())"
     try:
-        push2_branch = brace_block(setup, marker)
+        separate_hardware_branch = brace_block(setup, marker)
     except ValueError as error:
         return [str(error)]
 
-    after_branch = setup[setup.find(push2_branch) + len(push2_branch):]
+    after_branch = setup[setup.find(separate_hardware_branch) + len(separate_hardware_branch):]
     else_position = after_branch.find("else")
     if else_position < 0:
         errors.append("PushControllerSetup must retain a separate Push 1 observer branch.")
@@ -51,10 +51,10 @@ def validate(setup: str, surface: str, colors: str) -> list[str]:
             errors.append(str(error))
             push1_branch = ""
 
-    if "PushConfiguration.LED_BRIGHTNESS" not in push2_branch or "surface::sendLEDBrightness" not in push2_branch:
-        errors.append("The LED brightness observer must remain explicitly inside the Push 2 branch.")
+    if "PushConfiguration.LED_BRIGHTNESS" not in separate_hardware_branch or "surface::sendLEDBrightness" not in separate_hardware_branch:
+        errors.append("The upstream global-brightness observer must remain in its hardware-specific branch.")
     if "LED_BRIGHTNESS" in push1_branch or "sendLEDBrightness" in push1_branch:
-        errors.append("The Push 1 observer branch must not register the Push 2 LED brightness setting.")
+        errors.append("The Push 1 observer branch must not register the unrelated global-brightness setting.")
 
     try:
         led_method = method_body(surface, "public void sendLEDBrightness ()")
@@ -65,9 +65,9 @@ def validate(setup: str, surface: str, colors: str) -> list[str]:
         sysex_method = ""
 
     if "this.sendPush2SysEx" not in led_method or "6," not in led_method:
-        errors.append("The existing global LED-brightness SysEx is a Push 2 command (ID 0x06).")
+        errors.append("The existing global LED-brightness SysEx is not a Push 1 command.")
     if "F0 00 21 1D 01 01 " not in sysex_method:
-        errors.append("Push 2 SysEx manufacturer header changed; re-audit before reusing this command.")
+        errors.append("The separate hardware SysEx header changed; re-audit before reusing this command.")
 
     expected_static = {
         "PUSH1_COLOR_RED_LO": "1",
@@ -102,9 +102,9 @@ def main() -> int:
     )
     if errors:
         for error in errors:
-            print("PUSH 1 LED BRIGHTNESS CONTRACT ERROR: " + error)
+            print("PUSH 1 LED OUTPUT CONTRACT ERROR: " + error)
         return 1
-    print("PASS: Push 1 does not receive the Push 2 global LED-brightness SysEx.")
+    print("PASS: Push 1 does not register the unrelated global LED-brightness command.")
     print("PASS: Push 1 LED output remains controlled by its static/RGB hardware palettes.")
     return 0
 
