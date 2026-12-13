@@ -396,9 +396,11 @@ def apply(root, replace_once):
         "Touch Strip Drum navigation follows Session, Shift-menu and Note Repeat priority")
 
     replace_once(touchstrip,
+        "            this.surface.setRibbonValue (127 - (int) Math.round (index * 127.0 / (values.length - 1)));\\n"
         "            return;\\n"
         "        }\\n\\n"
         "        switch (config.getRibbonMode ())",
+        "            this.surface.setRibbonValue (127 - (int) Math.round (index * 127.0 / (values.length - 1)));\\n"
         "            return;\\n"
         "        }\\n\\n"
         "        if (config.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\\n"
