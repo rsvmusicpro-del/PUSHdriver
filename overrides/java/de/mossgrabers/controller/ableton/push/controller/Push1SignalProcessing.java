@@ -76,7 +76,7 @@ public final class Push1SignalProcessing
         // now perform a bounded array read instead of Math.pow on every sample.
         this.pressureMapping = mapping;
     }
-    public void configurePressureFilter (final boolean enabled, final double minCutoff,
+    public synchronized void configurePressureFilter (final boolean enabled, final double minCutoff,
             final double beta, final double derivativeCutoff)
     {
         positive (minCutoff, "Minimum cutoff");
@@ -135,7 +135,7 @@ public final class Push1SignalProcessing
         }
     }
 
-    public void configureEncoderAcceleration (final double strength,
+    public synchronized void configureEncoderAcceleration (final double strength,
             final double exponent, final double maximumGain)
     {
         if (!Double.isFinite (strength) || strength < 0) throw new IllegalArgumentException ("Invalid acceleration strength");
