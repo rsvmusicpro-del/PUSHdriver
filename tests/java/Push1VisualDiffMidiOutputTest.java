@@ -50,6 +50,7 @@ public final class Push1VisualDiffMidiOutputTest
                 "visual cache invalidation forces full refresh");
 
         testLedIsNotBlockedByLcd (row0);
+        testMusicalNoteIsNotBlockedByLcd (row0);
         testLcdIsNotBlockedByLed (row0);
         testFailedVisualSendIsRetried (row0);
         System.out.println ("Push 1 visual diff passed: state diff, independent LED/LCD dispatch, retry and critical SysEx passthrough.");
