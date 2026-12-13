@@ -241,4 +241,25 @@ require('ButtonID.CLIP, "Clip"' in setup_source
         and "isArrangerEditMode" not in setup_source,
         "The dedicated CLIP LED must reflect only the active Clip mode")
 
-print("PASS: Add Track, Note View Select, Session View Select, Scales, Fixed Length, Quantize, Device and Browser row/color contracts")
+
+# Ribbon's Push 1 LCD halves and physical button rows must be one-to-one.
+# Push 2 intentionally retains the upstream row interaction and colors.
+ribbon = read("RibbonMode.java")
+ribbon_first = method(ribbon, "public void onFirstRow")
+ribbon_second = method(ribbon, "public void onSecondRow")
+require("if (this.isPush2)" in ribbon_first and "setRibbonModeCC" in ribbon_first
+        and "setRibbonNoteRepeat" in ribbon_first,
+        "Push 1 ROW1 must select the upper CC and Note Repeat display choices")
+require("if (this.isPush2)" in ribbon_second and "setRibbonMode (index)" in ribbon_second
+        and "getModeManager ().restore ()" in ribbon_second,
+        "Push 1 ROW2 must select the lower Function display choices")
+ribbon_colors = method(ribbon, "public String getButtonColorID")
+require("PUSH_ORANGE_HI" in ribbon_colors and "PUSH_ORANGE_LO" in ribbon_colors
+        and "PUSH_RED_HI" in ribbon_colors and "PUSH_RED_LO" in ribbon_colors,
+        "Push 1 upper CC/Note Repeat choices must use distinct orange/red static palettes")
+require("PUSH_WHITE_2" in ribbon_colors and "PUSH_GREEN_2" in ribbon_colors,
+        "Push 1 lower Function choices must use the green/white RGB palette")
+require("if (!this.isPush2)" in ribbon_colors and "AbstractMode.BUTTON_COLOR_HI" in ribbon_colors,
+        "Push 2 Ribbon LED behavior must remain on its original code path")
+
+print("PASS: Ribbon, Add Track, Note View Select, Session View Select, Scales, Fixed Length, Quantize, Device and Browser row/color contracts")
