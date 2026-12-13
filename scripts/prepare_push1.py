@@ -2036,16 +2036,17 @@ public class PushControllerDefinition extends DefaultControllerDefinition
         switch (os)
         {
             case WINDOWS:
-                midiDiscoveryPairs.addAll (this.createWindowsDeviceDiscoveryPairs ("MIDIIN2 (%sAbleton Push)", "MIDIOUT2 (%sAbleton Push)"));
+                // Windows Port 1 is Push Live Port; Port 2 is the User Port.
+                midiDiscoveryPairs.addAll (this.createWindowsDeviceDiscoveryPairs ("MIDIIN (%sAbleton Push)", "MIDIOUT (%sAbleton Push)"));
                 break;
 
             case MAC:
-                midiDiscoveryPairs.add (this.addDeviceDiscoveryPair ("Ableton Push User Port"));
+                midiDiscoveryPairs.add (this.addDeviceDiscoveryPair ("Ableton Push Live Port"));
                 break;
 
             case LINUX:
-                // Linux Push 1 discovery uses the ALSA hardware-port variants.
-                midiDiscoveryPairs.addAll (this.createLinuxDeviceDiscoveryPairs ("Push", "Push", 1));
+                // ALSA port 0 is the Push Live Port; port 1 is the User Port.
+                midiDiscoveryPairs.addAll (this.createLinuxDeviceDiscoveryPairs ("Push", "Push"));
                 break;
 
             default:
