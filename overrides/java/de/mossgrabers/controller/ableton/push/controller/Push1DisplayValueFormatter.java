@@ -176,12 +176,17 @@ public final class Push1DisplayValueFormatter
     {
         if (maxParam <= 0)
             return 0;
-        final double scaled = HALF_STEPS * (double) value / maxParam;
-        if (scaled <= 0)
+        // Exact round-to-nearest (ties upward) in integer arithmetic:
+        // round(16 * value / max) == floor((32 * value + max) / (2 * max)).
+        // Clamp before multiplication so every int input is safe and the
+        // existing endpoint behavior is preserved without floating-point drift.
+        if (value <= 0)
             return 0;
-        if (scaled >= HALF_STEPS)
+        if (value >= maxParam)
             return HALF_STEPS;
-        return (int) Math.round (scaled);
+        final long numerator = 2L * HALF_STEPS * value + maxParam;
+        final long denominator = 2L * maxParam;
+        return (int) (numerator / denominator);
     }
 
 

@@ -63,6 +63,7 @@ public final class VirtualPush1DisplayValueFormatterTest
         check (Push1DisplayValueFormatter.formatModulatedValue (127, 127, 0, EMPTY, HALF, FULL, LEFT_HALF),
             "--------", "zero maximum modulation must be safe");
 
+        testIntegerExtremeValueQuantization ();
         testAllSevenBitValueRanges ();
         testAllSevenBitPanRanges ();
         testAllSevenBitModulationPositions ();
@@ -170,6 +171,36 @@ public final class VirtualPush1DisplayValueFormatterTest
                 checkLength (Push1DisplayValueFormatter.formatModulatedValue (
                     modulated, value, 127, EMPTY, HALF, FULL, LEFT_HALF),
                     8, "seven-bit modulation " + modulated + " over " + value);
+    }
+
+
+
+    /** Verify exact rounding at integer extremes without floating-point reference math. */
+    private static void testIntegerExtremeValueQuantization ()
+    {
+        final int [] maxima = {1, 2, 3, 7, 127, 16383, Integer.MAX_VALUE};
+        for (final int max: maxima)
+            for (int value = -2; value <= 2; value++)
+                checkLength (Push1DisplayValueFormatter.formatValue (value, max, EMPTY, HALF, FULL),
+                    8, "negative/low extreme quantization " + value + "/" + max);
+
+        for (final int max: maxima)
+        {
+            final int [] samples = {0, 1, max / 3, max / 2, max - 1, max, Integer.MAX_VALUE};
+            for (final int value: samples)
+            {
+                final int bounded = Math.max (0, Math.min (max, value));
+                final int halfSteps = (int) ((32L * bounded + max) / (2L * max));
+                final StringBuilder expected = new StringBuilder (8);
+                for (int cell = 0; cell < 8; cell++)
+                {
+                    final int remaining = halfSteps - 2 * cell;
+                    expected.append (remaining >= 2 ? FULL : remaining == 1 ? HALF : EMPTY);
+                }
+                check (Push1DisplayValueFormatter.formatValue (value, max, EMPTY, HALF, FULL),
+                    expected.toString (), "integer-only extreme quantization " + value + "/" + max);
+            }
+        }
     }
 
 

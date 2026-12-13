@@ -138,3 +138,13 @@ Test at least one original Push 1 on each supported OS/driver combination:
 ## Release position
 
 The codebase already exposes most of the original Push 1's documented control surface. The highest-value remaining work is not to invent unsupported hardware features; it is to improve optional expression processing, output scheduling, reconnect/note-lifecycle safety, and physical-device verification. All algorithmic additions must be bypassable, default to the current behaviour, and pass the existing full virtual Push 1 suite on Linux and macOS before packaging.
+
+## Visual rendering math and state replication refinement
+
+The Push 1 LCD value-bar quantizer now uses exact integer arithmetic for the existing nearest-half-cell rule:
+
+`round(16 × value / maximum) = floor((32 × value + maximum) / (2 × maximum))`
+
+Inputs are bounded before multiplication, and 64-bit intermediates cover the full signed 32-bit input domain. The rendered 8-cell bar, half-cell tie rule, endpoint saturation, pan layout, glyphs and parameter semantics are unchanged. Exhaustive seven-bit tests plus integer-extreme cases compare against an independent integer oracle.
+
+The visual MIDI adapter uses fixed-size state tables for the three existing pad LED channels and four LCD rows instead of boxed hash-map entries. A visual cache entry is committed only after the underlying MIDI output call returns successfully, so a failed send remains eligible for retry. Cache invalidation still forces a complete visual refresh. Pad note/channel selection, LED palette values, display SysEx frames, and all non-visual/musical messages remain unchanged and synchronous. No brightness curve, color remapping, animation, frame coalescing, or musical-message throttling was introduced. The adapter now uses independent per-pad and per-LCD-row locks: it preserves order for repeated updates to the same visual element, while a blocked LCD row cannot hold up a pad LED and a blocked pad LED cannot hold up an LCD row or another pad. Musical CC, aftertouch, pitch bend, program changes, non-LED notes and non-display SysEx do not acquire visual locks. The delegate/Bitwig MIDI transport remains responsible for its own physical port scheduling; this change removes adapter-level cross-class blocking, not the inherent serialization of a shared MIDI transport.
