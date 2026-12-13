@@ -2040,7 +2040,9 @@ public class PushControllerDefinition extends DefaultControllerDefinition
                 midiDiscoveryPairs.addAll (this.createWindowsDeviceDiscoveryPairs ("MIDIIN (%sAbleton Push)", "MIDIOUT (%sAbleton Push)"));
                 break;
 
-            case MAC:
+            // Bitwig reports Apple Silicon separately from Intel macOS.
+            // Both platforms expose the same Push 1 Live MIDI port name.
+            case MAC, MAC_ARM:
                 midiDiscoveryPairs.add (this.addDeviceDiscoveryPair ("Ableton Push Live Port"));
                 break;
 
