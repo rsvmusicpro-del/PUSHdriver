@@ -2803,6 +2803,9 @@ public final class VirtualPush1RuntimeTest
         require (selectedPadField.getInt (drum64View) == selectedPadBeforeInvalidDrum64,
             "Drum64 accepted an out-of-range Push MIDI note and changed its selected pad");
 
+        viewManager.setActive (Views.DRUM);
+        drainScheduled (state, 1);
+
         // Exercise real track-selection callbacks, not just the drum note mapper.
         // Drum view: each track must retain its own selected pad after A -> B -> A.
         final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");
