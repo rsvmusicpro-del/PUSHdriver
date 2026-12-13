@@ -119,15 +119,6 @@ public final class Chords2View extends ChordsView
             tones[i] += OCTAVE;
         Arrays.sort (tones);
 
-        // The second half of the grid exposes both drop voicings in-place.
-        if (column >= 4 && tones.length >= 3)
-        {
-            final int voiceFromTop = (column & 1) == 0 ? 2 : 3;
-            final int voiceIndex = Math.max (0, tones.length - voiceFromTop);
-            tones[voiceIndex] -= OCTAVE;
-            Arrays.sort (tones);
-        }
-
         // The pad's raised root is already sent by AbstractChordView. When an
         // inversion moves that root into the top voice, omit the duplicate pitch;
         // the third/fifth/seventh may legitimately sit above it in later inversions.
@@ -145,15 +136,29 @@ public final class Chords2View extends ChordsView
         final int [] playable = Arrays.copyOf (filtered, count);
         Arrays.sort (playable);
 
-        if (column == 0 || key <= 36)
-            return playable;
-        final int previousRoot = matrix[key - 1];
-        if (previousRoot < 0 || previousRoot > 127)
-            return tones;
-        final int previousBase = previousRoot > MAX_SHIFTABLE_ROOT ? previousRoot - OCTAVE : previousRoot;
-        final int previousTop = previousRoot > MAX_SHIFTABLE_ROOT ? previousRoot : previousRoot + OCTAVE;
-        final int [] previous = this.buildVoiceLedVoicing (matrix, key - 1, row, column - 1, previousBase, previousTop);
-        return this.minimizeVoiceMotion (playable, previous);
+        int [] voiced = playable;
+        if (column > 0 && key > 36)
+        {
+            final int previousRoot = matrix[key - 1];
+            if (previousRoot >= 0 && previousRoot <= 127)
+            {
+                final int previousBase = previousRoot > MAX_SHIFTABLE_ROOT ? previousRoot - OCTAVE : previousRoot;
+                final int previousTop = previousRoot > MAX_SHIFTABLE_ROOT ? previousRoot : previousRoot + OCTAVE;
+                final int [] previous = this.buildVoiceLedVoicing (matrix, key - 1, row, column - 1, previousBase, previousTop);
+                voiced = this.minimizeVoiceMotion (playable, previous);
+            }
+        }
+
+        // Apply drop spacing after voice leading so octave optimization cannot
+        // accidentally undo the requested drop-2/drop-3 voicing.
+        if (column >= 4 && voiced.length >= 3)
+        {
+            final int voiceFromTop = (column & 1) == 0 ? 2 : 3;
+            final int voiceIndex = Math.max (0, voiced.length - voiceFromTop);
+            voiced[voiceIndex] -= OCTAVE;
+            Arrays.sort (voiced);
+        }
+        return voiced;
     }
 
     /** Move each ordered voice by the smallest octave displacement toward its prior pitch. */
