@@ -341,10 +341,10 @@ def apply(root, replace_once):
         "    };",
         "Ribbon menu Drum mode label")
     replace_once(ribbon_mode,
-        '        " Touched"\\n'
+        '        Push1Display.SELECT_ARROW + "Touched"\\n'
         "    };",
-        '        " Touched",\\n'
-        '        Push1Display.SELECT_ARROW + "Drum" \\n'
+        '        Push1Display.SELECT_ARROW + "Touched",\\n'
+        '        Push1Display.SELECT_ARROW + "Drum"\\n'
         "    };",
         "Ribbon menu Drum selected label")
     replace_once(ribbon_mode,
@@ -390,7 +390,8 @@ def apply(root, replace_once):
         "Touch Strip Drum mode offset navigation")
     replace_once(touchstrip,
         "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\\n"
-        "                final IMode activeMode = this.surface.getModeManager ().getActive ();",
+        "                final IMode activeMode = this.surface.getModeManager ().getActive ();\\n"
+        "                if (activeMode == null)",
         "            case PushConfiguration.RIBBON_MODE_DRUM:\\n"
         "                if (this.surface.getViewManager ().isActive (Views.DRUM))\\n"
         "                {\\n"
@@ -401,7 +402,8 @@ def apply(root, replace_once):
         "                    this.surface.setRibbonValue (64);\\n"
         "                break;\\n\\n"
         "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\\n"
-        "                final IMode activeMode = this.surface.getModeManager ().getActive ();",
+        "                final IMode activeMode = this.surface.getModeManager ().getActive ();\\n"
+        "                if (activeMode == null)",
         "Touch Strip Drum mode current offset feedback")
 
     push_setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
