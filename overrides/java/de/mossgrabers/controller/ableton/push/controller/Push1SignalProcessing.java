@@ -18,6 +18,7 @@ public final class Push1SignalProcessing
     private final Map<Integer, Long> encoderTimes = new HashMap<> ();
     private final Set<Integer> activeNotes = new HashSet<> ();
     private final Map<String, byte []> visual = new HashMap<> ();
+    private final Map<String, byte []> lastVisualSent = new HashMap<> ();
     private final ArrayDeque<byte []> critical = new ArrayDeque<> ();
     private final int criticalCapacity;
     private int [] velocity = identity ();
@@ -133,6 +134,10 @@ public final class Push1SignalProcessing
     {
         if (key == null || key.isBlank () || frame == null) throw new IllegalArgumentException ("Visual key/frame required");
         validateSysEx (frame);
+        final byte [] pending = this.visual.get (key);
+        final byte [] sent = this.lastVisualSent.get (key);
+        if (Arrays.equals (frame, pending) || (pending == null && Arrays.equals (frame, sent)))
+            return;
         if (!this.visual.containsKey (key) && this.visual.size () >= 512)
             throw new IllegalStateException ("Visual queue full; force a full refresh after draining");
         this.visual.put (key, Arrays.copyOf (frame, frame.length));
@@ -141,7 +146,9 @@ public final class Push1SignalProcessing
     {
         if (this.visual.isEmpty ()) return null;
         final String key = this.visual.keySet ().iterator ().next ();
-        return this.visual.remove (key);
+        final byte [] frame = this.visual.remove (key);
+        this.lastVisualSent.put (key, Arrays.copyOf (frame, frame.length));
+        return frame;
     }
     public synchronized int pendingVisualCount () { return this.visual.size (); }
 
@@ -158,7 +165,7 @@ public final class Push1SignalProcessing
 
     public synchronized void onReconnect ()
     {
-        this.filters.clear (); this.encoderTimes.clear (); this.activeNotes.clear (); this.visual.clear ();
+        this.filters.clear (); this.encoderTimes.clear (); this.activeNotes.clear (); this.visual.clear (); this.lastVisualSent.clear ();
     }
 
     public static int pitchBend14 (final int lsb, final int msb)
