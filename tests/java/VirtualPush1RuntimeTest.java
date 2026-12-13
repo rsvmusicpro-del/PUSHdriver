@@ -2809,19 +2809,23 @@ public final class VirtualPush1RuntimeTest
         drumSelectedPadField.setAccessible (true);
         drumView.setSelectedPad (7);
         mixerModel.selectTrack (1);
-        drainScheduled (state, 1);
+        for (final long delay: new long [] { 1, 8, 24, 64, 128 })
+            drainScheduled (state, delay);
         drumView.setSelectedPad (11);
         mixerModel.selectTrack (2);
-        drainScheduled (state, 1);
+        for (final long delay: new long [] { 1, 8, 24, 64, 128 })
+            drainScheduled (state, delay);
         drumView.setSelectedPad (15);
         mixerModel.selectTrack (1);
-        drainScheduled (state, 1);
+        for (final long delay: new long [] { 1, 8, 24, 64, 128 })
+            drainScheduled (state, delay);
         require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         require (musicalModel.selectedPad[0] == 11,
             "Drum did not reselect track A's saved pad in the host Drum Pad Bank");
         mixerModel.selectTrack (2);
-        drainScheduled (state, 1);
+        for (final long delay: new long [] { 1, 8, 24, 64, 128 })
+            drainScheduled (state, delay);
         require (drumSelectedPadField.getInt (drumView) == 15,
             "Drum did not restore track B's selected pad after switching back from A");
         require (musicalModel.selectedPad[0] == 15,
