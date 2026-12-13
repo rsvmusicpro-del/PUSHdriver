@@ -158,3 +158,9 @@ Per-note pressure filters and overlapping-note counters use fixed `[16][128]` ta
 The One Euro filter retains the published speed-adaptive low-pass design (filtered derivative controls the dynamic cutoff). Its interpolation coefficient is evaluated as `dt / (dt + tau)`, and elapsed-time overflow is bounded rather than interpreted as a near-zero interval. Encoder acceleration has a direct exponent-one fast path and rejects overflowing elapsed intervals without inventing a speed burst. MIDI note edges remain unfiltered, default expression settings remain identity/bypass, and no new background thread or MIDI queue is introduced.
 
 Regression coverage checks every pressure threshold (0..127), three curve exponents, monotonicity and the independent mathematical mapping; it also exercises extreme monotonic-clock values and overlapping same-pitch notes. This is algorithmic/virtual validation; physical pad-pressure noise, encoder cadence and perceived response still require a real Push 1.
+
+Research references:
+- Casiez, Roussel & Vogel, “1€ Filter: A Simple Speed-based Low-pass Filter for Noisy Input in Interactive Systems”, CHI 2012: https://doi.org/10.1145/2207676.2208639
+- The MIDI Association, MIDI 1.0 / MIDI 2.0 specifications overview and compatibility notes: https://midi.org/specs
+- Bitwig's public controller-extension source and developer-resource pointer: https://github.com/bitwig/bitwig-extensions
+
