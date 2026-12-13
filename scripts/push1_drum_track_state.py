@@ -363,7 +363,9 @@ def apply(root, replace_once):
 
     touchstrip = root / "src/main/java/de/mossgrabers/controller/ableton/push/command/pitchbend/TouchstripCommand.java"
     replace_once(touchstrip,
-        "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\n",
+        "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\n"
+        "                final IMode activeMode = this.surface.getModeManager ().getActive ();\n"
+        "                if (activeMode != null)",
         "            case PushConfiguration.RIBBON_MODE_DRUM:\n"
         "                if (this.surface.getViewManager ().isActive (Views.DRUM))\n"
         "                {\n"
