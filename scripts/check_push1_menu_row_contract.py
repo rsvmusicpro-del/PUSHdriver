@@ -81,9 +81,9 @@ require("isButtonRow (0, buttonID)" in note_colors.split("index = this.isButtonR
 require("VIEWS[index]" in note_colors.split("index = this.isButtonRow (1", 1)[1],
         "Note View Select Row 2 LED feedback must describe lower choices")
 
-require(note_colors.count("PushColorManager.PUSH_GREEN_HI") == 2
-        and note_colors.count("PushColorManager.PUSH_YELLOW_LO") == 2,
-        "Available Note View Select modes must be vivid green and the selected mode dim yellow")
+require(note_colors.count("PushColorManager.PUSH_GREEN_LO") == 2
+        and note_colors.count("PushColorManager.PUSH_YELLOW_MD") == 2,
+        "Available Note View Select modes must use low green and the selected mode medium yellow")
 require("AbstractMode.BUTTON_COLOR_HI" not in note_colors
         and "AbstractFeatureGroup.BUTTON_COLOR_ON" not in note_colors,
         "Note View Select must not fall back to the generic medium-yellow/low-green palette")

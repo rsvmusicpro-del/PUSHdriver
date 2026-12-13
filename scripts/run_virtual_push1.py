@@ -89,6 +89,7 @@ def main() -> int:
     # required CI checks. A successful runtime bench must not silently skip
     # Python regressions or the independent architecture/protocol guards.
     run([sys.executable, "scripts/check_push1_led_safety.py"])
+    run([sys.executable, "scripts/check_push1_led_brightness_contract.py"])
     run([sys.executable, "-m", "unittest", "discover", "-s", "tests/python", "-v"])
     run([sys.executable, "scripts/check_build_ownership.py"])
     run([sys.executable, "scripts/prepare_push1.py"])

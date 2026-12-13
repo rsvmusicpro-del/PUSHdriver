@@ -2356,7 +2356,7 @@ replace_menu_fragment(note_view,
             final ViewManager viewManager = this.surface.getViewManager ();
             if (VIEWS_TOP[index] == null)
                 return AbstractFeatureGroup.BUTTON_COLOR_OFF;
-            return viewManager.isActive (VIEWS_TOP[index]) ? de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_YELLOW_LO : de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_GREEN_HI;
+            return viewManager.isActive (VIEWS_TOP[index]) ? de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_YELLOW_MD : de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_GREEN_LO;
         }
 
         index = this.isButtonRow (1, buttonID);
@@ -2365,7 +2365,7 @@ replace_menu_fragment(note_view,
             final ViewManager viewManager = this.surface.getViewManager ();
             if (VIEWS[index] == null)
                 return AbstractFeatureGroup.BUTTON_COLOR_OFF;
-            return viewManager.isActive (VIEWS[index]) ? de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_YELLOW_LO : de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_GREEN_HI;
+            return viewManager.isActive (VIEWS[index]) ? de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_YELLOW_MD : de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_GREEN_LO;
         }""",
     "NoteViewSelect row LEDs")
 
