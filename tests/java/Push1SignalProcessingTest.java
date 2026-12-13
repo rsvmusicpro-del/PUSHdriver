@@ -23,6 +23,25 @@ public final class Push1SignalProcessingTest
         for (int i = 0; i <= 127; i++)
             check (dsp.processVelocity (i) == i, "gamma=1 identity");
 
+        // Independently verify the complete pressure lookup domain for all
+        // thresholds and representative response curves. This guards the
+        // exact mapping while moving Math.pow out of the per-sample path.
+        for (final double gamma: new double [] {0.5, 1.0, 2.0})
+            for (int threshold = 0; threshold <= 127; threshold++)
+            {
+                dsp.setPressureMapping (threshold, gamma);
+                int priorPressure = -1;
+                for (int raw = 0; raw <= 127; raw++)
+                {
+                    final int expected = threshold == 127 || raw <= threshold ? 0
+                            : (int) Math.round (127 * Math.pow ((raw - threshold) / (double) (127 - threshold), gamma));
+                    final int actual = dsp.processPressure (0, 60, raw, 0);
+                    check (actual == expected, "pressure LUT matches independent formula");
+                    check (actual >= priorPressure, "pressure LUT remains monotonic");
+                    priorPressure = actual;
+                }
+            }
+
         dsp.setPressureMapping (0, 1.0);
         for (int i = 0; i <= 127; i++)
             check (dsp.processPressure (0, 60, i, i * 1_000_000L) == i, "default pressure mapping identity");
@@ -38,6 +57,10 @@ public final class Push1SignalProcessingTest
         final int smoothed = dsp.processPressure (0, 60, 100, 1_010_000_000L);
         check (first == 20 && smoothed >= first && smoothed <= 100, "One Euro filter bounded response");
         check (dsp.processPressure (0, 61, 100, 1_010_000_000L) == 100, "pressure filters are per note");
+        final int wrappedTimePressure = dsp.processPressure (2, 64, 100, Long.MIN_VALUE);
+        final int afterNanoTimeWrap = dsp.processPressure (2, 64, 100, Long.MAX_VALUE);
+        check (afterNanoTimeWrap >= wrappedTimePressure && afterNanoTimeWrap <= 100,
+                "overflowing nanoTime interval remains finite and bounded");
         dsp.noteOn (0, 62);
         dsp.noteOn (0, 62);
         dsp.processPressure (0, 62, 20, 2_000_000_000L);
@@ -58,6 +81,10 @@ public final class Push1SignalProcessingTest
         dsp.processEncoderDelta (0, 1, 1_000_000L);
         check (dsp.processEncoderDelta (0, 1, 2_000_000L) > 1, "fast repeated detent acceleration");
         check (dsp.processEncoderDelta (1, 127, 3_000_000L) < 0, "negative encoder direction preserved");
+        dsp.resetEncoderTiming ();
+        dsp.processEncoderDelta (2, 1, Long.MIN_VALUE);
+        check (dsp.processEncoderDelta (2, 1, Long.MAX_VALUE) == 1,
+                "overflowing nanoTime interval does not create a false acceleration gain");
         dsp.resetEncoderTiming ();
 
         check (Push1SignalProcessing.pitchBend14 (0, 64) == 8192, "pitch bend centre");
