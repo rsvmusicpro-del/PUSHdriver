@@ -30,7 +30,6 @@ class Push1BitwigIdentityTests(unittest.TestCase):
         self.assertIn('"Ableton Push Live Port"', definition)
         self.assertIn('createLinuxDeviceDiscoveryPairs ("Push", "Push")', definition)
         self.assertNotIn("case MAC:", definition)
-        self.assertIn('createLinuxDeviceDiscoveryPairs ("Push", "Push")', definition)
         self.assertIn("public PushControllerDefinition ()", script)
         self.assertNotIn('"Ableton Push User Port"', definition)
         self.assertNotIn('createLinuxDeviceDiscoveryPairs ("Push", "Push", 1)', definition)
