@@ -2869,7 +2869,7 @@ public final class VirtualPush1RuntimeTest
             "Ribbon menu function item 7 did not select the Drum function");
         ribbonMenu.onSecondRow (6, ButtonEvent.UP);
         require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM
-                && drumRibbonConfig.getRibbonNoteRepeat () == PushConfiguration.NOTE_REPEAT_PERIOD,
+                && drumRibbonConfig.getRibbonNoteRepeat () == de.mossgrabers.controller.ableton.push.PushConfiguration.NOTE_REPEAT_PERIOD,
             "Ribbon menu Note Repeat row overwrote or conflicted with the Drum function selection");
         final var drumRibbonCommand = new de.mossgrabers.controller.ableton.push.command.pitchbend.TouchstripCommand (modelReference[0], surface);
         drumRibbonCommand.onPitchbend (0, 127);
