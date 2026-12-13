@@ -554,10 +554,11 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
             final int command = status & 0xF0;
             final int channel = status & 0x0F;
             int value = data2;
+            final boolean isPadNote = data1 >= 36 && data1 <= 99;
 
-            if (command == 0x90 && data2 > 0)
+            if (isPadNote && command == 0x90 && data2 > 0)
                 value = this.signalProcessing.processVelocity (data2);
-            if (command == 0xA0)
+            if (isPadNote && command == 0xA0)
                 value = this.signalProcessing.processPressure (channel, data1, data2, System.nanoTime ());
 
             if (command == 0xB0)
@@ -570,9 +571,9 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
                 }
             }
 
-            if (command == 0x90 && data2 > 0)
+            if (isPadNote && command == 0x90 && data2 > 0)
                 this.signalProcessing.noteOn (channel, data1);
-            else if (command == 0x80 || command == 0x90 && data2 == 0)
+            else if (isPadNote && (command == 0x80 || command == 0x90 && data2 == 0))
                 this.signalProcessing.noteOff (channel, data1);
 
             super.handleMidi (status, data1, value);
