@@ -408,12 +408,18 @@ def apply(root, replace_once):
     replace_once(touchstrip,
         "    public void updateValue ()\n"
         "    {\n"
+        "        final PushConfiguration config = this.surface.getConfiguration ();\n"
+        "        if (config.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
+        "        {\n"
+        "            final int offset = this.surface.getViewManager ().isActive (Views.DRUM) && this.model.getDrumDevice ().hasDrumPads () ? this.model.getScales ().getDrumOffset () : 52;\n"
+        "            this.surface.setRibbonValue ((int) Math.round ((offset - 4) * 127.0 / 96.0));\n"
+        "            return;\n"
+        "        }\n\n"
         "        if (this.surface.getViewManager ().isActive (Views.SESSION))\n"
         "        {\n"
         "            this.surface.setRibbonValue (this.model.getValueChanger ().toMidiValue (this.model.getTransport ().getCrossfade ()));\n"
         "            return;\n"
         "        }\n\n"
-        "        final PushConfiguration config = this.surface.getConfiguration ();\n\n"
         "        // Check if Note Repeat is active and its settings should be changed",
         "    public void updateValue ()\n"
         "    {\n"
@@ -432,6 +438,20 @@ def apply(root, replace_once):
         "        // Check if Note Repeat is active and its settings should be changed",
         "Touch Strip Drum mode position feedback")
     push_setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
+    replace_once(push_setup,
+        "        // Update ribbon mode\n"
+        "        if (surface.getViewManager ().isActive (Views.SESSION))\n"
+        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_PAN);\n"
+        "        else\n"
+        "            this.updateRibbonMode ();",
+        "        // Update ribbon mode\n"
+        "        if (surface.getConfiguration ().getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
+        "            this.updateRibbonMode ();\n"
+        "        else if (surface.getViewManager ().isActive (Views.SESSION))\n"
+        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_PAN);\n"
+        "        else\n"
+        "            this.updateRibbonMode ();",
+        "Touch Strip Drum mode view-change feedback")
     replace_once(push_setup,
         "        final int ribbonNoteRepeat = this.configuration.getRibbonNoteRepeat ();\n"
         "        if (this.configuration.isNoteRepeatActive () && ribbonNoteRepeat > PushConfiguration.NOTE_REPEAT_OFF)",
