@@ -2843,6 +2843,8 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (scaleModel[0].getDrumOffset () == 52,
             "Drum did not restore track A's independently edited note offset");
+        require (drumSelectedPadField.getInt (drumView) == 19,
+            "Drum did not restore track A's last selected pad together with its saved offset");
         // Simulate Bitwig publishing the selected track before its drum bank
         // has completed a later rebind. Remaining scheduled reconciliations
         // must put the bank back at the restored offset.
@@ -2877,12 +2879,19 @@ public final class VirtualPush1RuntimeTest
         drumRibbonCommand.onPitchbend (0, 42);
         require (scaleModel[0].getDrumOffset () == 36 && musicalModel.scrollPosition[0] == 36,
             "Touch Strip Drum mode did not restore the default bank position");
-        // Ableton's Shift gesture refines navigation to one four-pad row.
+        // Select refines navigation to one four-pad row. Shift is deliberately
+        // not used here because Shift+Touch Strip opens the Ribbon menu.
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        drumRibbonCommand.onPitchbend (0, 69);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
+            "Select+Touch Strip Drum mode did not navigate by a single four-pad row");
+        // Holding Shift must not silently switch to fine navigation.
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
         drumRibbonCommand.onPitchbend (0, 69);
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
-            "Shift+Touch Strip Drum mode did not navigate by a single four-pad row");
+        require (scaleModel[0].getDrumOffset () == 52 && musicalModel.scrollPosition[0] == 52,
+            "Shift unexpectedly changed Drum Touch Strip to four-pad fine navigation");
         // The configured Drum function must be inert outside the classic Drum
         // view: no pitch-bend, crossfade, Note Repeat or unrelated view action.
         viewManager.setActive (Views.PLAY);
