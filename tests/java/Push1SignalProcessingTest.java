@@ -38,15 +38,19 @@ public final class Push1SignalProcessingTest
         final int smoothed = dsp.processPressure (0, 60, 100, 1_010_000_000L);
         check (first == 20 && smoothed >= first && smoothed <= 100, "One Euro filter bounded response");
         check (dsp.processPressure (0, 61, 100, 1_010_000_000L) == 100, "pressure filters are per note");
-        dsp.noteOn (0, 60);
-        dsp.noteOn (0, 60);
-        check (dsp.isNoteActive (0, 60), "overlapping note-on tracking");
-        dsp.noteOff (0, 60);
-        check (dsp.isNoteActive (0, 60), "first note-off retains overlapping note");
-        dsp.noteOff (0, 60);
-        check (!dsp.isNoteActive (0, 60), "final note-off clears active note");
+        dsp.noteOn (0, 62);
+        dsp.noteOn (0, 62);
+        dsp.processPressure (0, 62, 20, 2_000_000_000L);
+        final int overlappingPressure = dsp.processPressure (0, 62, 100, 2_010_000_000L);
+        dsp.noteOff (0, 62);
+        final int retainedPressure = dsp.processPressure (0, 62, 100, 2_020_000_000L);
+        check (retainedPressure >= overlappingPressure && retainedPressure < 100,
+                "pressure filter remains active while an overlapping note is held");
+        check (dsp.isNoteActive (0, 62), "overlapping note-on tracking");
+        dsp.noteOff (0, 62);
+        check (!dsp.isNoteActive (0, 62), "final note-off clears active note");
         dsp.onReconnect ();
-        check (!dsp.isNoteActive (0, 60), "reconnect clears note state");
+        check (!dsp.isNoteActive (0, 62), "reconnect clears note state");
 
         dsp.configureEncoderAcceleration (0, 1, 1);
         check (dsp.processEncoderDelta (1, 1_000_000L) == 1, "default encoder acceleration bypass");
