@@ -754,6 +754,23 @@ for old, new, label in (
     replace_once(push_colors, old + "\n", new + "\n", label)
 
 
+# Piano scale filtering creates intentionally unmapped pads. Guard the
+# inherited Delete shortcut so it cannot ask the clip to clear MIDI row -1.
+play_view = root / "src/main/java/de/mossgrabers/controller/ableton/push/view/PlayView.java"
+replace_java_method(play_view, "public void onGridNote (final int note, final int velocity)", '''    public void onGridNote (final int note, final int velocity)
+    {
+        if (this.isButtonCombination (ButtonID.DELETE))
+        {
+            final int mappedNote = this.keyManager.map (note);
+            if (mappedNote < 0 || mappedNote > 127)
+                return;
+            final int editMidiChannel = this.surface.getConfiguration ().getMidiEditChannel ();
+            this.model.getNoteClip (8, 128).clearRow (editMidiChannel, mappedNote);
+            return;
+        }
+        super.onGridNote (note, velocity);
+    }''', "Play/Piano Delete ignores unmapped pads")
+
 # The piano keyboard keeps its familiar white/black-key geometry, but in
 # scale mode only keys belonging to the selected scale are playable. Chromatic
 # mode remains the explicit opt-in for all semitones.
