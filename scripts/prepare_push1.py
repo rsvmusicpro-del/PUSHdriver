@@ -3155,12 +3155,18 @@ replace_once(setup,
 chord_view = root / "src/main/java/de/mossgrabers/framework/view/AbstractChordView.java"
 replace_once(chord_view,
     "        final int [] chord = this.scales.getChord (note, CHORD_INTERVALS[row]);",
-    "        final int [] chord = this.scales.getChord (this.getChordBaseNote (key, note), CHORD_INTERVALS[row]);",
+    "        final int [] chord = this.getChordNotes (key, note, row, velocity);",
     "Chords 2 keeps extension tones in the original octave")
 replace_once(chord_view,
     "    /** {@inheritDoc} */\n    @Override\n    public void onGridNote (final int key, final int velocity)",
     "    /**\n     * Get the root used to generate chord extension tones.\n     *\n     * @param key The physical grid key\n     * @param mappedNote The note mapped for the played root\n     * @return The scale-mapped root for chord extensions\n     */\n    protected int getChordBaseNote (final int key, final int mappedNote)\n    {\n        return mappedNote;\n    }\n\n    /** {@inheritDoc} */\n    @Override\n    public void onGridNote (final int key, final int velocity)",
     "Chords 2 chord-root extension hook")
+
+replace_once(chord_view,
+    "    /** {@inheritDoc} */\n    @Override\n    public void onGridNote (final int key, final int velocity)",
+    "    /**\n     * Generate the additional notes for a chord pad. Subclasses may enrich the voicing.\n     *\n     * @param key The physical grid key\n     * @param mappedNote The mapped note played by the pad\n     * @param row The chord row\n     * @param velocity The incoming velocity (zero means note-off)\n     * @return The additional chord notes, excluding the played root\n     */\n    protected int [] getChordNotes (final int key, final int mappedNote, final int row, final int velocity)\n    {\n        return this.scales.getChord (this.getChordBaseNote (key, mappedNote), CHORD_INTERVALS[row]);\n    }\n\n    /** {@inheritDoc} */\n    @Override\n    public void onGridNote (final int key, final int velocity)",
+    "Chords 2 enriched chord-note hook")
+
 
 
 # Channel numbers are zero-based. Validate them before adding them to status
