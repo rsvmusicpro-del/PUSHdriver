@@ -2857,6 +2857,40 @@ public final class VirtualPush1RuntimeTest
         require (scaleModel[0].getDrumOffset () == 60,
             "Drum did not retain track B's offset after the late-bank-rebind regression");
 
+        // Select the new menu entry through the same RibbonMode handler used
+        // by Shift+Touch Strip, then exercise the production TouchstripCommand.
+        final var drumRibbonConfig = surface.getConfiguration ();
+        final var ribbonMenu = new de.mossgrabers.controller.ableton.push.mode.RibbonMode (surface, modelReference[0]);
+        ribbonMenu.onFirstRow (6, ButtonEvent.UP);
+        require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM,
+            "Ribbon menu item 7 did not select the Drum function");
+        final var drumRibbonCommand = new de.mossgrabers.controller.ableton.push.command.pitchbend.TouchstripCommand (modelReference[0], surface);
+        drumRibbonCommand.onPitchbend (0, 127);
+        require (scaleModel[0].getDrumOffset () == 100 && musicalModel.scrollPosition[0] == 100,
+            "Touch Strip Drum mode did not navigate to the highest 16-pad bank");
+        drumRibbonCommand.onPitchbend (0, 64);
+        require (scaleModel[0].getDrumOffset () == 52 && musicalModel.scrollPosition[0] == 52,
+            "Touch Strip Drum mode did not navigate to the middle 16-pad bank");
+        drumRibbonCommand.onPitchbend (0, 0);
+        require (scaleModel[0].getDrumOffset () == 4 && musicalModel.scrollPosition[0] == 4,
+            "Touch Strip Drum mode did not navigate to the lowest 16-pad bank");
+        drumRibbonCommand.onPitchbend (0, 42);
+        require (scaleModel[0].getDrumOffset () == 36 && musicalModel.scrollPosition[0] == 36,
+            "Touch Strip Drum mode did not restore the default bank position");
+        // Ableton's Shift gesture refines navigation to one four-pad row.
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        drumRibbonCommand.onPitchbend (0, 69);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
+            "Shift+Touch Strip Drum mode did not navigate by a single four-pad row");
+        // The configured Drum function must be inert outside the classic Drum
+        // view: no pitch-bend, crossfade, Note Repeat or unrelated view action.
+        viewManager.setActive (Views.PLAY);
+        drumRibbonCommand.onPitchbend (0, 127);
+        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
+            "Touch Strip Drum mode changed the bank while another view was active");
+        viewManager.setActive (Views.DRUM);
+
         // A selected=true notification may precede the selected-item cache
         // update. The view must reconcile after the host has committed it.
         drumView.setSelectedPad (13);
