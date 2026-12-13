@@ -2894,8 +2894,8 @@ public final class VirtualPush1RuntimeTest
         midi.device ().pressButton (VirtualPush1Device.SHIFT);
         drumRibbonCommand.onPitchbend (0, 69);
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
-        require (scaleModel[0].getDrumOffset () == 52 && musicalModel.scrollPosition[0] == 52,
-            "Shift unexpectedly changed Drum Touch Strip to four-pad fine navigation");
+        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
+            "Shift+Touch Strip moved the Drum bank while opening the Ribbon menu");
         // Session crossfade keeps its original priority even when Drum is the
         // stored Ribbon preference.
         viewManager.setActive (Views.SESSION);
@@ -2907,7 +2907,7 @@ public final class VirtualPush1RuntimeTest
         // view: it must not change the bank or route to an unrelated function.
         viewManager.setActive (Views.PLAY);
         drumRibbonCommand.onPitchbend (0, 127);
-        require (scaleModel[0].getDrumOffset () == 52 && musicalModel.scrollPosition[0] == 52,
+        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
             "Touch Strip Drum mode changed the bank while another view was active");
         viewManager.setActive (Views.DRUM);
 
