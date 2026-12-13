@@ -3109,9 +3109,32 @@ public final class VirtualPush1RuntimeTest
             midi.device ().releasePad (row, 0);
             final List<int []> output = midi.rawInputOutput ();
             final int [][] invertedChordEvents = output.subList (start, output.size ()).toArray (int [][]::new);
-            require (Arrays.deepEquals (standardChordEvents[row], invertedChordEvents),
-                "Chords 2 row " + row + " changed the upstream scale-derived chord extensions");
+            final Set<Integer> standardPitches = midiNotePitches (standardChordEvents[row], true);
+            final Set<Integer> chordOn = midiNotePitches (invertedChordEvents, true);
+            final Set<Integer> chordOff = midiNotePitches (invertedChordEvents, false);
+            require (chordOn.size () > standardPitches.size (),
+                "Chords 2 row " + row + " did not add its enriched chord tones");
+            require (chordOn.equals (chordOff),
+                "Chords 2 row " + row + " note-off did not release the exact enriched voicing");
         }
+
+        // Exercise all eight columns of one row through real virtual MIDI.
+        // The first four select all inversions; the second four add drop-2/3.
+        final Set<String> columnVoicings = new java.util.HashSet<> ();
+        for (int column = 0; column < 8; column++)
+        {
+            final int start = midi.rawInputOutput ().size ();
+            midi.device ().pressPad (0, column, 100);
+            midi.device ().releasePad (0, column);
+            final int [][] events = midi.rawInputOutput ().subList (start, midi.rawInputOutput ().size ()).toArray (int [][]::new);
+            final Set<Integer> on = midiNotePitches (events, true);
+            final Set<Integer> off = midiNotePitches (events, false);
+            require (on.size () >= 3, "Chords 2 column " + column + " did not emit its enriched voicing");
+            require (on.equals (off), "Chords 2 column " + column + " note-off did not match note-on pitches");
+            columnVoicings.add (on.toString ());
+        }
+        require (columnVoicings.size () == 8,
+            "Chords 2 did not produce eight distinct scale-root/inversion/drop voicings across the row");
 
         // Non-Push notes can reach the view through generic MIDI dispatch. They
         // must be rejected before the inherited eight-row chord lookup.
@@ -5497,6 +5520,20 @@ public final class VirtualPush1RuntimeTest
         final int dispatched = midi.getDispatchedButtonEvents () - before;
         require (dispatched == 2, label + " did not dispatch exactly DOWN+UP through production MIDI bindings; got " + dispatched);
     }
+
+    private static Set<Integer> midiNotePitches (final int [][] events, final boolean noteOn)
+    {
+        final Set<Integer> pitches = new java.util.HashSet<> ();
+        for (final int [] event: events)
+        {
+            if (event.length < 3 || (event[0] & 0xF0) != MidiConstants.CMD_NOTE_ON)
+                continue;
+            if ((event[2] > 0) == noteOn)
+                pitches.add (Integer.valueOf (event[1]));
+        }
+        return pitches;
+    }
+
 
     private static void require (final boolean condition, final String message)
     {
