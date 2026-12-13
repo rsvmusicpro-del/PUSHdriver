@@ -8,31 +8,42 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class Push1BitwigIdentityTests(unittest.TestCase):
-    def test_controller_definition_uses_real_push_hardware_identity(self):
+    def test_controller_definition_does_not_register_duplicate_auto_discovery(self):
         script = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
-        match = re.search(
-            r'definition\.write_text\("""(.*?)"""\)',
-            script,
-            re.DOTALL,
-        )
-        self.assertIsNotNone(match, "generated Push 1 definition must be present")
-        definition = match.group(1)
+        marker = 'definition.write_text("""'
+        start = script.index(marker) + len(marker)
+        end = script.index('""")', start)
+        definition = script[start:end]
 
-        # Bitwig's metadata constructor order is UUID, hardware model,
-        # hardware vendor, MIDI input count, MIDI output count.
+        # Bitwig's manual port selectors remain available through the declared
+        # one-in/one-out contract; only automatic discovery is disabled.
         self.assertIn(
             'super (EXTENSION_ID_MK_I, "Push 1", "Ableton", 1, 1);',
             definition,
         )
-        self.assertNotIn('"PUSHdriver", "PUSHdriver"', definition)
-        self.assertIn('"MIDIIN (%sAbleton Push)", "MIDIOUT (%sAbleton Push)"', definition)
-        self.assertIn("case MAC, MAC_ARM:", definition)
-        self.assertIn('"Ableton Push Live Port"', definition)
-        self.assertIn('createLinuxDeviceDiscoveryPairs ("Push", "Push")', definition)
-        self.assertNotIn("case MAC:", definition)
-        self.assertIn("public PushControllerDefinition ()", script)
-        self.assertNotIn('"Ableton Push User Port"', definition)
-        self.assertNotIn('createLinuxDeviceDiscoveryPairs ("Push", "Push", 1)', definition)
+        self.assertIn("public PushControllerDefinition ()", definition)
+        self.assertNotIn("getMidiDiscoveryPairs", definition)
+        self.assertNotIn("addDeviceDiscoveryPair", definition)
+        self.assertNotIn("createWindowsDeviceDiscoveryPairs", definition)
+        self.assertNotIn("createLinuxDeviceDiscoveryPairs", definition)
+        self.assertIn("public UsbMatcher claimUSBDevice ()", definition)
+        self.assertIn('(resources / "com.bitwig.extension.ExtensionDefinition").write_text(', script)
+        self.assertEqual(
+            script.count("Push1ControllerExtensionDefinition\\n"),
+            1,
+            "the assembly must register one PUSHdriver extension provider",
+        )
+
+    def test_default_definition_returns_no_auto_discovery_pairs(self):
+        default_definition = (
+            ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/controller/"
+            "DefaultControllerDefinition.java"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            "public List<Pair<String [], String []>> getMidiDiscoveryPairs",
+            default_definition,
+        )
+        self.assertIn("return new ArrayList<> ();", default_definition)
 
     def test_bitwig_displays_pushdriver_not_the_upstream_controller_name(self):
         definition = (
@@ -43,12 +54,12 @@ class Push1BitwigIdentityTests(unittest.TestCase):
         self.assertIn('return "PUSHdriver";', definition)
         self.assertIn('super (new PushControllerDefinition ());', definition)
 
-    def test_runtime_log_states_the_selected_live_port(self):
+    def test_runtime_log_explains_manual_user_port_selection(self):
         extension = (
             ROOT / "overrides/java/io/pushdriver/bitwig/Push1ControllerExtension.java"
         ).read_text(encoding="utf-8")
-        self.assertIn("Ableton Push Live Port", extension)
-        self.assertIn("User Port is not used", extension)
+        self.assertIn("Select the Push User Port manually", extension)
+        self.assertIn("Automatic MIDI discovery is disabled", extension)
 
     def test_extension_keeps_its_own_stable_uuid_and_spi_registration(self):
         script = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")

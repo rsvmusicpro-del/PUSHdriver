@@ -62,7 +62,7 @@ public final class Push1ControllerExtension extends ControllerExtension
                 if (Push1ControllerExtension.this.state != State.INITIALIZED)
                     return;
                 Push1ControllerExtension.this.setup.startup ();
-                Push1ControllerExtension.this.host.println ("PUSHdriver ready. MIDI input/output: Ableton Push Live Port on macOS; Push ALSA port 0 on Linux. User Port is not used.");
+                Push1ControllerExtension.this.host.println ("PUSHdriver ready. Select the Push User Port manually in Bitwig. Automatic MIDI discovery is disabled to prevent a duplicate Live Port instance.");
             }
         }, 1000);
     }

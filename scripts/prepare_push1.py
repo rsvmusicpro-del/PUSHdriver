@@ -2002,7 +2002,10 @@ replace_once(setup,
     "new PushNewCommand (this.model, surface)",
     "Push 1 New command binding")
 
-# Replace the dual-generation USB/MIDI discovery definition with the Push 1 definition only.
+# Define the Push 1 identity without advertising MIDI auto-detection pairs.
+# Bitwig otherwise creates a second controller instance on the Live Port when
+# the user has already configured the User Port manually. MIDI remains fully
+# available through the normal controller port selectors.
 definition = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerDefinition.java"
 definition.write_text("""// Written by Jürgen Moßgraber - mossgrabers.de
 // (c) 2017-2023
@@ -2012,14 +2015,11 @@ package de.mossgrabers.controller.ableton.push;
 
 import de.mossgrabers.framework.controller.DefaultControllerDefinition;
 import de.mossgrabers.framework.usb.UsbMatcher;
-import de.mossgrabers.framework.utils.OperatingSystem;
-import de.mossgrabers.framework.utils.Pair;
 
-import java.util.List;
 import java.util.UUID;
 
 
-/** Push 1 MIDI discovery definition. */
+/** Push 1 MIDI definition; ports are selected manually in Bitwig. */
 public class PushControllerDefinition extends DefaultControllerDefinition
 {
     private static final UUID EXTENSION_ID_MK_I = UUID.fromString ("DB830BE9-77B3-46F5-8F97-744901A94B56");
@@ -2027,34 +2027,6 @@ public class PushControllerDefinition extends DefaultControllerDefinition
     public PushControllerDefinition ()
     {
         super (EXTENSION_ID_MK_I, "Push 1", "Ableton", 1, 1);
-    }
-
-    @Override
-    public List<Pair<String [], String []>> getMidiDiscoveryPairs (final OperatingSystem os)
-    {
-        final List<Pair<String [], String []>> midiDiscoveryPairs = super.getMidiDiscoveryPairs (os);
-        switch (os)
-        {
-            case WINDOWS:
-                // Windows Port 1 is Push Live Port; Port 2 is the User Port.
-                midiDiscoveryPairs.addAll (this.createWindowsDeviceDiscoveryPairs ("MIDIIN (%sAbleton Push)", "MIDIOUT (%sAbleton Push)"));
-                break;
-
-            // Bitwig reports Apple Silicon separately from Intel macOS.
-            // Both platforms expose the same Push 1 Live MIDI port name.
-            case MAC, MAC_ARM:
-                midiDiscoveryPairs.add (this.addDeviceDiscoveryPair ("Ableton Push Live Port"));
-                break;
-
-            case LINUX:
-                // ALSA port 0 is the Push Live Port; port 1 is the User Port.
-                midiDiscoveryPairs.addAll (this.createLinuxDeviceDiscoveryPairs ("Push", "Push"));
-                break;
-
-            default:
-                break;
-        }
-        return midiDiscoveryPairs;
     }
 
     @Override
