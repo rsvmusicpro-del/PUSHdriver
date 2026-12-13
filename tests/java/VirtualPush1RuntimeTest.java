@@ -2803,13 +2803,16 @@ public final class VirtualPush1RuntimeTest
         require (selectedPadField.getInt (drum64View) == selectedPadBeforeInvalidDrum64,
             "Drum64 accepted an out-of-range Push MIDI note and changed its selected pad");
 
+        viewManager.setPreferredView (0, Views.DRUM);
         viewManager.setPreferredView (1, Views.DRUM);
         viewManager.setPreferredView (2, Views.DRUM);
         viewManager.setActive (Views.DRUM);
-        drainScheduled (state, 1);
+        mixerModel.selectTrack (0);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
 
         // Exercise real track-selection callbacks, not just the drum note mapper.
-        // Drum view: each track must retain its own selected pad after A -> B -> A.
+        // Classic Drum must retain a valid 4x4 pad index for each track.
         final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");
         drumSelectedPadField.setAccessible (true);
         drumView.setSelectedPad (7);
@@ -2821,15 +2824,23 @@ public final class VirtualPush1RuntimeTest
         for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
             drainScheduled (state, delay);
         drumView.setSelectedPad (15);
+
+        // Return to A. Simulate Bitwig rebinding the bank to its old selection
+        // after the first callback; the later reconciliations must reselect A's pad.
         mixerModel.selectTrack (1);
-        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+        drainScheduled (state, 1);
+        musicalModel.selectedPad[0] = 7;
+        for (final long delay: new long [] { 8, 16, 24, 50, 64, 120, 128, 250 })
             drainScheduled (state, delay);
         require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         require (musicalModel.selectedPad[0] == 11,
             "Drum did not reselect track A's saved pad in the host Drum Pad Bank; selected bank index was " + musicalModel.selectedPad[0]);
+        // Return to B and simulate a separate late bank rebind.
         mixerModel.selectTrack (2);
-        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+        drainScheduled (state, 1);
+        musicalModel.selectedPad[0] = 11;
+        for (final long delay: new long [] { 8, 16, 24, 50, 64, 120, 128, 250 })
             drainScheduled (state, delay);
         require (drumSelectedPadField.getInt (drumView) == 15,
             "Drum did not restore track B's selected pad after switching back from A");
