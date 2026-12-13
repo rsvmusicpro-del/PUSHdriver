@@ -5503,7 +5503,7 @@ public final class VirtualPush1RuntimeTest
         require (dispatched == 2, label + " did not dispatch exactly DOWN+UP through production MIDI bindings; got " + dispatched);
     }
 
-    private static Set<Integer> midiNotePitches (final List<int []> events, final boolean noteOn)
+    private static Set<Integer> midiNotePitches (final int [][] events, final boolean noteOn)
     {
         final Set<Integer> pitches = new java.util.HashSet<> ();
         for (final int [] event: events)
