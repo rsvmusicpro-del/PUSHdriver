@@ -388,7 +388,9 @@ def apply(root, replace_once):
         "                else\n"
         "                    this.surface.sendMidiEvent (MidiConstants.CMD_PITCHBEND, data1, data2);\n"
         "                return;\n\n"
-        "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\n",
+        "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\n"
+        "                final IMode activeMode = this.surface.getModeManager ().getActive ();\n"
+        "                if (activeMode != null)",
         "Touch Strip Drum mode offset navigation")
     replace_once(touchstrip,
         "        switch (config.getRibbonMode ())\n"
