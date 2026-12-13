@@ -8,6 +8,7 @@ import de.mossgrabers.controller.ableton.push.PushConfiguration;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.ClassicSequencerEngine;
+import de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath;
 import de.mossgrabers.framework.controller.ButtonID;
 import de.mossgrabers.framework.controller.hardware.IHwButton;
 import de.mossgrabers.framework.daw.IModel;
@@ -63,6 +64,17 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
     public SequencerView (final PushControlSurface surface, final IModel model)
     {
         super (Views.NAME_SEQUENCER, surface, model, true);
+    }
+
+
+    /**
+     * Preserve the inherited whole-beat floor contract while calculating the
+     * fixed triplet/binary Push grid with exact rational arithmetic.
+     */
+    @Override
+    protected int getLengthOfOnePage (final int numOfSteps)
+    {
+        return Push1RhythmicMath.floorPageLength (numOfSteps, this.getResolutionIndex ());
     }
 
 
