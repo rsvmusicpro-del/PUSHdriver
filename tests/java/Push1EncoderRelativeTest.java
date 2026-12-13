@@ -58,7 +58,7 @@ public final class Push1EncoderRelativeTest
             throw new AssertionError ("Fractional encoder sensitivity rounded positive and negative ties differently");
         if (fractionalPositive != 522 || fractionalNegative != 502)
             throw new AssertionError ("Fractional encoder tie did not round symmetrically away from zero");
-        changer.setSensitivity (0);
+        changer.setSensitivity (1.0);
 
         value = 512;
         for (int i = 0; i < 32; i++)
