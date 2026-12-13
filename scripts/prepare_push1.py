@@ -2036,16 +2036,17 @@ public class PushControllerDefinition extends DefaultControllerDefinition
         switch (os)
         {
             case WINDOWS:
-                midiDiscoveryPairs.addAll (this.createWindowsDeviceDiscoveryPairs ("MIDIIN2 (%sAbleton Push)", "MIDIOUT2 (%sAbleton Push)"));
+                // Windows Port 1 is Push Live Port; Port 2 is the User Port.
+                midiDiscoveryPairs.addAll (this.createWindowsDeviceDiscoveryPairs ("MIDIIN (%sAbleton Push)", "MIDIOUT (%sAbleton Push)"));
                 break;
 
             case MAC:
-                midiDiscoveryPairs.add (this.addDeviceDiscoveryPair ("Ableton Push User Port"));
+                midiDiscoveryPairs.add (this.addDeviceDiscoveryPair ("Ableton Push Live Port"));
                 break;
 
             case LINUX:
-                // Linux Push 1 discovery uses the ALSA hardware-port variants.
-                midiDiscoveryPairs.addAll (this.createLinuxDeviceDiscoveryPairs ("Push", "Push", 1));
+                // ALSA port 0 is the Push Live Port; port 1 is the User Port.
+                midiDiscoveryPairs.addAll (this.createLinuxDeviceDiscoveryPairs ("Push", "Push"));
                 break;
 
             default:
@@ -2064,9 +2065,8 @@ public class PushControllerDefinition extends DefaultControllerDefinition
 
 push1_definition = root / "src/main/java/de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java"
 source = push1_definition.read_text()
-if source.count("new PushControllerDefinition (false)") != 1:
-    raise SystemExit("Push1ControllerExtensionDefinition: expected Push 1 definition constructor was not found")
-source = source.replace("new PushControllerDefinition (false)", "new PushControllerDefinition ()", 1)
+if source.count("new PushControllerDefinition ()") != 1:
+    raise SystemExit("Push1ControllerExtensionDefinition: expected no-argument Push 1 definition constructor was not found")
 old_setup = "new PushControllerSetup (new HostImpl (host), new BitwigSetupFactory (host), new SettingsUIImpl (host, host.getPreferences ()), new SettingsUIImpl (host, host.getDocumentState ()), false)"
 new_setup = "new PushControllerSetup (new HostImpl (host), new BitwigSetupFactory (host), new SettingsUIImpl (host, host.getPreferences ()), new SettingsUIImpl (host, host.getDocumentState ()))"
 if source.count(old_setup) != 1:

@@ -25,8 +25,28 @@ class Push1BitwigIdentityTests(unittest.TestCase):
             definition,
         )
         self.assertNotIn('"PUSHdriver", "PUSHdriver"', definition)
-        self.assertIn('"MIDIIN2 (%sAbleton Push)", "MIDIOUT2 (%sAbleton Push)"', definition)
-        self.assertIn('"Ableton Push User Port"', definition)
+        self.assertIn('"MIDIIN (%sAbleton Push)", "MIDIOUT (%sAbleton Push)"', definition)
+        self.assertIn('"Ableton Push Live Port"', definition)
+        self.assertIn('createLinuxDeviceDiscoveryPairs ("Push", "Push")', definition)
+        self.assertIn("public PushControllerDefinition ()", script)
+        self.assertNotIn('"Ableton Push User Port"', definition)
+        self.assertNotIn('createLinuxDeviceDiscoveryPairs ("Push", "Push", 1)', definition)
+
+    def test_bitwig_displays_pushdriver_not_the_upstream_controller_name(self):
+        definition = (
+            ROOT / "overrides/java/de/mossgrabers/bitwig/controller/ableton/push/"
+            "Push1ControllerExtensionDefinition.java"
+        ).read_text(encoding="utf-8")
+        self.assertIn('public String getName ()', definition)
+        self.assertIn('return "PUSHdriver";', definition)
+        self.assertIn('super (new PushControllerDefinition ());', definition)
+
+    def test_runtime_log_states_the_selected_live_port(self):
+        extension = (
+            ROOT / "overrides/java/io/pushdriver/bitwig/Push1ControllerExtension.java"
+        ).read_text(encoding="utf-8")
+        self.assertIn("Ableton Push Live Port", extension)
+        self.assertIn("User Port is not used", extension)
 
     def test_extension_keeps_its_own_stable_uuid_and_spi_registration(self):
         script = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")

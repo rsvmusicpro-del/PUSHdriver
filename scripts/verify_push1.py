@@ -122,9 +122,11 @@ with ZipFile(jar) as archive:
     if b"Push 2" in definition_class or b"Ableton Push 2" in definition_class or b"2982" in definition_class:
         raise SystemExit("PushControllerDefinition still contains Push 2 discovery metadata")
     definition_literals = archive.read("de/mossgrabers/controller/ableton/push/PushControllerDefinition.class")
-    for expected in (b"DB830BE9-77B3-46F5-8F97-744901A94B56", b"Ableton Push User Port", b"MIDIIN2 (%sAbleton Push)"):
+    for expected in (b"DB830BE9-77B3-46F5-8F97-744901A94B56", b"Ableton Push Live Port", b"MIDIIN (%sAbleton Push)"):
         if expected not in definition_literals:
-            raise SystemExit(f"Push 1 MIDI discovery metadata is missing: {expected!r}")
+            raise SystemExit(f"Push 1 Live Port discovery metadata is missing: {expected!r}")
+    if b"Ableton Push User Port" in definition_literals or b"MIDIIN2 (%sAbleton Push)" in definition_literals:
+        raise SystemExit("Push 1 discovery must not select the User Port")
 
     display_class = archive.read("de/mossgrabers/controller/ableton/push/controller/Push1Display.class")
     if b"Push1DisplayProtocol" not in display_class:
