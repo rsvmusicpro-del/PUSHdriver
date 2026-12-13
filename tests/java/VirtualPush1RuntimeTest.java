@@ -2823,6 +2823,36 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 31,
             "Drum did not restore track B's selected pad after switching back from A");
 
+        // Classic Drum must restore the note offset per track as well as the
+        // selected pad. Reconcile again after a simulated late Bitwig bank
+        // rebind, which otherwise resets the visible pad range to its default.
+        scaleModel[0].incDrumOffset (24);
+        require (scaleModel[0].getDrumOffset () == 60, "Drum track B offset setup failed");
+        mixerModel.selectTrack (1);
+        drainScheduled (state, 128);
+        require (scaleModel[0].getDrumOffset () == 36,
+            "Drum first-visit track did not start at its default note offset");
+        scaleModel[0].incDrumOffset (16);
+        mixerModel.selectTrack (2);
+        drainScheduled (state, 128);
+        require (scaleModel[0].getDrumOffset () == 60,
+            "Drum did not restore track B's note offset after switching tracks");
+        mixerModel.selectTrack (1);
+        drainScheduled (state, 1);
+        require (scaleModel[0].getDrumOffset () == 52,
+            "Drum did not restore track A's independently edited note offset");
+        // Simulate Bitwig publishing the selected track before its drum bank
+        // has completed a later rebind. Remaining scheduled reconciliations
+        // must put the bank back at the restored offset.
+        musicalModel.scrollPosition[0] = 36;
+        drainScheduled (state, 128);
+        require (musicalModel.scrollPosition[0] == 52,
+            "Classic Drum did not reconcile a late host bank rebind to the track's saved offset");
+        mixerModel.selectTrack (2);
+        drainScheduled (state, 128);
+        require (scaleModel[0].getDrumOffset () == 60,
+            "Drum did not retain track B's offset after the late-bank-rebind regression");
+
         // A selected=true notification may precede the selected-item cache
         // update. The view must reconcile after the host has committed it.
         drumView.setSelectedPad (13);

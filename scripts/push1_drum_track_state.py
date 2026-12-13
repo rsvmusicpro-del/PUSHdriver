@@ -247,6 +247,22 @@ def apply(root, replace_once):
         "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
         "Drum view resolves current selected track and saves the previous active track")
 
+    replace_once(drum_view,
+        "        if (selectedDrumPad != null && selectedDrumPad.doesExist ())\\n"
+        "            selectedDrumPad.select ();\\n"
+        "    }\\n\\n"
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\\n",
+        "        if (selectedDrumPad != null && selectedDrumPad.doesExist ())\\n"
+        "            selectedDrumPad.select ();\\n"
+        "        // Bitwig can rebind the selected track's Drum Pad Bank after the\\n"
+        "        // track callback and after the controller's first offset restoration.\\n"
+        "        // Reconcile the host bank on every generation-guarded pass so a late\\n"
+        "        // bank reset cannot silently put the Push grid back at its default.\\n"
+        "        this.getDrumDevice ().getDrumPadBank ().scrollTo (this.scales.getDrumOffset (), true);\\n"
+        "    }\\n\\n"
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\\n",
+        "Classic Drum reconciles host pad-bank offset after asynchronous track rebind")
+
     # The upstream controller handler recalls the preferred view/mode directly
     # inside the selection observer. Defer it until the selected-track cache has
     # settled, and coalesce rapid A -> B -> C notifications to the final track.
