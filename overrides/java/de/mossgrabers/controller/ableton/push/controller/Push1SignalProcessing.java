@@ -3,9 +3,7 @@ package de.mossgrabers.controller.ableton.push.controller;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Opt-in Push 1 DSP and output-scheduling primitives. Defaults preserve raw MIDI
@@ -16,7 +14,7 @@ public final class Push1SignalProcessing
 {
     private final Map<Integer, Filter> filters = new HashMap<> ();
     private final Map<Integer, Long> encoderTimes = new HashMap<> ();
-    private final Set<Integer> activeNotes = new HashSet<> ();
+    private final Map<Integer, Integer> activeNotes = new HashMap<> ();
     private final Map<String, byte []> visual = new HashMap<> ();
     private final Map<String, byte []> lastVisualSent = new HashMap<> ();
     private final ArrayDeque<byte []> critical = new ArrayDeque<> ();
@@ -87,18 +85,24 @@ public final class Push1SignalProcessing
     {
         channel (channel); byteValue (note, "Note");
         final int key = channel * 128 + note;
-        this.activeNotes.add (key); this.filters.remove (key);
+        this.activeNotes.merge (key, 1, Integer::sum); this.filters.remove (key);
     }
     public synchronized void noteOff (final int channel, final int note)
     {
         channel (channel); byteValue (note, "Note");
         final int key = channel * 128 + note;
-        this.activeNotes.remove (key); this.filters.remove (key);
+        final Integer count = this.activeNotes.get (key);
+        if (count != null)
+        {
+            if (count <= 1) this.activeNotes.remove (key);
+            else this.activeNotes.put (key, count - 1);
+        }
+        this.filters.remove (key);
     }
     public synchronized boolean isNoteActive (final int channel, final int note)
     {
         channel (channel); byteValue (note, "Note");
-        return this.activeNotes.contains (channel * 128 + note);
+        return this.activeNotes.containsKey (channel * 128 + note);
     }
 
     public synchronized void configureEncoderAcceleration (final double strength,
