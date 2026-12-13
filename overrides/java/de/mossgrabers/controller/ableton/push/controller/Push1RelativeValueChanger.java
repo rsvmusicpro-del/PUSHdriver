@@ -18,6 +18,28 @@ public final class Push1RelativeValueChanger extends TwosComplementValueChanger
 
     /** {@inheritDoc} */
     @Override
+    public void setSensitivity (final double sensitivity)
+    {
+        validateSensitivity (sensitivity);
+        super.setSensitivity (sensitivity);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public double calcKnobChange (final int control, final double sensitivity)
+    {
+        validateSensitivity (sensitivity);
+        return super.calcKnobChange (control, sensitivity);
+    }
+
+    private static void validateSensitivity (final double sensitivity)
+    {
+        if (!Double.isFinite (sensitivity) || sensitivity < -100.0 || sensitivity > 100.0)
+            throw new IllegalArgumentException ("Push 1 encoder sensitivity must be finite and in [-100, 100]: " + sensitivity);
+    }
+
+    /** {@inheritDoc} */
+    @Override
     public int decode (final int control)
     {
         // The framework also calls decode with values from the DAW's parameter
@@ -36,7 +58,6 @@ public final class Push1RelativeValueChanger extends TwosComplementValueChanger
             throw new IllegalArgumentException ("Push 1 relative encoder delta must be in [-64, 63]: " + speed);
         return super.encode (speed);
     }
-
 
     /**
      * Apply relative movement with symmetric rounding and saturation.

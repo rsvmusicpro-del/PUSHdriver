@@ -58,7 +58,20 @@ public final class Push1EncoderRelativeTest
             throw new AssertionError ("Fractional encoder sensitivity rounded positive and negative ties differently");
         if (fractionalPositive != 522 || fractionalNegative != 502)
             throw new AssertionError ("Fractional encoder tie did not round symmetrically away from zero");
+        changer.setSensitivity (100);
+        if (changer.changeValue (1, 512) != 612)
+            throw new AssertionError ("Maximum encoder sensitivity did not apply the documented 10x scale");
+        changer.setSensitivity (-100);
+        if (changer.changeValue (1, 512) != 513)
+            throw new AssertionError ("Minimum encoder sensitivity did not apply the documented 0.1x scale");
         changer.setSensitivity (1.0);
+
+        assertInvalidSensitivitySetter (changer, -100.01);
+        assertInvalidSensitivitySetter (changer, 100.01);
+        assertInvalidSensitivitySetter (changer, Double.NaN);
+        assertInvalidSensitivitySetter (changer, Double.POSITIVE_INFINITY);
+        assertInvalidSensitivityArgument (changer, Double.NaN);
+        assertInvalidSensitivityArgument (changer, Double.NEGATIVE_INFINITY);
 
         value = 512;
         for (int i = 0; i < 32; i++)
@@ -79,7 +92,7 @@ public final class Push1EncoderRelativeTest
         assertInvalidEncode (changer, -65);
         assertInvalidEncode (changer, 64);
 
-        System.out.println ("Push 1 relative encoder passed: all 128 wire values decoded, host-resolution values preserved, repeated ticks accumulated, zero ignored, acceleration and bounds preserved.");
+        System.out.println ("Push 1 relative encoder passed: all 128 wire values decoded, host-resolution values preserved, repeated ticks accumulated, zero ignored, acceleration and bounds preserved, sensitivity domain enforced.");
     }
 
     private static void assertInvalidDecode (final Push1RelativeValueChanger changer, final int value)
@@ -95,7 +108,6 @@ public final class Push1EncoderRelativeTest
         }
     }
 
-
     private static void assertInvalidEncode (final Push1RelativeValueChanger changer, final int value)
     {
         try
@@ -109,4 +121,29 @@ public final class Push1EncoderRelativeTest
         }
     }
 
+    private static void assertInvalidSensitivitySetter (final Push1RelativeValueChanger changer, final double sensitivity)
+    {
+        try
+        {
+            changer.setSensitivity (sensitivity);
+            throw new AssertionError ("Out-of-range encoder sensitivity was accepted: " + sensitivity);
+        }
+        catch (final IllegalArgumentException expected)
+        {
+            // Expected: the public contract restricts sensitivity to finite [-100, 100].
+        }
+    }
+
+    private static void assertInvalidSensitivityArgument (final Push1RelativeValueChanger changer, final double sensitivity)
+    {
+        try
+        {
+            changer.calcKnobChange (1, sensitivity);
+            throw new AssertionError ("Invalid explicit encoder sensitivity was accepted: " + sensitivity);
+        }
+        catch (final IllegalArgumentException expected)
+        {
+            // Expected: reject NaN and infinity instead of silently turning them into a zero delta.
+        }
+    }
 }
