@@ -44,6 +44,7 @@ These are explicit, reviewed overlays or additions, not parallel classes loaded 
 | `PushNewCommand` | New Push 1 clip-launcher command extending the upstream New command; not a second mode. |
 | `Push1DisplayGlyphs`, `Push1DisplayLayout`, `Push1DisplayProtocol`, `Push1DisplayText`, `Push1DisplayValueFormatter`, `Push1FirmwareVersion` | New Push 1 LCD/protocol support types; no upstream class is shadowed. |
 | `Push1SignalProcessing` | Opt-in MIDI-domain DSP, per-note pressure filters, encoder acceleration, note lifecycle, MIDI validation and separate visual/critical queues. Defaults are identity/bypass; called by the Push 1 production surface. |
+| `PushConfiguration` | Explicit upstream overlay: exposes opt-in Push 1 second-stage velocity, pressure threshold/curve, One Euro smoothing and encoder-acceleration preferences; defaults preserve the hardware-only response. |
 | `PushControllerSetup` | Explicit upstream overlay: wraps the Push 1 MIDI output with the visual-diff adapter; Push 2 keeps the unwrapped output. |
 | `PushControlSurface` | Explicit upstream overlay: connects opt-in velocity/pressure/encoder processing to the live Push 1 MIDI callback and resets state on shutdown; Push 2 path remains unchanged. |
 | `Push1VisualDiffMidiOutput` | Output decorator used only by Push 1: suppresses unchanged pad LED states and LCD rows; all musical messages and non-display SysEx pass through. |
