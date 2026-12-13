@@ -72,7 +72,6 @@ public final class Push1VisualDiffMidiOutput implements IMidiOutput
         this.delegate.sendSysex (data);
     }
 
-    @Override public void configureMPE (int zone, int numberOfChannels) { this.delegate.configureMPE (zone, numberOfChannels); }
 
     private static int displayRow (final String data)
     {
