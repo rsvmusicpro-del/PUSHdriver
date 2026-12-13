@@ -391,22 +391,22 @@ def apply(root, replace_once):
         "            case PushConfiguration.RIBBON_MODE_LAST_TOUCHED:\n",
         "Touch Strip Drum mode offset navigation")
     replace_once(touchstrip,
-        "        switch (config.getRibbonMode ())\\n"
-        "        {\\n"
+        "        switch (config.getRibbonMode ())\n"
+        "        {\n"
         "            case PushConfiguration.RIBBON_MODE_CC:",
-        "        if (config.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\\n"
-        "        {\\n"
-        "            if (this.surface.getViewManager ().isActive (Views.DRUM))\\n"
-        "            {\\n"
-        "                final int offset = this.model.getScales ().getDrumOffset ();\\n"
-        "                this.surface.setRibbonValue ((int) Math.round ((offset - 4) * 127.0 / 96.0));\\n"
-        "            }\\n"
-        "            else\\n"
-        "                this.surface.setRibbonValue (64);\\n"
-        "            return;\\n"
-        "        }\\n\\n"
-        "        switch (config.getRibbonMode ())\\n"
-        "        {\\n"
+        "        if (config.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
+        "        {\n"
+        "            if (this.surface.getViewManager ().isActive (Views.DRUM))\n"
+        "            {\n"
+        "                final int offset = this.model.getScales ().getDrumOffset ();\n"
+        "                this.surface.setRibbonValue ((int) Math.round ((offset - 4) * 127.0 / 96.0));\n"
+        "            }\n"
+        "            else\n"
+        "                this.surface.setRibbonValue (64);\n"
+        "            return;\n"
+        "        }\n\n"
+        "        switch (config.getRibbonMode ())\n"
+        "        {\n"
         "            case PushConfiguration.RIBBON_MODE_CC:",
         "Touch Strip Drum mode current offset feedback")
 
