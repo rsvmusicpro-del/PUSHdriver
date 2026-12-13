@@ -2871,6 +2871,33 @@ public final class VirtualPush1RuntimeTest
         require (scaleModel[0].getDrumOffset () == 60,
             "Drum did not retain track B's offset after the late-bank-rebind regression");
 
+        // A third independently visited track must retain its own offset too;
+        // this prevents a two-track implementation from passing by accident.
+        viewManager.setPreferredView (3, Views.DRUM);
+        mixerModel.selectTrack (3);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 36,
+            "Drum third track did not start at its independent default offset");
+        scaleModel[0].incDrumOffset (8);
+        require (scaleModel[0].getDrumOffset () == 44,
+            "Drum third-track offset setup failed");
+        mixerModel.selectTrack (1);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 52,
+            "Visiting the third Drum track changed the first track's saved offset");
+        mixerModel.selectTrack (2);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 60,
+            "Visiting the third Drum track changed the second track's saved offset");
+        mixerModel.selectTrack (3);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 44 && musicalModel.scrollPosition[0] == 44,
+            "Drum did not restore the third track's independent offset and Bitwig bank position");
+
         // On Push 1 the lower physical row selects Ribbon functions; the
         // upper row remains assigned to CC and Note Repeat choices.
         final var drumRibbonConfig = surface.getConfiguration ();
