@@ -58,7 +58,8 @@ class Chords2ViewTests(unittest.TestCase):
         self.assertIn("column >= 4", self.source)
         self.assertIn("voiceFromTop", self.source)
         self.assertIn("minimizeVoiceMotion", self.source)
-        self.assertIn("candidate >= topRoot", self.source)
+        self.assertIn("candidate > 127", self.source)
+        self.assertIn("if (tone == topRoot)", self.source)
 
     def test_note_off_reuses_the_exact_note_on_voicing(self):
         self.assertIn("activeChordNotes.put", self.source)
