@@ -2829,12 +2829,14 @@ public final class VirtualPush1RuntimeTest
         scaleModel[0].incDrumOffset (24);
         require (scaleModel[0].getDrumOffset () == 60, "Drum track B offset setup failed");
         mixerModel.selectTrack (1);
-        drainScheduled (state, 128);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
         require (scaleModel[0].getDrumOffset () == 36,
             "Drum first-visit track did not start at its default note offset");
         scaleModel[0].incDrumOffset (16);
         mixerModel.selectTrack (2);
-        drainScheduled (state, 128);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
         require (scaleModel[0].getDrumOffset () == 60,
             "Drum did not restore track B's note offset after switching tracks");
         mixerModel.selectTrack (1);
@@ -2845,11 +2847,13 @@ public final class VirtualPush1RuntimeTest
         // has completed a later rebind. Remaining scheduled reconciliations
         // must put the bank back at the restored offset.
         musicalModel.scrollPosition[0] = 36;
-        drainScheduled (state, 128);
+        for (final long delay: new long [] { 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
         require (musicalModel.scrollPosition[0] == 52,
             "Classic Drum did not reconcile a late host bank rebind to the track's saved offset");
         mixerModel.selectTrack (2);
-        drainScheduled (state, 128);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
         require (scaleModel[0].getDrumOffset () == 60,
             "Drum did not retain track B's offset after the late-bank-rebind regression");
 
