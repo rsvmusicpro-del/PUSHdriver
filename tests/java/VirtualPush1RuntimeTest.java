@@ -2859,13 +2859,18 @@ public final class VirtualPush1RuntimeTest
         require (scaleModel[0].getDrumOffset () == 60,
             "Drum did not retain track B's offset after the late-bank-rebind regression");
 
-        // Select the new menu entry through the same RibbonMode handler used
-        // by Shift+Touch Strip, then exercise the production TouchstripCommand.
+        // Select the new function through RibbonMode's function-row handler,
+        // reached from Shift+Touch Strip. Keep the second-row Note Repeat action
+        // independent: the same index must not overwrite the selected function.
         final var drumRibbonConfig = surface.getConfiguration ();
         final var ribbonMenu = new de.mossgrabers.controller.ableton.push.mode.RibbonMode (surface, modelReference[0]);
-        ribbonMenu.onSecondRow (6, ButtonEvent.UP);
+        ribbonMenu.onFirstRow (6, ButtonEvent.UP);
         require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM,
-            "Ribbon menu item 7 did not select the Drum function");
+            "Ribbon menu function item 7 did not select the Drum function");
+        ribbonMenu.onSecondRow (6, ButtonEvent.UP);
+        require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM
+                && drumRibbonConfig.getRibbonNoteRepeat () == PushConfiguration.NOTE_REPEAT_PERIOD,
+            "Ribbon menu Note Repeat row overwrote or conflicted with the Drum function selection");
         final var drumRibbonCommand = new de.mossgrabers.controller.ableton.push.command.pitchbend.TouchstripCommand (modelReference[0], surface);
         drumRibbonCommand.onPitchbend (0, 127);
         require (scaleModel[0].getDrumOffset () == 100 && musicalModel.scrollPosition[0] == 100,
