@@ -2951,6 +2951,12 @@ public final class VirtualPush1RuntimeTest
             "Touch Strip Drum mode changed the bank while another view was active");
         viewManager.setActive (Views.DRUM);
 
+        // Restore the original second-track context before the stale-selection
+        // regression, whose purpose is to test that track's pad snapshot.
+        mixerModel.selectTrack (2);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+
         // A selected=true notification may precede the selected-item cache
         // update. The view must reconcile after the host has committed it.
         drumView.setSelectedPad (13);
