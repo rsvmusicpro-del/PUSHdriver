@@ -1,0 +1,41 @@
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+JAVA = ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers"
+
+
+class Push1ScaleFollowingTests(unittest.TestCase):
+    def read(self, relative):
+        return (ROOT / relative).read_text(encoding="utf-8")
+
+    def test_play_view_uses_selected_scale_matrix(self):
+        source = self.read("vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/AbstractPlayView.java")
+        self.assertIn("return this.scales.getNoteMatrix ();", source)
+
+    def test_harmonic_views_derive_roots_and_extensions_from_selected_scale(self):
+        chords = self.read("vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/AbstractChordView.java")
+        chords2 = self.read("overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java")
+        self.assertIn("this.scales.getNoteMatrix (this.scales.getActiveChordMatrix ())", chords)
+        self.assertIn("this.scales.getChord (note, CHORD_INTERVALS[row])", chords)
+        self.assertIn("this.scales.getChord (root, VOICING_INTERVALS[row])", chords2)
+
+    def test_melodic_sequencers_use_scale_aware_matrices(self):
+        note_seq = self.read("vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractNoteSequencerView.java")
+        poly_seq = self.read("vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractPolySequencerView.java")
+        raindrops = self.read("vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractRaindropsView.java")
+        self.assertIn("this.scales.getSequencerMatrix", note_seq)
+        self.assertIn("this.scales.getNoteMatrix ()", poly_seq)
+        self.assertIn("this.scales.getSequencerMatrix", raindrops)
+
+    def test_rhythmic_drum_views_keep_the_dedicated_drum_mapping(self):
+        drum = self.read("vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java")
+        self.assertIn("this.getDrumMatrix ()", drum)
+        self.assertIn("return this.scales.getDrumMatrix ();", drum)
+        self.assertNotIn("getSequencerMatrix", drum)
+        self.assertNotIn("getNoteMatrix", drum)
+
+
+if __name__ == "__main__":
+    unittest.main()
