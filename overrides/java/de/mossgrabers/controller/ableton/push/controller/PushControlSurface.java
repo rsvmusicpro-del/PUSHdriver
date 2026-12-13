@@ -508,8 +508,6 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
     }
 
 
-    /** {@inheritDoc} */
-    @Override
     /** Access to opt-in Push 1 expression processing for diagnostics and advanced integration. */
     public Push1SignalProcessing getSignalProcessing ()
     {
@@ -517,6 +515,8 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
     }
 
 
+    /** {@inheritDoc} */
+    @Override
     protected void internalShutdown ()
     {
         this.setRibbonMode (PUSH_RIBBON_PITCHBEND);
