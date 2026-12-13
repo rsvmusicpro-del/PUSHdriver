@@ -2825,7 +2825,7 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         require (musicalModel.selectedPad[0] == 11,
-            "Drum did not reselect track A's saved pad in the host Drum Pad Bank");
+            "Drum did not reselect track A's saved pad in the host Drum Pad Bank; selected bank index was " + musicalModel.selectedPad[0]);
         mixerModel.selectTrack (2);
         for (final long delay: new long [] { 1, 8, 24, 64, 128 })
             drainScheduled (state, delay);
