@@ -42,6 +42,13 @@ class Push1ScaleFollowingTests(unittest.TestCase):
         self.assertIn("this.scales.getNoteMatrix ()", poly_seq)
         self.assertIn("this.scales.getSequencerMatrix", raindrops)
 
+    def test_virtual_runtime_exercises_every_piano_pad_and_both_scale_modes(self):
+        runtime = self.read("tests/java/VirtualPush1RuntimeTest.java")
+        self.assertIn("Piano layout did not disable C/F and retain D/C-sharp in D major", runtime)
+        self.assertIn("Piano layout did not remove E from G minor pentatonic", runtime)
+        self.assertIn("Piano Chromatic override did not restore the F semitone", runtime)
+        self.assertIn("for (int pad = 36; pad < 100; pad++)", runtime)
+
     def test_rhythmic_drum_views_keep_the_dedicated_drum_mapping(self):
         drum = self.read("vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java")
         self.assertIn("this.getDrumMatrix ()", drum)
