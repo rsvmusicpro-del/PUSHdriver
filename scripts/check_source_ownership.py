@@ -22,6 +22,7 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/controller/Push1RelativeValueChanger.java",
 "de/mossgrabers/framework/daw/midi/Push1MidiMessage.java",
 "de/mossgrabers/controller/ableton/push/controller/PushTrackScaleState.java",
+"de/mossgrabers/bitwig/framework/daw/data/TrackUuidResolver.java",
 "de/mossgrabers/controller/ableton/push/engine/Push1PadGrid.java",
 "de/mossgrabers/controller/ableton/push/engine/sequencer/SequencerEngine.java",
 "de/mossgrabers/controller/ableton/push/engine/sequencer/AbstractSequencerEngine.java",
