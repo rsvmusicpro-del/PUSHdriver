@@ -12,16 +12,18 @@ import java.util.Map;
  */
 public final class Push1SignalProcessing
 {
-    private final Map<Integer, Filter> filters = new HashMap<> ();
-    private final Map<Integer, Long> encoderTimes = new HashMap<> ();
-    private final Map<Integer, Integer> activeNotes = new HashMap<> ();
+    // Push 1 has a finite MIDI address space: fixed tables avoid boxing, hash
+    // lookups and map growth on the pressure/encoder hot paths.
+    private final Filter [][] filters = new Filter [16][128];
+    private final long [] encoderTimes = new long [11];
+    private final boolean [] encoderTimeInitialized = new boolean [11];
+    private final int [][] activeNotes = new int [16][128];
     private final Map<String, byte []> visual = new HashMap<> ();
     private final Map<String, byte []> lastVisualSent = new HashMap<> ();
     private final ArrayDeque<byte []> critical = new ArrayDeque<> ();
     private final int criticalCapacity;
     private int [] velocity = identity ();
-    private int pressureThreshold;
-    private double pressureGamma = 1;
+    private int [] pressureMapping = identity ();
     private boolean filterEnabled;
     private double minCutoff = 1, beta, derivativeCutoff = 1;
     private double acceleration, accelerationExponent = 1, maxGain = 1;
@@ -54,8 +56,19 @@ public final class Push1SignalProcessing
     {
         if (threshold < 0 || threshold > 127) throw new IllegalArgumentException ("Pressure threshold outside [0,127]");
         positive (gamma, "Pressure gamma");
-        this.pressureThreshold = threshold;
-        this.pressureGamma = gamma;
+        final int [] mapping = new int [128];
+        int previous = 0;
+        for (int raw = 0; raw < mapping.length; raw++)
+        {
+            final int mapped = threshold == 127 || raw <= threshold ? 0
+                    : clamp ((int) Math.round (127 * Math.pow ((raw - threshold)
+                            / (double) (127 - threshold), gamma)));
+            mapping[raw] = Math.max (previous, mapped);
+            previous = mapping[raw];
+        }
+        // Publish the completed lookup table in one assignment. Pressure events
+        // now perform a bounded array read instead of Math.pow on every sample.
+        this.pressureMapping = mapping;
     }
     public synchronized void configurePressureFilter (final boolean enabled, final double minCutoff,
             final double beta, final double derivativeCutoff)
@@ -67,48 +80,43 @@ public final class Push1SignalProcessing
         this.minCutoff = minCutoff;
         this.beta = beta;
         this.derivativeCutoff = derivativeCutoff;
-        this.filters.clear ();
+        for (final Filter [] channelFilters: this.filters)
+            Arrays.fill (channelFilters, null);
     }
     public synchronized int processPressure (final int channel, final int note, final int raw, final long timeNanos)
     {
         channel (channel); byteValue (note, "Note"); byteValue (raw, "Pressure");
-        final int mapped = this.pressureThreshold == 127 || raw <= this.pressureThreshold ? 0
-                : clamp ((int) Math.round (127 * Math.pow ((raw - this.pressureThreshold)
-                        / (double) (127 - this.pressureThreshold), this.pressureGamma)));
+        final int mapped = this.pressureMapping[raw];
         if (!this.filterEnabled) return mapped;
-        final int key = channel * 128 + note;
-        return clamp ((int) Math.round (this.filters.computeIfAbsent (key,
-                ignored -> new Filter (this.minCutoff, this.beta, this.derivativeCutoff)).apply (mapped, timeNanos)));
+        Filter filter = this.filters[channel][note];
+        if (filter == null)
+        {
+            filter = new Filter (this.minCutoff, this.beta, this.derivativeCutoff);
+            this.filters[channel][note] = filter;
+        }
+        return clamp ((int) Math.round (filter.apply (mapped, timeNanos)));
     }
 
     public synchronized void noteOn (final int channel, final int note)
     {
         channel (channel); byteValue (note, "Note");
-        final int key = channel * 128 + note;
-        if (!this.activeNotes.containsKey (key))
-            this.filters.remove (key);
-        this.activeNotes.merge (key, 1, Integer::sum);
+        if (this.activeNotes[channel][note] == 0)
+            this.filters[channel][note] = null;
+        // Saturate rather than allowing a pathological repeated note-on stream
+        // to wrap the overlap counter negative.
+        if (this.activeNotes[channel][note] < Integer.MAX_VALUE)
+            this.activeNotes[channel][note]++;
     }
     public synchronized void noteOff (final int channel, final int note)
     {
         channel (channel); byteValue (note, "Note");
-        final int key = channel * 128 + note;
-        final Integer count = this.activeNotes.get (key);
-        if (count != null)
-        {
-            if (count <= 1)
-            {
-                this.activeNotes.remove (key);
-                this.filters.remove (key);
-            }
-            else
-                this.activeNotes.put (key, count - 1);
-        }
+        if (this.activeNotes[channel][note] > 0 && --this.activeNotes[channel][note] == 0)
+            this.filters[channel][note] = null;
     }
     public synchronized boolean isNoteActive (final int channel, final int note)
     {
         channel (channel); byteValue (note, "Note");
-        return this.activeNotes.containsKey (channel * 128 + note);
+        return this.activeNotes[channel][note] > 0;
     }
 
     public synchronized void configureEncoderAcceleration (final double strength,
@@ -118,7 +126,7 @@ public final class Push1SignalProcessing
         positive (exponent, "Acceleration exponent");
         if (!Double.isFinite (maximumGain) || maximumGain < 1) throw new IllegalArgumentException ("Maximum gain must be >= 1");
         this.acceleration = strength; this.accelerationExponent = exponent; this.maxGain = maximumGain;
-        this.encoderTimes.clear ();
+        Arrays.fill (this.encoderTimeInitialized, false);
     }
     public synchronized int processEncoderDelta (final int control, final long timestampNanos)
     {
@@ -130,14 +138,25 @@ public final class Push1SignalProcessing
         if (control < 0 || control > 127) throw new IllegalArgumentException ("Encoder byte outside [0,127]");
         final int delta = control < 64 ? control : control - 128;
         if (delta == 0 || this.acceleration == 0) return delta;
-        final Long prior = this.encoderTimes.put (encoderId, timestampNanos);
-        if (prior == null || timestampNanos <= prior) return delta;
-        final double dt = Math.max (0.001, Math.min (10, (timestampNanos - prior) / 1e9));
-        final double gain = Math.min (this.maxGain, 1 + this.acceleration * Math.pow (1 / dt, this.accelerationExponent));
+        final boolean hadPrior = this.encoderTimeInitialized[encoderId];
+        final long prior = this.encoderTimes[encoderId];
+        this.encoderTimes[encoderId] = timestampNanos;
+        this.encoderTimeInitialized[encoderId] = true;
+        if (!hadPrior || timestampNanos <= prior) return delta;
+        final long elapsedNanos = timestampNanos - prior;
+        if (elapsedNanos <= 0) return delta; // Guard nanoTime wrap/overflow.
+        final double dt = Math.max (0.001, Math.min (10, elapsedNanos / 1e9));
+        final double speed = 1 / dt;
+        final double speedFactor = this.accelerationExponent == 1.0
+                ? speed : Math.pow (speed, this.accelerationExponent);
+        final double gain = Math.min (this.maxGain, 1 + this.acceleration * speedFactor);
         final double result = delta * gain;
         return result >= 0 ? (int) Math.floor (result + .5) : (int) Math.ceil (result - .5);
     }
-    public synchronized void resetEncoderTiming () { this.encoderTimes.clear (); }
+    public synchronized void resetEncoderTiming ()
+    {
+        Arrays.fill (this.encoderTimeInitialized, false);
+    }
 
     /** Latest-wins state per visual key; bounded to 512 independent keys. */
     public synchronized void offerVisual (final String key, final byte [] frame)
@@ -175,7 +194,13 @@ public final class Push1SignalProcessing
 
     public synchronized void onReconnect ()
     {
-        this.filters.clear (); this.encoderTimes.clear (); this.activeNotes.clear (); this.visual.clear (); this.lastVisualSent.clear ();
+        for (final Filter [] channelFilters: this.filters)
+            Arrays.fill (channelFilters, null);
+        for (final int [] channelNotes: this.activeNotes)
+            Arrays.fill (channelNotes, 0);
+        Arrays.fill (this.encoderTimeInitialized, false);
+        this.visual.clear ();
+        this.lastVisualSent.clear ();
     }
 
     public static int pitchBend14 (final int lsb, final int msb)
@@ -222,15 +247,23 @@ public final class Push1SignalProcessing
         {
             if (!this.initialized || timestamp <= this.time)
             { this.initialized=true; this.raw=value; this.filtered=value; this.derivative=0; this.time=timestamp; return value; }
-            final double dt=Math.max (1e-6, Math.min (.250, (timestamp-this.time)/1e9));
+            final long elapsedNanos = timestamp - this.time;
+            // System.nanoTime has an arbitrary origin and can be negative. If
+            // subtraction overflows despite a forward timestamp, use the same
+            // bounded maximum interval as a stale sample instead of a 1 us snap.
+            final double dt = elapsedNanos <= 0 ? .250
+                    : Math.max (1e-6, Math.min (.250, elapsedNanos / 1e9));
             final double dx=(value-this.raw)/dt;
             this.derivative=lowpass (dx, this.derivative, alpha (dt, this.derivativeCutoff));
             final double cutoff=this.minCutoff+this.beta*Math.abs (this.derivative);
             this.filtered=lowpass (value, this.filtered, alpha (dt, cutoff));
             this.raw=value; this.time=timestamp; return this.filtered;
         }
-        private static double alpha (double dt,double cutoff)
-        { final double tau=1/(2*Math.PI*cutoff); return 1/(1+tau/dt); }
+        private static double alpha (final double dt, final double cutoff)
+        {
+            final double tau = 1 / (2 * Math.PI * cutoff);
+            return dt / (dt + tau);
+        }
         private static double lowpass (double x,double previous,double a) { return a*x+(1-a)*previous; }
     }
 }
