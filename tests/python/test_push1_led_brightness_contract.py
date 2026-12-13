@@ -48,20 +48,20 @@ protected static final int [] [] DEFAULT_PALETTE = {};
 """
 
 
-class Push1LedBrightnessContractTests(unittest.TestCase):
-    def test_push2_global_brightness_is_separate_from_push1(self):
+class Push1LedOutputContractTests(unittest.TestCase):
+    def test_global_brightness_observer_is_outside_push1_runtime_path(self):
         self.assertEqual(validate(SETUP, SURFACE, COLORS), [])
 
-    def test_push1_branch_cannot_register_push2_brightness(self):
+    def test_push1_branch_cannot_register_global_brightness(self):
         setup = SETUP.replace(
             "this.configuration.addSettingObserver (PushConfiguration.VELOCITY_CURVE, surface::sendPadSensitivity);",
             "this.configuration.addSettingObserver (PushConfiguration.LED_BRIGHTNESS, surface::sendLEDBrightness);",
         )
         self.assertTrue(any("Push 1 observer branch" in error for error in validate(setup, SURFACE, COLORS)))
 
-    def test_push2_brightness_sysex_cannot_be_misidentified_as_push1(self):
+    def test_unrelated_brightness_sysex_is_not_a_push1_command(self):
         surface = SURFACE.replace("this.sendPush2SysEx", "this.output.sendSysex")
-        self.assertTrue(any("Push 2 command" in error for error in validate(SETUP, surface, COLORS)))
+        self.assertTrue(any("not a Push 1 command" in error for error in validate(SETUP, surface, COLORS)))
 
     def test_push1_static_palette_levels_are_explicit(self):
         colors = COLORS.replace("PUSH1_COLOR_GREEN_HI                 = 22", "PUSH1_COLOR_GREEN_HI                 = 19")
