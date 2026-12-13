@@ -54,7 +54,7 @@ class Chords2ViewTests(unittest.TestCase):
         self.assertIn("protected int [] getChordNotes", self.source)
         self.assertIn("this.scales.getChord (root, VOICING_INTERVALS[row])", self.source)
 
-    def test_all_four_inversions_and_drop_voicings_keep_root_on_top(self):
+    def test_all_four_inversions_and_drop_voicings_keep_midi_bounds(self):
         self.assertIn("final int inversion = column % 4;", self.source)
         self.assertIn("column >= 4", self.source)
         self.assertIn("voiceFromTop", self.source)
