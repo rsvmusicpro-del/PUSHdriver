@@ -2859,18 +2859,17 @@ public final class VirtualPush1RuntimeTest
         require (scaleModel[0].getDrumOffset () == 60,
             "Drum did not retain track B's offset after the late-bank-rebind regression");
 
-        // Select the new function through RibbonMode's function-row handler,
-        // reached from Shift+Touch Strip. Keep the second-row Note Repeat action
-        // independent: the same index must not overwrite the selected function.
+        // On Push 1 the lower physical row selects Ribbon functions; the
+        // upper row remains assigned to CC and Note Repeat choices.
         final var drumRibbonConfig = surface.getConfiguration ();
         final var ribbonMenu = new de.mossgrabers.controller.ableton.push.mode.RibbonMode (surface, modelReference[0]);
-        ribbonMenu.onFirstRow (6, ButtonEvent.UP);
-        require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM,
-            "Ribbon menu function item 7 did not select the Drum function");
         ribbonMenu.onSecondRow (6, ButtonEvent.UP);
+        require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM,
+            "Push 1 lower-row function item 7 did not select the Drum function");
+        ribbonMenu.onFirstRow (6, ButtonEvent.UP);
         require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM
                 && drumRibbonConfig.getRibbonNoteRepeat () == de.mossgrabers.controller.ableton.push.PushConfiguration.NOTE_REPEAT_PERIOD,
-            "Ribbon menu Note Repeat row overwrote or conflicted with the Drum function selection");
+            "Push 1 upper-row Note Repeat action overwrote or conflicted with the Drum function selection");
         final var drumRibbonCommand = new de.mossgrabers.controller.ableton.push.command.pitchbend.TouchstripCommand (modelReference[0], surface);
         drumRibbonCommand.onPitchbend (0, 127);
         require (scaleModel[0].getDrumOffset () == 100 && musicalModel.scrollPosition[0] == 100,
