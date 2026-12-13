@@ -2861,7 +2861,7 @@ public final class VirtualPush1RuntimeTest
         // by Shift+Touch Strip, then exercise the production TouchstripCommand.
         final var drumRibbonConfig = surface.getConfiguration ();
         final var ribbonMenu = new de.mossgrabers.controller.ableton.push.mode.RibbonMode (surface, modelReference[0]);
-        ribbonMenu.onFirstRow (6, ButtonEvent.UP);
+        ribbonMenu.onSecondRow (6, ButtonEvent.UP);
         require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM,
             "Ribbon menu item 7 did not select the Drum function");
         final var drumRibbonCommand = new de.mossgrabers.controller.ableton.push.command.pitchbend.TouchstripCommand (modelReference[0], surface);
