@@ -36,6 +36,21 @@ The production setup and virtual-device suite already cover substantial hardware
 
 This is an implementation audit, not a claim that every feature has been certified against a physical unit. The CI virtual Push 1 is deterministic and valuable, but cannot detect worn pads, USB connector faults, actual display contrast, LED brightness variation, footswitch polarity, or differences between OS MIDI drivers.
 
+## Implemented production signal-processing and output improvements
+
+The opt-in algorithms are now connected to the Push 1 production surface and exposed as Bitwig preferences in the **Push 1 Expression** category:
+
+- **Software velocity curve:** Hardware only (default/identity), Softer, or More responsive. This is a second-stage curve and is deliberately off by default because Push firmware already applies its own velocity curve.
+- **Software aftertouch threshold:** 0..126, default 0; separate from the Push firmware threshold.
+- **Software aftertouch curve:** Linear (default), Softer, or More responsive.
+- **Pressure smoothing:** Off (default), Balanced, or Responsive. The One Euro filter is maintained per MIDI channel/note and is reset at note-on, note-off and shutdown.
+- **Encoder acceleration:** Off (default), Low, or High. Timing is tracked independently for all eleven encoders; no detents are deduplicated.
+- **Input validation:** Channel-voice data bytes are range-checked before dispatch; malformed or non-7-bit SysEx payloads are rejected before device-inquiry parsing.
+- **Visual state diff:** The Push 1-only output decorator suppresses repeated identical pad LED states and repeated identical LCD row frames. Pad channels 0, 10 and 14 are cached independently. Non-display SysEx, pitch bend, CC, note and other musical output are passed through immediately and are never queued behind visual work.
+- **Lifecycle:** Signal-processing state and visual caches are invalidated at surface shutdown so the next startup can republish a complete hardware state.
+
+The 14-bit pitch-bend conversion and critical-event FIFO remain independently tested primitives. The production ribbon path continues to use DrivenByMoss/Bitwig's direct pitch-bend output rather than introducing an asynchronous queue that could delay musical control events. The output decorator performs synchronous state-diff suppression, not delayed LED scheduling; this preserves the existing update order and avoids dropping intermediate critical MIDI.
+
 ## Safe mathematical improvements
 
 The key principle is to add optional, bounded processing after raw MIDI validation and before DAW parameter dispatch. Keep the existing raw path as the default. Do not silently transform velocity/pressure twice: Push firmware already applies its selected pad velocity curve and aftertouch threshold before the extension receives the resulting MIDI values.
