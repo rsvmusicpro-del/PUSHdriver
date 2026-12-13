@@ -2803,6 +2803,8 @@ public final class VirtualPush1RuntimeTest
         require (selectedPadField.getInt (drum64View) == selectedPadBeforeInvalidDrum64,
             "Drum64 accepted an out-of-range Push MIDI note and changed its selected pad");
 
+        viewManager.setPreferredView (1, Views.DRUM);
+        viewManager.setPreferredView (2, Views.DRUM);
         viewManager.setActive (Views.DRUM);
         drainScheduled (state, 1);
 
