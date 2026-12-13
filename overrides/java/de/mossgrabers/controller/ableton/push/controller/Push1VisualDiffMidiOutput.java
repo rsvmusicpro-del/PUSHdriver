@@ -73,7 +73,6 @@ public final class Push1VisualDiffMidiOutput implements IMidiOutput
     }
 
     @Override public void configureMPE (int zone, int numberOfChannels) { this.delegate.configureMPE (zone, numberOfChannels); }
-    @Override public void sendMPEPitchbendRange (int zone, int range) { this.delegate.sendMPEPitchbendRange (zone, range); }
 
     private static int displayRow (final String data)
     {
