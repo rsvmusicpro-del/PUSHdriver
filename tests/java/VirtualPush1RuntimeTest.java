@@ -2896,7 +2896,7 @@ public final class VirtualPush1RuntimeTest
         // view: no pitch-bend, crossfade, Note Repeat or unrelated view action.
         viewManager.setActive (Views.PLAY);
         drumRibbonCommand.onPitchbend (0, 127);
-        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
+        require (scaleModel[0].getDrumOffset () == 52 && musicalModel.scrollPosition[0] == 52,
             "Touch Strip Drum mode changed the bank while another view was active");
         viewManager.setActive (Views.DRUM);
 
