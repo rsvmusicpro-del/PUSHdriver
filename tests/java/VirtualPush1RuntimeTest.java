@@ -2824,15 +2824,21 @@ public final class VirtualPush1RuntimeTest
         for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
             drainScheduled (state, delay);
         drumView.setSelectedPad (11);
+        require (musicalModel.selectedPad[0] == 11,
+            "Virtual classic Drum pad setup did not select track A's pad in the host bank");
         mixerModel.selectTrack (2);
         for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
             drainScheduled (state, delay);
         drumView.setSelectedPad (15);
+        require (musicalModel.selectedPad[0] == 15,
+            "Virtual classic Drum pad setup did not select track B's pad in the host bank");
 
         // Return to A. Simulate Bitwig rebinding the bank to its old selection
         // after the first callback; the later reconciliations must reselect A's pad.
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 11 && musicalModel.selectedPad[0] == 11,
+            "Track A pad was not restored by the first post-selection callback");
         musicalModel.selectedPad[0] = 7;
         for (final long delay: new long [] { 8, 16, 24, 50, 64, 120, 128, 250 })
             drainScheduled (state, delay);
@@ -2843,6 +2849,8 @@ public final class VirtualPush1RuntimeTest
         // Return to B and simulate a separate late bank rebind.
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
+        require (drumSelectedPadField.getInt (drumView) == 15 && musicalModel.selectedPad[0] == 15,
+            "Track B pad was not restored by the first post-selection callback");
         musicalModel.selectedPad[0] = 11;
         for (final long delay: new long [] { 8, 16, 24, 50, 64, 120, 128, 250 })
             drainScheduled (state, delay);
