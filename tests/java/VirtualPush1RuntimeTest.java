@@ -2810,17 +2810,17 @@ public final class VirtualPush1RuntimeTest
         drumView.setSelectedPad (7);
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
-        drumView.setSelectedPad (19);
+        drumView.setSelectedPad (11);
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
-        drumView.setSelectedPad (31);
+        drumView.setSelectedPad (15);
         mixerModel.selectTrack (1);
         drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 19,
+        require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 31,
+        require (drumSelectedPadField.getInt (drumView) == 15,
             "Drum did not restore track B's selected pad after switching back from A");
 
         // Classic Drum must restore the note offset per track as well as the
@@ -2843,7 +2843,7 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 1);
         require (scaleModel[0].getDrumOffset () == 52,
             "Drum did not restore track A's independently edited note offset");
-        require (drumSelectedPadField.getInt (drumView) == 19,
+        require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A's last selected pad together with its saved offset");
         // Simulate Bitwig publishing the selected track before its drum bank
         // has completed a later rebind. Remaining scheduled reconciliations
@@ -2917,16 +2917,16 @@ public final class VirtualPush1RuntimeTest
         drumView.setSelectedPad (13);
         mixerModel.selectTrackWithStaleSelection (1);
         drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 19,
+        require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A after a stale selected-item callback");
-        drumView.setSelectedPad (23);
+        drumView.setSelectedPad (9);
         mixerModel.selectTrackWithStaleSelection (2);
         drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 13,
             "Drum did not restore track B after a stale selected-item callback");
         mixerModel.selectTrackWithStaleSelection (1);
         drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 23,
+        require (drumSelectedPadField.getInt (drumView) == 9,
             "Drum did not save track A after a stale selected-item callback");
         mixerModel.selectTrackWithStaleSelection (2);
         drainScheduled (state, 1);
