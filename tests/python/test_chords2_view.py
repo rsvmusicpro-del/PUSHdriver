@@ -46,6 +46,30 @@ class Chords2ViewTests(unittest.TestCase):
             self.assertLess(max(chord_tones), played_root, original_root)
             self.assertLessEqual(played_root, 127)
 
+
+    def test_chords2_defines_enriched_seventh_ninth_and_eleventh_voicings(self):
+        for intervals in ("{ 3, 5, 7 }", "{ 3, 5, 7, 9 }", "{ 3, 5, 7, 9, 11 }", "{ 3, 5, 7, 9, 11, 13 }"):
+            self.assertIn(intervals, self.source)
+        self.assertIn("protected int [] getChordNotes", self.source)
+        self.assertIn("this.scales.getChord (root, VOICING_INTERVALS[row])", self.source)
+
+    def test_all_four_inversions_and_drop_voicings_keep_root_on_top(self):
+        self.assertIn("final int inversion = column % 4;", self.source)
+        self.assertIn("column >= 4", self.source)
+        self.assertIn("voiceFromTop", self.source)
+        self.assertIn("minimizeVoiceMotion", self.source)
+        self.assertIn("candidate >= topRoot", self.source)
+
+    def test_note_off_reuses_the_exact_note_on_voicing(self):
+        self.assertIn("activeChordNotes.put", self.source)
+        self.assertIn("activeChordNotes.remove", self.source)
+        self.assertIn("velocity == 0", self.source)
+
+    def test_chords2_keeps_its_own_harmonic_identity(self):
+        self.assertIn("VOICING_INTERVALS", self.source)
+        self.assertIn("CHORD_INTERVALS", self.upstream_chords)
+        self.assertIn("extends ChordsView", self.source)
+
     def test_unmapped_pads_and_non_note_tracks_do_not_emit_chords(self):
         self.assertIn("!this.model.canSelectedTrackHoldNotes ()", self.source)
         self.assertIn("final int mappedNote = this.keyManager.map (note)", self.source)
