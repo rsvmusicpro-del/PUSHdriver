@@ -257,7 +257,7 @@ ribbon_colors = method(ribbon, "public String getButtonColorID")
 require("PUSH_ORANGE_HI" in ribbon_colors and "PUSH_ORANGE_LO" in ribbon_colors
         and "PUSH_RED_HI" in ribbon_colors and "PUSH_RED_LO" in ribbon_colors,
         "Push 1 upper CC/Note Repeat choices must use distinct orange/red static palettes")
-require("PUSH_WHITE_2" in push1_colors and "PUSH_GREEN_2" in push1_colors,
+require("PUSH_WHITE_2" in ribbon_colors and "PUSH_GREEN_2" in ribbon_colors,
         "Push 1 lower Function choices must use the green/white RGB palette")
 require("if (!this.isPush2)" in ribbon_colors and "AbstractMode.BUTTON_COLOR_HI" in ribbon_colors,
         "Push 2 Ribbon LED behavior must remain on its original code path")
