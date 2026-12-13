@@ -79,7 +79,7 @@ public final class Push1VisualDiffMidiOutput implements IMidiOutput
     {
         if (data == null || data.length () < 23 || !data.startsWith ("F0 47 7F 15 "))
             return -1;
-        final String prefix = data.substring (0, 17);
+        final String prefix = data.substring (0, 14);
         switch (prefix)
         {
             case "F0 47 7F 15 18": return 0;
