@@ -23,6 +23,8 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/controller/Push1SignalProcessing.java",
 "de/mossgrabers/controller/ableton/push/controller/Push1VisualDiffMidiOutput.java",
 "de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java",
+"de/mossgrabers/controller/ableton/push/PushControllerSetup.java",
+"de/mossgrabers/controller/ableton/push/controller/Push1VisualDiffMidiOutput.java",
 "de/mossgrabers/controller/ableton/push/controller/PushControlSurface.java",
 "de/mossgrabers/framework/daw/midi/Push1MidiMessage.java",
 "de/mossgrabers/controller/ableton/push/controller/PushTrackScaleState.java",
