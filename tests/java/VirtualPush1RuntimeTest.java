@@ -3109,8 +3109,15 @@ public final class VirtualPush1RuntimeTest
             midi.device ().releasePad (row, 0);
             final List<int []> output = midi.rawInputOutput ();
             final int [][] invertedChordEvents = output.subList (start, output.size ()).toArray (int [][]::new);
-            require (Arrays.deepEquals (standardChordEvents[row], invertedChordEvents),
-                "Chords 2 row " + row + " changed the upstream scale-derived chord extensions");
+            final Set<Integer> standardPitches = midiNotePitches (standardChordEvents[row], true);
+            final Set<Integer> chordOn = midiNotePitches (invertedChordEvents, true);
+            final Set<Integer> chordOff = midiNotePitches (invertedChordEvents, false);
+            require (chordOn.size () > standardPitches.size (),
+                "Chords 2 row " + row + " did not add its enriched chord tones");
+            require (chordOn.contains (expectedRoot),
+                "Chords 2 row " + row + " did not retain its scale-mapped root");
+            require (chordOn.equals (chordOff),
+                "Chords 2 row " + row + " note-off did not release the exact enriched voicing");
         }
 
         // Non-Push notes can reach the view through generic MIDI dispatch. They
@@ -5497,6 +5504,20 @@ public final class VirtualPush1RuntimeTest
         final int dispatched = midi.getDispatchedButtonEvents () - before;
         require (dispatched == 2, label + " did not dispatch exactly DOWN+UP through production MIDI bindings; got " + dispatched);
     }
+
+    private static Set<Integer> midiNotePitches (final List<int []> events, final boolean noteOn)
+    {
+        final Set<Integer> pitches = new java.util.HashSet<> ();
+        for (final int [] event: events)
+        {
+            if (event.length < 3 || (event[0] & 0xF0) != MidiConstants.CMD_NOTE_ON)
+                continue;
+            if ((event[2] > 0) == noteOn)
+                pitches.add (Integer.valueOf (event[1]));
+        }
+        return pitches;
+    }
+
 
     private static void require (final boolean condition, final String message)
     {
