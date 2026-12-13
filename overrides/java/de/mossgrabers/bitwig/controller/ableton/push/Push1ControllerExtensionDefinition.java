@@ -22,7 +22,7 @@ public class Push1ControllerExtensionDefinition extends AbstractControllerExtens
 {
     public Push1ControllerExtensionDefinition ()
     {
-        super (new PushControllerDefinition (false));
+        super (new PushControllerDefinition ());
     }
 
     /** Keep PUSHdriver as the sole product identity shown in Bitwig. */
