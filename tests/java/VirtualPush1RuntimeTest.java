@@ -3118,6 +3118,24 @@ public final class VirtualPush1RuntimeTest
                 "Chords 2 row " + row + " note-off did not release the exact enriched voicing");
         }
 
+        // Exercise all eight columns of one row through real virtual MIDI.
+        // The first four select all inversions; the second four add drop-2/3.
+        final Set<String> columnVoicings = new java.util.HashSet<> ();
+        for (int column = 0; column < 8; column++)
+        {
+            final int start = midi.rawInputOutput ().size ();
+            midi.device ().pressPad (0, column, 100);
+            midi.device ().releasePad (0, column);
+            final int [][] events = midi.rawInputOutput ().subList (start, midi.rawInputOutput ().size ()).toArray (int [][]::new);
+            final Set<Integer> on = midiNotePitches (events, true);
+            final Set<Integer> off = midiNotePitches (events, false);
+            require (on.size () >= 3, "Chords 2 column " + column + " did not emit its enriched voicing");
+            require (on.equals (off), "Chords 2 column " + column + " note-off did not match note-on pitches");
+            columnVoicings.add (on.toString ());
+        }
+        require (columnVoicings.size () == 8,
+            "Chords 2 did not produce eight distinct scale-root/inversion/drop voicings across the row");
+
         // Non-Push notes can reach the view through generic MIDI dispatch. They
         // must be rejected before the inherited eight-row chord lookup.
         final int beforeInvalidNotes = midi.rawInputOutput ().size ();
