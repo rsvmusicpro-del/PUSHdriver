@@ -25,6 +25,13 @@ public class Push1ControllerExtensionDefinition extends AbstractControllerExtens
         super (new PushControllerDefinition (false));
     }
 
+    /** Keep PUSHdriver as the sole product identity shown in Bitwig. */
+    @Override
+    public String getName ()
+    {
+        return "PUSHdriver";
+    }
+
     @Override
     public ControllerExtension createInstance (final ControllerHost host)
     {
