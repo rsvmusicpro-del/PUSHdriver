@@ -28,6 +28,7 @@ class Push1BitwigIdentityTests(unittest.TestCase):
         self.assertIn('"MIDIIN (%sAbleton Push)", "MIDIOUT (%sAbleton Push)"', definition)
         self.assertIn('"Ableton Push Live Port"', definition)
         self.assertIn('createLinuxDeviceDiscoveryPairs ("Push", "Push")', definition)
+        self.assertIn("public PushControllerDefinition ()", script[script.index('definition.write_text(""")'):])
         self.assertNotIn('"Ableton Push User Port"', definition)
         self.assertNotIn('createLinuxDeviceDiscoveryPairs ("Push", "Push", 1)', definition)
 
@@ -38,7 +39,7 @@ class Push1BitwigIdentityTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn('public String getName ()', definition)
         self.assertIn('return "PUSHdriver";', definition)
-        self.assertIn('super (new PushControllerDefinition (false));', definition)
+        self.assertIn('super (new PushControllerDefinition ());', definition)
 
     def test_runtime_log_states_the_selected_live_port(self):
         extension = (
