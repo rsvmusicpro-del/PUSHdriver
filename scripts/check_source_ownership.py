@@ -72,6 +72,7 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/framework/view/AbstractDrum64View.java",
 "de/mossgrabers/controller/ableton/push/PushControllerSetup.java",
 "de/mossgrabers/controller/ableton/push/mode/RibbonMode.java",
+"de/mossgrabers/controller/ableton/push/PushConfiguration.java",
 "de/mossgrabers/controller/ableton/push/mode/NoteViewSelectMode.java",
 "de/mossgrabers/framework/view/Views.java",
 "de/mossgrabers/controller/ableton/push/mode/track/AddTrackMode.java",

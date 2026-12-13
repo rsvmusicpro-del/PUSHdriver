@@ -213,7 +213,7 @@ def apply(root, replace_once):
         "        // The controller's track-change handler updates the view and\n"
         "        // DrivenByMoss resets the drum octave at 1 ms. Reapply the pad\n"
         "        // selection after that lifecycle step and retry after bank rebind.\n"
-        "        for (final int delay: new int [] { 1, 8, 24, 64, 128 })\n"
+        "        for (final int delay: new int [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })\n"
         "            this.surface.scheduleTask (() -> {\n"
         "                if (generation == this.trackSelectionGeneration && followSelection\n"
         "                    && this.surface.getViewManager ().isActive (Views.DRUM))\n"
@@ -246,6 +246,22 @@ def apply(root, replace_once):
         "    }\n\n"
         "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
         "Drum view resolves current selected track and saves the previous active track")
+
+    replace_once(drum_view,
+        "        if (selectedDrumPad != null && selectedDrumPad.doesExist ())\n"
+        "            selectedDrumPad.select ();\n"
+        "    }\n\n"
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
+        "        if (selectedDrumPad != null && selectedDrumPad.doesExist ())\n"
+        "            selectedDrumPad.select ();\n"
+        "        // Bitwig can rebind the selected track's Drum Pad Bank after the\n"
+        "        // track callback and after the controller's first offset restoration.\n"
+        "        // Reconcile the host bank on every generation-guarded pass so a late\n"
+        "        // bank reset cannot silently put the Push grid back at its default.\n"
+        "        this.getDrumDevice ().getDrumPadBank ().scrollTo (this.scales.getDrumOffset (), true);\n"
+        "    }\n\n"
+        "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
+        "Classic Drum reconciles host pad-bank offset after asynchronous track rebind")
 
     # The upstream controller handler recalls the preferred view/mode directly
     # inside the selection observer. Defer it until the selected-track cache has
@@ -289,3 +305,126 @@ def apply(root, replace_once):
         "    @Override\n"
         "    protected void createSurface ()\n",
         "Push setup defers track-dependent view and mode restoration")
+
+
+    # Add a contextual Touch Strip Drum mode to the existing Shift+Touch Strip
+    # Ribbon menu. The mode delegates movement to AbstractDrumView.changeOctave,
+    # the same production path used by Push octave buttons: this updates Scales,
+    # the Bitwig DrumPadBank scrollPosition, the pad mapping and edit-note state.
+    push_config = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushConfiguration.java"
+    replace_once(push_config,
+        "    public static final int         RIBBON_MODE_LAST_TOUCHED        = 5;\n",
+        "    public static final int         RIBBON_MODE_LAST_TOUCHED        = 5;\n"
+        "    /** Use ribbon to navigate the classic Drum pad bank. */\n"
+        "    public static final int         RIBBON_MODE_DRUM                = 6;\n",
+        "Touch Strip Drum mode configuration constant")
+    replace_once(push_config,
+        '        "Last Touched"\n'
+        "    };",
+        '        "Last Touched",\n'
+        '        "Drum"\n'
+        "    };",
+        "Touch Strip Drum mode configuration value")
+
+    ribbon_mode = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/RibbonMode.java"
+    replace_once(ribbon_mode,
+        "        PushConfiguration.RIBBON_MODE_LAST_TOUCHED\n"
+        "    };",
+        "        PushConfiguration.RIBBON_MODE_LAST_TOUCHED,\n"
+        "        PushConfiguration.RIBBON_MODE_DRUM\n"
+        "    };",
+        "Ribbon menu Drum mode entry")
+    replace_once(ribbon_mode,
+        '        " Touched"\n'
+        "    };",
+        '        " Touched",\n'
+        '        "  Drum  " \n'
+        "    };",
+        "Ribbon menu Drum mode label")
+    replace_once(ribbon_mode,
+        '        Push1Display.SELECT_ARROW + "Touched"\n'
+        "    };",
+        '        Push1Display.SELECT_ARROW + "Touched",\n'
+        '        Push1Display.SELECT_ARROW + "Drum"\n'
+        "    };",
+        "Ribbon menu Drum selected label")
+    replace_once(ribbon_mode,
+        "        display.setCell (3, 5, ribbonMode == PushConfiguration.RIBBON_MODE_LAST_TOUCHED ? FUNCTION_NAMES_SELECTED[5] : FUNCTION_NAMES[5]);\n",
+        "        display.setCell (3, 5, ribbonMode == PushConfiguration.RIBBON_MODE_LAST_TOUCHED ? FUNCTION_NAMES_SELECTED[5] : FUNCTION_NAMES[5]);\n"
+        "        display.setCell (3, 6, ribbonMode == PushConfiguration.RIBBON_MODE_DRUM ? FUNCTION_NAMES_SELECTED[6] : FUNCTION_NAMES[6]);\n",
+        "Ribbon LCD Drum mode selection feedback")
+    replace_once(ribbon_mode,
+        '        "Last Touched",\n'
+        '        "",\n'
+        '        ""',
+        '        "Last Touched",\n'
+        '        "Drum",\n'
+        '        ""',
+        "Ribbon graphic menu Drum mode label")
+
+    touchstrip = root / "src/main/java/de/mossgrabers/controller/ableton/push/command/pitchbend/TouchstripCommand.java"
+    replace_once(touchstrip,
+        "import de.mossgrabers.controller.ableton.push.PushConfiguration;\n",
+        "import de.mossgrabers.controller.ableton.push.PushConfiguration;\n"
+        "import de.mossgrabers.controller.ableton.push.view.DrumView;\n",
+        "Touch Strip Drum view import")
+    replace_once(touchstrip,
+        "import de.mossgrabers.framework.view.Views;\n",
+        "import de.mossgrabers.framework.utils.ButtonEvent;\n"
+        "import de.mossgrabers.framework.view.Views;\n",
+        "Touch Strip Drum navigation event import")
+    replace_once(touchstrip,
+        "        this.handleRibbonMode (data1, data2, config);",
+        "        if (config.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
+        "        {\n"
+        "            // Shift is consumed by the existing menu/configuration guard above.\n"
+        "            // Select is reserved for four-pad fine navigation.\n"
+        "            if (!this.surface.getViewManager ().isActive (Views.DRUM) || !this.model.getDrumDevice ().hasDrumPads ())\n"
+        "                return;\n"
+        "            final int step = this.surface.isSelectPressed () ? 4 : 16;\n"
+        "            final int targetOffset = 4 + (int) Math.round (data2 * (96.0 / step) / 127.0) * step;\n"
+        "            final int currentOffset = this.model.getScales ().getDrumOffset ();\n"
+        "            if (targetOffset != currentOffset)\n"
+        "            {\n"
+        "                final DrumView drumView = (DrumView) this.surface.getViewManager ().get (Views.DRUM);\n"
+        "                drumView.changeOctave (ButtonEvent.DOWN, targetOffset > currentOffset, Math.abs (targetOffset - currentOffset), true, false);\n"
+        "            }\n"
+        "            this.surface.setRibbonValue ((int) Math.round ((this.model.getScales ().getDrumOffset () - 4) * 127.0 / 96.0));\n"
+        "            return;\n"
+        "        }\n"
+        "        this.handleRibbonMode (data1, data2, config);",
+        "Touch Strip Drum navigation follows Session, Shift-menu and Note Repeat priority")
+
+    replace_once(touchstrip,
+        "            this.surface.setRibbonValue (127 - (int) Math.round (index * 127.0 / (values.length - 1)));\n"
+        "            return;\n"
+        "        }\n\n"
+        "        switch (config.getRibbonMode ())",
+        "            this.surface.setRibbonValue (127 - (int) Math.round (index * 127.0 / (values.length - 1)));\n"
+        "            return;\n"
+        "        }\n\n"
+        "        if (config.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
+        "        {\n"
+        "            final int offset = this.surface.getViewManager ().isActive (Views.DRUM) && this.model.getDrumDevice ().hasDrumPads () ? this.model.getScales ().getDrumOffset () : 52;\n"
+        "            this.surface.setRibbonValue ((int) Math.round ((offset - 4) * 127.0 / 96.0));\n"
+        "            return;\n"
+        "        }\n\n"
+        "        switch (config.getRibbonMode ())",
+        "Touch Strip Drum feedback follows Session and Note Repeat priority")
+
+    push_setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
+    replace_once(push_setup,
+        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_DISCRETE);\n"
+        "            return;\n"
+        "        }\n\n"
+        "        final int ribbonMode = this.configuration.getRibbonMode ();",
+        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_DISCRETE);\n"
+        "            return;\n"
+        "        }\n\n"
+        "        if (this.configuration.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
+        "        {\n"
+        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_VOLUME);\n"
+        "            return;\n"
+        "        }\n\n"
+        "        final int ribbonMode = this.configuration.getRibbonMode ();",
+        "Touch Strip Drum hardware mode follows Note Repeat priority")

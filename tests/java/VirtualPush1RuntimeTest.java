@@ -2803,41 +2803,175 @@ public final class VirtualPush1RuntimeTest
         require (selectedPadField.getInt (drum64View) == selectedPadBeforeInvalidDrum64,
             "Drum64 accepted an out-of-range Push MIDI note and changed its selected pad");
 
+        viewManager.setPreferredView (0, Views.DRUM);
+        viewManager.setPreferredView (1, Views.DRUM);
+        viewManager.setPreferredView (2, Views.DRUM);
+        viewManager.setActive (Views.DRUM);
+        mixerModel.selectTrack (0);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+
         // Exercise real track-selection callbacks, not just the drum note mapper.
-        // Drum view: each track must retain its own selected pad after A -> B -> A.
+        // Classic Drum must retain a valid 4x4 pad index for each track.
         final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");
         drumSelectedPadField.setAccessible (true);
         drumView.setSelectedPad (7);
         mixerModel.selectTrack (1);
-        drainScheduled (state, 1);
-        drumView.setSelectedPad (19);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        drumView.setSelectedPad (11);
         mixerModel.selectTrack (2);
-        drainScheduled (state, 1);
-        drumView.setSelectedPad (31);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        drumView.setSelectedPad (15);
         mixerModel.selectTrack (1);
-        drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 19,
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         mixerModel.selectTrack (2);
-        drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 31,
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (drumSelectedPadField.getInt (drumView) == 15,
             "Drum did not restore track B's selected pad after switching back from A");
+
+        // Classic Drum must restore the note offset per track as well as the
+        // selected pad. Reconcile again after a simulated late Bitwig bank
+        // rebind, which otherwise resets the visible pad range to its default.
+        scaleModel[0].incDrumOffset (24);
+        require (scaleModel[0].getDrumOffset () == 60, "Drum track B offset setup failed");
+        mixerModel.selectTrack (1);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 36,
+            "Drum first-visit track did not start at its default note offset");
+        scaleModel[0].incDrumOffset (16);
+        mixerModel.selectTrack (2);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 60,
+            "Drum did not restore track B's note offset after switching tracks");
+        mixerModel.selectTrack (1);
+        drainScheduled (state, 1);
+        require (scaleModel[0].getDrumOffset () == 52,
+            "Drum did not restore track A's independently edited note offset");
+        require (drumSelectedPadField.getInt (drumView) == 11,
+            "Drum did not restore track A's last selected pad together with its saved offset");
+        // Simulate Bitwig publishing the selected track before its drum bank
+        // has completed a later rebind. Remaining scheduled reconciliations
+        // must put the bank back at the restored offset.
+        musicalModel.scrollPosition[0] = 36;
+        for (final long delay: new long [] { 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (musicalModel.scrollPosition[0] == 52,
+            "Classic Drum did not reconcile a late host bank rebind to the track's saved offset");
+        mixerModel.selectTrack (2);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 60,
+            "Drum did not retain track B's offset after the late-bank-rebind regression");
+
+        // A third independently visited track must retain its own offset too;
+        // this prevents a two-track implementation from passing by accident.
+        viewManager.setPreferredView (3, Views.DRUM);
+        mixerModel.selectTrack (3);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 36,
+            "Drum third track did not start at its independent default offset");
+        scaleModel[0].incDrumOffset (8);
+        require (scaleModel[0].getDrumOffset () == 44,
+            "Drum third-track offset setup failed");
+        mixerModel.selectTrack (1);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 52,
+            "Visiting the third Drum track changed the first track's saved offset");
+        mixerModel.selectTrack (2);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 60,
+            "Visiting the third Drum track changed the second track's saved offset");
+        mixerModel.selectTrack (3);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
+        require (scaleModel[0].getDrumOffset () == 44 && musicalModel.scrollPosition[0] == 44,
+            "Drum did not restore the third track's independent offset and Bitwig bank position");
+
+        // On Push 1 the lower physical row selects Ribbon functions; the
+        // upper row remains assigned to CC and Note Repeat choices.
+        final var drumRibbonConfig = surface.getConfiguration ();
+        final var ribbonMenu = new de.mossgrabers.controller.ableton.push.mode.RibbonMode (surface, modelReference[0]);
+        ribbonMenu.onSecondRow (6, ButtonEvent.UP);
+        require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM,
+            "Push 1 lower-row function item 7 did not select the Drum function");
+        ribbonMenu.onFirstRow (6, ButtonEvent.UP);
+        require (drumRibbonConfig.getRibbonMode () == de.mossgrabers.controller.ableton.push.PushConfiguration.RIBBON_MODE_DRUM
+                && drumRibbonConfig.getRibbonNoteRepeat () == de.mossgrabers.controller.ableton.push.PushConfiguration.NOTE_REPEAT_PERIOD,
+            "Push 1 upper-row Note Repeat action overwrote or conflicted with the Drum function selection");
+        final var drumRibbonCommand = new de.mossgrabers.controller.ableton.push.command.pitchbend.TouchstripCommand (modelReference[0], surface);
+        drumRibbonCommand.onPitchbend (0, 127);
+        require (scaleModel[0].getDrumOffset () == 100 && musicalModel.scrollPosition[0] == 100,
+            "Touch Strip Drum mode did not navigate to the highest 16-pad bank");
+        drumRibbonCommand.onPitchbend (0, 64);
+        require (scaleModel[0].getDrumOffset () == 52 && musicalModel.scrollPosition[0] == 52,
+            "Touch Strip Drum mode did not navigate to the middle 16-pad bank");
+        drumRibbonCommand.onPitchbend (0, 0);
+        require (scaleModel[0].getDrumOffset () == 4 && musicalModel.scrollPosition[0] == 4,
+            "Touch Strip Drum mode did not navigate to the lowest 16-pad bank");
+        drumRibbonCommand.onPitchbend (0, 42);
+        require (scaleModel[0].getDrumOffset () == 36 && musicalModel.scrollPosition[0] == 36,
+            "Touch Strip Drum mode did not restore the default bank position");
+        // Select refines navigation to one four-pad row. Shift is deliberately
+        // not used here because Shift+Touch Strip opens the Ribbon menu.
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        drumRibbonCommand.onPitchbend (0, 69);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
+            "Select+Touch Strip Drum mode did not navigate by a single four-pad row");
+        // Holding Shift must not silently switch to fine navigation.
+        midi.device ().pressButton (VirtualPush1Device.SHIFT);
+        drumRibbonCommand.onPitchbend (0, 69);
+        midi.device ().releaseButton (VirtualPush1Device.SHIFT);
+        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
+            "Shift+Touch Strip moved the Drum bank while opening the Ribbon menu");
+        // Session crossfade keeps its original priority even when Drum is the
+        // stored Ribbon preference.
+        viewManager.setActive (Views.SESSION);
+        final java.lang.reflect.Field ribbonValueField = PushControlSurface.class.getDeclaredField ("ribbonValue");
+        ribbonValueField.setAccessible (true);
+        drumRibbonCommand.onPitchbend (0, 96);
+        require (ribbonValueField.getInt (surface) == 96,
+            "Drum Ribbon preference incorrectly intercepted Session crossfade feedback");
+        // The configured Drum function must be inert outside the classic Drum
+        // view: it must not change the bank or route to an unrelated function.
+        viewManager.setActive (Views.PLAY);
+        drumRibbonCommand.onPitchbend (0, 127);
+        require (scaleModel[0].getDrumOffset () == 56 && musicalModel.scrollPosition[0] == 56,
+            "Touch Strip Drum mode changed the bank while another view was active");
+        viewManager.setActive (Views.DRUM);
+
+        // Restore the original second-track context before the stale-selection
+        // regression, whose purpose is to test that track's pad snapshot.
+        mixerModel.selectTrack (2);
+        for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
+            drainScheduled (state, delay);
 
         // A selected=true notification may precede the selected-item cache
         // update. The view must reconcile after the host has committed it.
         drumView.setSelectedPad (13);
         mixerModel.selectTrackWithStaleSelection (1);
         drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 19,
+        require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A after a stale selected-item callback");
-        drumView.setSelectedPad (23);
+        drumView.setSelectedPad (9);
         mixerModel.selectTrackWithStaleSelection (2);
         drainScheduled (state, 1);
         require (drumSelectedPadField.getInt (drumView) == 13,
             "Drum did not restore track B after a stale selected-item callback");
         mixerModel.selectTrackWithStaleSelection (1);
         drainScheduled (state, 1);
-        require (drumSelectedPadField.getInt (drumView) == 23,
+        require (drumSelectedPadField.getInt (drumView) == 9,
             "Drum did not save track A after a stale selected-item callback");
         mixerModel.selectTrackWithStaleSelection (2);
         drainScheduled (state, 1);
