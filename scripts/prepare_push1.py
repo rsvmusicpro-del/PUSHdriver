@@ -278,7 +278,7 @@ replace_java_method(ribbon, "    public String getButtonColorID (final ButtonID 
                 if (index == 0)
                     return AbstractFeatureGroup.BUTTON_COLOR_OFF;
                 if (index < 5)
-                    return this.configuration.getRibbonModeCC () == RibbonMode.MIDI_CCS[index - 1]
+                    return this.configuration.getRibbonModeCCVal () == RibbonMode.MIDI_CCS[index - 1]
                         ? de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_ORANGE_HI
                         : de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_ORANGE_LO;
                 return this.configuration.getRibbonNoteRepeat () == index - 5
