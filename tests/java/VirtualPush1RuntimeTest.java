@@ -2835,7 +2835,7 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         require (musicalModel.selectedPad[0] == 11,
-            "Drum did not reselect track A's saved pad in the host Drum Pad Bank; selected bank index was " + musicalModel.selectedPad[0]);
+            "Drum did not reselect track A's saved pad in the host Drum Pad Bank; selected bank index was " + musicalModel.selectedPad[0] + ", last select call was " + musicalModel.lastSelectedPad[0] + ", select calls=" + musicalModel.selectCount[0]);
         // Return to B and simulate a separate late bank rebind.
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
@@ -3877,6 +3877,8 @@ public final class VirtualPush1RuntimeTest
         private final int [] pageBack = { 0 };
         private final int [] pageForward = { 0 };
         private final int [] selectedPad = { 0 };
+        private final int [] lastSelectedPad = { -1 };
+        private final int [] selectCount = { 0 };
         private final int [] scrollPosition = { 36 };
         private final boolean [] indication = { false };
         private final double [] stepLength = { 0.25 };
@@ -3980,7 +3982,7 @@ public final class VirtualPush1RuntimeTest
                             case "getPosition": return this.scrollPosition[0] + index;
                             case "getName": return "Drum pad " + index;
                             case "getVolume": return 1.0;
-                            case "select": this.selectedPad[0] = index; return null;
+                            case "select": this.selectedPad[0] = index; this.lastSelectedPad[0] = index; this.selectCount[0]++; return null;
                             default: return defaultValue (method.getReturnType (), method.getGenericReturnType ());
                         }
                     });
