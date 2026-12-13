@@ -459,6 +459,11 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
 
     /** Optional software expression processing; identity/bypass unless explicitly configured. */
     private final Push1SignalProcessing signalProcessing = new Push1SignalProcessing ();
+    private double appliedVelocityGamma = Double.NaN;
+    private double appliedPressureGamma = Double.NaN;
+    private int appliedPressureThreshold = -1;
+    private int appliedPressureFilterProfile = -1;
+    private int appliedEncoderAccelerationProfile = -1;
 
 
     /**
@@ -505,10 +510,20 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
 
     /** {@inheritDoc} */
     @Override
+    /** Access to opt-in Push 1 expression processing for diagnostics and advanced integration. */
+    public Push1SignalProcessing getSignalProcessing ()
+    {
+        return this.signalProcessing;
+    }
+
+
     protected void internalShutdown ()
     {
         this.setRibbonMode (PUSH_RIBBON_PITCHBEND);
         this.setRibbonValue (0);
+        this.signalProcessing.onReconnect ();
+        if (this.output instanceof Push1VisualDiffMidiOutput)
+            ((Push1VisualDiffMidiOutput) this.output).resetVisualState ();
 
         super.internalShutdown ();
     }
@@ -518,9 +533,39 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
     @Override
     protected void handleMidi (final int status, final int data1, final int data2)
     {
-        // Ignore active sensing, which seems to be sent from some Push devices
         if (status == 254)
             return;
+
+        if (!this.configuration.isPush2 ())
+        {
+            this.updateSignalProcessingSettings ();
+            final int command = status & 0xF0;
+            final int channel = status & 0x0F;
+            int value = data2;
+
+            if (command == 0x90 && data2 > 0)
+                value = this.signalProcessing.processVelocity (data2);
+            if (command == 0xA0)
+                value = this.signalProcessing.processPressure (channel, data1, data2, System.nanoTime ());
+
+            if (command == 0xB0)
+            {
+                final int encoderId = this.getRelativeEncoderId (data1);
+                if (encoderId >= 0)
+                {
+                    final int delta = this.signalProcessing.processEncoderDelta (encoderId, data2, System.nanoTime ());
+                    value = delta < 0 ? 128 + delta : delta;
+                }
+            }
+
+            if (command == 0x90 && data2 > 0)
+                this.signalProcessing.noteOn (channel, data1);
+            else if (command == 0x80 || command == 0x90 && data2 == 0)
+                this.signalProcessing.noteOff (channel, data1);
+
+            super.handleMidi (status, data1, value);
+            return;
+        }
 
         super.handleMidi (status, data1, data2);
     }
@@ -620,6 +665,58 @@ public class PushControlSurface extends AbstractControlSurface<PushConfiguration
                 args[i + 2] = velocities[index + i];
             this.sendPush2SysEx (args);
         }
+    }
+
+
+    /** Apply changed preferences once, without resetting filters on every MIDI event. */
+    private void updateSignalProcessingSettings ()
+    {
+        final double velocityGamma = this.configuration.getPush1SoftwareVelocityGamma ();
+        if (Double.compare (velocityGamma, this.appliedVelocityGamma) != 0)
+        {
+            this.signalProcessing.setVelocityGamma (velocityGamma);
+            this.appliedVelocityGamma = velocityGamma;
+        }
+
+        final int threshold = this.configuration.getPush1SoftwarePressureThreshold ();
+        final double pressureGamma = this.configuration.getPush1SoftwarePressureGamma ();
+        if (threshold != this.appliedPressureThreshold || Double.compare (pressureGamma, this.appliedPressureGamma) != 0)
+        {
+            this.signalProcessing.setPressureMapping (threshold, pressureGamma);
+            this.appliedPressureThreshold = threshold;
+            this.appliedPressureGamma = pressureGamma;
+        }
+
+        final int filterProfile = this.configuration.getPush1PressureFilterProfile ();
+        if (filterProfile != this.appliedPressureFilterProfile)
+        {
+            final boolean enabled = filterProfile != 0;
+            final double minCutoff = filterProfile == 1 ? 0.8 : 1.5;
+            final double beta = filterProfile == 1 ? 0.03 : 0.08;
+            this.signalProcessing.configurePressureFilter (enabled, minCutoff, beta, 1.0);
+            this.appliedPressureFilterProfile = filterProfile;
+        }
+
+        final int accelerationProfile = this.configuration.getPush1EncoderAccelerationProfile ();
+        if (accelerationProfile != this.appliedEncoderAccelerationProfile)
+        {
+            final double strength = accelerationProfile == 1 ? 0.0005 : accelerationProfile == 2 ? 0.0015 : 0;
+            final double maximumGain = accelerationProfile == 1 ? 2 : accelerationProfile == 2 ? 4 : 1;
+            this.signalProcessing.configureEncoderAcceleration (strength, 1.0, maximumGain);
+            this.appliedEncoderAccelerationProfile = accelerationProfile;
+        }
+    }
+
+
+    private int getRelativeEncoderId (final int cc)
+    {
+        if (cc >= PUSH_KNOB1 && cc <= PUSH_KNOB9)
+            return cc - PUSH_KNOB1;
+        if (cc == PUSH_SMALL_KNOB1)
+            return 9;
+        if (cc == PUSH_SMALL_KNOB2)
+            return 10;
+        return -1;
     }
 
 
