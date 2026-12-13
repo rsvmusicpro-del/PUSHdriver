@@ -374,87 +374,55 @@ def apply(root, replace_once):
         "import de.mossgrabers.framework.view.Views;\n",
         "Touch Strip Drum navigation event import")
     replace_once(touchstrip,
-        "    public void onPitchbend (final int data1, final int data2)\n"
-        "    {\n"
-        "        if (this.surface.getViewManager ().isActive (Views.SESSION))",
-        "    public void onPitchbend (final int data1, final int data2)\n"
-        "    {\n"
-        "        // This mode owns the strip exclusively: it must never fall through\n"
-        "        // to pitch bend, crossfade, Note Repeat or another view's control.\n"
-        "        final PushConfiguration drumConfig = this.surface.getConfiguration ();\n"
-        "        if (drumConfig.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
-        "        {\n"
-        "            if (!this.surface.getViewManager ().isActive (Views.DRUM) || !this.model.getDrumDevice ().hasDrumPads ())\n"
-        "            {\n"
-        "                this.surface.setRibbonValue (64);\n"
-        "                return;\n"
-        "            }\n"
-        "            // Ableton's Push 1 moves by 16 pads normally and by one\n"
-        "            // four-pad row while Shift is held. Bitwig's Scales model\n"
-        "            // defines the supported range as offsets 4..100.\n"
-        "            // Select is the fine-navigation modifier. Shift remains reserved for opening this Ribbon menu.\n"
-        "            final int step = this.surface.isSelectPressed () ? 4 : 16;\n"
-        "            final int targetOffset = 4 + (int) Math.round (data2 * (96.0 / step) / 127.0) * step;\n"
-        "            final int currentOffset = this.model.getScales ().getDrumOffset ();\n"
-        "            if (targetOffset != currentOffset)\n"
-        "            {\n"
-        "                final DrumView drumView = (DrumView) this.surface.getViewManager ().get (Views.DRUM);\n"
-        "                drumView.changeOctave (ButtonEvent.DOWN, targetOffset > currentOffset, Math.abs (targetOffset - currentOffset), true, false);\n"
-        "            }\n"
-        "            this.surface.setRibbonValue ((int) Math.round ((this.model.getScales ().getDrumOffset () - 4) * 127.0 / 96.0));\n"
-        "            return;\n"
-        "        }\n\n"
-        "        if (this.surface.getViewManager ().isActive (Views.SESSION))",
-        "Touch Strip Drum mode isolated bank navigation")
+        "        this.handleRibbonMode (data1, data2, config);",
+        "        if (config.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\\n"
+        "        {\\n"
+        "            // Shift is consumed by the existing menu/configuration guard above.\\n"
+        "            // Select is reserved for four-pad fine navigation.\\n"
+        "            if (!this.surface.getViewManager ().isActive (Views.DRUM) || !this.model.getDrumDevice ().hasDrumPads ())\\n"
+        "                return;\\n"
+        "            final int step = this.surface.isSelectPressed () ? 4 : 16;\\n"
+        "            final int targetOffset = 4 + (int) Math.round (data2 * (96.0 / step) / 127.0) * step;\\n"
+        "            final int currentOffset = this.model.getScales ().getDrumOffset ();\\n"
+        "            if (targetOffset != currentOffset)\\n"
+        "            {\\n"
+        "                final DrumView drumView = (DrumView) this.surface.getViewManager ().get (Views.DRUM);\\n"
+        "                drumView.changeOctave (ButtonEvent.DOWN, targetOffset > currentOffset, Math.abs (targetOffset - currentOffset), true, false);\\n"
+        "            }\\n"
+        "            this.surface.setRibbonValue ((int) Math.round ((this.model.getScales ().getDrumOffset () - 4) * 127.0 / 96.0));\\n"
+        "            return;\\n"
+        "        }\\n"
+        "        this.handleRibbonMode (data1, data2, config);",
+        "Touch Strip Drum navigation follows Session, Shift-menu and Note Repeat priority")
+
     replace_once(touchstrip,
-        "    public void updateValue ()\n"
-        "    {\n"
-        "        if (this.surface.getViewManager ().isActive (Views.SESSION))\n"
-        "        {\n"
-        "            this.surface.setRibbonValue (this.model.getValueChanger ().toMidiValue (this.model.getTransport ().getCrossfade ()));\n"
-        "            return;\n"
-        "        }\n\n"
-        "        final PushConfiguration config = this.surface.getConfiguration ();\n\n"
-        "        // Check if Note Repeat is active and its settings should be changed",
-        "    public void updateValue ()\n"
-        "    {\n"
-        "        final PushConfiguration config = this.surface.getConfiguration ();\n"
-        "        if (config.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
-        "        {\n"
-        "            final int offset = this.surface.getViewManager ().isActive (Views.DRUM) && this.model.getDrumDevice ().hasDrumPads () ? this.model.getScales ().getDrumOffset () : 52;\n"
-        "            this.surface.setRibbonValue ((int) Math.round ((offset - 4) * 127.0 / 96.0));\n"
-        "            return;\n"
-        "        }\n\n"
-        "        if (this.surface.getViewManager ().isActive (Views.SESSION))\n"
-        "        {\n"
-        "            this.surface.setRibbonValue (this.model.getValueChanger ().toMidiValue (this.model.getTransport ().getCrossfade ()));\n"
-        "            return;\n"
-        "        }\n\n"
-        "        // Check if Note Repeat is active and its settings should be changed",
-        "Touch Strip Drum mode position feedback")
+        "            return;\\n"
+        "        }\\n\\n"
+        "        switch (config.getRibbonMode ())",
+        "            return;\\n"
+        "        }\\n\\n"
+        "        if (config.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\\n"
+        "        {\\n"
+        "            final int offset = this.surface.getViewManager ().isActive (Views.DRUM) && this.model.getDrumDevice ().hasDrumPads () ? this.model.getScales ().getDrumOffset () : 52;\\n"
+        "            this.surface.setRibbonValue ((int) Math.round ((offset - 4) * 127.0 / 96.0));\\n"
+        "            return;\\n"
+        "        }\\n\\n"
+        "        switch (config.getRibbonMode ())",
+        "Touch Strip Drum feedback follows Session and Note Repeat priority")
+
     push_setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
     replace_once(push_setup,
-        "        // Update ribbon mode\n"
-        "        if (surface.getViewManager ().isActive (Views.SESSION))\n"
-        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_PAN);\n"
-        "        else\n"
-        "            this.updateRibbonMode ();",
-        "        // Update ribbon mode\n"
-        "        if (surface.getConfiguration ().getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
-        "            this.updateRibbonMode ();\n"
-        "        else if (surface.getViewManager ().isActive (Views.SESSION))\n"
-        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_PAN);\n"
-        "        else\n"
-        "            this.updateRibbonMode ();",
-        "Touch Strip Drum mode view-change feedback")
-    replace_once(push_setup,
-        "        final int ribbonNoteRepeat = this.configuration.getRibbonNoteRepeat ();\n"
-        "        if (this.configuration.isNoteRepeatActive () && ribbonNoteRepeat > PushConfiguration.NOTE_REPEAT_OFF)",
-        "        if (this.configuration.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\n"
-        "        {\n"
-        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_VOLUME);\n"
-        "            return;\n"
-        "        }\n\n"
-        "        final int ribbonNoteRepeat = this.configuration.getRibbonNoteRepeat ();\n"
-        "        if (this.configuration.isNoteRepeatActive () && ribbonNoteRepeat > PushConfiguration.NOTE_REPEAT_OFF)",
-        "Touch Strip Drum mode hardware feedback priority")
+        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_DISCRETE);\\n"
+        "            return;\\n"
+        "        }\\n\\n"
+        "        final int ribbonMode = this.configuration.getRibbonMode ();",
+        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_DISCRETE);\\n"
+        "            return;\\n"
+        "        }\\n\\n"
+        "        if (this.configuration.getRibbonMode () == PushConfiguration.RIBBON_MODE_DRUM)\\n"
+        "        {\\n"
+        "            surface.setRibbonMode (PushControlSurface.PUSH_RIBBON_VOLUME);\\n"
+        "            return;\\n"
+        "        }\\n\\n"
+        "        final int ribbonMode = this.configuration.getRibbonMode ();",
+        "Touch Strip Drum hardware mode follows Note Repeat priority")
