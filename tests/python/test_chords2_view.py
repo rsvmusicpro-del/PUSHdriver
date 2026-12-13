@@ -9,6 +9,7 @@ class Chords2ViewTests(unittest.TestCase):
         self.source = (ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java").read_text(encoding="utf-8")
         self.assembly = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
         self.upstream_chords = (ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/controller/ableton/push/view/ChordsView.java").read_text(encoding="utf-8")
+        self.abstract_chords = (ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/AbstractChordView.java").read_text(encoding="utf-8")
 
     def test_view_reuses_upstream_chords_and_applies_midi_safe_root_octave(self):
         self.assertIn("extends ChordsView", self.source)
@@ -68,7 +69,8 @@ class Chords2ViewTests(unittest.TestCase):
 
     def test_chords2_keeps_its_own_harmonic_identity(self):
         self.assertIn("VOICING_INTERVALS", self.source)
-        self.assertIn("CHORD_INTERVALS", self.upstream_chords)
+        self.assertIn("CHORD_INTERVALS", self.abstract_chords)
+        self.assertIn("this.getChordNotes (key, note, row, velocity)", self.assembly)
         self.assertIn("extends ChordsView", self.source)
 
     def test_unmapped_pads_and_non_note_tracks_do_not_emit_chords(self):
