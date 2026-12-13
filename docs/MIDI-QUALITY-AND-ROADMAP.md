@@ -23,7 +23,7 @@ References:
 
 ## Push 1 performance-mode pressure routing
 
-The Push 1 input subscription includes polyphonic key pressure (MIDI status 0xA0). The aftertouch command is now registered for all live pad-playing layouts: Play, Piano, Drum, Drum4, Drum8 and Drum64. Drum4 and Drum8 are separate view instances, so relying on the standard Drum registration left their pressure events without the view-level conversion/forwarding command.
+The Push 1 input subscription includes polyphonic key pressure (MIDI status 0xA0). The aftertouch command is registered for all eight live pad-playing layouts: Play, Chords, Chords 2, Piano, Drum, Drum4, Drum8 and Drum64. Chords and Chords 2 use scale-mapped notes; Drum4 and Drum8 are separate view instances. Registering only the standard Play, Piano, Drum and Drum64 views would leave these additional performance layouts without view-level pressure conversion/forwarding.
 
 Clip-editing layouts (Classic Sequencer, Poly Sequencer and Raindrops) are deliberately excluded: their pads edit note events rather than auditioning live instrument notes. Existing conversion settings remain authoritative: filter, mapped polyphonic aftertouch, channel aftertouch, or configured CC. Invalid/unmapped pad notes are not forwarded in polyphonic mode.
 
