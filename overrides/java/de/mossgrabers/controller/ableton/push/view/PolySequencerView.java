@@ -8,6 +8,7 @@ import de.mossgrabers.controller.ableton.push.PushConfiguration;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.PolySequencerEngine;
+import de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath;
 import de.mossgrabers.framework.controller.ButtonID;
 import de.mossgrabers.framework.controller.hardware.IHwButton;
 import de.mossgrabers.framework.daw.IModel;
@@ -125,6 +126,17 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
             return;
         super.onGridNote (note, velocity);
     }
+
+    /**
+     * Preserve the inherited whole-beat floor contract with exact rational
+     * arithmetic for the Push grid's binary and triplet resolutions.
+     */
+    @Override
+    protected int getLengthOfOnePage (final int numOfSteps)
+    {
+        return Push1RhythmicMath.floorPageLength (numOfSteps, this.getResolutionIndex ());
+    }
+
 
     public PolySequencerView (final PushControlSurface surface, final IModel model, final boolean useTrackColor)
     {
