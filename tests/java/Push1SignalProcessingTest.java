@@ -118,10 +118,80 @@ public final class Push1SignalProcessingTest
         check (dsp.pollCritical ()[0] == (byte) 0x80, "critical FIFO order");
         check (dsp.pollCritical ()[0] == (byte) 0x90, "critical FIFO order second");
 
+        testConcurrentHotPaths ();
+
         expectInvalid (() -> dsp.setVelocityGamma (Double.NaN));
         expectInvalid (() -> dsp.setPressureMapping (128, 1));
         expectInvalid (() -> dsp.configureEncoderAcceleration (-1, 1, 2));
         System.out.println ("Push 1 signal processing passed: velocity/pressure boundaries, One Euro isolation, note lifecycle, encoder acceleration, MIDI validation, 14-bit pitch bend, visual coalescing and critical FIFO.");
+    }
+
+
+    /** Independent MIDI channels/encoders remain safe while immutable DSP profiles are republished. */
+    private static void testConcurrentHotPaths ()
+    {
+        final Push1SignalProcessing concurrent = new Push1SignalProcessing ();
+        concurrent.configurePressureFilter (true, 1.0, 0.02, 1.0);
+        final java.util.concurrent.atomic.AtomicReference<Throwable> failure =
+                new java.util.concurrent.atomic.AtomicReference<> ();
+        final Thread [] workers = new Thread [5];
+        for (int worker = 0; worker < workers.length - 1; worker++)
+        {
+            final int channel = worker;
+            final int encoder = worker;
+            workers[worker] = new Thread (() -> {
+                try
+                {
+                    for (int i = 0; i < 25000; i++)
+                    {
+                        final long now = System.nanoTime ();
+                        concurrent.noteOn (channel, 60);
+                        final int pressure = concurrent.processPressure (channel, 60, i & 127, now);
+                        concurrent.noteOff (channel, 60);
+                        final int accelerated = concurrent.processEncoderDelta (encoder, 1, now);
+                        if (pressure < 0 || pressure > 127 || accelerated < 1)
+                            throw new AssertionError ("Concurrent DSP output escaped MIDI bounds");
+                    }
+                }
+                catch (final Throwable error)
+                {
+                    failure.compareAndSet (null, error);
+                }
+            }, "push1-dsp-" + worker);
+            workers[worker].start ();
+        }
+        workers[4] = new Thread (() -> {
+            try
+            {
+                for (int i = 0; i < 1000; i++)
+                {
+                    concurrent.setPressureMapping (i & 31, 0.5 + (i % 3) * 0.5);
+                    concurrent.configurePressureFilter (true, 0.8 + (i % 2), 0.02, 1.0);
+                    concurrent.configureEncoderAcceleration (0.0005, 1.0, 2.0 + (i % 3));
+                }
+            }
+            catch (final Throwable error)
+            {
+                failure.compareAndSet (null, error);
+            }
+        }, "push1-dsp-profile-publisher");
+        workers[4].start ();
+        for (final Thread worker: workers)
+            try
+            {
+                worker.join (10000);
+                if (worker.isAlive ())
+                    throw new AssertionError ("Concurrent DSP worker timed out: " + worker.getName ());
+            }
+            catch (final InterruptedException interrupted)
+            {
+                Thread.currentThread ().interrupt ();
+                throw new AssertionError ("Interrupted while joining concurrent DSP worker", interrupted);
+            }
+        if (failure.get () != null)
+            throw new AssertionError ("Concurrent DSP stress failed", failure.get ());
+        for (int channel = 0; channel < 4; channel++)
+            check (!concurrent.isNoteActive (channel, 60), "concurrent note lifecycle returned to idle");
     }
 
     private static void check (final boolean condition, final String message)
