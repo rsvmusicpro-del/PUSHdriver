@@ -72,6 +72,11 @@ public final class Push1SignalProcessingTest
         dsp.offerVisual ("pad-1", newFrame);
         check (dsp.pendingVisualCount () == 1, "visual queue coalesces same key");
         check (dsp.pollVisual ()[1] == 2, "visual queue retains newest state");
+        dsp.offerVisual ("pad-1", new byte [] {(byte) 0xF0, 2, (byte) 0xF7});
+        check (dsp.pendingVisualCount () == 0, "unchanged visual frame is not resent");
+        dsp.offerVisual ("pad-1", new byte [] {(byte) 0xF0, 3, (byte) 0xF7});
+        check (dsp.pendingVisualCount () == 1, "changed visual frame is scheduled");
+        dsp.pollVisual ();
         dsp.offerCritical (new byte [] {(byte) 0x80, 60, 0});
         dsp.offerCritical (new byte [] {(byte) 0x90, 61, 100});
         check (dsp.pendingCriticalCount () == 2, "critical queue preserves every event");
