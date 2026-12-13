@@ -2911,7 +2911,7 @@ public final class VirtualPush1RuntimeTest
         // Session crossfade keeps its original priority even when Drum is the
         // stored Ribbon preference.
         viewManager.setActive (Views.SESSION);
-        final java.lang.reflect.Field ribbonValueField = surface.getClass ().getDeclaredField ("ribbonValue");
+        final java.lang.reflect.Field ribbonValueField = PushControlSurface.class.getDeclaredField ("ribbonValue");
         ribbonValueField.setAccessible (true);
         drumRibbonCommand.onPitchbend (0, 96);
         require (ribbonValueField.getInt (surface) == 96,
