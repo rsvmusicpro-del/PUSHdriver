@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class Push1BitwigIdentityTests(unittest.TestCase):
-    def test_controller_definition_does_not_register_duplicate_auto_discovery(self):
+            r'definition\.write_text\("""(.*?)"""\)',
         script = (ROOT / "scripts/prepare_push1.py").read_text(encoding="utf-8")
         match = re.search(
             r'definition\\.write_text\\("""(.*?)"""\\)',
@@ -26,7 +26,7 @@ class Push1BitwigIdentityTests(unittest.TestCase):
         )
         self.assertIn("public PushControllerDefinition ()", definition)
         self.assertNotIn("getMidiDiscoveryPairs", definition)
-        self.assertNotIn("addDeviceDiscoveryPair", definition)
+            script.count("Push1ControllerExtensionDefinition\n"),
         self.assertNotIn("createWindowsDeviceDiscoveryPairs", definition)
         self.assertNotIn("createLinuxDeviceDiscoveryPairs", definition)
         self.assertIn("public UsbMatcher claimUSBDevice ()", definition)
