@@ -47,10 +47,10 @@ public final class Push1SignalProcessingTest
 
         dsp.configureEncoderAcceleration (0, 1, 1);
         check (dsp.processEncoderDelta (1, 1_000_000L) == 1, "default encoder acceleration bypass");
-        dsp.configureEncoderAcceleration (0.00001, 1.0, 4.0);
-        dsp.processEncoderDelta (1, 1_000_000L);
-        check (dsp.processEncoderDelta (1, 2_000_000L) > 1, "fast repeated detent acceleration");
-        check (dsp.processEncoderDelta (127, 3_000_000L) < 0, "negative encoder direction preserved");
+        dsp.configureEncoderAcceleration (0.001, 1.0, 4.0);
+        dsp.processEncoderDelta (0, 1, 1_000_000L);
+        check (dsp.processEncoderDelta (0, 1, 2_000_000L) > 1, "fast repeated detent acceleration");
+        check (dsp.processEncoderDelta (1, 127, 3_000_000L) < 0, "negative encoder direction preserved");
         dsp.resetEncoderTiming ();
 
         check (Push1SignalProcessing.pitchBend14 (0, 64) == 8192, "pitch bend centre");
