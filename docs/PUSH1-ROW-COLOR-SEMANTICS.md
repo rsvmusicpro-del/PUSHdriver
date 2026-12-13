@@ -41,7 +41,7 @@ capability; white is reserved for the neutral information action.
 
 | Context | ROW1 role | ROW2 role | LED policy |
 |---|---|---|---|
-| Note View Select | Sequence views | Play views and tools | Available green; active view dim yellow; unused positions off |
+| Note View Select | Sequence views | Play views and tools | Available low green; active view medium yellow; unused positions off |
 | Session View Select | Session / flipped / scene view choices | Markers and Clips actions | Active choice high; available choices on; inactive/empty positions off |
 | Scales | Upper root-note choices | Lower root-note choices | Current root highlighted; other valid roots remain selectable |
 | Fixed Length | Create Clip choices | New Clip length choices | Current clip length highlighted on ROW2 |
@@ -72,9 +72,14 @@ physical ROW2. The display text and its order are unchanged.
 
 - ROW1 CC quick-select: static orange low/high (selected = high).
 - ROW1 Note Repeat Off/Period/Length: static red low/high (selected = high).
-- ROW2 Function choices: RGB green/white (available = green, selected = white).
+- ROW2 Function choices: RGB green/white (available = green, selected = white). The selected white is limited to the single active Function; the other positions use the standard green palette, not a boosted brightness mode.
 - Empty positions remain off.
 - Push 2 keeps its upstream row mapping and color behavior.
 
 This mapping uses the existing Push 1 static and RGB color registrations; it
 does not send RGB palette identifiers through the static ROW1 CC protocol.
+
+
+## Conservative brightness policy
+
+PUSHdriver does not send a global Push 1 brightness command, does not alter USB power limits and does not apply any synthetic LED gain. For Note View Select, available choices use the Push 1 low-green static level and the active choice uses medium-yellow; this avoids lighting every available option at the high level. For stateful RGB action rows, high palette levels are reserved for active/on states while inactive states use their low variants. This is a visual-state policy, not a claim about measured current draw or optical luminance.
