@@ -60,7 +60,7 @@ public final class TrackUuidResolver
             final Object value = uuidMethod.invoke (target);
             return value instanceof UUID ? ((UUID) value).toString () : null;
         }
-        catch (final ReflectiveOperationException | SecurityException | RuntimeException ex)
+        catch (final ReflectiveOperationException | RuntimeException ex)
         {
             // Fail closed. Never substitute a positional index here.
             return null;
