@@ -65,3 +65,12 @@ No change should introduce a background MIDI thread or a new native MIDI stack i
 ## Evidence boundary
 
 Virtual tests prove software-level contracts and deterministic scenarios. They do not prove USB scheduling, analog pad pressure calibration, firmware timing, Bitwig's undocumented internals, or the physical LCD/LED appearance. Those remain explicit live-host and hardware qualification tasks.
+
+
+## Exact musical-grid arithmetic (Push 1 math-preserving refinement)
+
+The Push 1 melodic scale grid now uses Euclidean integer division (`floorDiv` / `floorMod`) to resolve scale degrees. This makes negative degree offsets mathematically well-defined: the octave quotient is rounded toward negative infinity and the interval-table index is always in `[0, scaleSize)`. For every scale and layout currently shipped by DrivenByMoss, the resulting 8×8 note matrix is byte-for-byte/value-for-value identical to the previous implementation; the change removes reliance on a one-octave special case for negative offsets.
+
+Classic and Poly sequencer views calculate the existing whole-beat page-length floor with exact rational arithmetic for the eight fixed resolutions (binary and triplet). The floor contract and resolution choices are unchanged; integer numerators/denominators replace floating-point multiplication before flooring. The calculation uses 64-bit intermediates and is tested at negative sentinels, ordinary ranges and large integer bounds.
+
+Regression coverage characterizes every existing scale/layout matrix against the pinned legacy mapping and exhaustively checks the rational page-length calculation over a broad step range. No scale, chord, pad assignment, pattern, step resolution, quantization setting, MIDI event or user-facing control has been added or changed. The vendor snapshot remains pinned; the mathematical refinements live in reviewed project overlays.

@@ -81,6 +81,7 @@ test_sources = (
     root / "tests/java/VirtualPush1DisplayTextTest.java",
     root / "tests/java/VirtualPush1RuntimeTest.java",
     root / "tests/java/SequencerEngineTest.java",
+    root / "tests/java/Push1MusicalMathTest.java",
     root / "tests/java/PageLeftBrowserNavigationTest.java",
     root / "tests/java/PushTrackScaleStateTest.java",
     root / "tests/java/TrackStateStoreTest.java",
@@ -117,6 +118,7 @@ with tempfile.TemporaryDirectory(prefix="pushdriver-virtual-bench-") as output:
     subprocess.run(["java", "-cp", runtime_classpath, "Push1SignalProcessingTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "Push1VisualDiffMidiOutputTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "SequencerEngineTest"], cwd=root, check=True)
+    subprocess.run(["java", "-cp", runtime_classpath, "Push1MusicalMathTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "PageLeftBrowserNavigationTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "PushTrackScaleStateTest"], cwd=root, check=True)
     subprocess.run(["java", "-cp", runtime_classpath, "TrackStateStoreTest"], cwd=root, check=True)

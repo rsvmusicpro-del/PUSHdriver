@@ -34,6 +34,8 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/engine/sequencer/AbstractSequencerEngine.java",
 "de/mossgrabers/controller/ableton/push/engine/sequencer/ClassicSequencerEngine.java",
 "de/mossgrabers/controller/ableton/push/engine/sequencer/PolySequencerEngine.java",
+"de/mossgrabers/controller/ableton/push/engine/sequencer/Push1RhythmicMath.java",
+"de/mossgrabers/framework/scale/ScaleGrid.java",
 "de/mossgrabers/controller/ableton/push/view/PolySequencerView.java",
 "de/mossgrabers/controller/ableton/push/view/RaindropsView.java",
 "de/mossgrabers/controller/ableton/push/view/Chords2View.java",
