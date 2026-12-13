@@ -2892,8 +2892,15 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releaseButton (VirtualPush1Device.SHIFT);
         require (scaleModel[0].getDrumOffset () == 52 && musicalModel.scrollPosition[0] == 52,
             "Shift unexpectedly changed Drum Touch Strip to four-pad fine navigation");
+        // Session crossfade keeps its original priority even when Drum is the
+        // stored Ribbon preference.
+        viewManager.setActive (Views.SESSION);
+        state.crossfade = 32;
+        drumRibbonCommand.onPitchbend (0, 96);
+        require (state.crossfade == 96,
+            "Drum Ribbon preference incorrectly intercepted Session crossfade");
         // The configured Drum function must be inert outside the classic Drum
-        // view: no pitch-bend, crossfade, Note Repeat or unrelated view action.
+        // view: it must not change the bank or route to an unrelated function.
         viewManager.setActive (Views.PLAY);
         drumRibbonCommand.onPitchbend (0, 127);
         require (scaleModel[0].getDrumOffset () == 52 && musicalModel.scrollPosition[0] == 52,
