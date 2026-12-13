@@ -259,6 +259,10 @@ def apply(root, replace_once):
         "        // Reconcile the host bank on every generation-guarded pass so a late\n"
         "        // bank reset cannot silently put the Push grid back at its default.\n"
         "        this.getDrumDevice ().getDrumPadBank ().scrollTo (this.scales.getDrumOffset (), true);\n"
+        "        // Restoring Scales and the host bank does not itself rebuild the\n"
+        "        // Push 4x4 note map after updateView() reset it on track change.\n"
+        "        // Recompute the map on every guarded pass, after the bank scroll.\n"
+        "        this.updateNoteMapping ();\n"
         "    }\n\n"
         "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
         "Classic Drum reconciles host pad-bank offset after asynchronous track rebind")
