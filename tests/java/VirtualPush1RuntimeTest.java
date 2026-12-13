@@ -2815,6 +2815,10 @@ public final class VirtualPush1RuntimeTest
         // Classic Drum must retain a valid 4x4 pad index for each track.
         final java.lang.reflect.Field drumSelectedPadField = drumView.getClass ().getSuperclass ().getDeclaredField ("selectedPad");
         drumSelectedPadField.setAccessible (true);
+        final java.lang.reflect.Field drumActiveTrackPositionField = drumView.getClass ().getSuperclass ().getDeclaredField ("activeTrackPosition");
+        drumActiveTrackPositionField.setAccessible (true);
+        final java.lang.reflect.Field drumFollowSelectionField = drumView.getClass ().getSuperclass ().getDeclaredField ("followSelection");
+        drumFollowSelectionField.setAccessible (true);
         drumView.setSelectedPad (7);
         mixerModel.selectTrack (1);
         for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
@@ -2835,7 +2839,7 @@ public final class VirtualPush1RuntimeTest
         require (drumSelectedPadField.getInt (drumView) == 11,
             "Drum did not restore track A's selected pad after switching A -> B -> A");
         require (musicalModel.selectedPad[0] == 11,
-            "Drum did not reselect track A's saved pad in the host Drum Pad Bank; selected bank index was " + musicalModel.selectedPad[0] + ", last select call was " + musicalModel.lastSelectedPad[0] + ", select calls=" + musicalModel.selectCount[0]);
+            "Drum did not reselect track A's saved pad in the host Drum Pad Bank; selected bank index was " + musicalModel.selectedPad[0] + ", last select call was " + musicalModel.lastSelectedPad[0] + ", select calls=" + musicalModel.selectCount[0] + ", viewActive=" + viewManager.isActive (Views.DRUM) + ", activeTrack=" + drumActiveTrackPositionField.getInt (drumView) + ", followSelection=" + drumFollowSelectionField.getBoolean (drumView));
         // Return to B and simulate a separate late bank rebind.
         mixerModel.selectTrack (2);
         drainScheduled (state, 1);
