@@ -3865,8 +3865,6 @@ public final class VirtualPush1RuntimeTest
         private final int [] pageBack = { 0 };
         private final int [] pageForward = { 0 };
         private final int [] selectedPad = { 0 };
-        private final int [] lastSelectedPad = { -1 };
-        private final int [] selectCount = { 0 };
         private final int [] scrollPosition = { 36 };
         private final boolean [] indication = { false };
         private final double [] stepLength = { 0.25 };
