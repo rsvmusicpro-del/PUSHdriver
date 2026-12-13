@@ -51,7 +51,14 @@ public final class Push1RelativeValueChanger extends TwosComplementValueChanger
         if (upperBound <= 0)
             throw new IllegalArgumentException ("Parameter upper bound must be positive: " + upperBound);
 
-        final long rounded = Math.round (value + this.calcKnobChange (control, sensitivity));
+        final double change = this.calcKnobChange (control, sensitivity);
+        // Round the signed delta, not the absolute parameter value. Math.round
+        // rounds exact negative halves toward positive infinity, so applying it
+        // after adding a negative fractional delta makes clockwise/counter-
+        // clockwise movement asymmetric around integer parameter values.
+        final long roundedChange = change >= 0 ? (long) Math.floor (change + 0.5)
+            : (long) Math.ceil (change - 0.5);
+        final long rounded = (long) value + roundedChange;
         return (int) Math.max (0L, Math.min (rounded, upperBound - 1L));
     }
 }

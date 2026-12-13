@@ -48,6 +48,18 @@ public final class Push1EncoderRelativeTest
         if (onePositiveTick - 512 != 512 - oneNegativeTick)
             throw new AssertionError ("Positive and negative encoder sensitivity rounding is asymmetric");
 
+        // A 0.95 sensitivity multiplier creates an exact +/-9.5 tie.
+        // Rounding the absolute parameter value with Math.round biases the
+        // negative direction because Java rounds half values toward +infinity.
+        changer.setSensitivity (-5);
+        final int fractionalPositive = changer.changeValue (1, 512);
+        final int fractionalNegative = changer.changeValue (127, 512);
+        if (fractionalPositive - 512 != 512 - fractionalNegative)
+            throw new AssertionError ("Fractional encoder sensitivity rounded positive and negative ties differently");
+        if (fractionalPositive != 522 || fractionalNegative != 502)
+            throw new AssertionError ("Fractional encoder tie did not round symmetrically away from zero");
+        changer.setSensitivity (1.0);
+
         value = 512;
         for (int i = 0; i < 32; i++)
             value = changer.changeValue (127, value);
