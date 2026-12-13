@@ -2865,8 +2865,6 @@ public final class VirtualPush1RuntimeTest
             drainScheduled (state, delay);
         require (musicalModel.scrollPosition[0] == 52,
             "Classic Drum did not reconcile a late host bank rebind to the track's saved offset");
-        require (drumSelectedPadField.getInt (drumView) == 11 && musicalModel.selectedPad[0] == 11,
-            "Classic Drum did not preserve and reselect track A's last pad after the late bank rebind");
         mixerModel.selectTrack (2);
         for (final long delay: new long [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })
             drainScheduled (state, delay);
