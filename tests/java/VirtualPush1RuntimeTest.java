@@ -2357,6 +2357,50 @@ public final class VirtualPush1RuntimeTest
             require (musicalModel.noteClip ().getStep (new NotePosition (0, 8, note)).getState () == StepState.OFF,
                 "Poly Sequencer reused stale chord memory after view re-entry for note " + note);
 
+        // Piano retains its physical white/black-key layout, but every
+        // playable key must belong to the selected scale. The Chromatic option
+        // remains an explicit override and restores all physical semitones.
+        final AbstractView pianoView = (AbstractView) viewManager.get (Views.PIANO);
+        viewManager.setActive (Views.PIANO);
+        scaleModel[0].setChromatic (false);
+        scaleModel[0].setScale (Scale.MAJOR);
+        scaleModel[0].setScaleOffsetByName ("D");
+        pianoView.updateNoteMapping ();
+        drainScheduled (state, 6);
+        require (pianoView.getKeyManager ().map (36) == -1
+                && pianoView.getKeyManager ().map (37) == 38
+                && pianoView.getKeyManager ().map (39) == -1
+                && pianoView.getKeyManager ().map (45) == 37,
+            "Piano layout did not disable C/F and retain D/C-sharp in D major");
+        for (int pad = 36; pad < 100; pad++)
+        {
+            final int mapped = pianoView.getKeyManager ().map (pad);
+            require (mapped < 0 || scaleModel[0].getScaleIndex (mapped) >= 0,
+                "Piano pad " + pad + " emitted out-of-scale MIDI note " + mapped);
+        }
+
+        scaleModel[0].setScale (Scale.MINOR_PENTATONIC);
+        scaleModel[0].setScaleOffsetByName ("G");
+        pianoView.updateNoteMapping ();
+        drainScheduled (state, 6);
+        require (pianoView.getKeyManager ().map (38) == -1,
+            "Piano layout did not remove E from G minor pentatonic");
+        for (int pad = 36; pad < 100; pad++)
+        {
+            final int mapped = pianoView.getKeyManager ().map (pad);
+            require (mapped < 0 || scaleModel[0].getScaleIndex (mapped) >= 0,
+                "Piano pad " + pad + " emitted out-of-scale G-minor-pentatonic note " + mapped);
+        }
+
+        scaleModel[0].setScale (Scale.MAJOR);
+        scaleModel[0].setScaleOffsetByName ("D");
+        scaleModel[0].setChromatic (true);
+        pianoView.updateNoteMapping ();
+        drainScheduled (state, 6);
+        require (pianoView.getKeyManager ().map (39) == 41,
+            "Piano Chromatic override did not restore the F semitone");
+        scaleModel[0].setChromatic (false);
+
         // Changing the active Scale changes the keyboard mapping, not notes
         // already committed to the clip (including pitches outside the Scale).
         scaleModel[0].setChromatic (false);
