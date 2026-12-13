@@ -213,7 +213,7 @@ def apply(root, replace_once):
         "        // The controller's track-change handler updates the view and\n"
         "        // DrivenByMoss resets the drum octave at 1 ms. Reapply the pad\n"
         "        // selection after that lifecycle step and retry after bank rebind.\n"
-        "        for (final int delay: new int [] { 1, 8, 24, 64, 128 })\n"
+        "        for (final int delay: new int [] { 1, 8, 16, 24, 50, 64, 120, 128, 250 })\n"
         "            this.surface.scheduleTask (() -> {\n"
         "                if (generation == this.trackSelectionGeneration && followSelection\n"
         "                    && this.surface.getViewManager ().isActive (Views.DRUM))\n"
