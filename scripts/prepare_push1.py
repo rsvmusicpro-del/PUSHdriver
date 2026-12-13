@@ -222,6 +222,103 @@ copy_tree("src/main/java/de/mossgrabers/bitwig/controller/ableton/push",
 copy_tree("src/main/java/de/mossgrabers/controller/ableton/push",
           "src/main/java/de/mossgrabers/controller/ableton/push")
 
+# Push 1 Ribbon menu: physical rows follow the corresponding LCD halves.
+# Push 2 keeps the upstream interaction and LED palette unchanged.
+ribbon = root / "src/main/java/de/mossgrabers/controller/ableton/push/mode/RibbonMode.java"
+replace_java_method(ribbon, "    public void onFirstRow (final int index, final ButtonEvent event)",
+    """    public void onFirstRow (final int index, final ButtonEvent event)
+    {
+        if (event != ButtonEvent.UP)
+            return;
+        if (this.isPush2)
+        {
+            if (index < RibbonMode.FUNCTION_IDS.length)
+                this.configuration.setRibbonMode (index);
+            else
+                this.surface.getModeManager ().restore ();
+            return;
+        }
+        // Push 1 ROW1 is physically aligned with the upper LCD choices.
+        if (index == 0)
+            return;
+        if (index < 5)
+            this.configuration.setRibbonModeCC (RibbonMode.MIDI_CCS[index - 1]);
+        else if (index < 8)
+            this.configuration.setRibbonNoteRepeat (index - 5);
+    }""", "Push 1 Ribbon upper-row selection")
+replace_java_method(ribbon, "    public void onSecondRow (final int index, final ButtonEvent event)",
+    """    public void onSecondRow (final int index, final ButtonEvent event)
+    {
+        if (event != ButtonEvent.UP)
+            return;
+        if (this.isPush2)
+        {
+            if (index == 0)
+                return;
+            if (index < 5)
+                this.surface.getConfiguration ().setRibbonModeCC (RibbonMode.MIDI_CCS[index - 1]);
+            else
+                this.configuration.setRibbonNoteRepeat (index - 5);
+            return;
+        }
+        // Push 1 ROW2 is physically aligned with the lower LCD Function choices.
+        if (index < RibbonMode.FUNCTION_IDS.length)
+            this.configuration.setRibbonMode (index);
+        else
+            this.surface.getModeManager ().restore ();
+    }""", "Push 1 Ribbon lower-row selection")
+replace_java_method(ribbon, "    public String getButtonColorID (final ButtonID buttonID)",
+    """    public String getButtonColorID (final ButtonID buttonID)
+    {
+        if (!this.isPush2)
+        {
+            int index = this.isButtonRow (0, buttonID);
+            if (index >= 0)
+            {
+                if (index == 0)
+                    return AbstractFeatureGroup.BUTTON_COLOR_OFF;
+                if (index < 5)
+                    return this.configuration.getRibbonModeCC () == RibbonMode.MIDI_CCS[index - 1]
+                        ? de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_ORANGE_HI
+                        : de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_ORANGE_LO;
+                return this.configuration.getRibbonNoteRepeat () == index - 5
+                    ? de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_RED_HI
+                    : de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_RED_LO;
+            }
+
+            index = this.isButtonRow (1, buttonID);
+            if (index >= 0)
+            {
+                if (index >= RibbonMode.FUNCTION_IDS.length)
+                    return AbstractFeatureGroup.BUTTON_COLOR_OFF;
+                return this.configuration.getRibbonMode () == RibbonMode.FUNCTION_IDS[index]
+                    ? de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_WHITE_2
+                    : de.mossgrabers.controller.ableton.push.controller.PushColorManager.PUSH_GREEN_2;
+            }
+            return AbstractFeatureGroup.BUTTON_COLOR_OFF;
+        }
+
+        int index = this.isButtonRow (0, buttonID);
+        if (index >= 0)
+        {
+            if (index < RibbonMode.FUNCTION_IDS.length)
+                return this.configuration.getRibbonMode () == PushConfiguration.RIBBON_MODE_PITCH + index ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
+            return AbstractFeatureGroup.BUTTON_COLOR_OFF;
+        }
+
+        index = this.isButtonRow (1, buttonID);
+        if (index >= 0)
+        {
+            if (index == 0)
+                return AbstractFeatureGroup.BUTTON_COLOR_OFF;
+            if (index < 5)
+                return this.isPush2 ? AbstractFeatureGroup.BUTTON_COLOR_ON : AbstractMode.BUTTON_COLOR2_ON;
+            return this.configuration.getRibbonNoteRepeat () == index - 5 ? AbstractMode.BUTTON_COLOR_HI : AbstractFeatureGroup.BUTTON_COLOR_ON;
+        }
+
+        return AbstractFeatureGroup.BUTTON_COLOR_OFF;
+    }""", "Push 1 Ribbon row-aligned LED feedback")
+
 # Guard all inherited Push drum grid entry points before translating MIDI notes
 # into matrix coordinates. The physical Push 1 pad protocol is exactly 36..99.
 def guard_physical_pad_grid(path: Path, label: str, note_parameter: str = "note") -> None:

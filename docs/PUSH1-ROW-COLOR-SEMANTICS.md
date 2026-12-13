@@ -61,3 +61,20 @@ scripts/run_virtual_push1.py before assembly, build and runtime tests.
 The virtual bench is controller-side evidence. Final LED readability,
 Bitwig Studio 4.3.10 scheduling and Push 1 hardware behavior still require the
 manual qualification checklist.
+
+
+## Ribbon / Touchstrip context menu (Push 1)
+
+The Ribbon menu is the deliberate exception to the general menu-row layouts
+above: the LCD's upper choices (CC quick-select and Note Repeat) are selected
+with physical ROW1; the LCD's lower Function choices are selected with
+physical ROW2. The display text and its order are unchanged.
+
+- ROW1 CC quick-select: static orange low/high (selected = high).
+- ROW1 Note Repeat Off/Period/Length: static red low/high (selected = high).
+- ROW2 Function choices: RGB green/white (available = green, selected = white).
+- Empty positions remain off.
+- Push 2 keeps its upstream row mapping and color behavior.
+
+This mapping uses the existing Push 1 static and RGB color registrations; it
+does not send RGB palette identifiers through the static ROW1 CC protocol.
