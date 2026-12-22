@@ -28,10 +28,10 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
      * @param beatsPerPage Page duration in Bitwig beats
      * @return The selected loop range
      */
-    public static LoopRange loopRangeForPages (final int firstPage, final int secondPage, final int beatsPerPage)
+    public static LoopRange loopRangeForPages (final int firstPage, final int secondPage, final double beatsPerPage)
     {
         if (firstPage < 0 || firstPage >= PAGE_COUNT || secondPage < 0 || secondPage >= PAGE_COUNT
-                || firstPage == secondPage || beatsPerPage <= 0)
+                || firstPage == secondPage || !Double.isFinite (beatsPerPage) || beatsPerPage <= 0)
             throw new IllegalArgumentException ("A loop requires two distinct Push 1 pages and a positive page duration");
 
         final int startPage = Math.min (firstPage, secondPage);
