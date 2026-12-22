@@ -3753,6 +3753,37 @@ public final class VirtualPush1RuntimeTest
             + fuzzedActions + " mixed actions at " + fuzzActionCount
             + " actions/scenario (including the permanent regression corpus).");
 
+        // Reproduce the reported physical-button chain at high density. Keep
+        // host callbacks pending across each burst so lifecycle work from one
+        // mode can encounter subsequent mode selections before the next flush.
+        final int [] reportedModeButtons = {
+            VirtualPush1Device.VOLUME,
+            VirtualPush1Device.PAN_SEND,
+            VirtualPush1Device.TRACK,
+            VirtualPush1Device.CLIP,
+            VirtualPush1Device.DEVICE,
+            VirtualPush1Device.BROWSE
+        };
+        for (int burst = 0; burst < 64; burst++)
+        {
+            for (final int button: reportedModeButtons)
+                midi.device ().tapButton (button);
+            if ((burst & 7) == 7)
+            {
+                setup.flush ();
+                hardware.flush ();
+                drainScheduled (state, 1);
+            }
+            require (state.errors.isEmpty (),
+                "Rapid Volume/Pan/Track/Clip/Device/Browser switching reported host errors "
+                    + "at burst " + burst + ": " + state.errors);
+        }
+        setup.flush ();
+        hardware.flush ();
+        drainScheduled (state, 100);
+        require (state.errors.isEmpty (),
+            "Rapid Volume/Pan/Track/Clip/Device/Browser switching left host errors: " + state.errors);
+
         musicalModel.setCanHoldNotes (false);
         viewManager.setActive (Views.PLAY);
 
