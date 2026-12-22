@@ -15,12 +15,20 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertIn("extends AbstractNoteSequencerView", classic)
         self.assertIn("extends AbstractPolySequencerView", poly)
 
-    def test_poly_uses_drivenbymoss_note_and_step_event_handlers(self):
+    def test_poly_keeps_upstream_step_handlers_and_owns_documented_note_selection(self):
         source = POLY_VIEW.read_text(encoding="utf-8")
-        self.assertNotIn("void handleNoteArea", source)
-        self.assertNotIn("void handleSequencerArea", source)
+        self.assertIn("void handleNoteArea", source)
+        self.assertIn("void handleSequencerArea (", source)
         self.assertIn("onGridNoteLongPress", source)
         self.assertIn("handleSequencerAreaButtonCombinations", source)
+        self.assertIn("this.surface.isSelectPressed ()", source)
+        self.assertIn("this.surface.setKeyTranslationTable", source)
+        self.assertIn("this.noteMemory.containsKey", source)
+        self.assertNotIn("now - this.lastPressedNoteTime > 500", source)
+        self.assertIn("clip.clearStep (editNote)", source)
+        self.assertIn("clip.getStep (notePosition).getState () == StepState.OFF", source)
+        self.assertIn("SelectCommand invokes this synchronously", source)
+        self.assertIn("this.applyPolyNoteInputMapping (this.surface.isSelectPressed ())", source)
 
     def test_fundamental_track_color_precedes_upstream_key_feedback(self):
         source = POLY_VIEW.read_text(encoding="utf-8")
@@ -59,6 +67,16 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertIn("token.generation () == this.generation", lifecycle)
         self.assertIn("this.onDeactivated ();", lifecycle)
         self.assertIn("record ActivationToken", contract)
+
+    def test_drum_view_input_and_pressed_key_state_are_active_view_scoped(self):
+        assembly = Path("scripts/prepare_push1.py").read_text(encoding="utf-8")
+        self.assertIn("this.surface.getViewManager ().getActive () != this", assembly)
+        self.assertIn("this.keyManager.clearPressedKeys ();", assembly)
+        self.assertIn("Drum loop gesture cancellation API", assembly)
+        self.assertIn("AccentCommand cancels interrupted Drum loop gesture", assembly)
+        write_source = assembly.index("drum_view.write_text(source)")
+        self.assertLess(write_source, assembly.index("Drum Accent transition clears interrupted loop gesture"))
+        self.assertLess(write_source, assembly.index("Drum page indicator handles absent playhead"))
 
     def test_poly_engine_bounds_checks_hardware_and_coordinates(self):
         root = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/engine/sequencer"

@@ -231,9 +231,42 @@ The pinned `Resolution` enum expresses note/grid lengths in quarter-note beat un
 
 For the Push classic long-press gesture, inclusive step duration is:
 
-$$
+$
 duration_{beats}=(endStep-startStep+1)\cdot resolution_{beats}
-$$
+$
+
+For the Push classic eight-column page, page duration must retain the
+fractional quarter-note beat value:
+
+$
+pageBeats=8\cdot resolution_{beats}
+$
+
+For two selected page indicators \(p_1,p_2\), both inclusive:
+
+$
+loopStart=\min(p_1,p_2)\cdot pageBeats
+$
+$
+loopLength=(|p_2-p_1|+1)\cdot pageBeats
+$
+
+Do not floor \(pageBeats\) to an integer. The eight supported resolutions
+produce page durations \(8,16/3,4,8/3,2,4/3,1,2/3\) beats respectively;
+in particular, 1/32 triplet is a valid 2/3-beat page, not a zero-length page.
+Bitwig's note clip stores loop boundaries as beat-valued doubles, so retaining
+the fraction does not require inventing a tick resolution.
+
+The hybrid Push 1 Drum view has a 32-step sequencer page (four rows by
+eight columns), so its loop-page duration is \(32\cdot resolution_{beats}\).
+It must use the same fractional beat arithmetic; flooring its triplet pages
+would shorten the loop independently of the visible step grid.
+
+A page indicator represents the intersection of its page interval with the
+half-open loop interval \([loopStart,loopEnd)\). Therefore the first visible
+loop page is \(\lfloor loopStart/pageBeats\rfloor\), and the exclusive final
+page is \(\lceil loopEnd/pageBeats\rceil\). A loop beginning or ending
+inside a page must light that partially intersected page.
 
 The current playhead page is integer division:
 

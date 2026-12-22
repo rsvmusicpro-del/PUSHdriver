@@ -283,6 +283,7 @@ Les vues Note et Drum sont les vues de jeu du Push. La grille transmet les notes
 Le menu **Note View Select** sépare les vues de séquence (rangée supérieure) des vues de jeu (rangée inférieure). Les intitulés Drum sont proches, mais les vues ne font pas la même chose :
 
 - **Drum** (rangée supérieure) : vue hybride en trois zones : bas-gauche 4 × 4 pour jouer les 16 premiers sons, bas-droite 4 × 4 pour choisir la longueur de boucle/mesure, et haut 8 × 4 pour programmer jusqu’à 32 pas.
+  La boucle du Drum hybride conserve les fractions des résolutions ternaires : une page de 32 pas dure `32 × résolution` temps, sans arrondi à l'entier. Les indicateurs incluent aussi les pages partiellement couvertes par une boucle définie ailleurs dans Bitwig. Appuyer sur **Accent** annule immédiatement toute sélection de boucle en cours ; un relâchement tardif du pad ne doit pas créer de boucle.
 - **Drum 4** (rangée supérieure) : séquenceur dédié à quatre lanes, réparties sur les deux moitiés de la grille.
 - **Drum 8** (rangée supérieure) : séquenceur dédié à huit lanes.
 - **Drum64** (rangée inférieure) : vue de jeu des 64 pads, organisée en blocs 4 × 4 ; elle sert à sélectionner et jouer les pads, pas à programmer les pas comme Drum 4/8.
@@ -330,6 +331,7 @@ Le séquenceur suit automatiquement la page du playhead pendant la lecture lorsq
 - Une navigation manuelle gauche/droite désactive le suivi automatique pour éviter que la page ne soit immédiatement remplacée.
 - Un appui simple sur un indicateur de page sélectionne cette page ; choisir la page du playhead rétablit le suivi automatique, choisir une autre page la verrouille à l’écran.
 - Pour définir une boucle, maintenir deux indicateurs de page, puis relâcher les deux. La boucle est appliquée une seule fois après le dernier relâchement, quel que soit l’ordre de relâchement.
+- La durée des pages et des boucles conserve les fractions de temps des résolutions ternaires : en `1/32T`, une page de huit pas dure `2/3` temps, jamais zéro.
 - Un geste ambigu (plus de deux pages maintenues) est ignoré ; quitter la vue réinitialise tout geste incomplet.
 - L’absence de clip ou d’état de pas est gérée sans navigation invalide.
 

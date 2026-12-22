@@ -597,6 +597,33 @@ replace_once(poly_sequencer,
     "        });",
     "Poly sequencer active-view note observer routing")
 
+# Drum sequencer views also register a permanent API-17 note observer. Gate
+# its pressed-key feedback to the active view; otherwise a note played in a
+# different mode can repopulate the inactive Drum view after onDeactivate().
+drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
+replace_once(drum_view,
+    "        tb.addNoteObserver (this::updateNote);",
+    "        tb.addNoteObserver ((trackIndex, note, velocity) -> {\n"
+    "            if (this.surface.getViewManager ().getActive () == this)\n"
+    "                this.updateNote (trackIndex, note, velocity);\n"
+    "        });",
+    "Drum sequencer active-view note observer routing")
+
+# A pad press can be interrupted by switching views before its release.
+# Clear transient loop-selection and duplicate-source state on deactivation so
+# the next visit cannot complete an abandoned gesture or copy an old step.
+replace_once(drum_view,
+    "    public void onDeactivate ()\n"
+    "    {\n"
+    "        super.onDeactivate ();",
+    "    public void onDeactivate ()\n"
+    "    {\n"
+    "        this.loopPadPressed = -1;\n"
+    "        this.copyNote = null;\n"
+    "        this.keyManager.clearPressedKeys ();\n"
+    "        super.onDeactivate ();",
+    "Drum sequencer transient gesture cleanup")
+
 source = poly_sequencer.read_text()
 old = """                if (hilite)
                     return COLOR_STEP_HILITE_CONTENT;
@@ -754,22 +781,8 @@ for old, new, label in (
     replace_once(push_colors, old + "\n", new + "\n", label)
 
 
-# Keep the Push 1 sequencer's top navigation row distinct from note and playhead
-# feedback. Warm coral/rose shades preserve inactive, active and selected-page
-# states without reusing the reserved blue, yellow or green status families.
-for page_state, color in (
-    ("COLOR_PAGE", "PUSH1_COLOR2_RED_AMBER"),
-    ("COLOR_ACTIVE_PAGE", "PUSH1_COLOR2_ROSE"),
-    ("COLOR_SELECTED_PAGE", "PUSH1_COLOR2_MAGENTA_PINK"),
-):
-    page_source = push_colors.read_text()
-    prefix = f"this.registerColorIndex (AbstractSequencerView.{page_state}, "
-    matches = [line for line in page_source.splitlines(keepends=True) if line.strip().startswith(prefix)]
-    if len(matches) != 1:
-        raise SystemExit(f"Push 1 {page_state}: expected exactly one color registration")
-    updated_line = f"        {prefix}{color});\n"
-    if matches[0] != updated_line:
-        push_colors.write_text(page_source.replace(matches[0], updated_line, 1))
+# Keep the original DrivenByMoss page-state palette for Push 1. This is a
+# visual-only choice: page navigation and sequencer behavior remain unchanged.
 
 
 # Root notes in the piano layout must inherit the selected track color on every row.
@@ -1690,6 +1703,14 @@ replace_once(drum_view,
 # before deriving a lane, reading button velocity or mutating the note clip.
 drum_lane_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumLaneView.java"
 replace_once(drum_lane_view,
+    "        if (!this.isActive ())\n"
+    "            return;\n\n"
+    "        final int index = note - DRUM_START_KEY;",
+    "        if (this.surface.getViewManager ().getActive () != this)\n"
+    "            return;\n\n"
+    "        final int index = note - DRUM_START_KEY;",
+    "Drum4/Drum8 active-view input isolation")
+replace_once(drum_lane_view,
     "        final int index = note - DRUM_START_KEY;\n"
     "        final int x = index % this.numColumns;",
     "        final int index = note - DRUM_START_KEY;\n"
@@ -1744,12 +1765,22 @@ replace_once(drum_view,
     "        final int index = note - DRUM_START_KEY;",
     "    public void onGridNote (final int note, final int velocity)\n"
     "    {\n"
-    "        if (!this.model.canSelectedTrackHoldNotes ())\n"
+    "        if (this.surface.getViewManager ().getActive () != this || !this.model.canSelectedTrackHoldNotes ())\n"
     "            return;\n\n"
     "        final int index = note - DRUM_START_KEY;\n"
     "        if (index < 0 || index >= GRID_COLUMNS * this.allRows || velocity < 0 || velocity > 127)\n"
     "            return;",
     "Drum hybrid incoming grid-note bounds")
+replace_once(drum_view,
+    "    @Override\n"
+    "    public void onDeactivate ()\n",
+    "    public void cancelLoopGesture ()\n"
+    "    {\n"
+    "        this.loopPadPressed = -1;\n"
+    "    }\n\n"
+    "    @Override\n"
+    "    public void onDeactivate ()\n",
+    "Drum loop gesture cancellation API")
 source = drum_view.read_text()
 maschine_import = "import de.mossgrabers.controller.ni.maschine.core.MaschineColorManager;\n"
 if source.count(maschine_import) != 1:
@@ -1791,6 +1822,91 @@ accent_source = accent_source.replace(
 )
 source = source[:accent_start] + accent_source + source[accent_end:]
 drum_view.write_text(source)
+
+# Apply these post-transform patches after writing the in-memory Accent palette
+# edits above; applying replace_once before write_text would be overwritten.
+# An Accent toggle can interrupt a held loop-page pad. Discard that
+# incomplete gesture when the loop area is temporarily used for velocity.
+replace_once(drum_view,
+    "        if (isAccentActive)\n"
+    "        {\n"
+    "            if (velocity == 0)\n",
+    "        if (isAccentActive)\n"
+    "        {\n"
+    "            this.loopPadPressed = -1;\n"
+    "            if (velocity == 0)\n",
+    "Drum Accent transition clears interrupted loop gesture")
+
+# With no clip, Bitwig reports currentStep=-1. Java integer division would
+# turn -1/32 into page zero and falsely paint the first Drum page as playing.
+replace_once(drum_view,
+    "        final int currentPage = step / this.sequencerSteps;",
+    "        final int currentPage = step < 0 ? -1 : step / this.sequencerSteps;",
+    "Drum page indicator handles absent playhead")
+
+# Accent is a second use of the Drum loop-page row. Cancel an in-flight
+# page gesture as soon as the Accent button is pressed, even if Accent is
+# toggled back off before the page pad is released.
+accent_command = root / "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/AccentCommand.java"
+replace_once(accent_command,
+    "import de.mossgrabers.framework.utils.ButtonEvent;\n",
+    "import de.mossgrabers.framework.utils.ButtonEvent;\n"
+    "import de.mossgrabers.framework.view.sequencer.AbstractDrumView;\n",
+    "Accent command Drum gesture import")
+replace_once(accent_command,
+    "            case DOWN:\n"
+    "                this.quitAccentMode = false;\n"
+    "                break;",
+    "            case DOWN:\n"
+    "                this.quitAccentMode = false;\n"
+    "                if (this.surface.getViewManager ().getActive () instanceof AbstractDrumView)\n"
+    "                    ((AbstractDrumView) this.surface.getViewManager ().getActive ()).cancelLoopGesture ();\n"
+    "                break;",
+    "AccentCommand cancels interrupted Drum loop gesture")
+
+# The hybrid Drum view uses a 32-step page and the same fractional note
+# resolutions as the classic sequencer. Keep its loop boundaries in Bitwig
+# quarter-note beats too; the upstream int helper truncates triplet pages.
+replace_once(drum_view,
+    "            final int lengthOfOnePad = this.getLengthOfOnePage (this.sequencerSteps);\n"
+    "\n"
+    "            // Set a new loop between the 2 selected pads\n"
+    "            final int newStart = start * lengthOfOnePad;\n"
+    "            clip.setLoopStart (newStart);\n"
+    "            clip.setLoopLength ((end - start) * lengthOfOnePad);\n"
+    "            clip.setPlayRange (newStart, (double) end * lengthOfOnePad);",
+    "            final double pageLength = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.pageLengthInBeats (this.sequencerSteps, this.getResolutionIndex ());\n"
+    "            \n"
+    "            // Set a new loop between the 2 selected pads.\n"
+    "            final double newStart = start * pageLength;\n"
+    "            clip.setLoopStart (newStart);\n"
+    "            clip.setLoopLength ((end - start) * pageLength);\n"
+    "            clip.setPlayRange (newStart, (double) end * pageLength);",
+    "Drum hybrid fractional loop sizing")
+
+replace_once(drum_view,
+    "        final int step = clip.getCurrentStep ();\n"
+    "        final int lengthOfOnePad = this.getLengthOfOnePage (this.sequencerSteps);\n"
+    "        final double loopStart = clip.getLoopStart ();\n"
+    "        final int loopStartPad = (int) Math.ceil (loopStart / lengthOfOnePad);\n"
+    "        final int loopEndPad = (int) Math.ceil ((loopStart + clip.getLoopLength ()) / lengthOfOnePad);",
+    "        final int step = clip.doesExist () ? clip.getCurrentStep () : -1;\n"
+    "        final double pageLength = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.pageLengthInBeats (this.sequencerSteps, this.getResolutionIndex ());\n"
+    "        final double loopStart = clip.getLoopStart ();\n"
+    "        final double loopEnd = loopStart + clip.getLoopLength ();\n"
+    "        final int loopStartPad;\n"
+    "        final int loopEndPad;\n"
+    "        if (!Double.isFinite (loopStart) || !Double.isFinite (loopEnd) || loopStart < 0 || loopEnd < loopStart)\n"
+    "        {\n"
+    "            loopStartPad = 0;\n"
+    "            loopEndPad = 0;\n"
+    "        }\n"
+    "        else\n"
+    "        {\n"
+    "            loopStartPad = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.firstPageIntersectingLoop (loopStart, pageLength);\n"
+    "            loopEndPad = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.exclusiveLoopEndPage (loopEnd, pageLength);\n"
+    "        }",
+    "Drum hybrid fractional page indicators")
 
 # Remove the Push 2 display branch entirely; Push 1 always uses its 2xLCD display.
 setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"

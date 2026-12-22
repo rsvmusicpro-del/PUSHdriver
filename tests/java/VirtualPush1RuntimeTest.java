@@ -45,6 +45,7 @@ import de.mossgrabers.framework.daw.data.bank.IMarkerBank;
 import de.mossgrabers.framework.daw.data.bank.IDrumPadBank;
 import de.mossgrabers.framework.daw.clip.INoteClip;
 import de.mossgrabers.framework.daw.clip.IStepInfo;
+import de.mossgrabers.framework.daw.clip.DefaultStepInfo;
 import de.mossgrabers.framework.daw.clip.NotePosition;
 import de.mossgrabers.framework.daw.clip.StepState;
 import de.mossgrabers.framework.daw.constants.Resolution;
@@ -2188,6 +2189,140 @@ public final class VirtualPush1RuntimeTest
         require (mappedRoot >= 0 && Math.floorMod (mappedRoot, 12) == scaleModel[0].getScaleOffset (),
             "Poly Sequencer lower grid did not map its root note from the active Scale");
 
+        // Poly's documented note-selection workflow is persistent: SELECT+pad
+        // adds/removes a pitch without forwarding a note to Bitwig; ordinary
+        // note releases do not clear the programming selection.
+        final java.lang.reflect.Field polyNoteMemoryField = AbstractPolySequencerView.class.getDeclaredField ("noteMemory");
+        polyNoteMemoryField.setAccessible (true);
+        @SuppressWarnings ("unchecked")
+        final java.util.Map<Integer, Integer> polyNoteMemory =
+            (java.util.Map<Integer, Integer>) polyNoteMemoryField.get (polySequencerView);
+        polyNoteMemory.clear ();
+        final int originalRootTranslation = setup.getSurface ().getKeyTranslationTable ()[36];
+        require (originalRootTranslation >= 0, "Poly lower keyboard note mapping was not initialized");
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        require (setup.getSurface ().getKeyTranslationTable ()[36] == -1,
+            "Poly SELECT did not suppress lower-grid MIDI note output");
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        require (polyNoteMemory.containsKey (Integer.valueOf (mappedRoot)),
+            "Poly SELECT+pad did not add the mapped note to programming selection");
+        require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
+            "Poly SELECT+pad incorrectly marked a note as sounding");
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
+            "Poly SELECT release did not restore lower-grid MIDI note output");
+
+        final int originalSecondTranslation = setup.getSurface ().getKeyTranslationTable ()[37];
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        polySequencerView.onGridNote (37, 100);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (setup.getSurface ().getKeyTranslationTable ()[37] == -1,
+            "Poly re-enabled a Select-only pad before its matching note-off");
+        polySequencerView.onGridNote (37, 0);
+        require (setup.getSurface ().getKeyTranslationTable ()[37] == originalSecondTranslation,
+            "Poly did not restore a Select-only pad mapping after its release");
+
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (!polyNoteMemory.containsKey (Integer.valueOf (mappedRoot)),
+            "Poly SELECT+pad did not remove an already selected note");
+
+        final int mappedSecondNote = polySequencerView.getKeyManager ().map (37);
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        final java.lang.reflect.Field lastPressedNoteTimeField = AbstractPolySequencerView.class.getDeclaredField ("lastPressedNoteTime");
+        lastPressedNoteTimeField.setAccessible (true);
+        lastPressedNoteTimeField.setLong (polySequencerView, 0L);
+        polySequencerView.onGridNote (37, 100);
+        polySequencerView.onGridNote (37, 0);
+        require (polyNoteMemory.containsKey (Integer.valueOf (mappedRoot))
+                && polyNoteMemory.containsKey (Integer.valueOf (mappedSecondNote)),
+            "Poly programming selection did not persist across a pause between note entries");
+
+        final int polyStepToggleStart = musicalModel.toggleCount ();
+        polySequencerView.onGridNote (68, 100); // first step row, column 0 (step 24)
+        polySequencerView.onGridNote (68, 0);
+        require (musicalModel.toggleCount () == polyStepToggleStart + 2,
+            "Poly step pad did not insert every pitch in the persistent note selection");
+        final NotePosition polyInsertedRoot = new NotePosition (0, 24, mappedRoot);
+        final NotePosition polyInsertedSecond = new NotePosition (0, 24, mappedSecondNote);
+        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START,
+            "Poly step did not contain both selected pitches");
+
+        // A normal tap on an occupied Poly step must add only missing selected
+        // pitches; it must not clear the notes already in that chord.
+        final int mappedThirdNote = polySequencerView.getKeyManager ().map (38);
+        final int mappedFourthNote = polySequencerView.getKeyManager ().map (39);
+        final NotePosition polyInsertedThird = new NotePosition (0, 24, mappedThirdNote);
+        final NotePosition polyInsertedFourth = new NotePosition (0, 24, mappedFourthNote);
+        musicalModel.noteClip ().setStep (polyInsertedThird, 80, 0.25);
+        polySequencerView.onGridNote (39, 100);
+        polySequencerView.onGridNote (39, 0);
+        final int occupiedStepToggleStart = musicalModel.toggleCount ();
+        polySequencerView.onGridNote (68, 100);
+        polySequencerView.onGridNote (68, 0);
+        require (musicalModel.toggleCount () == occupiedStepToggleStart + 1,
+            "Poly occupied-step insertion did not add only the missing selected pitch");
+        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedThird).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedFourth).getState () == StepState.START,
+            "Poly occupied-step insertion removed or replaced existing chord notes");
+
+        // Long-press opens note editing: normal lower pad removes one note,
+        // SELECT+pad selects one remaining pitch, and another step closes edit.
+        polySequencerView.onGridNoteLongPress (68);
+        final Class<?> sequencerBaseClass = Class.forName ("de.mossgrabers.framework.view.sequencer.AbstractSequencerView");
+        final java.lang.reflect.Method getEditNotesMethod = sequencerBaseClass.getDeclaredMethod ("getEditNotes");
+        getEditNotesMethod.setAccessible (true);
+        @SuppressWarnings ("unchecked")
+        final java.util.List<NotePosition> polyEditNotes =
+            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
+        require (polyEditNotes.size () == 4 && setup.getSurface ().getKeyTranslationTable ()[36] == -1,
+            "Poly long-press did not open note editing and suppress lower-grid note output");
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.OFF
+                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedThird).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedFourth).getState () == StepState.START,
+            "Poly lower-pad edit did not remove only the corresponding note from the selected step");
+
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        polySequencerView.onGridNote (37, 100);
+        polySequencerView.onGridNote (37, 0);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        @SuppressWarnings ("unchecked")
+        final java.util.List<NotePosition> individuallyEditedNotes =
+            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
+        require (individuallyEditedNotes.size () == 1 && individuallyEditedNotes.get (0).getNote () == mappedSecondNote,
+            "Poly SELECT+lower-pad did not isolate one note for duration editing");
+
+        polySequencerView.onGridNote (69, 100); // next step closes the previous note editor
+        polySequencerView.onGridNote (69, 0);
+        @SuppressWarnings ("unchecked")
+        final java.util.List<NotePosition> editNotesAfterNextStep =
+            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
+        require (editNotesAfterNextStep.isEmpty ()
+                && setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
+            "Selecting another Poly step did not close the previous note editor and restore the keyboard mapping");
+
+        // Remove the test notes from both steps so later color/observer checks
+        // run against a clean Poly clip.
+        for (final NotePosition position: new NotePosition [] {
+            polyInsertedSecond, polyInsertedThird, polyInsertedFourth,
+            new NotePosition (0, 25, mappedRoot),
+            new NotePosition (0, 25, mappedSecondNote),
+            new NotePosition (0, 25, mappedFourthNote)
+        })
+            musicalModel.noteClip ().clearStep (position);
+        polyNoteMemory.clear ();
+        polySequencerView.getKeyManager ().clearPressedKeys ();
+
         // Invalid MIDI notes must never be converted into negative Poly clip steps.
         // Seed the lower keyboard's chord memory so the inherited handler would
         // otherwise attempt to write notes when an out-of-grid note is released.
@@ -2286,12 +2421,18 @@ public final class VirtualPush1RuntimeTest
             require (musicalModel.noteClip ().getStep (new NotePosition (0, 0, note)).getState () == StepState.START,
                 "DrivenByMoss Poly Sequencer did not program selected MIDI note " + note + " in the first step");
 
-        // The upstream Poly gesture toggles an occupied step off as a unit.
+        // PUSHdriver's documented Poly gesture is additive: a second tap
+        // preserves every note already in the occupied step.
+        final int occupiedPolyStepToggleCount = musicalModel.toggleCount ();
         midi.device ().pressPad (7, 0, 100);
         midi.device ().releasePad (7, 0);
         for (int note = 36; note <= 39; note++)
-            require (musicalModel.noteClip ().getStep (new NotePosition (0, 0, note)).getState () == StepState.OFF,
-                "DrivenByMoss Poly Sequencer did not clear the occupied step");
+            require (musicalModel.noteClip ().getStep (new NotePosition (0, 0, note)).getState () == StepState.START,
+                "Poly Sequencer removed an existing chord note during additive step insertion");
+        require (musicalModel.toggleCount () == occupiedPolyStepToggleCount,
+            "Poly Sequencer toggled an already-present chord note instead of preserving it");
+        for (int note = 36; note <= 39; note++)
+            musicalModel.noteClip ().clearStep (new NotePosition (0, 0, note));
 
         // Restore one long note and verify selected continuation feedback.
         final NotePosition polyLongPosition = new NotePosition (0, 0, 37);
@@ -2575,6 +2716,40 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.editPage () == 2,
             "Reverse-order loop gesture changed the selected edit page");
 
+        // Verify all eight grid resolutions against Bitwig's beat-based loop
+        // contract. Triplet page lengths are fractional; 1/32T must not collapse
+        // to a zero-length page, and the physical page LEDs must show the loop.
+        final int savedResolution = sequencerView.getResolutionIndex ();
+        for (int resolution = 0; resolution < Resolution.values ().length; resolution++)
+        {
+            sequencerView.setResolutionIndex (resolution);
+            final double pageBeats = 8.0 * Resolution.getValueAt (resolution);
+            musicalModel.noteClip ().setLoopStart (0.0);
+            musicalModel.noteClip ().setLoopLength (pageBeats);
+            midi.device ().pressPad (7, 1, 100);
+            midi.device ().pressPad (7, 3, 100);
+            midi.device ().releasePad (7, 1);
+            require (musicalModel.noteClip ().getLoopStart () == 0.0
+                    && musicalModel.noteClip ().getLoopLength () == pageBeats,
+                "Fractional sequencer loop changed before both page pads were released at resolution " + resolution);
+            midi.device ().releasePad (7, 3);
+            require (Math.abs (musicalModel.noteClip ().getLoopStart () - pageBeats) < 1.0e-12
+                    && Math.abs (musicalModel.noteClip ().getLoopLength () - 3.0 * pageBeats) < 1.0e-12,
+                "Classic Sequencer did not apply exact fractional page boundaries at resolution " + resolution
+                    + ": start=" + musicalModel.noteClip ().getLoopStart ()
+                    + ", length=" + musicalModel.noteClip ().getLoopLength ()
+                    + ", expected page=" + pageBeats);
+            sequencerView.drawGrid ();
+            setup.flush ();
+            drainScheduled (state, 6);
+            hardware.flush ();
+            final int inLoopPageColor = surface.getPadGrid ().getLightInfo (93).getColor ();
+            final int outsideLoopPageColor = surface.getPadGrid ().getLightInfo (96).getColor ();
+            require (inLoopPageColor != outsideLoopPageColor,
+                "Classic Sequencer page LEDs did not distinguish fractional loop and outside pages at resolution " + resolution);
+        }
+        sequencerView.setResolutionIndex (savedResolution);
+
         musicalModel.setCurrentStep (24);
         sequencerView.drawGrid ();
         setup.flush ();
@@ -2588,7 +2763,18 @@ public final class VirtualPush1RuntimeTest
         sequencerView.onRight (ButtonEvent.DOWN);
         require (musicalModel.editPage () == 4,
             "Manual paging did not lock the Classic Sequencer before view transition");
+        final Class<?> noteSequencerBaseClass = Class.forName ("de.mossgrabers.framework.view.sequencer.AbstractNoteSequencerView");
+        final java.lang.reflect.Field classicLoopPadPressed = noteSequencerBaseClass.getDeclaredField ("loopPadPressed");
+        classicLoopPadPressed.setAccessible (true);
+        final java.lang.reflect.Field classicCopyNote = noteSequencerBaseClass.getDeclaredField ("copyNote");
+        classicCopyNote.setAccessible (true);
+        classicLoopPadPressed.setInt (sequencerView, 4);
+        classicCopyNote.set (sequencerView, new DefaultStepInfo ());
+        sequencerView.getKeyManager ().setKeyPressed (0, 100);
         viewManager.setActive (Views.DRUM);
+        require (classicLoopPadPressed.getInt (sequencerView) == -1 && classicCopyNote.get (sequencerView) == null
+                && !sequencerView.getKeyManager ().isKeyPressed (0),
+            "Leaving Classic Sequencer retained an incomplete page/copy gesture or pressed-key feedback");
         viewManager.setActive (Views.SEQUENCER);
         musicalModel.setEditPage (0);
         sequencerView.drawGrid ();
@@ -2630,6 +2816,104 @@ public final class VirtualPush1RuntimeTest
                 + ", note=" + musicalModel.lastToggle ().getNote ());
         require (musicalModel.lastToggle ().getNote () >= 0 && musicalModel.lastToggle ().getNote () <= 127,
             "Drum view produced an invalid drum note row");
+
+        // The hybrid Drum view's loop selector is a 32-step page, not the
+        // classic view's eight-step page. Its loop math and LEDs must preserve
+        // fractional triplet durations for every supported resolution.
+        final int savedDrumResolution = drumView.getResolutionIndex ();
+        for (int resolution = 0; resolution < Resolution.values ().length; resolution++)
+        {
+            drumView.setResolutionIndex (resolution);
+            final double pageBeats = 32.0 * Resolution.getValueAt (resolution);
+            musicalModel.noteClip ().setLoopStart (0.0);
+            musicalModel.noteClip ().setLoopLength (pageBeats);
+            drumView.onGridNote (65, 100); // hybrid Drum page pad 1
+            drumView.onGridNote (67, 100); // hybrid Drum page pad 3
+            drumView.onGridNote (67, 0);
+            drumView.onGridNote (65, 0);
+            require (Math.abs (musicalModel.noteClip ().getLoopStart () - pageBeats) < 1.0e-12
+                    && Math.abs (musicalModel.noteClip ().getLoopLength () - 3.0 * pageBeats) < 1.0e-12,
+                "Hybrid Drum loop did not preserve the exact 32-step page duration at resolution " + resolution
+                    + ": start=" + musicalModel.noteClip ().getLoopStart ()
+                    + ", length=" + musicalModel.noteClip ().getLoopLength ()
+                    + ", expected page=" + pageBeats);
+        }
+        drumView.setResolutionIndex (savedDrumResolution);
+
+        // Toggling Accent while a loop pad is held repurposes the area
+        // for velocity selection. The abandoned page gesture must not survive
+        // the transition and combine with the next ordinary page tap.
+        final double loopStartBeforeAccentInterruption = musicalModel.noteClip ().getLoopStart ();
+        final double loopLengthBeforeAccentInterruption = musicalModel.noteClip ().getLoopLength ();
+        musicalModel.setEditPage (0);
+        if (setup.getSurface ().getConfiguration ().isAccentActive ())
+            midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        // Toggle Accent on and back off before releasing the held page pad.
+        // The Accent command must cancel the gesture at button-down time.
+        drumView.onGridNote (65, 100);
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        drumView.onGridNote (65, 0);
+        drumView.onGridNote (67, 100);
+        drumView.onGridNote (67, 0);
+        require (musicalModel.noteClip ().getLoopStart () == loopStartBeforeAccentInterruption
+                && musicalModel.noteClip ().getLoopLength () == loopLengthBeforeAccentInterruption,
+            "Accent on/off transition before pad release left a stale Drum loop gesture");
+
+        // Also cover release while Accent remains active, where the loop row
+        // is temporarily used as the velocity selector.
+        musicalModel.setEditPage (0);
+        drumView.onGridNote (65, 100);
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        drumView.onGridNote (65, 0);
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        drumView.onGridNote (67, 100);
+        drumView.onGridNote (67, 0);
+        require (musicalModel.noteClip ().getLoopStart () == loopStartBeforeAccentInterruption
+                && musicalModel.noteClip ().getLoopLength () == loopLengthBeforeAccentInterruption,
+            "Accent transition while the page pad was held altered the next Drum page tap");
+
+        // A mode switch may interrupt a loop-page press or duplicate gesture.
+        // Deactivation must discard both transient states, and permanent API-17
+        // observers must not repopulate pressed-key feedback while Drum is inactive.
+        final Class<?> drumBaseClass = drumView.getClass ().getSuperclass ();
+        final java.lang.reflect.Field loopPadPressedField = drumBaseClass.getDeclaredField ("loopPadPressed");
+        loopPadPressedField.setAccessible (true);
+        final java.lang.reflect.Field copyNoteField = drumBaseClass.getDeclaredField ("copyNote");
+        copyNoteField.setAccessible (true);
+        loopPadPressedField.setInt (drumView, 5);
+        copyNoteField.set (drumView, new DefaultStepInfo ());
+        viewManager.setActive (Views.SEQUENCER);
+        require (loopPadPressedField.getInt (drumView) == -1 && copyNoteField.get (drumView) == null,
+            "Leaving Drum retained an incomplete loop-pad or duplicate-source gesture");
+
+        final java.lang.reflect.Field selectedDrumPadField = drumBaseClass.getDeclaredField ("selectedPad");
+        selectedDrumPadField.setAccessible (true);
+        selectedDrumPadField.setInt (drumView, 5);
+        drumView.onGridNote (36, 100);
+        drumView.onGridNote (36, 0);
+        require (selectedDrumPadField.getInt (drumView) == 5 && !drumView.getKeyManager ().isKeyPressed (36),
+            "Inactive hybrid Drum accepted pad input or changed its selected sound");
+
+        final Drum4View drum4ObserverView = (Drum4View) viewManager.get (Views.DRUM4);
+        final Drum8View drum8ObserverView = (Drum8View) viewManager.get (Views.DRUM8);
+        for (final INoteObserver observer: TRACK_NOTE_OBSERVERS)
+            observer.call (Math.floorMod (trackIndex, 8), 60, 100);
+        require (!drumView.getKeyManager ().isKeyPressed (60)
+                && !drum4ObserverView.getKeyManager ().isKeyPressed (60)
+                && !drum8ObserverView.getKeyManager ().isKeyPressed (60),
+            "Inactive drum sequencer observer repopulated pressed-key state");
+        viewManager.setActive (Views.DRUM);
+        for (final INoteObserver observer: TRACK_NOTE_OBSERVERS)
+            observer.call (Math.floorMod (trackIndex, 8), 60, 100);
+        require (drumView.getKeyManager ().isKeyPressed (60)
+                && !drum4ObserverView.getKeyManager ().isKeyPressed (60)
+                && !drum8ObserverView.getKeyManager ().isKeyPressed (60),
+            "Drum note observer feedback was not isolated to the active sequencer view");
+        for (final INoteObserver observer: TRACK_NOTE_OBSERVERS)
+            observer.call (Math.floorMod (trackIndex, 8), 60, 0);
+        require (!drumView.getKeyManager ().isKeyPressed (60),
+            "Active Drum note-off observer did not clear pressed-key feedback");
 
         // Drum 4 and Drum 8 have distinct lane/step geometries. Exercise their
         // actual production views with press/release pairs and assert the
