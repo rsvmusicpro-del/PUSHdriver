@@ -2750,6 +2750,7 @@ public final class VirtualPush1RuntimeTest
         // the transition and combine with the next ordinary page tap.
         final double loopStartBeforeAccentInterruption = musicalModel.noteClip ().getLoopStart ();
         final double loopLengthBeforeAccentInterruption = musicalModel.noteClip ().getLoopLength ();
+        musicalModel.setEditPage (0);
         if (setup.getSurface ().getConfiguration ().isAccentActive ())
             midi.device ().tapButton (VirtualPush1Device.ACCENT);
         drumView.onGridNote (65, 100);
