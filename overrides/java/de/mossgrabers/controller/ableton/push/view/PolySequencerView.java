@@ -62,8 +62,12 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     @Override
     public void onActivate ()
     {
-        this.surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.DOWN, this.selectEventHandler);
-        this.surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.UP, this.selectEventHandler);
+        final IHwButton selectButton = this.surface.getButton (ButtonID.SELECT);
+        if (selectButton != null)
+        {
+            selectButton.addEventHandler (ButtonEvent.DOWN, this.selectEventHandler);
+            selectButton.addEventHandler (ButtonEvent.UP, this.selectEventHandler);
+        }
         super.onActivate ();
         this.engine.activate ();
         this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
@@ -72,8 +76,12 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     @Override
     public void onDeactivate ()
     {
-        this.surface.getButton (ButtonID.SELECT).removeEventHandler (ButtonEvent.DOWN, this.selectEventHandler);
-        this.surface.getButton (ButtonID.SELECT).removeEventHandler (ButtonEvent.UP, this.selectEventHandler);
+        final IHwButton selectButton = this.surface.getButton (ButtonID.SELECT);
+        if (selectButton != null)
+        {
+            selectButton.removeEventHandler (ButtonEvent.DOWN, this.selectEventHandler);
+            selectButton.removeEventHandler (ButtonEvent.UP, this.selectEventHandler);
+        }
         this.noteMappingGeneration++;
         this.clearEditNotes ();
         this.engine.deactivate ();
