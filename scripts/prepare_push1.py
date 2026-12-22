@@ -754,6 +754,19 @@ for old, new, label in (
     replace_once(push_colors, old + "\n", new + "\n", label)
 
 
+# Keep the Push 1 sequencer's top navigation row distinct from note and playhead
+# feedback. Warm coral/rose shades preserve inactive, active and selected-page
+# states without reusing the reserved blue, yellow or green status families.
+replace_once(push_colors,
+    "        this.registerColorIndex (AbstractSequencerView.COLOR_PAGE, isPush2 ? PUSH2_COLOR2_WHITE : PUSH1_COLOR2_WHITE);\n"
+    "        this.registerColorIndex (AbstractSequencerView.COLOR_ACTIVE_PAGE, isPush2 ? PUSH2_COLOR2_GREEN : PUSH1_COLOR2_GREEN);\n"
+    "        this.registerColorIndex (AbstractSequencerView.COLOR_SELECTED_PAGE, isPush2 ? PUSH2_COLOR2_OCEAN_HI : PUSH1_COLOR2_OCEAN_HI);\n",
+    "        this.registerColorIndex (AbstractSequencerView.COLOR_PAGE, isPush2 ? PUSH2_COLOR2_WHITE : PUSH1_COLOR2_RED_AMBER);\n"
+    "        this.registerColorIndex (AbstractSequencerView.COLOR_ACTIVE_PAGE, isPush2 ? PUSH2_COLOR2_GREEN : PUSH1_COLOR2_ROSE);\n"
+    "        this.registerColorIndex (AbstractSequencerView.COLOR_SELECTED_PAGE, isPush2 ? PUSH2_COLOR2_OCEAN_HI : PUSH1_COLOR2_MAGENTA_PINK);\n",
+    "Push 1 sequencer page row warm rose status colors")
+
+
 # Root notes in the piano layout must inherit the selected track color on every row.
 piano_helper = root / "src/main/java/de/mossgrabers/framework/view/PianoViewHelper.java"
 replace_once(piano_helper,
