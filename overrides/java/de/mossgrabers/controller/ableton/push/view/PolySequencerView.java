@@ -91,6 +91,14 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     }
 
     @Override
+    public void updateControlSurface ()
+    {
+        this.ensureSelectHandlerRegistered ();
+        super.updateControlSurface ();
+    }
+
+
+    @Override
     public void drawGrid ()
     {
         this.ensureSelectHandlerRegistered ();
