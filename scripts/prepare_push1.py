@@ -1847,8 +1847,19 @@ replace_once(drum_view,
     "        final int step = clip.getCurrentStep ();\n"
     "        final double pageLength = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.pageLengthInBeats (this.sequencerSteps, this.getResolutionIndex ());\n"
     "        final double loopStart = clip.getLoopStart ();\n"
-    "        final int loopStartPad = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.firstPageIntersectingLoop (loopStart, pageLength);\n"
-    "        final int loopEndPad = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.exclusiveLoopEndPage (loopStart + clip.getLoopLength (), pageLength);",
+    "        final double loopEnd = loopStart + clip.getLoopLength ();\n"
+    "        final int loopStartPad;\n"
+    "        final int loopEndPad;\n"
+    "        if (!Double.isFinite (loopStart) || !Double.isFinite (loopEnd) || loopStart < 0 || loopEnd < loopStart)\n"
+    "        {\n"
+    "            loopStartPad = 0;\n"
+    "            loopEndPad = 0;\n"
+    "        }\n"
+    "        else\n"
+    "        {\n"
+    "            loopStartPad = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.firstPageIntersectingLoop (loopStart, pageLength);\n"
+    "            loopEndPad = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.exclusiveLoopEndPage (loopEnd, pageLength);\n"
+    "        }",
     "Drum hybrid fractional page indicators")
 
 # Remove the Push 2 display branch entirely; Push 1 always uses its 2xLCD display.
