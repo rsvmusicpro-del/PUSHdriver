@@ -72,6 +72,8 @@ class SequencerIsolationContractTests(unittest.TestCase):
         assembly = Path("scripts/prepare_push1.py").read_text(encoding="utf-8")
         self.assertIn("this.surface.getViewManager ().getActive () != this", assembly)
         self.assertIn("this.keyManager.clearPressedKeys ();", assembly)
+        self.assertIn("Drum loop gesture cancellation API", assembly)
+        self.assertIn("AccentCommand cancels interrupted Drum loop gesture", assembly)
         write_source = assembly.index("drum_view.write_text(source)")
         self.assertLess(write_source, assembly.index("Drum Accent transition clears interrupted loop gesture"))
         self.assertLess(write_source, assembly.index("Drum page indicator handles absent playhead"))
