@@ -160,8 +160,11 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
         if (!Double.isFinite (loopStart) || !Double.isFinite (loopEnd) || loopStart < 0 || loopEnd < loopStart)
             return;
 
-        final int loopStartPage = (int) Math.ceil (loopStart / pageLength);
-        final int loopEndPage = (int) Math.ceil (loopEnd / pageLength);
+        // A page is in the loop if its interval intersects [loopStart, loopEnd).
+        // The first page therefore uses floor(start/pageLength), while the
+        // exclusive end uses ceil(end/pageLength).
+        final int loopStartPage = Push1RhythmicMath.firstPageIntersectingLoop (loopStart, pageLength);
+        final int loopEndPage = Push1RhythmicMath.exclusiveLoopEndPage (loopEnd, pageLength);
         final int currentStep = clip.doesExist () ? clip.getCurrentStep () : -1;
         final int currentPage = currentStep < 0 ? -1 : currentStep / this.numDisplayCols;
         final IPadGrid gridPad = this.surface.getPadGrid ();
