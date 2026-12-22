@@ -2666,6 +2666,29 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.lastToggle ().getNote () >= 0 && musicalModel.lastToggle ().getNote () <= 127,
             "Drum view produced an invalid drum note row");
 
+        // The hybrid Drum view's loop selector is a 32-step page, not the
+        // classic view's eight-step page. Its loop math and LEDs must preserve
+        // fractional triplet durations for every supported resolution.
+        final int savedDrumResolution = drumView.getResolutionIndex ();
+        for (int resolution = 0; resolution < Resolution.values ().length; resolution++)
+        {
+            drumView.setResolutionIndex (resolution);
+            final double pageBeats = 32.0 * Resolution.getValueAt (resolution);
+            musicalModel.noteClip ().setLoopStart (0.0);
+            musicalModel.noteClip ().setLoopLength (pageBeats);
+            drumView.onGridNote (65, 100); // hybrid Drum page pad 1
+            drumView.onGridNote (67, 100); // hybrid Drum page pad 3
+            drumView.onGridNote (67, 0);
+            drumView.onGridNote (65, 0);
+            require (Math.abs (musicalModel.noteClip ().getLoopStart () - pageBeats) < 1.0e-12
+                    && Math.abs (musicalModel.noteClip ().getLoopLength () - 3.0 * pageBeats) < 1.0e-12,
+                "Hybrid Drum loop did not preserve the exact 32-step page duration at resolution " + resolution
+                    + ": start=" + musicalModel.noteClip ().getLoopStart ()
+                    + ", length=" + musicalModel.noteClip ().getLoopLength ()
+                    + ", expected page=" + pageBeats);
+        }
+        drumView.setResolutionIndex (savedDrumResolution);
+
         // A mode switch may interrupt a loop-page press or duplicate gesture.
         // Deactivation must discard both transient states, and permanent API-17
         // observers must not repopulate pressed-key feedback while Drum is inactive.
