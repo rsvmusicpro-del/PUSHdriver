@@ -83,7 +83,8 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
             selectButton.removeEventHandler (ButtonEvent.UP, this.selectEventHandler);
         }
         this.noteMappingGeneration++;
-        this.clearEditNotes ();
+        if (this.isActive ())
+            this.clearEditNotes ();
         this.engine.deactivate ();
         // API 17 has no observer-unregister operation for the inherited
         // Poly view. Its observer is routed only while this view is active,
