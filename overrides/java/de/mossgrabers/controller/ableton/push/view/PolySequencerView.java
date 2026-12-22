@@ -470,8 +470,6 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
                 return isRecording ? AbstractPlayView.COLOR_RECORD : AbstractPlayView.COLOR_PLAY;
 
             final int mappedNote = this.keyManager.map (note);
-            if (this.noteMemory.containsKey (Integer.valueOf (mappedNote)))
-                return AbstractPlayView.COLOR_PLAY;
             for (final NotePosition editNote: this.getEditNotes ())
             {
                 if (editNote.getNote () == mappedNote)
