@@ -1770,7 +1770,7 @@ replace_once(drum_view,
     "        final int index = note - DRUM_START_KEY;",
     "    public void onGridNote (final int note, final int velocity)\n"
     "    {\n"
-    "        if (!this.model.canSelectedTrackHoldNotes ())\n"
+    "        if (!this.isActive () || !this.model.canSelectedTrackHoldNotes ())\n"
     "            return;\n\n"
     "        final int index = note - DRUM_START_KEY;\n"
     "        if (index < 0 || index >= GRID_COLUMNS * this.allRows || velocity < 0 || velocity > 127)\n"
