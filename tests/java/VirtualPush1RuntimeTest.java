@@ -2862,6 +2862,7 @@ public final class VirtualPush1RuntimeTest
 
         // Also cover release while Accent remains active, where the loop row
         // is temporarily used as the velocity selector.
+        musicalModel.setEditPage (0);
         drumView.onGridNote (65, 100);
         midi.device ().tapButton (VirtualPush1Device.ACCENT);
         drumView.onGridNote (65, 0);
