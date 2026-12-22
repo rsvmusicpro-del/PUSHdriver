@@ -45,6 +45,7 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/framework/view/TrackStateStore.java",
 }
 PATCH_TARGET_ALLOWLIST={
+"de/mossgrabers/controller/ableton/push/command/trigger/AccentCommand.java",
 "de/mossgrabers/framework/daw/midi/DeviceInquiry.java",
 "de/mossgrabers/framework/daw/midi/AbstractMidiOutput.java",
 "de/mossgrabers/framework/daw/midi/IMidiOutput.java",
