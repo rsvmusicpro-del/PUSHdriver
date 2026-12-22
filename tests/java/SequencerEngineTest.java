@@ -296,6 +296,13 @@ public final class SequencerEngineTest
 
             final ClassicSequencerEngine.LoopRange loop =
                     ClassicSequencerEngine.loopRangeForPages (2, 5, pageLength);
+            require (Push1RhythmicMath.firstPageIntersectingLoop (1.25 * pageLength, pageLength) == 1,
+                    "loop starting inside a page includes that partially intersected page for resolution " + resolution);
+            require (Push1RhythmicMath.exclusiveLoopEndPage (2.25 * pageLength, pageLength) == 3,
+                    "loop ending inside a page includes that partially intersected page for resolution " + resolution);
+            require (Push1RhythmicMath.firstPageIntersectingLoop (pageLength, pageLength) == 1
+                    && Push1RhythmicMath.exclusiveLoopEndPage (2 * pageLength, pageLength) == 2,
+                    "exact page boundaries remain half-open for resolution " + resolution);
             require (Math.abs (loop.start () - 2 * expected[resolution]) < 1.0e-12,
                     "fractional loop starts on the first selected page boundary for resolution " + resolution);
             require (Math.abs (loop.length () - 4 * expected[resolution]) < 1.0e-12,
