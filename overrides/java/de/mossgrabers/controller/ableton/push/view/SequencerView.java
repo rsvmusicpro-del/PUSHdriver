@@ -200,16 +200,15 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
 
         if (gesture.isLoopGesture ())
         {
-            final int start = Math.min (gesture.firstPage (), gesture.secondPage ());
-            final int end = Math.max (gesture.firstPage (), gesture.secondPage ()) + 1;
-            final int lengthOfOnePage = this.getLengthOfOnePage (this.numDisplayCols);
-            if (lengthOfOnePage <= 0)
+            final int beatsPerPage = this.getLengthOfOnePage (this.numDisplayCols);
+            if (beatsPerPage <= 0)
                 return;
 
-            final double newStart = (double) start * lengthOfOnePage;
-            clip.setLoopStart (newStart);
-            clip.setLoopLength ((end - start) * lengthOfOnePage);
-            clip.setPlayRange (newStart, (double) end * lengthOfOnePage);
+            final ClassicSequencerEngine.LoopRange loopRange = ClassicSequencerEngine.loopRangeForPages (
+                    gesture.firstPage (), gesture.secondPage (), beatsPerPage);
+            clip.setLoopStart (loopRange.start ());
+            clip.setLoopLength (loopRange.length ());
+            clip.setPlayRange (loopRange.start (), loopRange.end ());
         }
         else
             clip.scrollToPage (gesture.firstPage ());
