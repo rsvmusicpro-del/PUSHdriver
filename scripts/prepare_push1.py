@@ -1786,11 +1786,13 @@ replace_once(drum_view,
     "            return;",
     "Drum hybrid incoming grid-note bounds")
 replace_once(drum_view,
+    "    @Override\n"
     "    public void onDeactivate ()\n",
     "    public void cancelLoopGesture ()\n"
     "    {\n"
     "        this.loopPadPressed = -1;\n"
     "    }\n\n"
+    "    @Override\n"
     "    public void onDeactivate ()\n",
     "Drum loop gesture cancellation API")
 source = drum_view.read_text()
