@@ -22,7 +22,6 @@ import de.mossgrabers.framework.view.AbstractPlayView;
 import de.mossgrabers.framework.daw.data.ITrack;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
