@@ -1823,7 +1823,7 @@ drum_view.write_text(source)
 # quarter-note beats too; the upstream int helper truncates triplet pages.
 replace_once(drum_view,
     "            final int lengthOfOnePad = this.getLengthOfOnePage (this.sequencerSteps);\n"
-    "            \n"
+    "\n"
     "            // Set a new loop between the 2 selected pads\n"
     "            final int newStart = start * lengthOfOnePad;\n"
     "            clip.setLoopStart (newStart);\n"
