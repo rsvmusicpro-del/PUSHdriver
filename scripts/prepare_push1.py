@@ -757,14 +757,19 @@ for old, new, label in (
 # Keep the Push 1 sequencer's top navigation row distinct from note and playhead
 # feedback. Warm coral/rose shades preserve inactive, active and selected-page
 # states without reusing the reserved blue, yellow or green status families.
-replace_once(push_colors,
-    "        this.registerColorIndex (AbstractSequencerView.COLOR_PAGE, isPush2 ? PUSH2_COLOR2_WHITE : PUSH1_COLOR2_WHITE);\n"
-    "        this.registerColorIndex (AbstractSequencerView.COLOR_ACTIVE_PAGE, isPush2 ? PUSH2_COLOR2_GREEN : PUSH1_COLOR2_GREEN);\n"
-    "        this.registerColorIndex (AbstractSequencerView.COLOR_SELECTED_PAGE, isPush2 ? PUSH2_COLOR2_OCEAN_HI : PUSH1_COLOR2_OCEAN_HI);\n",
-    "        this.registerColorIndex (AbstractSequencerView.COLOR_PAGE, PUSH1_COLOR2_RED_AMBER);\n"
-    "        this.registerColorIndex (AbstractSequencerView.COLOR_ACTIVE_PAGE, PUSH1_COLOR2_ROSE);\n"
-    "        this.registerColorIndex (AbstractSequencerView.COLOR_SELECTED_PAGE, PUSH1_COLOR2_MAGENTA_PINK);\n",
-    "Push 1 sequencer page row warm rose status colors")
+for page_state, color in (
+    ("COLOR_PAGE", "PUSH1_COLOR2_RED_AMBER"),
+    ("COLOR_ACTIVE_PAGE", "PUSH1_COLOR2_ROSE"),
+    ("COLOR_SELECTED_PAGE", "PUSH1_COLOR2_MAGENTA_PINK"),
+):
+    page_source = push_colors.read_text()
+    prefix = f"this.registerColorIndex (AbstractSequencerView.{page_state}, "
+    matches = [line for line in page_source.splitlines(keepends=True) if line.strip().startswith(prefix)]
+    if len(matches) != 1:
+        raise SystemExit(f"Push 1 {page_state}: expected exactly one color registration")
+    updated_line = f"        {prefix}{color});\\n"
+    if matches[0] != updated_line:
+        push_colors.write_text(page_source.replace(matches[0], updated_line, 1))
 
 
 # Root notes in the piano layout must inherit the selected track color on every row.
