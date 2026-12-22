@@ -2770,9 +2770,11 @@ public final class VirtualPush1RuntimeTest
         classicCopyNote.setAccessible (true);
         classicLoopPadPressed.setInt (sequencerView, 4);
         classicCopyNote.set (sequencerView, new DefaultStepInfo ());
+        sequencerView.getKeyManager ().setAllKeysPressed (60, 100);
         viewManager.setActive (Views.DRUM);
-        require (classicLoopPadPressed.getInt (sequencerView) == -1 && classicCopyNote.get (sequencerView) == null,
-            "Leaving Classic Sequencer retained an incomplete page or duplicate-source gesture");
+        require (classicLoopPadPressed.getInt (sequencerView) == -1 && classicCopyNote.get (sequencerView) == null
+                && !sequencerView.getKeyManager ().isKeyPressed (60),
+            "Leaving Classic Sequencer retained an incomplete page/copy gesture or pressed-key feedback");
         viewManager.setActive (Views.SEQUENCER);
         musicalModel.setEditPage (0);
         sequencerView.drawGrid ();
