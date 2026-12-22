@@ -4,15 +4,15 @@ package de.mossgrabers.controller.ableton.push.engine.sequencer;
 /** Push 1 classic note-sequencer state engine. */
 public final class ClassicSequencerEngine extends AbstractSequencerEngine
 {
+    /** The eight page indicators correspond to eight selectable loop pages. */
+    public static final int PAGE_COUNT = 8;
+
     private boolean followPlayhead = true;
     private final boolean [] heldPagePads = new boolean [PAGE_COUNT];
     private int heldPageCount;
     private int firstPressedPage = -1;
     private int secondPressedPage = -1;
     private boolean invalidPageGesture;
-
-    /** The eight page indicators correspond to eight selectable loop pages. */
-    public static final int PAGE_COUNT = 8;
 
     /** A loop range expressed in Bitwig beats. */
     public record LoopRange (double start, double length, double end)
