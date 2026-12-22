@@ -597,6 +597,32 @@ replace_once(poly_sequencer,
     "        });",
     "Poly sequencer active-view note observer routing")
 
+# Drum sequencer views also register a permanent API-17 note observer. Gate
+# its pressed-key feedback to the active view; otherwise a note played in a
+# different mode can repopulate the inactive Drum view after onDeactivate().
+drum_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
+replace_once(drum_view,
+    "        tb.addNoteObserver (this::updateNote);",
+    "        tb.addNoteObserver ((trackIndex, note, velocity) -> {\n"
+    "            if (this.surface.getViewManager ().getActive () == this)\n"
+    "                this.updateNote (trackIndex, note, velocity);\n"
+    "        });",
+    "Drum sequencer active-view note observer routing")
+
+# A pad press can be interrupted by switching views before its release.
+# Clear transient loop-selection and duplicate-source state on deactivation so
+# the next visit cannot complete an abandoned gesture or copy an old step.
+replace_once(drum_view,
+    "    public void onDeactivate ()\n"
+    "    {\n"
+    "        super.onDeactivate ();",
+    "    public void onDeactivate ()\n"
+    "    {\n"
+    "        this.loopPadPressed = -1;\n"
+    "        this.copyNote = null;\n"
+    "        super.onDeactivate ();",
+    "Drum sequencer transient gesture cleanup")
+
 source = poly_sequencer.read_text()
 old = """                if (hilite)
                     return COLOR_STEP_HILITE_CONTENT;
