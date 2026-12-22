@@ -35,14 +35,22 @@ public final class Push1EncoderRelativeTest
         // Bitwig can pass an already-decoded signed relative delta to decode().
         // Negative values in the Push 1 two's-complement delta range must remain
         // valid and must move the parameter in the negative direction.
-        if (changer.decode (-1) != -1 || changer.decode (-64) != -64)
-            throw new AssertionError ("Signed relative encoder deltas were not preserved");
-        if (changer.encode (-1) != 127 || changer.changeValue (-1, 512) != changer.changeValue (127, 512))
-            throw new AssertionError ("Already-decoded -1 delta did not match the equivalent negative MIDI tick");
-        if (changer.changeValue (-1, 512) >= 512)
-            throw new AssertionError ("Already-decoded -1 delta did not decrement the parameter");
-        if (changer.isIncrease (-1))
-            throw new AssertionError ("Negative signed encoder delta was classified as an increase");
+        // Verify the entire signed delta domain against its equivalent raw MIDI byte.
+        // This catches off-by-one errors at both ends, not just the common -1 tick.
+        for (int delta = -64; delta < 0; delta++)
+        {
+            final int wireValue = 128 + delta;
+            if (changer.decode (delta) != delta)
+                throw new AssertionError ("Signed delta was not preserved: " + delta);
+            if (changer.encode (delta) != wireValue)
+                throw new AssertionError ("Signed delta did not encode to its MIDI byte: " + delta);
+            if (changer.changeValue (delta, 512) != changer.changeValue (wireValue, 512))
+                throw new AssertionError ("Signed delta differs from equivalent MIDI byte: " + delta);
+            if (changer.changeValue (delta, 512) >= 512)
+                throw new AssertionError ("Negative signed delta did not decrement parameter: " + delta);
+            if (changer.isIncrease (delta))
+                throw new AssertionError ("Negative signed delta classified as increase: " + delta);
+        }
 
         if (changer.decode (0) != 0 || changer.changeValue (0, 512) != 512)
             throw new AssertionError ("Zero-delta encoder event must be a no-op");
