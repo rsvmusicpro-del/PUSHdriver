@@ -2763,7 +2763,16 @@ public final class VirtualPush1RuntimeTest
         sequencerView.onRight (ButtonEvent.DOWN);
         require (musicalModel.editPage () == 4,
             "Manual paging did not lock the Classic Sequencer before view transition");
+        final Class<?> noteSequencerBaseClass = Class.forName ("de.mossgrabers.framework.view.sequencer.AbstractNoteSequencerView");
+        final java.lang.reflect.Field classicLoopPadPressed = noteSequencerBaseClass.getDeclaredField ("loopPadPressed");
+        classicLoopPadPressed.setAccessible (true);
+        final java.lang.reflect.Field classicCopyNote = noteSequencerBaseClass.getDeclaredField ("copyNote");
+        classicCopyNote.setAccessible (true);
+        classicLoopPadPressed.setInt (sequencerView, 4);
+        classicCopyNote.set (sequencerView, new DefaultStepInfo ());
         viewManager.setActive (Views.DRUM);
+        require (classicLoopPadPressed.getInt (sequencerView) == -1 && classicCopyNote.get (sequencerView) == null,
+            "Leaving Classic Sequencer retained an incomplete page or duplicate-source gesture");
         viewManager.setActive (Views.SEQUENCER);
         musicalModel.setEditPage (0);
         sequencerView.drawGrid ();
