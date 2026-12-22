@@ -1818,6 +1818,39 @@ accent_source = accent_source.replace(
 source = source[:accent_start] + accent_source + source[accent_end:]
 drum_view.write_text(source)
 
+# The hybrid Drum view uses a 32-step page and the same fractional note
+# resolutions as the classic sequencer. Keep its loop boundaries in Bitwig
+# quarter-note beats too; the upstream int helper truncates triplet pages.
+replace_once(drum_view,
+    "            final int lengthOfOnePad = this.getLengthOfOnePage (this.sequencerSteps);\n"
+    "            \n"
+    "            // Set a new loop between the 2 selected pads\n"
+    "            final int newStart = start * lengthOfOnePad;\n"
+    "            clip.setLoopStart (newStart);\n"
+    "            clip.setLoopLength ((end - start) * lengthOfOnePad);\n"
+    "            clip.setPlayRange (newStart, (double) end * lengthOfOnePad);",
+    "            final double pageLength = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.pageLengthInBeats (this.sequencerSteps, this.getResolutionIndex ());\n"
+    "            \n"
+    "            // Set a new loop between the 2 selected pads.\n"
+    "            final double newStart = start * pageLength;\n"
+    "            clip.setLoopStart (newStart);\n"
+    "            clip.setLoopLength ((end - start) * pageLength);\n"
+    "            clip.setPlayRange (newStart, (double) end * pageLength);",
+    "Drum hybrid fractional loop sizing")
+
+replace_once(drum_view,
+    "        final int step = clip.getCurrentStep ();\n"
+    "        final int lengthOfOnePad = this.getLengthOfOnePage (this.sequencerSteps);\n"
+    "        final double loopStart = clip.getLoopStart ();\n"
+    "        final int loopStartPad = (int) Math.ceil (loopStart / lengthOfOnePad);\n"
+    "        final int loopEndPad = (int) Math.ceil ((loopStart + clip.getLoopLength ()) / lengthOfOnePad);",
+    "        final int step = clip.getCurrentStep ();\n"
+    "        final double pageLength = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.pageLengthInBeats (this.sequencerSteps, this.getResolutionIndex ());\n"
+    "        final double loopStart = clip.getLoopStart ();\n"
+    "        final int loopStartPad = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.firstPageIntersectingLoop (loopStart, pageLength);\n"
+    "        final int loopEndPad = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.exclusiveLoopEndPage (loopStart + clip.getLoopLength (), pageLength);",
+    "Drum hybrid fractional page indicators")
+
 # Remove the Push 2 display branch entirely; Push 1 always uses its 2xLCD display.
 setup = root / "src/main/java/de/mossgrabers/controller/ableton/push/PushControllerSetup.java"
 source = setup.read_text()
