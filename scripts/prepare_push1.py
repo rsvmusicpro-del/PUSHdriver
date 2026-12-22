@@ -767,7 +767,7 @@ for page_state, color in (
     matches = [line for line in page_source.splitlines(keepends=True) if line.strip().startswith(prefix)]
     if len(matches) != 1:
         raise SystemExit(f"Push 1 {page_state}: expected exactly one color registration")
-    updated_line = f"        {prefix}{color});\\n"
+    updated_line = f"        {prefix}{color});\n"
     if matches[0] != updated_line:
         push_colors.write_text(page_source.replace(matches[0], updated_line, 1))
 
