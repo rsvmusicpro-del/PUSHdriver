@@ -42,11 +42,13 @@ public final class Push1RelativeValueChanger extends TwosComplementValueChanger
     @Override
     public int decode (final int control)
     {
-        // The framework also calls decode with values from the DAW's parameter
-        // domain (typically 0..1023), not only raw MIDI bytes. Keep its domain
-        // guard here; MIDI data bytes are already seven-bit at the input layer.
-        if (control < 0 || control >= this.getUpperBound ())
-            throw new IllegalArgumentException ("Push 1 relative encoder value is outside the host value range: " + control);
+        // Some Bitwig parameter callbacks deliver an already-decoded signed
+        // relative delta (for example -1) instead of the original 7-bit MIDI
+        // byte. Accept that signed domain as well as the host's non-negative
+        // value domain; raw MIDI bytes are decoded by the same two's-complement
+        // mapping in the superclass.
+        if (control < -64 || control >= this.getUpperBound ())
+            throw new IllegalArgumentException ("Push 1 relative encoder value is outside the supported range: " + control);
         return super.decode (control);
     }
 
