@@ -2286,12 +2286,18 @@ public final class VirtualPush1RuntimeTest
         polySequencerView.onGridNote (37, 100);
         polySequencerView.onGridNote (37, 0);
         midi.device ().releaseButton (VirtualPush1Device.SELECT);
-        require (polyEditNotes.size () == 1 && polyEditNotes.get (0).getNote () == mappedSecondNote,
+        @SuppressWarnings ("unchecked")
+        final java.util.List<NotePosition> individuallyEditedNotes =
+            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
+        require (individuallyEditedNotes.size () == 1 && individuallyEditedNotes.get (0).getNote () == mappedSecondNote,
             "Poly SELECT+lower-pad did not isolate one note for duration editing");
 
         polySequencerView.onGridNote (69, 100); // next step closes the previous note editor
         polySequencerView.onGridNote (69, 0);
-        require (polyEditNotes.isEmpty (),
+        @SuppressWarnings ("unchecked")
+        final java.util.List<NotePosition> editNotesAfterNextStep =
+            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
+        require (editNotesAfterNextStep.isEmpty (),
             "Selecting another Poly step did not close the previous note editor");
 
         // Remove the test notes from both steps so later color/observer checks
