@@ -50,6 +50,10 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
     @Override
     public void onDeactivate ()
     {
+        if (this.isActive ())
+            this.clearEditNotes ();
+        this.loopPadPressed = -1;
+        this.copyNote = null;
         this.engine.deactivate ();
         super.onDeactivate ();
     }
