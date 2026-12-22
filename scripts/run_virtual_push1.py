@@ -96,6 +96,7 @@ def main() -> int:
     run([sys.executable, "scripts/verify_push1_manual_distribution.py"])
     run([sys.executable, "scripts/check_runtime_dependency_minimality.py"])
     run([sys.executable, "scripts/check_push1_color_palette.py"])
+    run([sys.executable, "scripts/check_push1_sequencer_page_colors.py"])
     run([sys.executable, "scripts/check_source_ownership.py"])
     run([sys.executable, "scripts/check_engine_architecture.py"])
     run([sys.executable, "scripts/check_push1_menu_row_contract.py"])
