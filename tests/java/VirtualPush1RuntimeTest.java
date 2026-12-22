@@ -2575,6 +2575,40 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.editPage () == 2,
             "Reverse-order loop gesture changed the selected edit page");
 
+        // Verify all eight grid resolutions against Bitwig's beat-based loop
+        // contract. Triplet page lengths are fractional; 1/32T must not collapse
+        // to a zero-length page, and the physical page LEDs must show the loop.
+        final int savedResolution = sequencerView.getResolutionIndex ();
+        for (int resolution = 0; resolution < Resolution.values ().length; resolution++)
+        {
+            sequencerView.setResolutionIndex (resolution);
+            final double pageBeats = 8.0 * Resolution.getValueAt (resolution);
+            musicalModel.noteClip ().setLoopStart (0.0);
+            musicalModel.noteClip ().setLoopLength (pageBeats);
+            midi.device ().pressPad (7, 1, 100);
+            midi.device ().pressPad (7, 3, 100);
+            midi.device ().releasePad (7, 1);
+            require (musicalModel.noteClip ().getLoopStart () == 0.0
+                    && musicalModel.noteClip ().getLoopLength () == pageBeats,
+                "Fractional sequencer loop changed before both page pads were released at resolution " + resolution);
+            midi.device ().releasePad (7, 3);
+            require (Math.abs (musicalModel.noteClip ().getLoopStart () - pageBeats) < 1.0e-12
+                    && Math.abs (musicalModel.noteClip ().getLoopLength () - 3.0 * pageBeats) < 1.0e-12,
+                "Classic Sequencer did not apply exact fractional page boundaries at resolution " + resolution
+                    + ": start=" + musicalModel.noteClip ().getLoopStart ()
+                    + ", length=" + musicalModel.noteClip ().getLoopLength ()
+                    + ", expected page=" + pageBeats);
+            sequencerView.drawGrid ();
+            setup.flush ();
+            drainScheduled (state, 6);
+            hardware.flush ();
+            final int inLoopPageColor = surface.getPadGrid ().getLightInfo (93).getColor ();
+            final int outsideLoopPageColor = surface.getPadGrid ().getLightInfo (96).getColor ();
+            require (inLoopPageColor != outsideLoopPageColor,
+                "Classic Sequencer page LEDs did not distinguish fractional loop and outside pages at resolution " + resolution);
+        }
+        sequencerView.setResolutionIndex (savedResolution);
+
         musicalModel.setCurrentStep (24);
         sequencerView.drawGrid ();
         setup.flush ();
