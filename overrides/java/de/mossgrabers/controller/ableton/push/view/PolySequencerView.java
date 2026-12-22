@@ -163,6 +163,12 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
             this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
             return;
         }
+        if (velocity == 0 && this.suppressedNotePads.remove (Integer.valueOf (note)))
+        {
+            this.keyManager.setAllKeysPressed (mappedNote, 0);
+            this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
+            return;
+        }
 
         final List<NotePosition> editNotes = this.getEditNotes ();
         if (!editNotes.isEmpty ())
