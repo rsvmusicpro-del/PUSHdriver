@@ -2689,6 +2689,23 @@ public final class VirtualPush1RuntimeTest
         }
         drumView.setResolutionIndex (savedDrumResolution);
 
+        // Toggling Accent while a loop pad is held repurposes the area
+        // for velocity selection. The abandoned page gesture must not survive
+        // the transition and combine with the next ordinary page tap.
+        final double loopStartBeforeAccentInterruption = musicalModel.noteClip ().getLoopStart ();
+        final double loopLengthBeforeAccentInterruption = musicalModel.noteClip ().getLoopLength ();
+        if (setup.getSurface ().getConfiguration ().isAccentActive ())
+            midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        drumView.onGridNote (65, 100);
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        drumView.onGridNote (65, 0);
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        drumView.onGridNote (67, 100);
+        drumView.onGridNote (67, 0);
+        require (musicalModel.noteClip ().getLoopStart () == loopStartBeforeAccentInterruption
+                && musicalModel.noteClip ().getLoopLength () == loopLengthBeforeAccentInterruption,
+            "Accent transition allowed an abandoned Drum loop-pad gesture to alter the next page tap");
+
         // A mode switch may interrupt a loop-page press or duplicate gesture.
         // Deactivation must discard both transient states, and permanent API-17
         // observers must not repopulate pressed-key feedback while Drum is inactive.
