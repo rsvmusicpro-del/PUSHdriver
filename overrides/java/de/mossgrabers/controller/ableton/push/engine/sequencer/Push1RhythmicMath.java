@@ -31,4 +31,22 @@ public final class Push1RhythmicMath
 
         return (double) stepCount * NUMERATORS[resolutionIndex] / DENOMINATORS[resolutionIndex];
     }
+
+    /**
+     * Preserve the pinned framework's whole-beat floor contract for callers
+     * outside the classic Push 1 page/loop path (notably Poly Sequencer).
+     *
+     * @param stepCount Number of displayed sequencer steps
+     * @param resolutionIndex DrivenByMoss resolution index (0..7)
+     * @return The mathematical floor in whole beats
+     */
+    public static int floorPageLength (final int stepCount, final int resolutionIndex)
+    {
+        if (resolutionIndex < 0 || resolutionIndex >= NUMERATORS.length)
+            throw new IllegalArgumentException ("Resolution index outside [0,7]: " + resolutionIndex);
+
+        final long numerator = (long) stepCount * NUMERATORS[resolutionIndex];
+        final long result = Math.floorDiv (numerator, DENOMINATORS[resolutionIndex]);
+        return (int) Math.max (Integer.MIN_VALUE, Math.min (Integer.MAX_VALUE, result));
+    }
 }
