@@ -15,12 +15,18 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertIn("extends AbstractNoteSequencerView", classic)
         self.assertIn("extends AbstractPolySequencerView", poly)
 
-    def test_poly_uses_drivenbymoss_note_and_step_event_handlers(self):
+    def test_poly_keeps_upstream_step_handlers_and_owns_documented_note_selection(self):
         source = POLY_VIEW.read_text(encoding="utf-8")
-        self.assertNotIn("void handleNoteArea", source)
-        self.assertNotIn("void handleSequencerArea", source)
+        self.assertIn("void handleNoteArea", source)
+        self.assertNotIn("void handleSequencerArea (", source)
         self.assertIn("onGridNoteLongPress", source)
         self.assertIn("handleSequencerAreaButtonCombinations", source)
+        self.assertIn("this.surface.isSelectPressed ()", source)
+        self.assertIn("this.surface.setKeyTranslationTable", source)
+        self.assertIn("this.noteMemory.containsKey", source)
+        self.assertNotIn("now - this.lastPressedNoteTime > 500", source)
+        self.assertIn("addEventHandler (ButtonEvent.DOWN, this.selectEventHandler)", source)
+        self.assertIn("removeEventHandler (ButtonEvent.UP, this.selectEventHandler)", source)
 
     def test_fundamental_track_color_precedes_upstream_key_feedback(self):
         source = POLY_VIEW.read_text(encoding="utf-8")
