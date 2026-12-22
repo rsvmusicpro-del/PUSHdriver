@@ -2848,6 +2848,20 @@ public final class VirtualPush1RuntimeTest
         musicalModel.setEditPage (0);
         if (setup.getSurface ().getConfiguration ().isAccentActive ())
             midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        // Toggle Accent on and back off before releasing the held page pad.
+        // The Accent command must cancel the gesture at button-down time.
+        drumView.onGridNote (65, 100);
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        midi.device ().tapButton (VirtualPush1Device.ACCENT);
+        drumView.onGridNote (65, 0);
+        drumView.onGridNote (67, 100);
+        drumView.onGridNote (67, 0);
+        require (musicalModel.noteClip ().getLoopStart () == loopStartBeforeAccentInterruption
+                && musicalModel.noteClip ().getLoopLength () == loopLengthBeforeAccentInterruption,
+            "Accent on/off transition before pad release left a stale Drum loop gesture");
+
+        // Also cover release while Accent remains active, where the loop row
+        // is temporarily used as the velocity selector.
         drumView.onGridNote (65, 100);
         midi.device ().tapButton (VirtualPush1Device.ACCENT);
         drumView.onGridNote (65, 0);
@@ -2856,7 +2870,7 @@ public final class VirtualPush1RuntimeTest
         drumView.onGridNote (67, 0);
         require (musicalModel.noteClip ().getLoopStart () == loopStartBeforeAccentInterruption
                 && musicalModel.noteClip ().getLoopLength () == loopLengthBeforeAccentInterruption,
-            "Accent transition allowed an abandoned Drum loop-pad gesture to alter the next page tap");
+            "Accent transition while the page pad was held altered the next Drum page tap");
 
         // A mode switch may interrupt a loop-page press or duplicate gesture.
         // Deactivation must discard both transient states, and permanent API-17
