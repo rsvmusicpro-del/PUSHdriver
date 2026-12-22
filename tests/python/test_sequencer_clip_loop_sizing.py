@@ -47,6 +47,9 @@ class SequencerClipLoopSizingTests(unittest.TestCase):
         self.assertIn("Drum hybrid fractional page indicators", assembly)
         self.assertIn("firstPageIntersectingLoop", assembly)
         self.assertIn("exclusiveLoopEndPage", assembly)
+        write_source = assembly.index("drum_view.write_text(source)")
+        self.assertLess(write_source, assembly.index("Drum Accent transition clears interrupted loop gesture"))
+        self.assertLess(write_source, assembly.index("Drum page indicator handles absent playhead"))
 
 
 if __name__ == "__main__":
