@@ -45,6 +45,7 @@ import de.mossgrabers.framework.daw.data.bank.IMarkerBank;
 import de.mossgrabers.framework.daw.data.bank.IDrumPadBank;
 import de.mossgrabers.framework.daw.clip.INoteClip;
 import de.mossgrabers.framework.daw.clip.IStepInfo;
+import de.mossgrabers.framework.daw.clip.DefaultStepInfo;
 import de.mossgrabers.framework.daw.clip.NotePosition;
 import de.mossgrabers.framework.daw.clip.StepState;
 import de.mossgrabers.framework.daw.constants.Resolution;
@@ -2664,6 +2665,40 @@ public final class VirtualPush1RuntimeTest
                 + ", note=" + musicalModel.lastToggle ().getNote ());
         require (musicalModel.lastToggle ().getNote () >= 0 && musicalModel.lastToggle ().getNote () <= 127,
             "Drum view produced an invalid drum note row");
+
+        // A mode switch may interrupt a loop-page press or duplicate gesture.
+        // Deactivation must discard both transient states, and permanent API-17
+        // observers must not repopulate pressed-key feedback while Drum is inactive.
+        final Class<?> drumBaseClass = drumView.getClass ().getSuperclass ();
+        final java.lang.reflect.Field loopPadPressedField = drumBaseClass.getDeclaredField ("loopPadPressed");
+        loopPadPressedField.setAccessible (true);
+        final java.lang.reflect.Field copyNoteField = drumBaseClass.getDeclaredField ("copyNote");
+        copyNoteField.setAccessible (true);
+        loopPadPressedField.setInt (drumView, 5);
+        copyNoteField.set (drumView, new DefaultStepInfo ());
+        viewManager.setActive (Views.SEQUENCER);
+        require (loopPadPressedField.getInt (drumView) == -1 && copyNoteField.get (drumView) == null,
+            "Leaving Drum retained an incomplete loop-pad or duplicate-source gesture");
+
+        final Drum4View drum4ObserverView = (Drum4View) viewManager.get (Views.DRUM4);
+        final Drum8View drum8ObserverView = (Drum8View) viewManager.get (Views.DRUM8);
+        for (final INoteObserver observer: TRACK_NOTE_OBSERVERS)
+            observer.call (Math.floorMod (trackIndex, 8), 60, 100);
+        require (!drumView.getKeyManager ().isKeyPressed (60)
+                && !drum4ObserverView.getKeyManager ().isKeyPressed (60)
+                && !drum8ObserverView.getKeyManager ().isKeyPressed (60),
+            "Inactive drum sequencer observer repopulated pressed-key state");
+        viewManager.setActive (Views.DRUM);
+        for (final INoteObserver observer: TRACK_NOTE_OBSERVERS)
+            observer.call (Math.floorMod (trackIndex, 8), 60, 100);
+        require (drumView.getKeyManager ().isKeyPressed (60)
+                && !drum4ObserverView.getKeyManager ().isKeyPressed (60)
+                && !drum8ObserverView.getKeyManager ().isKeyPressed (60),
+            "Drum note observer feedback was not isolated to the active sequencer view");
+        for (final INoteObserver observer: TRACK_NOTE_OBSERVERS)
+            observer.call (Math.floorMod (trackIndex, 8), 60, 0);
+        require (!drumView.getKeyManager ().isKeyPressed (60),
+            "Active Drum note-off observer did not clear pressed-key feedback");
 
         // Drum 4 and Drum 8 have distinct lane/step geometries. Exercise their
         // actual production views with press/release pairs and assert the
