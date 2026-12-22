@@ -1717,6 +1717,14 @@ replace_once(drum_view,
 # before deriving a lane, reading button velocity or mutating the note clip.
 drum_lane_view = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumLaneView.java"
 replace_once(drum_lane_view,
+    "        if (!this.isActive ())\n"
+    "            return;\n\n"
+    "        final int index = note - DRUM_START_KEY;",
+    "        if (this.surface.getViewManager ().getActive () != this)\n"
+    "            return;\n\n"
+    "        final int index = note - DRUM_START_KEY;",
+    "Drum4/Drum8 active-view input isolation")
+replace_once(drum_lane_view,
     "        final int index = note - DRUM_START_KEY;\n"
     "        final int x = index % this.numColumns;",
     "        final int index = note - DRUM_START_KEY;\n"
