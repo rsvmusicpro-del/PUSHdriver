@@ -198,6 +198,7 @@ def apply(root, replace_once):
         "    {\n"
         "        this.loopPadPressed = -1;\n"
         "        this.copyNote = null;\n"
+        "        this.keyManager.clearPressedKeys ();\n"
         "        super.onDeactivate ();",
         "    public void onDeactivate ()\n"
         "    {\n"
@@ -207,6 +208,7 @@ def apply(root, replace_once):
         "        this.activeTrackPosition = -1;\n"
         "        this.loopPadPressed = -1;\n"
         "        this.copyNote = null;\n"
+        "        this.keyManager.clearPressedKeys ();\n"
         "        super.onDeactivate ();",
         "Drum view deactivation saves selected track and clears transient gestures")
     replace_once(drum_view,
