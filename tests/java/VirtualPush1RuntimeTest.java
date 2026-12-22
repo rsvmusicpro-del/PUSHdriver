@@ -2189,6 +2189,62 @@ public final class VirtualPush1RuntimeTest
         require (mappedRoot >= 0 && Math.floorMod (mappedRoot, 12) == scaleModel[0].getScaleOffset (),
             "Poly Sequencer lower grid did not map its root note from the active Scale");
 
+        // Poly's documented note-selection workflow is persistent: SELECT+pad
+        // adds/removes a pitch without forwarding a note to Bitwig; ordinary
+        // note releases do not clear the programming selection.
+        final java.lang.reflect.Field polyNoteMemoryField = AbstractPolySequencerView.class.getDeclaredField ("noteMemory");
+        polyNoteMemoryField.setAccessible (true);
+        @SuppressWarnings ("unchecked")
+        final java.util.Map<Integer, Integer> polyNoteMemory =
+            (java.util.Map<Integer, Integer>) polyNoteMemoryField.get (polySequencerView);
+        polyNoteMemory.clear ();
+        final int originalRootTranslation = setup.getSurface ().getKeyTranslationTable ()[36];
+        require (originalRootTranslation >= 0, "Poly lower keyboard note mapping was not initialized");
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        require (setup.getSurface ().getKeyTranslationTable ()[36] == -1,
+            "Poly SELECT did not suppress lower-grid MIDI note output");
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        require (polyNoteMemory.containsKey (Integer.valueOf (mappedRoot)),
+            "Poly SELECT+pad did not add the mapped note to programming selection");
+        require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
+            "Poly SELECT+pad incorrectly marked a note as sounding");
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
+            "Poly SELECT release did not restore lower-grid MIDI note output");
+
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (!polyNoteMemory.containsKey (Integer.valueOf (mappedRoot)),
+            "Poly SELECT+pad did not remove an already selected note");
+
+        final int mappedSecondNote = polySequencerView.getKeyManager ().map (37);
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        final java.lang.reflect.Field lastPressedNoteTimeField = AbstractPolySequencerView.class.getDeclaredField ("lastPressedNoteTime");
+        lastPressedNoteTimeField.setAccessible (true);
+        lastPressedNoteTimeField.setLong (polySequencerView, 0L);
+        polySequencerView.onGridNote (37, 100);
+        polySequencerView.onGridNote (37, 0);
+        require (polyNoteMemory.containsKey (Integer.valueOf (mappedRoot))
+                && polyNoteMemory.containsKey (Integer.valueOf (mappedSecondNote)),
+            "Poly programming selection did not persist across a pause between note entries");
+
+        final int polyStepToggleStart = musicalModel.toggleCount ();
+        polySequencerView.onGridNote (68, 100); // first step row, column 0 (step 24)
+        polySequencerView.onGridNote (68, 0);
+        require (musicalModel.toggleCount () == polyStepToggleStart + 2,
+            "Poly step pad did not insert every pitch in the persistent note selection");
+        final NotePosition polyInsertedRoot = new NotePosition (0, 24, mappedRoot);
+        final NotePosition polyInsertedSecond = new NotePosition (0, 24, mappedSecondNote);
+        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START,
+            "Poly step did not contain both selected pitches");
+        polyNoteMemory.clear ();
+        polySequencerView.getKeyManager ().clearPressedKeys ();
+
         // Invalid MIDI notes must never be converted into negative Poly clip steps.
         // Seed the lower keyboard's chord memory so the inherited handler would
         // otherwise attempt to write notes when an out-of-grid note is released.
