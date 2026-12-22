@@ -29,8 +29,28 @@ public final class Push1EncoderRelativeTest
         // DrivenByMoss also routes host-resolution values through decode()
         // (e.g. TempoCommand.isIncrease(1023)); they must remain in-domain.
         changer.decode (1023);
-        assertInvalidDecode (changer, -1);
+        assertInvalidDecode (changer, -65);
         assertInvalidDecode (changer, 1024);
+
+        // Bitwig can pass an already-decoded signed relative delta to decode().
+        // Negative values in the Push 1 two's-complement delta range must remain
+        // valid and must move the parameter in the negative direction.
+        // Verify the entire signed delta domain against its equivalent raw MIDI byte.
+        // This catches off-by-one errors at both ends, not just the common -1 tick.
+        for (int delta = -64; delta < 0; delta++)
+        {
+            final int wireValue = 128 + delta;
+            if (changer.decode (delta) != delta)
+                throw new AssertionError ("Signed delta was not preserved: " + delta);
+            if (changer.encode (delta) != wireValue)
+                throw new AssertionError ("Signed delta did not encode to its MIDI byte: " + delta);
+            if (changer.changeValue (delta, 512) != changer.changeValue (wireValue, 512))
+                throw new AssertionError ("Signed delta differs from equivalent MIDI byte: " + delta);
+            if (changer.changeValue (delta, 512) >= 512)
+                throw new AssertionError ("Negative signed delta did not decrement parameter: " + delta);
+            if (changer.isIncrease (delta))
+                throw new AssertionError ("Negative signed delta classified as increase: " + delta);
+        }
 
         if (changer.decode (0) != 0 || changer.changeValue (0, 512) != 512)
             throw new AssertionError ("Zero-delta encoder event must be a no-op");
