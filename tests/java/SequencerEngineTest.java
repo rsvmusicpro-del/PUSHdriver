@@ -2,6 +2,7 @@ import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.AbstractSequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.ClassicSequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.PolySequencerEngine;
+import de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath;
 
 import java.lang.reflect.Field;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.SequencerEngine.ActivationToken;
@@ -20,6 +21,7 @@ public final class SequencerEngineTest
         testClassicPageFollowPolicy ();
         testClassicPagePadGestures ();
         testClassicLoopRangeSizing ();
+        testPush1FractionalPageLengths ();
         testPolyGridAndScaleRules ();
         System.out.println ("SequencerEngineTest: all checks passed.");
     }
@@ -283,7 +285,46 @@ public final class SequencerEngineTest
         expectInvalidLoopRange (0, 1, 0);
     }
 
-    private static void expectInvalidLoopRange (final int first, final int second, final int beatsPerPage)
+    private static void testPush1FractionalPageLengths ()
+    {
+        final double [] expected = {8.0, 16.0 / 3.0, 4.0, 8.0 / 3.0, 2.0, 4.0 / 3.0, 1.0, 2.0 / 3.0};
+        for (int resolution = 0; resolution < expected.length; resolution++)
+        {
+            final double pageLength = Push1RhythmicMath.pageLengthInBeats (8, resolution);
+            require (Math.abs (pageLength - expected[resolution]) < 1.0e-12,
+                    "eight-step page has exact quarter-note duration for resolution " + resolution);
+
+            final ClassicSequencerEngine.LoopRange loop =
+                    ClassicSequencerEngine.loopRangeForPages (2, 5, pageLength);
+            require (Math.abs (loop.start () - 2 * expected[resolution]) < 1.0e-12,
+                    "fractional loop starts on the first selected page boundary for resolution " + resolution);
+            require (Math.abs (loop.length () - 4 * expected[resolution]) < 1.0e-12,
+                    "fractional loop includes both selected pages for resolution " + resolution);
+            require (Math.abs (loop.end () - 6 * expected[resolution]) < 1.0e-12,
+                    "fractional loop ends after the final selected page for resolution " + resolution);
+        }
+
+        boolean rejected = false;
+        try
+        {
+            Push1RhythmicMath.pageLengthInBeats (0, 7);
+        }
+        catch (final IllegalArgumentException expectedFailure)
+        {
+            rejected = true;
+        }
+        require (rejected, "zero display columns are rejected");
+
+        expectInvalidLoopRange (-1, 1, 8);
+        expectInvalidLoopRange (0, ClassicSequencerEngine.PAGE_COUNT, 8);
+        expectInvalidLoopRange (3, 3, 8);
+        expectInvalidLoopRange (0, 1, 0);
+        expectInvalidLoopRange (0, 1, Double.NaN);
+        expectInvalidLoopRange (0, 1, Double.POSITIVE_INFINITY);
+    }
+
+
+    private static void expectInvalidLoopRange (final int first, final int second, final double beatsPerPage)
     {
         boolean rejected = false;
         try
