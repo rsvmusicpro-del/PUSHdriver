@@ -10,8 +10,6 @@ import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.PolySequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath;
 import de.mossgrabers.framework.controller.ButtonID;
-import de.mossgrabers.framework.controller.hardware.ButtonEventHandler;
-import de.mossgrabers.framework.utils.ButtonEvent;
 import de.mossgrabers.framework.controller.hardware.IHwButton;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.clip.INoteClip;
@@ -39,21 +37,9 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
 {
     /** The feature-local Push 1 Poly Sequencer engine. */
     private final PolySequencerEngine engine = new PolySequencerEngine ();
-    private long noteMappingGeneration;
-    private boolean selectHandlerRegistered;
     private final Set<Integer> suppressedNotePads = new HashSet<> ();
     private final Set<Integer> normalHeldPads = new HashSet<> ();
 
-    /**
-     * SELECT temporarily suppresses lower-grid MIDI note output so the pads
-     * can edit the persistent note selection without sounding notes.
-     */
-    private final ButtonEventHandler selectEventHandler = event -> {
-        if (!this.isActive ())
-            return;
-        this.noteMappingGeneration++;
-        this.applyPolyNoteInputMapping (event == ButtonEvent.DOWN);
-    };
     // The inherited Poly renderer aggregates 128 pitches for each visible
     // step. Reuse its tiny scratch objects instead of allocating them on every
     // refresh; getStep's result is consumed synchronously by the renderer.
@@ -63,7 +49,6 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     @Override
     public void onActivate ()
     {
-        this.ensureSelectHandlerRegistered ();
         super.onActivate ();
         this.engine.activate ();
         this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
@@ -72,8 +57,6 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     @Override
     public void onDeactivate ()
     {
-        this.unregisterSelectHandler ();
-        this.noteMappingGeneration++;
         if (this.isActive ())
             this.clearEditNotes ();
         this.engine.deactivate ();
@@ -91,57 +74,17 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     }
 
     @Override
-    public void updateControlSurface ()
-    {
-        this.ensureSelectHandlerRegistered ();
-        super.updateControlSurface ();
-    }
-
-
-    @Override
     public void drawGrid ()
     {
-        this.ensureSelectHandlerRegistered ();
         super.drawGrid ();
     }
-
-    private void ensureSelectHandlerRegistered ()
-    {
-        if (this.selectHandlerRegistered)
-            return;
-        final IHwButton selectButton = this.surface.getButton (ButtonID.SELECT);
-        if (selectButton == null)
-            return;
-        selectButton.addEventHandler (ButtonEvent.DOWN, this.selectEventHandler);
-        selectButton.addEventHandler (ButtonEvent.UP, this.selectEventHandler);
-        this.selectHandlerRegistered = true;
-    }
-
-
-    private void unregisterSelectHandler ()
-    {
-        if (!this.selectHandlerRegistered)
-            return;
-        final IHwButton selectButton = this.surface.getButton (ButtonID.SELECT);
-        if (selectButton != null)
-        {
-            selectButton.removeEventHandler (ButtonEvent.DOWN, this.selectEventHandler);
-            selectButton.removeEventHandler (ButtonEvent.UP, this.selectEventHandler);
-        }
-        this.selectHandlerRegistered = false;
-    }
-
 
     @Override
     public void updateNoteMapping ()
     {
-        final long generation = ++this.noteMappingGeneration;
-        this.surface.scheduleTask (() -> {
-            if (!this.isActive () || generation != this.noteMappingGeneration)
-                return;
-            this.ensureSelectHandlerRegistered ();
-            this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
-        }, 6);
+        // SelectCommand invokes this synchronously on both Select DOWN and UP,
+        // before any lower-pad note can be forwarded through Bitwig's mapping.
+        this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
     }
 
 
@@ -156,7 +99,6 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
 
     private void applyPolyNoteInputMapping (final boolean selectPressed)
     {
-        this.ensureSelectHandlerRegistered ();
         final int [] matrix = this.createPolyNoteMatrix ();
         this.keyManager.setNoteMatrix (matrix);
         final int [] inputMatrix = matrix.clone ();
