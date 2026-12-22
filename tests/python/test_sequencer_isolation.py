@@ -68,6 +68,14 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertIn("this.onDeactivated ();", lifecycle)
         self.assertIn("record ActivationToken", contract)
 
+    def test_drum_view_input_and_pressed_key_state_are_active_view_scoped(self):
+        assembly = Path("scripts/prepare_push1.py").read_text(encoding="utf-8")
+        self.assertIn("this.surface.getViewManager ().getActive () != this", assembly)
+        self.assertIn("this.keyManager.clearPressedKeys ();", assembly)
+        write_source = assembly.index("drum_view.write_text(source)")
+        self.assertLess(write_source, assembly.index("Drum Accent transition clears interrupted loop gesture"))
+        self.assertLess(write_source, assembly.index("Drum page indicator handles absent playhead"))
+
     def test_poly_engine_bounds_checks_hardware_and_coordinates(self):
         root = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/engine/sequencer"
         engine = (root / "PolySequencerEngine.java").read_text(encoding="utf-8")
