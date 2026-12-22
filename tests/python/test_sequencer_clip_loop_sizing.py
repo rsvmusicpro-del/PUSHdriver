@@ -37,13 +37,16 @@ class SequencerClipLoopSizingTests(unittest.TestCase):
         self.assertIn("Push1RhythmicMath.pageLengthInBeats", view)
         self.assertNotIn("floorPageLength", view)
 
-    def test_loop_sizing_matches_inclusive_drum_page_selection(self):
-        drum = Path(
-            "vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
-        ).read_text()
-        self.assertIn("clip.setLoopStart (newStart);", drum)
-        self.assertIn("clip.setLoopLength ((end - start) * lengthOfOnePad);", drum)
-        self.assertIn("clip.setPlayRange (newStart, (double) end * lengthOfOnePad);", drum)
+    def test_hybrid_drum_loop_sizing_preserves_fractional_page_beats(self):
+        assembly = Path("scripts/prepare_push1.py").read_text()
+        self.assertIn("Drum hybrid fractional loop sizing", assembly)
+        self.assertIn("Push1RhythmicMath.pageLengthInBeats (this.sequencerSteps", assembly)
+        self.assertIn("clip.setLoopStart (newStart);", assembly)
+        self.assertIn("clip.setLoopLength ((end - start) * pageLength);", assembly)
+        self.assertIn("clip.setPlayRange (newStart, (double) end * pageLength);", assembly)
+        self.assertIn("Drum hybrid fractional page indicators", assembly)
+        self.assertIn("firstPageIntersectingLoop", assembly)
+        self.assertIn("exclusiveLoopEndPage", assembly)
 
 
 if __name__ == "__main__":
