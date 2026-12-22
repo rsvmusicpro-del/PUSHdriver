@@ -2720,6 +2720,14 @@ public final class VirtualPush1RuntimeTest
         require (loopPadPressedField.getInt (drumView) == -1 && copyNoteField.get (drumView) == null,
             "Leaving Drum retained an incomplete loop-pad or duplicate-source gesture");
 
+        final java.lang.reflect.Field selectedDrumPadField = drumBaseClass.getDeclaredField ("selectedPad");
+        selectedDrumPadField.setAccessible (true);
+        selectedDrumPadField.setInt (drumView, 5);
+        drumView.onGridNote (36, 100);
+        drumView.onGridNote (36, 0);
+        require (selectedDrumPadField.getInt (drumView) == 5 && !drumView.getKeyManager ().isKeyPressed (36),
+            "Inactive hybrid Drum accepted pad input or changed its selected sound");
+
         final Drum4View drum4ObserverView = (Drum4View) viewManager.get (Views.DRUM4);
         final Drum8View drum8ObserverView = (Drum8View) viewManager.get (Views.DRUM8);
         for (final INoteObserver observer: TRACK_NOTE_OBSERVERS)
