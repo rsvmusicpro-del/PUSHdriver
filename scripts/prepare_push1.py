@@ -1816,6 +1816,10 @@ accent_source = accent_source.replace(
     1,
 )
 source = source[:accent_start] + accent_source + source[accent_end:]
+drum_view.write_text(source)
+
+# Apply these post-transform patches after writing the in-memory Accent palette
+# edits above; applying replace_once before write_text would be overwritten.
 # An Accent toggle can interrupt a held loop-page pad. Discard that
 # incomplete gesture when the loop area is temporarily used for velocity.
 replace_once(drum_view,
@@ -1834,8 +1838,6 @@ replace_once(drum_view,
     "        final int currentPage = step / this.sequencerSteps;",
     "        final int currentPage = step < 0 ? -1 : step / this.sequencerSteps;",
     "Drum page indicator handles absent playhead")
-
-drum_view.write_text(source)
 
 # The hybrid Drum view uses a 32-step page and the same fractional note
 # resolutions as the classic sequencer. Keep its loop boundaries in Bitwig
