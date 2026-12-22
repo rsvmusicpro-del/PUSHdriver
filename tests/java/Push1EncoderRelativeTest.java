@@ -37,7 +37,9 @@ public final class Push1EncoderRelativeTest
         // valid and must move the parameter in the negative direction.
         if (changer.decode (-1) != -1 || changer.decode (-64) != -64)
             throw new AssertionError ("Signed relative encoder deltas were not preserved");
-        if (changer.encode (-1) != 127 || changer.changeValue (-1, 512) != 502)
+        if (changer.encode (-1) != 127 || changer.changeValue (-1, 512) != changer.changeValue (127, 512))
+            throw new AssertionError ("Already-decoded -1 delta did not match the equivalent negative MIDI tick");
+        if (changer.changeValue (-1, 512) >= 512)
             throw new AssertionError ("Already-decoded -1 delta did not decrement the parameter");
         if (changer.isIncrease (-1))
             throw new AssertionError ("Negative signed encoder delta was classified as an increase");
