@@ -2307,8 +2307,9 @@ public final class VirtualPush1RuntimeTest
         @SuppressWarnings ("unchecked")
         final java.util.List<NotePosition> editNotesAfterNextStep =
             (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
-        require (editNotesAfterNextStep.isEmpty (),
-            "Selecting another Poly step did not close the previous note editor");
+        require (editNotesAfterNextStep.isEmpty ()
+                && setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
+            "Selecting another Poly step did not close the previous note editor and restore the keyboard mapping");
 
         // Remove the test notes from both steps so later color/observer checks
         // run against a clean Poly clip.
