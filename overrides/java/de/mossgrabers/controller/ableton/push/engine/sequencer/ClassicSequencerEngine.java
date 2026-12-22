@@ -5,7 +5,7 @@ package de.mossgrabers.controller.ableton.push.engine.sequencer;
 public final class ClassicSequencerEngine extends AbstractSequencerEngine
 {
     private boolean followPlayhead = true;
-    private final boolean [] heldPagePads = new boolean [8];
+    private final boolean [] heldPagePads = new boolean [PAGE_COUNT];
     private int heldPageCount;
     private int firstPressedPage = -1;
     private int secondPressedPage = -1;
