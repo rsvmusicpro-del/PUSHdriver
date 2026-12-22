@@ -2255,8 +2255,11 @@ public final class VirtualPush1RuntimeTest
         require (polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
             "Poly Sequencer lower pad did not trigger its mapped MIDI note");
         final String heldRootColor = (String) polyGridColor.invoke (polySequencerView, true, false, rootTrack, 36);
-        require (expectedRootColor.equals (heldRootColor),
-            "Poly Sequencer held fundamental lost the selected track color");
+        require (AbstractPlayView.COLOR_PLAY.equals (heldRootColor),
+            "Poly Sequencer held fundamental did not use the same green PLAY feedback as other selected notes; got " + heldRootColor);
+        final String recordingRootColor = (String) polyGridColor.invoke (polySequencerView, true, true, rootTrack, 36);
+        require (AbstractPlayView.COLOR_RECORD.equals (recordingRootColor),
+            "Poly Sequencer held fundamental did not use RECORD feedback while recording; got " + recordingRootColor);
         midi.device ().releasePad (0, 0);
         require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
             "Poly Sequencer lower pad did not release its mapped MIDI note");
