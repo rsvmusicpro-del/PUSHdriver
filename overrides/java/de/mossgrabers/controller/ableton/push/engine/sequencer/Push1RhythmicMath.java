@@ -49,4 +49,38 @@ public final class Push1RhythmicMath
         final long result = Math.floorDiv (numerator, DENOMINATORS[resolutionIndex]);
         return (int) Math.max (Integer.MIN_VALUE, Math.min (Integer.MAX_VALUE, result));
     }
+
+    /**
+     * Return the first page which intersects a non-negative loop start.
+     *
+     * @param loopStart Loop start in quarter-note beats
+     * @param pageLength Page duration in quarter-note beats
+     * @return First intersecting page, zero-based
+     */
+    public static int firstPageIntersectingLoop (final double loopStart, final double pageLength)
+    {
+        validateLoopBoundary (loopStart, pageLength);
+        return (int) Math.floor (loopStart / pageLength);
+    }
+
+
+    /**
+     * Return the exclusive page boundary intersecting a loop end.
+     *
+     * @param loopEnd Exclusive loop end in quarter-note beats
+     * @param pageLength Page duration in quarter-note beats
+     * @return Exclusive page index
+     */
+    public static int exclusiveLoopEndPage (final double loopEnd, final double pageLength)
+    {
+        validateLoopBoundary (loopEnd, pageLength);
+        return (int) Math.ceil (loopEnd / pageLength);
+    }
+
+
+    private static void validateLoopBoundary (final double boundary, final double pageLength)
+    {
+        if (!Double.isFinite (boundary) || boundary < 0 || !Double.isFinite (pageLength) || pageLength <= 0)
+            throw new IllegalArgumentException ("Loop boundary must be finite/non-negative and page length finite/positive");
+    }
 }
