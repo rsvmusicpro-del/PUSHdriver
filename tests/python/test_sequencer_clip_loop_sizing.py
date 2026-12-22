@@ -21,6 +21,22 @@ class SequencerClipLoopSizingTests(unittest.TestCase):
         self.assertIn("clip.setLoopLength (loopRange.length ());", view)
         self.assertIn("clip.setPlayRange (loopRange.start (), loopRange.end ());", view)
 
+    def test_classic_page_duration_preserves_fractional_triplet_beats(self):
+        math_source = Path(
+            "overrides/java/de/mossgrabers/controller/ableton/push/engine/sequencer/Push1RhythmicMath.java"
+        ).read_text()
+        engine = Path(
+            "overrides/java/de/mossgrabers/controller/ableton/push/engine/sequencer/ClassicSequencerEngine.java"
+        ).read_text()
+        view = Path(
+            "overrides/java/de/mossgrabers/controller/ableton/push/view/SequencerView.java"
+        ).read_text()
+        self.assertIn("pageLengthInBeats", math_source)
+        self.assertIn("final double beatsPerPage", engine)
+        self.assertIn("drawExactPageIndicators", view)
+        self.assertIn("Push1RhythmicMath.pageLengthInBeats", view)
+        self.assertNotIn("floorPageLength", view)
+
     def test_loop_sizing_matches_inclusive_drum_page_selection(self):
         drum = Path(
             "vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractDrumView.java"
