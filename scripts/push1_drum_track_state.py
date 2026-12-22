@@ -196,6 +196,8 @@ def apply(root, replace_once):
     replace_once(drum_view,
         "    public void onDeactivate ()\n"
         "    {\n"
+        "        this.loopPadPressed = -1;\n"
+        "        this.copyNote = null;\n"
         "        super.onDeactivate ();",
         "    public void onDeactivate ()\n"
         "    {\n"
@@ -203,8 +205,10 @@ def apply(root, replace_once):
         "        if (this.activeTrackPosition >= 0)\n"
         "            this.trackSelectedPads.save (this.activeTrackPosition, Integer.valueOf (this.selectedPad));\n"
         "        this.activeTrackPosition = -1;\n"
+        "        this.loopPadPressed = -1;\n"
+        "        this.copyNote = null;\n"
         "        super.onDeactivate ();",
-        "Drum view deactivation saves selected track")
+        "Drum view deactivation saves selected track and clears transient gestures")
     replace_once(drum_view,
         "    private void updateNote (final int trackIndex, final int note, final int velocity)\n",
                 "    private void scheduleTrackStateUpdate ()\n"
