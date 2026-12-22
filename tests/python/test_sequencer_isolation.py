@@ -27,8 +27,8 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertNotIn("now - this.lastPressedNoteTime > 500", source)
         self.assertIn("clip.clearStep (editNote)", source)
         self.assertIn("clip.getStep (notePosition).getState () == StepState.OFF", source)
-        self.assertIn("addEventHandler (ButtonEvent.DOWN, this.selectEventHandler)", source)
-        self.assertIn("removeEventHandler (ButtonEvent.UP, this.selectEventHandler)", source)
+        self.assertIn("SelectCommand invokes this synchronously", source)
+        self.assertIn("this.applyPolyNoteInputMapping (this.surface.isSelectPressed ())", source)
 
     def test_fundamental_track_color_precedes_upstream_key_feedback(self):
         source = POLY_VIEW.read_text(encoding="utf-8")
