@@ -2242,6 +2242,67 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.START
                 && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START,
             "Poly step did not contain both selected pitches");
+
+        // A normal tap on an occupied Poly step must add only missing selected
+        // pitches; it must not clear the notes already in that chord.
+        final int mappedThirdNote = polySequencerView.getKeyManager ().map (38);
+        final int mappedFourthNote = polySequencerView.getKeyManager ().map (39);
+        final NotePosition polyInsertedThird = new NotePosition (0, 24, mappedThirdNote);
+        final NotePosition polyInsertedFourth = new NotePosition (0, 24, mappedFourthNote);
+        musicalModel.noteClip ().setStep (polyInsertedThird, 80, 0.25);
+        polySequencerView.onGridNote (39, 100);
+        polySequencerView.onGridNote (39, 0);
+        final int occupiedStepToggleStart = musicalModel.toggleCount ();
+        polySequencerView.onGridNote (68, 100);
+        polySequencerView.onGridNote (68, 0);
+        require (musicalModel.toggleCount () == occupiedStepToggleStart + 1,
+            "Poly occupied-step insertion did not add only the missing selected pitch");
+        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedThird).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedFourth).getState () == StepState.START,
+            "Poly occupied-step insertion removed or replaced existing chord notes");
+
+        // Long-press opens note editing: normal lower pad removes one note,
+        // SELECT+pad selects one remaining pitch, and another step closes edit.
+        polySequencerView.onGridNoteLongPress (68);
+        final Class<?> sequencerBaseClass = Class.forName ("de.mossgrabers.framework.view.sequencer.AbstractSequencerView");
+        final java.lang.reflect.Method getEditNotesMethod = sequencerBaseClass.getDeclaredMethod ("getEditNotes");
+        getEditNotesMethod.setAccessible (true);
+        @SuppressWarnings ("unchecked")
+        final java.util.List<NotePosition> polyEditNotes =
+            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
+        require (polyEditNotes.size () == 4 && setup.getSurface ().getKeyTranslationTable ()[36] == -1,
+            "Poly long-press did not open note editing and suppress lower-grid note output");
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.OFF
+                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedThird).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyInsertedFourth).getState () == StepState.START,
+            "Poly lower-pad edit did not remove only the corresponding note from the selected step");
+
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        polySequencerView.onGridNote (37, 100);
+        polySequencerView.onGridNote (37, 0);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (polyEditNotes.size () == 1 && polyEditNotes.get (0).getNote () == mappedSecondNote,
+            "Poly SELECT+lower-pad did not isolate one note for duration editing");
+
+        polySequencerView.onGridNote (69, 100); // next step closes the previous note editor
+        polySequencerView.onGridNote (69, 0);
+        require (polyEditNotes.isEmpty (),
+            "Selecting another Poly step did not close the previous note editor");
+
+        // Remove the test notes from both steps so later color/observer checks
+        // run against a clean Poly clip.
+        for (final NotePosition position: new NotePosition [] {
+            polyInsertedSecond, polyInsertedThird, polyInsertedFourth,
+            new NotePosition (0, 25, mappedRoot),
+            new NotePosition (0, 25, mappedSecondNote),
+            new NotePosition (0, 25, mappedFourthNote)
+        })
+            musicalModel.noteClip ().clearStep (position);
         polyNoteMemory.clear ();
         polySequencerView.getKeyManager ().clearPressedKeys ();
 
