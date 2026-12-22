@@ -1865,7 +1865,7 @@ replace_once(drum_view,
     "        final double loopStart = clip.getLoopStart ();\n"
     "        final int loopStartPad = (int) Math.ceil (loopStart / lengthOfOnePad);\n"
     "        final int loopEndPad = (int) Math.ceil ((loopStart + clip.getLoopLength ()) / lengthOfOnePad);",
-    "        final int step = clip.getCurrentStep ();\n"
+    "        final int step = clip.doesExist () ? clip.getCurrentStep () : -1;\n"
     "        final double pageLength = de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath.pageLengthInBeats (this.sequencerSteps, this.getResolutionIndex ());\n"
     "        final double loopStart = clip.getLoopStart ();\n"
     "        final double loopEnd = loopStart + clip.getLoopLength ();\n"
