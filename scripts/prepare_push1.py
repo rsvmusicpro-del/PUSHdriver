@@ -781,22 +781,8 @@ for old, new, label in (
     replace_once(push_colors, old + "\n", new + "\n", label)
 
 
-# Keep the Push 1 sequencer's top navigation row distinct from note and playhead
-# feedback. Warm coral/rose shades preserve inactive, active and selected-page
-# states without reusing the reserved blue, yellow or green status families.
-for page_state, color in (
-    ("COLOR_PAGE", "PUSH1_COLOR2_RED_AMBER"),
-    ("COLOR_ACTIVE_PAGE", "PUSH1_COLOR2_ROSE"),
-    ("COLOR_SELECTED_PAGE", "PUSH1_COLOR2_MAGENTA_PINK"),
-):
-    page_source = push_colors.read_text()
-    prefix = f"this.registerColorIndex (AbstractSequencerView.{page_state}, "
-    matches = [line for line in page_source.splitlines(keepends=True) if line.strip().startswith(prefix)]
-    if len(matches) != 1:
-        raise SystemExit(f"Push 1 {page_state}: expected exactly one color registration")
-    updated_line = f"        {prefix}{color});\n"
-    if matches[0] != updated_line:
-        push_colors.write_text(page_source.replace(matches[0], updated_line, 1))
+# Keep the original DrivenByMoss page-state palette for Push 1. This is a
+# visual-only choice: page navigation and sequencer behavior remain unchanged.
 
 
 # Root notes in the piano layout must inherit the selected track color on every row.
