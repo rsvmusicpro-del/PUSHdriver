@@ -2431,6 +2431,8 @@ public final class VirtualPush1RuntimeTest
                 "Poly Sequencer removed an existing chord note during additive step insertion");
         require (musicalModel.toggleCount () == occupiedPolyStepToggleCount,
             "Poly Sequencer toggled an already-present chord note instead of preserving it");
+        for (int note = 36; note <= 39; note++)
+            musicalModel.noteClip ().clearStep (new NotePosition (0, 0, note));
 
         // Restore one long note and verify selected continuation feedback.
         final NotePosition polyLongPosition = new NotePosition (0, 0, 37);
