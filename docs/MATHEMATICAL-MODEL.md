@@ -231,9 +231,31 @@ The pinned `Resolution` enum expresses note/grid lengths in quarter-note beat un
 
 For the Push classic long-press gesture, inclusive step duration is:
 
-$$
+$
 duration_{beats}=(endStep-startStep+1)\cdot resolution_{beats}
-$$
+$
+
+For the Push classic eight-column page, page duration must retain the
+fractional quarter-note beat value:
+
+$
+pageBeats=8\cdot resolution_{beats}
+$
+
+For two selected page indicators \(p_1,p_2\), both inclusive:
+
+$
+loopStart=\min(p_1,p_2)\cdot pageBeats
+$
+$
+loopLength=(|p_2-p_1|+1)\cdot pageBeats
+$
+
+Do not floor \(pageBeats\) to an integer. The eight supported resolutions
+produce page durations \(8,16/3,4,8/3,2,4/3,1,2/3\) beats respectively;
+in particular, 1/32 triplet is a valid 2/3-beat page, not a zero-length page.
+Bitwig's note clip stores loop boundaries as beat-valued doubles, so retaining
+the fraction does not require inventing a tick resolution.
 
 The current playhead page is integer division:
 
