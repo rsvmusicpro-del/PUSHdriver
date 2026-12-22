@@ -232,6 +232,12 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     {
         if (isKeyboardEnabled)
         {
+            // Pressed-note feedback has priority over the resting fundamental
+            // tint. Otherwise the fundamental branch masks the same green
+            // PLAY/RECORD feedback used by every other selected scale note.
+            if (this.keyManager.isKeyPressed (note))
+                return isRecording ? AbstractPlayView.COLOR_RECORD : AbstractPlayView.COLOR_PLAY;
+
             final int mappedNote = this.keyManager.map (note);
             if (this.engine.isScaleFundamental (mappedNote, this.scales.getScaleOffset ()))
                 return this.getPadColor (note, this.useDawColors ? track : null);
