@@ -330,6 +330,7 @@ Le séquenceur suit automatiquement la page du playhead pendant la lecture lorsq
 - Une navigation manuelle gauche/droite désactive le suivi automatique pour éviter que la page ne soit immédiatement remplacée.
 - Un appui simple sur un indicateur de page sélectionne cette page ; choisir la page du playhead rétablit le suivi automatique, choisir une autre page la verrouille à l’écran.
 - Pour définir une boucle, maintenir deux indicateurs de page, puis relâcher les deux. La boucle est appliquée une seule fois après le dernier relâchement, quel que soit l’ordre de relâchement.
+- La durée des pages et des boucles conserve les fractions de temps des résolutions ternaires : en `1/32T`, une page de huit pas dure `2/3` temps, jamais zéro.
 - Un geste ambigu (plus de deux pages maintenues) est ignoré ; quitter la vue réinitialise tout geste incomplet.
 - L’absence de clip ou d’état de pas est gérée sans navigation invalide.
 
