@@ -4,12 +4,42 @@ package de.mossgrabers.controller.ableton.push.engine.sequencer;
 /** Push 1 classic note-sequencer state engine. */
 public final class ClassicSequencerEngine extends AbstractSequencerEngine
 {
+    /** The eight page indicators correspond to eight selectable loop pages. */
+    public static final int PAGE_COUNT = 8;
+
     private boolean followPlayhead = true;
-    private final boolean [] heldPagePads = new boolean [8];
+    private final boolean [] heldPagePads = new boolean [PAGE_COUNT];
     private int heldPageCount;
     private int firstPressedPage = -1;
     private int secondPressedPage = -1;
     private boolean invalidPageGesture;
+
+    /** A loop range expressed in Bitwig beats. */
+    public record LoopRange (double start, double length, double end)
+    {
+    }
+
+    /**
+     * Resolve the two-pad page gesture to the same loop range used by the
+     * Push 1 drum sequencer: both selected pages are inclusive.
+     *
+     * @param firstPage First pressed page, zero-based
+     * @param secondPage Second pressed page, zero-based
+     * @param beatsPerPage Page duration in Bitwig beats
+     * @return The selected loop range
+     */
+    public static LoopRange loopRangeForPages (final int firstPage, final int secondPage, final int beatsPerPage)
+    {
+        if (firstPage < 0 || firstPage >= PAGE_COUNT || secondPage < 0 || secondPage >= PAGE_COUNT
+                || firstPage == secondPage || beatsPerPage <= 0)
+            throw new IllegalArgumentException ("A loop requires two distinct Push 1 pages and a positive page duration");
+
+        final int startPage = Math.min (firstPage, secondPage);
+        final int endPage = Math.max (firstPage, secondPage) + 1;
+        final double start = (double) startPage * beatsPerPage;
+        final double end = (double) endPage * beatsPerPage;
+        return new LoopRange (start, end - start, end);
+    }
 
     /** A completed one-page selection or two-page loop gesture. */
     public record PageGesture (int firstPage, int secondPage)

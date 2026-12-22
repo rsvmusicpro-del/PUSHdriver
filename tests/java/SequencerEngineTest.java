@@ -19,6 +19,7 @@ public final class SequencerEngineTest
         testPush1PadGrid ();
         testClassicPageFollowPolicy ();
         testClassicPagePadGestures ();
+        testClassicLoopRangeSizing ();
         testPolyGridAndScaleRules ();
         System.out.println ("SequencerEngineTest: all checks passed.");
     }
@@ -258,6 +259,42 @@ public final class SequencerEngineTest
         gesture = engine.onPagePadEvent (6, 0);
         require (gesture != null && gesture.firstPage () == 6, "fresh activation completes a clean gesture");
         engine.deactivate ();
+    }
+
+
+    private static void testClassicLoopRangeSizing ()
+    {
+        final ClassicSequencerEngine.LoopRange forward = ClassicSequencerEngine.loopRangeForPages (2, 5, 8);
+        require (forward.start () == 16.0, "two selected pages start at the earlier page boundary");
+        require (forward.length () == 32.0, "two selected pages define an inclusive 32-beat loop");
+        require (forward.end () == 48.0, "loop end follows the exclusive end page");
+
+        final ClassicSequencerEngine.LoopRange reverse = ClassicSequencerEngine.loopRangeForPages (5, 2, 8);
+        require (reverse.start () == forward.start () && reverse.length () == forward.length ()
+                && reverse.end () == forward.end (), "clip loop sizing is independent of pad press order");
+
+        final ClassicSequencerEngine.LoopRange adjacent = ClassicSequencerEngine.loopRangeForPages (0, 1, 4);
+        require (adjacent.start () == 0.0 && adjacent.length () == 8.0 && adjacent.end () == 8.0,
+                "adjacent page pads define exactly two pages");
+
+        expectInvalidLoopRange (-1, 1, 8);
+        expectInvalidLoopRange (0, ClassicSequencerEngine.PAGE_COUNT, 8);
+        expectInvalidLoopRange (3, 3, 8);
+        expectInvalidLoopRange (0, 1, 0);
+    }
+
+    private static void expectInvalidLoopRange (final int first, final int second, final int beatsPerPage)
+    {
+        boolean rejected = false;
+        try
+        {
+            ClassicSequencerEngine.loopRangeForPages (first, second, beatsPerPage);
+        }
+        catch (final IllegalArgumentException expected)
+        {
+            rejected = true;
+        }
+        require (rejected, "invalid page-loop sizing input must be rejected");
     }
 
 
