@@ -18,13 +18,15 @@ class SequencerIsolationContractTests(unittest.TestCase):
     def test_poly_keeps_upstream_step_handlers_and_owns_documented_note_selection(self):
         source = POLY_VIEW.read_text(encoding="utf-8")
         self.assertIn("void handleNoteArea", source)
-        self.assertNotIn("void handleSequencerArea (", source)
+        self.assertIn("void handleSequencerArea (", source)
         self.assertIn("onGridNoteLongPress", source)
         self.assertIn("handleSequencerAreaButtonCombinations", source)
         self.assertIn("this.surface.isSelectPressed ()", source)
         self.assertIn("this.surface.setKeyTranslationTable", source)
         self.assertIn("this.noteMemory.containsKey", source)
         self.assertNotIn("now - this.lastPressedNoteTime > 500", source)
+        self.assertIn("clip.clearStep (editNote)", source)
+        self.assertIn("clip.getStep (notePosition).getState () == StepState.OFF", source)
         self.assertIn("addEventHandler (ButtonEvent.DOWN, this.selectEventHandler)", source)
         self.assertIn("removeEventHandler (ButtonEvent.UP, this.selectEventHandler)", source)
 
