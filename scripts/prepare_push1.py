@@ -1816,6 +1816,25 @@ accent_source = accent_source.replace(
     1,
 )
 source = source[:accent_start] + accent_source + source[accent_end:]
+# An Accent toggle can interrupt a held loop-page pad. Discard that
+# incomplete gesture when the loop area is temporarily used for velocity.
+replace_once(drum_view,
+    "        if (isAccentActive)\n"
+    "        {\n"
+    "            if (velocity == 0)\n",
+    "        if (isAccentActive)\n"
+    "        {\n"
+    "            this.loopPadPressed = -1;\n"
+    "            if (velocity == 0)\n",
+    "Drum Accent transition clears interrupted loop gesture")
+
+# With no clip, Bitwig reports currentStep=-1. Java integer division would
+# turn -1/32 into page zero and falsely paint the first Drum page as playing.
+replace_once(drum_view,
+    "        final int currentPage = step / this.sequencerSteps;",
+    "        final int currentPage = step < 0 ? -1 : step / this.sequencerSteps;",
+    "Drum page indicator handles absent playhead")
+
 drum_view.write_text(source)
 
 # The hybrid Drum view uses a 32-step page and the same fractional note
