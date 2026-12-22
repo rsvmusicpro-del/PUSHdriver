@@ -9,9 +9,9 @@ class SequencerPageRowColorContractTests(unittest.TestCase):
         start = source.index("# Keep the Push 1 sequencer's top navigation row")
         end = source.index("# Root notes in the piano layout", start)
         patch = source[start:end]
-        self.assertIn(""COLOR_PAGE", "PUSH1_COLOR2_RED_AMBER"", patch)
-        self.assertIn(""COLOR_ACTIVE_PAGE", "PUSH1_COLOR2_ROSE"", patch)
-        self.assertIn(""COLOR_SELECTED_PAGE", "PUSH1_COLOR2_MAGENTA_PINK"", patch)
+        self.assertIn('(\"COLOR_PAGE\", \"PUSH1_COLOR2_RED_AMBER\")', patch)
+        self.assertIn('(\"COLOR_ACTIVE_PAGE\", \"PUSH1_COLOR2_ROSE\")', patch)
+        self.assertIn('(\"COLOR_SELECTED_PAGE\", \"PUSH1_COLOR2_MAGENTA_PINK\")', patch)
         self.assertNotIn("isPush2", patch)
         self.assertNotIn("PUSH2_", patch)
 
