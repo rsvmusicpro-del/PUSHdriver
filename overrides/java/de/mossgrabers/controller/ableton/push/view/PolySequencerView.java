@@ -10,6 +10,8 @@ import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.PolySequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath;
 import de.mossgrabers.framework.controller.ButtonID;
+import de.mossgrabers.framework.controller.hardware.ButtonEventHandler;
+import de.mossgrabers.framework.utils.ButtonEvent;
 import de.mossgrabers.framework.controller.hardware.IHwButton;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.clip.INoteClip;
@@ -31,6 +33,18 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
 {
     /** The feature-local Push 1 Poly Sequencer engine. */
     private final PolySequencerEngine engine = new PolySequencerEngine ();
+    private long noteMappingGeneration;
+
+    /**
+     * SELECT temporarily suppresses lower-grid MIDI note output so the pads
+     * can edit the persistent note selection without sounding notes.
+     */
+    private final ButtonEventHandler selectEventHandler = event -> {
+        if (!this.isActive ())
+            return;
+        this.noteMappingGeneration++;
+        this.applyPolyNoteInputMapping (event == ButtonEvent.DOWN);
+    };
     // The inherited Poly renderer aggregates 128 pitches for each visible
     // step. Reuse its tiny scratch objects instead of allocating them on every
     // refresh; getStep's result is consumed synchronously by the renderer.
@@ -40,13 +54,19 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     @Override
     public void onActivate ()
     {
+        this.surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.DOWN, this.selectEventHandler);
+        this.surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.UP, this.selectEventHandler);
         super.onActivate ();
         this.engine.activate ();
+        this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
     }
 
     @Override
     public void onDeactivate ()
     {
+        this.surface.getButton (ButtonID.SELECT).removeEventHandler (ButtonEvent.DOWN, this.selectEventHandler);
+        this.surface.getButton (ButtonID.SELECT).removeEventHandler (ButtonEvent.UP, this.selectEventHandler);
+        this.noteMappingGeneration++;
         this.engine.deactivate ();
         // API 17 has no observer-unregister operation for the inherited
         // Poly view. Its observer is routed only while this view is active,
@@ -64,6 +84,76 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     {
         super.drawGrid ();
     }
+
+    @Override
+    public void updateNoteMapping ()
+    {
+        final long generation = ++this.noteMappingGeneration;
+        final int [] matrix = this.createPolyNoteMatrix ();
+        this.surface.scheduleTask (() -> {
+            if (!this.isActive () || generation != this.noteMappingGeneration)
+                return;
+            this.keyManager.setNoteMatrix (matrix);
+            final int [] inputMatrix = matrix.clone ();
+            if (this.surface.isSelectPressed ())
+                Arrays.fill (inputMatrix, this.scales.getStartNote (), Math.min (this.scales.getEndNote (), this.scales.getStartNote () + this.sequencerSteps), -1);
+            this.surface.setKeyTranslationTable (this.scales.translateMatrixToGrid (inputMatrix));
+        }, 6);
+    }
+
+
+    private int [] createPolyNoteMatrix ()
+    {
+        final int [] matrix = this.scales.getNoteMatrix ();
+        for (int i = this.scales.getStartNote () + this.sequencerSteps; i < this.scales.getEndNote (); i++)
+            matrix[i] = -1;
+        return matrix;
+    }
+
+
+    private void applyPolyNoteInputMapping (final boolean selectPressed)
+    {
+        final int [] matrix = this.createPolyNoteMatrix ();
+        this.keyManager.setNoteMatrix (matrix);
+        final int [] inputMatrix = matrix.clone ();
+        if (selectPressed)
+            Arrays.fill (inputMatrix, this.scales.getStartNote (), Math.min (this.scales.getEndNote (), this.scales.getStartNote () + this.sequencerSteps), -1);
+        this.surface.setKeyTranslationTable (this.scales.translateMatrixToGrid (inputMatrix));
+    }
+
+
+    /**
+     * Keep note selection until the user explicitly removes a pitch with
+     * SELECT+pad or leaves Poly Sequencer. Normal note releases only stop
+     * pressed-key feedback; they do not erase the programming selection.
+     */
+    @Override
+    protected void handleNoteArea (final int note, final int velocity)
+    {
+        final int mappedNote = this.keyManager.map (note);
+        if (mappedNote < 0)
+            return;
+
+        final Integer key = Integer.valueOf (mappedNote);
+        if (this.surface.isSelectPressed ())
+        {
+            if (velocity > 0)
+            {
+                if (this.noteMemory.containsKey (key))
+                    this.noteMemory.remove (key);
+                else
+                    this.noteMemory.put (key, Integer.valueOf (velocity));
+            }
+            else
+                this.keyManager.setAllKeysPressed (mappedNote, 0);
+            return;
+        }
+
+        this.keyManager.setAllKeysPressed (mappedNote, velocity);
+        if (velocity > 0)
+            this.noteMemory.put (key, Integer.valueOf (velocity));
+    }
+
 
     /**
      * Aggregate the visible step without allocating a NotePosition and
@@ -239,6 +329,8 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
                 return isRecording ? AbstractPlayView.COLOR_RECORD : AbstractPlayView.COLOR_PLAY;
 
             final int mappedNote = this.keyManager.map (note);
+            if (this.noteMemory.containsKey (Integer.valueOf (mappedNote)))
+                return AbstractPlayView.COLOR_PLAY;
             if (this.engine.isScaleFundamental (mappedNote, this.scales.getScaleOffset ()))
                 return this.getPadColor (note, this.useDawColors ? track : null);
         }
