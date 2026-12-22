@@ -2421,12 +2421,16 @@ public final class VirtualPush1RuntimeTest
             require (musicalModel.noteClip ().getStep (new NotePosition (0, 0, note)).getState () == StepState.START,
                 "DrivenByMoss Poly Sequencer did not program selected MIDI note " + note + " in the first step");
 
-        // The upstream Poly gesture toggles an occupied step off as a unit.
+        // PUSHdriver's documented Poly gesture is additive: a second tap
+        // preserves every note already in the occupied step.
+        final int occupiedPolyStepToggleCount = musicalModel.toggleCount ();
         midi.device ().pressPad (7, 0, 100);
         midi.device ().releasePad (7, 0);
         for (int note = 36; note <= 39; note++)
-            require (musicalModel.noteClip ().getStep (new NotePosition (0, 0, note)).getState () == StepState.OFF,
-                "DrivenByMoss Poly Sequencer did not clear the occupied step");
+            require (musicalModel.noteClip ().getStep (new NotePosition (0, 0, note)).getState () == StepState.START,
+                "Poly Sequencer removed an existing chord note during additive step insertion");
+        require (musicalModel.toggleCount () == occupiedPolyStepToggleCount,
+            "Poly Sequencer toggled an already-present chord note instead of preserving it");
 
         // Restore one long note and verify selected continuation feedback.
         final NotePosition polyLongPosition = new NotePosition (0, 0, 37);
