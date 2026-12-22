@@ -68,17 +68,6 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
 
 
     /**
-     * Preserve the inherited whole-beat floor contract while calculating the
-     * fixed triplet/binary Push grid with exact rational arithmetic.
-     */
-    @Override
-    protected int getLengthOfOnePage (final int numOfSteps)
-    {
-        return Push1RhythmicMath.floorPageLength (numOfSteps, this.getResolutionIndex ());
-    }
-
-
-    /**
      * Keep the visible sequencer page locked to Bitwig's live playhead while
      * auto-follow is enabled. The inherited renderer paints the moving step
      * and the top-row page indicators using the existing Push 1 LED colors.
@@ -104,6 +93,13 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
             }
         }
         super.drawGrid ();
+        if (!this.isActive ())
+            return;
+
+        // Repaint the page row with exact beat durations. The upstream integer
+        // helper floors triplet page lengths, which mislabels loop boundaries
+        // and returns zero for an eight-step 1/32T page.
+        this.drawExactPageIndicators ();
 
         // AbstractNoteSequencerView normally colors empty pads with their scale
         // color before it considers the playhead highlight. Drum4 uses the
@@ -148,6 +144,29 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
                 color = AbstractSequencerView.COLOR_STEP_HILITE_CONTENT;
             gridPad.lightEx (playheadColumn, this.numDisplayRows - 1 - row, color);
         }
+    }
+
+
+    /**
+     * Render the eight page indicators using their exact beat-based duration.
+     * Bitwig stores loop boundaries in quarter-note beats, including fractions.
+     */
+    private void drawExactPageIndicators ()
+    {
+        final INoteClip clip = this.getClip ();
+        final double pageLength = Push1RhythmicMath.pageLengthInBeats (this.numDisplayCols, this.getResolutionIndex ());
+        final double loopStart = clip.getLoopStart ();
+        final double loopEnd = loopStart + clip.getLoopLength ();
+        if (!Double.isFinite (loopStart) || !Double.isFinite (loopEnd) || loopStart < 0 || loopEnd < loopStart)
+            return;
+
+        final int loopStartPage = (int) Math.ceil (loopStart / pageLength);
+        final int loopEndPage = (int) Math.ceil (loopEnd / pageLength);
+        final int currentStep = clip.doesExist () ? clip.getCurrentStep () : -1;
+        final int currentPage = currentStep < 0 ? -1 : currentStep / this.numDisplayCols;
+        final IPadGrid gridPad = this.surface.getPadGrid ();
+        for (int page = 0; page < this.numDisplayCols; page++)
+            gridPad.lightEx (page, 0, this.getPageColor (loopStartPage, loopEndPage, currentPage, clip.getEditPage (), page));
     }
 
 
@@ -200,10 +219,7 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
 
         if (gesture.isLoopGesture ())
         {
-            final int beatsPerPage = this.getLengthOfOnePage (this.numDisplayCols);
-            if (beatsPerPage <= 0)
-                return;
-
+            final double beatsPerPage = Push1RhythmicMath.pageLengthInBeats (this.numDisplayCols, this.getResolutionIndex ());
             final ClassicSequencerEngine.LoopRange loopRange = ClassicSequencerEngine.loopRangeForPages (
                     gesture.firstPage (), gesture.secondPage (), beatsPerPage);
             clip.setLoopStart (loopRange.start ());
