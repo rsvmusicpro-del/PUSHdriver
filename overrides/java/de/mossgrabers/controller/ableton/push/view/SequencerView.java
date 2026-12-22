@@ -54,6 +54,7 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
             this.clearEditNotes ();
         this.loopPadPressed = -1;
         this.copyNote = null;
+        this.keyManager.clearPressedKeys ();
         this.engine.deactivate ();
         super.onDeactivate ();
     }
