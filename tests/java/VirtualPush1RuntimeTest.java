@@ -2213,6 +2213,16 @@ public final class VirtualPush1RuntimeTest
         require (setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
             "Poly SELECT release did not restore lower-grid MIDI note output");
 
+        final int originalSecondTranslation = setup.getSurface ().getKeyTranslationTable ()[37];
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        polySequencerView.onGridNote (37, 100);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        require (setup.getSurface ().getKeyTranslationTable ()[37] == -1,
+            "Poly re-enabled a Select-only pad before its matching note-off");
+        polySequencerView.onGridNote (37, 0);
+        require (setup.getSurface ().getKeyTranslationTable ()[37] == originalSecondTranslation,
+            "Poly did not restore a Select-only pad mapping after its release");
+
         midi.device ().pressButton (VirtualPush1Device.SELECT);
         polySequencerView.onGridNote (36, 100);
         polySequencerView.onGridNote (36, 0);
