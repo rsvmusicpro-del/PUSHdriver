@@ -23,7 +23,11 @@ import de.mossgrabers.framework.view.sequencer.AbstractPolySequencerView;
 import de.mossgrabers.framework.view.AbstractPlayView;
 import de.mossgrabers.framework.daw.data.ITrack;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 
 /**
@@ -36,6 +40,8 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     /** The feature-local Push 1 Poly Sequencer engine. */
     private final PolySequencerEngine engine = new PolySequencerEngine ();
     private long noteMappingGeneration;
+    private final Set<Integer> suppressedNotePads = new HashSet<> ();
+    private final Set<Integer> normalHeldPads = new HashSet<> ();
 
     /**
      * SELECT temporarily suppresses lower-grid MIDI note output so the pads
@@ -69,6 +75,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         this.surface.getButton (ButtonID.SELECT).removeEventHandler (ButtonEvent.DOWN, this.selectEventHandler);
         this.surface.getButton (ButtonID.SELECT).removeEventHandler (ButtonEvent.UP, this.selectEventHandler);
         this.noteMappingGeneration++;
+        this.clearEditNotes ();
         this.engine.deactivate ();
         // API 17 has no observer-unregister operation for the inherited
         // Poly view. Its observer is routed only while this view is active,
@@ -76,6 +83,8 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         // another view owns the surface.
         this.keyManager.clearPressedKeys ();
         this.noteMemory.clear ();
+        this.suppressedNotePads.clear ();
+        this.normalHeldPads.clear ();
         this.copyStep = -1;
         this.lastPressedNoteTime = 0;
         super.onDeactivate ();
@@ -91,15 +100,10 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     public void updateNoteMapping ()
     {
         final long generation = ++this.noteMappingGeneration;
-        final int [] matrix = this.createPolyNoteMatrix ();
         this.surface.scheduleTask (() -> {
             if (!this.isActive () || generation != this.noteMappingGeneration)
                 return;
-            this.keyManager.setNoteMatrix (matrix);
-            final int [] inputMatrix = matrix.clone ();
-            if (this.surface.isSelectPressed ())
-                Arrays.fill (inputMatrix, this.scales.getStartNote (), Math.min (this.scales.getEndNote (), this.scales.getStartNote () + this.sequencerSteps), -1);
-            this.surface.setKeyTranslationTable (this.scales.translateMatrixToGrid (inputMatrix));
+            this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
         }, 6);
     }
 
@@ -118,8 +122,15 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         final int [] matrix = this.createPolyNoteMatrix ();
         this.keyManager.setNoteMatrix (matrix);
         final int [] inputMatrix = matrix.clone ();
-        if (selectPressed)
-            Arrays.fill (inputMatrix, this.scales.getStartNote (), Math.min (this.scales.getEndNote (), this.scales.getStartNote () + this.sequencerSteps), -1);
+        final int startNote = this.scales.getStartNote ();
+        final int endNote = Math.min (this.scales.getEndNote (), startNote + this.sequencerSteps);
+        final boolean editMode = !this.getEditNotes ().isEmpty ();
+        for (int note = startNote; note < endNote; note++)
+        {
+            final boolean block = selectPressed || editMode || this.suppressedNotePads.contains (Integer.valueOf (note));
+            if (block && !this.normalHeldPads.contains (Integer.valueOf (note)))
+                inputMatrix[note] = -1;
+        }
         this.surface.setKeyTranslationTable (this.scales.translateMatrixToGrid (inputMatrix));
     }
 
@@ -137,23 +148,141 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
             return;
 
         final Integer key = Integer.valueOf (mappedNote);
+        if (velocity == 0 && this.normalHeldPads.remove (Integer.valueOf (note)))
+        {
+            this.keyManager.setAllKeysPressed (mappedNote, 0);
+            this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
+            return;
+        }
+
+        final List<NotePosition> editNotes = this.getEditNotes ();
+        if (!editNotes.isEmpty ())
+        {
+            if (velocity > 0)
+            {
+                this.suppressedNotePads.add (Integer.valueOf (note));
+                final INoteClip clip = this.getClip ();
+                if (this.surface.isSelectPressed ())
+                {
+                    for (final NotePosition editNote: editNotes)
+                    {
+                        if (editNote.getNote () == mappedNote)
+                        {
+                            this.editNote (clip, editNote, false);
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    final List<NotePosition> remaining = new ArrayList<> (editNotes);
+                    boolean removed = false;
+                    for (final NotePosition editNote: editNotes)
+                    {
+                        if (editNote.getNote () == mappedNote)
+                        {
+                            clip.clearStep (editNote);
+                            remaining.remove (editNote);
+                            removed = true;
+                        }
+                    }
+                    if (removed)
+                    {
+                        this.clearEditNotes ();
+                        for (final NotePosition remainingNote: remaining)
+                        {
+                            if (clip.getStep (remainingNote).getState () == StepState.START)
+                                this.editNote (clip, remainingNote, true);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                this.suppressedNotePads.remove (Integer.valueOf (note));
+                this.keyManager.setAllKeysPressed (mappedNote, 0);
+            }
+            this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
+            return;
+        }
+
         if (this.surface.isSelectPressed ())
         {
             if (velocity > 0)
             {
+                this.suppressedNotePads.add (Integer.valueOf (note));
                 if (this.noteMemory.containsKey (key))
                     this.noteMemory.remove (key);
                 else
                     this.noteMemory.put (key, Integer.valueOf (velocity));
             }
             else
+            {
+                this.suppressedNotePads.remove (Integer.valueOf (note));
                 this.keyManager.setAllKeysPressed (mappedNote, 0);
+            }
+            this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
             return;
         }
 
-        this.keyManager.setAllKeysPressed (mappedNote, velocity);
         if (velocity > 0)
+        {
+            this.normalHeldPads.add (Integer.valueOf (note));
+            this.keyManager.setAllKeysPressed (mappedNote, velocity);
             this.noteMemory.put (key, Integer.valueOf (velocity));
+        }
+        else
+            this.keyManager.setAllKeysPressed (mappedNote, 0);
+        this.applyPolyNoteInputMapping (false);
+    }
+
+
+    @Override
+    protected void clearEditNotes ()
+    {
+        super.clearEditNotes ();
+        if (this.isActive ())
+            this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
+    }
+
+
+    @Override
+    protected void handleSequencerArea (final int x, final int y, final int velocity)
+    {
+        if (velocity != 0 || !this.isActive ())
+            return;
+
+        if (!this.getEditNotes ().isEmpty ())
+            this.clearEditNotes ();
+
+        final INoteClip clip = this.getClip ();
+        final int step = this.numColumns * (this.numRows - 1 - y) + x;
+        if (this.handleSequencerAreaButtonCombinations (clip, this.configuration.getMidiEditChannel (), step))
+        {
+            this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
+            return;
+        }
+
+        final NotePosition notePosition = new NotePosition (this.configuration.getMidiEditChannel (), step, 0);
+        final boolean isAccentActive = this.configuration.isAccentActive ();
+        boolean notesPresent = false;
+        for (int row = 0; row < 128; row++)
+        {
+            final Integer noteKey = Integer.valueOf (row);
+            if (!this.noteMemory.containsKey (noteKey))
+                continue;
+
+            notesPresent = true;
+            notePosition.setNote (row);
+            if (clip.getStep (notePosition).getState () == StepState.OFF)
+            {
+                final int noteVelocity = isAccentActive ? this.configuration.getFixedAccentValue () : this.noteMemory.get (noteKey).intValue ();
+                clip.toggleStep (notePosition, noteVelocity);
+            }
+        }
+        if (!notesPresent)
+            this.surface.getDisplay ().notify ("Play some notes in the lower part first.");
+        this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
     }
 
 
@@ -270,6 +399,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
             if (clip.getStep (notePosition).getState () == StepState.START)
                 this.editNote (clip, notePosition, true);
         }
+        this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
     }
 
 
@@ -333,6 +463,11 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
             final int mappedNote = this.keyManager.map (note);
             if (this.noteMemory.containsKey (Integer.valueOf (mappedNote)))
                 return AbstractPlayView.COLOR_PLAY;
+            for (final NotePosition editNote: this.getEditNotes ())
+            {
+                if (editNote.getNote () == mappedNote)
+                    return AbstractPlayView.COLOR_PLAY;
+            }
             if (this.engine.isScaleFundamental (mappedNote, this.scales.getScaleOffset ()))
                 return this.getPadColor (note, this.useDawColors ? track : null);
         }
