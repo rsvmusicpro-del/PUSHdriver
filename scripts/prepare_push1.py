@@ -1785,6 +1785,14 @@ replace_once(drum_view,
     "        if (index < 0 || index >= GRID_COLUMNS * this.allRows || velocity < 0 || velocity > 127)\n"
     "            return;",
     "Drum hybrid incoming grid-note bounds")
+replace_once(drum_view,
+    "    public void onDeactivate ()\n",
+    "    public void cancelLoopGesture ()\n"
+    "    {\n"
+    "        this.loopPadPressed = -1;\n"
+    "    }\n\n"
+    "    public void onDeactivate ()\n",
+    "Drum loop gesture cancellation API")
 source = drum_view.read_text()
 maschine_import = "import de.mossgrabers.controller.ni.maschine.core.MaschineColorManager;\n"
 if source.count(maschine_import) != 1:
@@ -1847,6 +1855,26 @@ replace_once(drum_view,
     "        final int currentPage = step / this.sequencerSteps;",
     "        final int currentPage = step < 0 ? -1 : step / this.sequencerSteps;",
     "Drum page indicator handles absent playhead")
+
+# Accent is a second use of the Drum loop-page row. Cancel an in-flight
+# page gesture as soon as the Accent button is pressed, even if Accent is
+# toggled back off before the page pad is released.
+accent_command = root / "src/main/java/de/mossgrabers/controller/ableton/push/command/trigger/AccentCommand.java"
+replace_once(accent_command,
+    "import de.mossgrabers.framework.utils.ButtonEvent;\n",
+    "import de.mossgrabers.framework.utils.ButtonEvent;\n"
+    "import de.mossgrabers.framework.view.sequencer.AbstractDrumView;\n",
+    "Accent command Drum gesture import")
+replace_once(accent_command,
+    "            case DOWN:\n"
+    "                this.quitAccentMode = false;\n"
+    "                break;",
+    "            case DOWN:\n"
+    "                this.quitAccentMode = false;\n"
+    "                if (this.surface.getViewManager ().getActive () instanceof AbstractDrumView)\n"
+    "                    ((AbstractDrumView) this.surface.getViewManager ().getActive ()).cancelLoopGesture ();\n"
+    "                break;",
+    "AccentCommand cancels interrupted Drum loop gesture")
 
 # The hybrid Drum view uses a 32-step page and the same fractional note
 # resolutions as the classic sequencer. Keep its loop boundaries in Bitwig
