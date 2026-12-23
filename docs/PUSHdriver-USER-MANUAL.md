@@ -350,7 +350,7 @@ La vue Poly Sequencer est organisée en deux zones :
 2. Jouer plusieurs notes à la suite (dans la fenêtre de saisie de 500 ms) : elles forment l’accord utilisé pour le prochain pas.
 3. Taper un pas vide dans la zone supérieure : le séquenceur crée ce pas avec les notes mémorisées.
 4. Taper un pas déjà occupé : le comportement DrivenByMoss d’origine efface toutes les notes de ce pas. Le tap n’est pas additif.
-5. Après une pause de plus de 500 ms, la prochaine saisie de note démarre une nouvelle mémoire d’accord.
+5. La mémoire d’accord est temporaire : le prochain événement de note reçu plus de 500 ms après sa dernière réinitialisation l’efface, conformément au comportement amont.
 
 ### Édition et combinaisons d’origine
 - **Appui long sur un pas supérieur** : sélectionne toutes les notes qui commencent sur ce pas pour le workflow d’édition de durée.
