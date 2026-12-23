@@ -441,7 +441,9 @@
             "Poly chord inspection did not remove exactly one selected note",
             "Poly persistent selection could not be inserted on a second step",
             "Poly Duplicate did not merge the source chord into an occupied step",
-            "Poly no-selection tap did not clear the complete occupied step"
+            "Poly no-selection tap did not clear the complete occupied step",
+            "Poly Select modifier did not filter lower keyboard notes from the DAW note input",
+            "Poly Select release did not restore scale-aware lower-keyboard note routing"
           ]
         },
         {
