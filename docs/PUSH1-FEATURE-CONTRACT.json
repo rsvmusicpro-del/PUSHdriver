@@ -423,18 +423,33 @@
         "| Poly Sequencer |"
       ],
       "manual_terms": [
-        "mémorisée temporairement",
-        "accord",
-        "pas vide",
-        "pas déjà occupé",
+        "mémoire temporaire d’accord",
+        "Select + note inférieure",
+        "pas avec une sélection persistante",
+        "pas occupé",
         "Appui long",
+        "retire uniquement cette note",
+        "Duplicate + pas",
         "durée"
       ],
       "tests": [
         {
           "path": "tests/java/VirtualPush1RuntimeTest.java",
           "anchors": [
-            "Poly Sequencer"
+            "Select+lower-pad played a note instead of selecting it",
+            "Poly persistent chord insertion did not merge with an occupied step",
+            "Poly chord inspection did not remove exactly one selected note",
+            "Poly persistent selection could not be inserted on a second step",
+            "Poly Duplicate did not merge the source chord into an occupied step",
+            "Poly no-selection tap did not clear the complete occupied step"
+          ]
+        },
+        {
+          "path": "tests/python/test_sequencer_isolation.py",
+          "anchors": [
+            "test_poly_uses_reviewed_hybrid_overlay_without_modifying_vendor",
+            "test_poly_hybrid_keeps_additive_insert_and_individual_note_removal",
+            "test_poly_hybrid_preserves_upstream_shift_repeat_and_length_workflow"
           ]
         }
       ],
