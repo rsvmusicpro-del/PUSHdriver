@@ -347,7 +347,8 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         final boolean isKeyboardEnabled, final boolean isRecording,
         final de.mossgrabers.framework.daw.data.ITrack track, final int note)
     {
-        if (this.selectedPitches.contains (Integer.valueOf (note)))
+        final int mappedNote = this.keyManager.map (note);
+        if (mappedNote >= 0 && this.selectedPitches.contains (Integer.valueOf (mappedNote)))
             return AbstractSequencerView.COLOR_STEP_SELECTED;
         if (this.keyManager.isKeyPressed (note))
             return isRecording ? AbstractPlayView.COLOR_RECORD : AbstractPlayView.COLOR_PLAY;
