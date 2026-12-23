@@ -26,7 +26,7 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertIn("selectedPitches", override)
         self.assertIn("this.surface.isSelectPressed ()", override)
         self.assertIn("this.inspectionStep", override)
-        self.assertIn("clip.clearStep (position)", override)
+        self.assertIn("this.getClip ().clearStep (position)", override)
         self.assertIn("clip.toggleStep (position, noteVelocity)", override)
         self.assertIn("this.copyStep", override)
         self.assertNotIn("applyPolyNoteInputMapping", override)
