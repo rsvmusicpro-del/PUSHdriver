@@ -149,11 +149,14 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
             if (clip.getStep (position).getState () == StepState.START)
             {
                 this.selectedPitches.add (Integer.valueOf (pitch));
-                this.noteMemory.put (Integer.valueOf (pitch), Integer.valueOf (DEFAULT_SELECTED_VELOCITY));
+                this.noteMemory.put (Integer.valueOf (pitch), Integer.valueOf ((int) Math.round (clip.getStep (position).getVelocity ())));
             }
         }
-        this.surface.getDisplay ().notify (
-            this.selectedPitches.size () + " notes selected — tap a lower pad to remove it.");
+        if (this.selectedPitches.isEmpty ())
+            this.inspectionStep = -1;
+        else
+            this.surface.getDisplay ().notify (
+                this.selectedPitches.size () + " notes selected — tap a lower pad to remove it.");
     }
 
 
