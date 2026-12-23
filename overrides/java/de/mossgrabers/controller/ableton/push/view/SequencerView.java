@@ -292,11 +292,14 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
         final IHwButton padButton = this.surface.getButton (ButtonID.get (ButtonID.PAD1, index));
         if (padButton == null)
             return;
-        padButton.setConsumed ();
 
         final int y = Push1PadGrid.rowForIndex (index);
+        // Page pads share the hardware long-press timer, but their release
+        // event completes the two-pad loop gesture. Only consume long presses
+        // belonging to the sequencer note area.
         if (y >= this.numSequencerRows)
             return;
+        padButton.setConsumed ();
 
         final NotePosition notePosition = new NotePosition (this.configuration.getMidiEditChannel (), Push1PadGrid.columnForIndex (index), this.keyManager.map (y));
         this.editNote (this.getClip (), notePosition, false);
