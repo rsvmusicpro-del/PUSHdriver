@@ -97,6 +97,15 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
         this.heldPagePads[page] = false;
         this.heldPageCount--;
 
+        // Drain the remaining release after an already committed loop. It
+        // must never be interpreted as a second page tap/gesture.
+        if (this.pageGestureCommitted)
+        {
+            if (this.heldPageCount == 0)
+                this.resetPageGesture ();
+            return null;
+        }
+
         // As soon as a second distinct page has been pressed, commit on the
         // first Note-Off (regardless of which pad is released first). Keep the
         // remaining held-pad state until its Note-Off arrives so it cannot be
