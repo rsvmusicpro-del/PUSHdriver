@@ -1,0 +1,312 @@
+// PUSHdriver Poly Sequencer hybrid interaction layer.
+// The upstream DrivenByMoss implementation remains untouched.
+package de.mossgrabers.controller.ableton.push.view;
+
+import de.mossgrabers.controller.ableton.push.PushConfiguration;
+import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
+import de.mossgrabers.framework.controller.ButtonID;
+import de.mossgrabers.framework.controller.hardware.IHwButton;
+import de.mossgrabers.framework.daw.IModel;
+import de.mossgrabers.framework.daw.clip.INoteClip;
+import de.mossgrabers.framework.daw.clip.IStepInfo;
+import de.mossgrabers.framework.daw.clip.NotePosition;
+import de.mossgrabers.framework.daw.clip.StepState;
+import de.mossgrabers.framework.daw.constants.Resolution;
+import de.mossgrabers.framework.utils.ButtonEvent;
+import de.mossgrabers.framework.view.AbstractPlayView;
+import de.mossgrabers.framework.view.sequencer.AbstractPolySequencerView;
+import de.mossgrabers.framework.view.sequencer.AbstractSequencerView;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+
+/**
+ * Poly Sequencer with persistent chord selection and non-destructive note insertion.
+ *
+ * <p>The lower four rows remain the scale-aware note keyboard. Holding Select while
+ * touching a lower pad toggles that pitch in the persistent selection without
+ * sending a note. Holding a sequencer step exposes its starting pitches in the
+ * lower grid; touching one of those pitches removes only that note from the step.
+ * Selected pitches can then be added to any number of steps without clearing
+ * notes already present there.</p>
+ */
+public class PolySequencerView extends AbstractPolySequencerView<PushControlSurface, PushConfiguration>
+{
+    private static final int DEFAULT_SELECTED_VELOCITY = 100;
+
+    private final Set<Integer> selectedPitches = new HashSet<> ();
+    private int inspectionStep = -1;
+
+
+    /**
+     * Constructor.
+     *
+     * @param surface The surface
+     * @param model The model
+     * @param useTrackColor True to use the current track color for the keyboard
+     */
+    public PolySequencerView (final PushControlSurface surface, final IModel model, final boolean useTrackColor)
+    {
+        super (surface, model, useTrackColor);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public void onGridNote (final int note, final int velocity)
+    {
+        if (!this.model.canSelectedTrackHoldNotes ())
+            return;
+
+        final int index = note - 36;
+        if (index < 0 || index >= this.numColumns * this.numRows)
+            return;
+
+        final int y = index / this.numColumns;
+        if (y < this.numRows - this.numSequencerRows)
+        {
+            this.handleNoteArea (note, velocity);
+            return;
+        }
+
+        if (this.isActive ())
+            this.handleSequencerArea (index % this.numColumns, y, velocity);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected void handleNoteArea (final int note, final int velocity)
+    {
+        final int mappedNote = this.keyManager.map (note);
+        if (mappedNote < 0)
+            return;
+
+        if (this.surface.isSelectPressed ())
+        {
+            if (velocity > 0)
+            {
+                if (!this.selectedPitches.add (Integer.valueOf (mappedNote)))
+                {
+                    this.selectedPitches.remove (Integer.valueOf (mappedNote));
+                    this.noteMemory.remove (Integer.valueOf (mappedNote));
+                }
+                else
+                    this.noteMemory.put (Integer.valueOf (mappedNote), Integer.valueOf (DEFAULT_SELECTED_VELOCITY));
+            }
+            return;
+        }
+
+        // In chord-inspection mode, a normal lower-pad press removes only the
+        // corresponding note. It does not clear the other notes in the chord.
+        if (this.inspectionStep >= 0)
+        {
+            if (velocity > 0)
+            {
+                final NotePosition position = new NotePosition (
+                    this.configuration.getMidiEditChannel (), this.inspectionStep, mappedNote);
+                if (this.getClip ().getStep (position).getState () == StepState.START)
+                    this.getClip ().clearStep (position);
+                this.selectedPitches.remove (Integer.valueOf (mappedNote));
+                this.noteMemory.remove (Integer.valueOf (mappedNote));
+            }
+            return;
+        }
+
+        super.handleNoteArea (note, velocity);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public void onGridNoteLongPress (final int note)
+    {
+        if (!this.isActive ())
+            return;
+
+        final int index = note - 36;
+        if (index < 0 || index >= this.numColumns * this.numRows)
+            return;
+
+        this.surface.getButton (ButtonID.get (ButtonID.PAD1, index)).setConsumed ();
+        final int y = index / this.numColumns;
+        if (y < this.numRows - this.numSequencerRows)
+            return;
+
+        final int x = index % this.numColumns;
+        this.inspectionStep = this.numColumns * (this.numRows - 1 - y) + x;
+        this.selectedPitches.clear ();
+        this.noteMemory.clear ();
+
+        final INoteClip clip = this.getClip ();
+        final NotePosition position = new NotePosition (
+            this.configuration.getMidiEditChannel (), this.inspectionStep, 0);
+        for (int pitch = 0; pitch < 128; pitch++)
+        {
+            position.setNote (pitch);
+            if (clip.getStep (position).getState () == StepState.START)
+            {
+                this.selectedPitches.add (Integer.valueOf (pitch));
+                this.noteMemory.put (Integer.valueOf (pitch), Integer.valueOf (DEFAULT_SELECTED_VELOCITY));
+            }
+        }
+        this.surface.getDisplay ().notify (
+            this.selectedPitches.size () + " notes selected — tap a lower pad to remove it.");
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected void handleSequencerArea (final int x, final int y, final int velocity)
+    {
+        if (velocity != 0)
+            return;
+
+        final INoteClip clip = this.getClip ();
+        final int step = this.numColumns * (this.numRows - 1 - y) + x;
+        final int channel = this.configuration.getMidiEditChannel ();
+
+        if (this.handleSequencerAreaButtonCombinations (clip, channel, step))
+            return;
+
+        if (this.selectedPitches.isEmpty ())
+        {
+            this.inspectionStep = -1;
+            super.handleSequencerArea (x, y, velocity);
+            return;
+        }
+
+        final NotePosition position = new NotePosition (channel, step, 0);
+        final boolean accent = this.configuration.isAccentActive ();
+        for (final Integer pitch: this.selectedPitches)
+        {
+            position.setNote (pitch.intValue ());
+            if (clip.getStep (position).getState () == StepState.OFF)
+            {
+                final Integer rememberedVelocity = this.noteMemory.get (pitch);
+                final int noteVelocity = accent ? this.configuration.getFixedAccentValue ()
+                    : rememberedVelocity == null ? DEFAULT_SELECTED_VELOCITY : rememberedVelocity.intValue ();
+                clip.toggleStep (position, noteVelocity);
+            }
+        }
+        this.inspectionStep = -1;
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected boolean handleSequencerAreaButtonCombinations (
+        final INoteClip clip, final int channel, final int step)
+    {
+        final NotePosition position = new NotePosition (channel, step, 0);
+
+        // Preserve the upstream repeat gesture (Shift + step).
+        if (this.surface.isShiftPressed ())
+        {
+            for (int pitch = 0; pitch < 128; pitch++)
+            {
+                position.setNote (pitch);
+                if (clip.getStep (position).getState () == StepState.START)
+                    this.handleSequencerAreaRepeatOperator (clip, position, 127, !this.surface.isSelectPressed ());
+            }
+            return true;
+        }
+
+        // Select + step adds the chord at that step to the persistent selection.
+        if (this.surface.isSelectPressed ())
+        {
+            for (int pitch = 0; pitch < 128; pitch++)
+            {
+                position.setNote (pitch);
+                if (clip.getStep (position).getState () == StepState.START)
+                {
+                    this.selectedPitches.add (Integer.valueOf (pitch));
+                    this.noteMemory.put (Integer.valueOf (pitch), Integer.valueOf (DEFAULT_SELECTED_VELOCITY));
+                }
+            }
+            this.inspectionStep = -1;
+            return true;
+        }
+
+        // Duplicate + step merges the source chord into the target instead of
+        // replacing notes that are already present at the destination.
+        if (this.isButtonCombination (ButtonID.DUPLICATE))
+        {
+            if (this.getStep (clip, step).getState () == StepState.START)
+                this.copyStep = step;
+            else if (this.copyStep >= 0)
+            {
+                final NotePosition source = new NotePosition (channel, this.copyStep, 0);
+                for (int pitch = 0; pitch < 128; pitch++)
+                {
+                    source.setNote (pitch);
+                    final IStepInfo info = clip.getStep (source);
+                    if (info.getState () == StepState.START)
+                    {
+                        position.setNote (pitch);
+                        if (clip.getStep (position).getState () == StepState.OFF)
+                            clip.setStep (position, info);
+                    }
+                }
+            }
+            return true;
+        }
+
+        return super.handleSequencerAreaButtonCombinations (clip, channel, step);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected String getGridColor (
+        final boolean isKeyboardEnabled, final boolean isRecording,
+        final de.mossgrabers.framework.daw.data.ITrack track, final int note)
+    {
+        if (this.selectedPitches.contains (Integer.valueOf (note)))
+            return AbstractSequencerView.COLOR_STEP_SELECTED;
+        if (this.keyManager.isKeyPressed (note))
+            return isRecording ? AbstractPlayView.COLOR_RECORD : AbstractPlayView.COLOR_PLAY;
+        return this.getPadColor (note, this.useDawColors ? track : null);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    protected String getStepColor (
+        final IStepInfo stepInfo, final boolean hilite, final int step, final List<NotePosition> editNotes)
+    {
+        if (step == this.inspectionStep && stepInfo.getState () != StepState.OFF && !hilite)
+            return AbstractSequencerView.COLOR_STEP_SELECTED;
+        return super.getStepColor (stepInfo, hilite, step, editNotes);
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public void onOctaveDown (final ButtonEvent event)
+    {
+        super.onOctaveDown (event);
+        if (event == ButtonEvent.DOWN && !this.surface.isShiftPressed () && !this.surface.isSelectPressed ())
+            this.clearPersistentSelection ();
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public void onOctaveUp (final ButtonEvent event)
+    {
+        super.onOctaveUp (event);
+        if (event == ButtonEvent.DOWN && !this.surface.isShiftPressed () && !this.surface.isSelectPressed ())
+            this.clearPersistentSelection ();
+    }
+
+
+    private void clearPersistentSelection ()
+    {
+        this.selectedPitches.clear ();
+        this.noteMemory.clear ();
+        this.inspectionStep = -1;
+    }
+}
