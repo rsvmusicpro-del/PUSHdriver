@@ -2082,7 +2082,7 @@ public final class VirtualPush1RuntimeTest
         // threshold must still deliver its release. SequencerView must not
         // consume top-row pads in its note-area long-press handler, otherwise
         // the two-pad loop gesture never receives its final MIDI note-off.
-        final double pageLength = 8 * Resolution.getValueAt (sequencerView.getResolutionIndex ());
+        final double topRowPageLength = 8 * Resolution.getValueAt (sequencerView.getResolutionIndex ());
         midi.device ().pressPad (7, 2, 100);
         midi.device ().pressPad (7, 5, 100);
         advanceButtonTime (state, 300);
@@ -2091,10 +2091,10 @@ public final class VirtualPush1RuntimeTest
             "Virtual top-row pads did not enter the hardware long-press state");
         midi.device ().releasePad (7, 2);
         midi.device ().releasePad (7, 5);
-        require (Math.abs (musicalModel.noteClip ().getLoopStart () - 2 * pageLength) < 0.000001,
+        require (Math.abs (musicalModel.noteClip ().getLoopStart () - 2 * topRowPageLength) < 0.000001,
             "Classic Sequencer lost the first top-row release after long press; loop start was "
                 + musicalModel.noteClip ().getLoopStart ());
-        require (Math.abs (musicalModel.noteClip ().getLoopLength () - 4 * pageLength) < 0.000001,
+        require (Math.abs (musicalModel.noteClip ().getLoopLength () - 4 * topRowPageLength) < 0.000001,
             "Classic Sequencer did not apply the two-page loop after long press; loop length was "
                 + musicalModel.noteClip ().getLoopLength ());
         state.playing = wasPlaying;
