@@ -40,7 +40,7 @@ These are explicit, reviewed overlays or additions, not parallel classes loaded 
 |---|---|
 | `PageLeftCommand`, `PageRightCommand` | Push 1 In/Out command adapter. They call existing upstream mode item/page methods; they do not maintain Device or Browser state. |
 | `PushCursorCommand` | Shift-aware arrow routing through the active mode's existing navigation API and the scene bank. |
-| `SequencerView`, `PolySequencerView` | Push 1-specific sequencer presentation and note/step editing built on DrivenByMoss abstract sequencer views. They replace the upstream concrete view classes at the same FQCN. |
+| `SequencerView`, `PolySequencerView` | Push 1-specific sequencer presentation and note/step editing built on DrivenByMoss abstract sequencer views. The Poly overlay adds persistent chord selection, additive insertion, chord inspection, per-note removal and merge-copy while preserving inherited timing/repeat/mute behavior. They replace the upstream concrete view classes at the same FQCN; the vendor sources remain untouched. |
 | `PushNewCommand` | New Push 1 clip-launcher command extending the upstream New command; not a second mode. |
 | `Push1DisplayGlyphs`, `Push1DisplayLayout`, `Push1DisplayProtocol`, `Push1DisplayText`, `Push1DisplayValueFormatter`, `Push1FirmwareVersion` | New Push 1 LCD/protocol support types; no upstream class is shadowed. |
 | `Push1SignalProcessing` | Opt-in MIDI-domain DSP, per-note pressure filters, encoder acceleration, note lifecycle, MIDI validation and separate visual/critical queues. Defaults are identity/bypass; called by the Push 1 production surface. |
