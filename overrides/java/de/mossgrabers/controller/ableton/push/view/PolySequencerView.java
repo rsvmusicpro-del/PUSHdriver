@@ -319,6 +319,32 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
      * @param useTrackColor True to use the color of the current track for coloring the octaves
      */
     /**
+     * Handle a raw Push 1 pad event while editing an existing Poly step.
+     *
+     * The note-input translation table filters the lower grid in edit mode,
+     * which correctly prevents audition notes but also prevents the inherited
+     * track note observer from seeing those pads. PushControllerSetup routes
+     * those filtered physical events here through its central MIDI callback.
+     *
+     * @param note Raw Push 1 MIDI pad note
+     * @param velocity Pad velocity; zero is release
+     */
+    public void onRawMidiPadNote (final int note, final int velocity)
+    {
+        if (!this.isActive () || !this.engine.isHardwarePadNote (note) || velocity < 0 || velocity > 127
+                || this.getEditNotes ().isEmpty ())
+            return;
+
+        final int index = Push1PadGrid.indexForNote (note);
+        if (!this.engine.isHardwarePadIndex (index)
+                || Push1PadGrid.rowForIndex (index) >= this.numRows - this.numSequencerRows)
+            return;
+
+        this.handleNoteArea (note, velocity);
+    }
+
+
+    /**
      * Reject MIDI notes and velocities outside the physical Push 1 pad protocol
      * before the inherited Poly view converts pad coordinates into clip steps.
      *
