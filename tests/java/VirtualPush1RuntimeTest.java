@@ -2251,11 +2251,20 @@ public final class VirtualPush1RuntimeTest
         // Seed an unrelated note at the destination. Select+lower-pad must
         // select without playing; inserting the chord must preserve that note.
         musicalModel.noteClip ().setStep (new NotePosition (0, 25, mappedThirdNote), 83, 0.25);
+
+        // If Select is pressed while a note is already held, keep that one
+        // translation alive until its note-off, then filter the pad as well.
+        polySequencerView.onGridNote (36, 100);
         midi.device ().pressButton (VirtualPush1Device.SELECT);
         drainScheduled (state, 6);
-        require (surface.getKeyTranslationTable ()[36] == -1
+        require (surface.getKeyTranslationTable ()[36] == mappedRoot
                 && surface.getKeyTranslationTable ()[37] == -1,
-            "Poly Select modifier did not filter lower keyboard notes from the DAW note input");
+            "Poly Select filtering swallowed the note-off path of an already-held pad");
+        polySequencerView.onGridNote (36, 0);
+        drainScheduled (state, 6);
+        require (surface.getKeyTranslationTable ()[36] == -1,
+            "Poly Select did not filter a released lower pad after preserving its note-off");
+
         polySequencerView.onGridNote (36, 100);
         polySequencerView.onGridNote (36, 0);
         polySequencerView.onGridNote (37, 100);
