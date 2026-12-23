@@ -2327,6 +2327,13 @@ public final class VirtualPush1RuntimeTest
                 && musicalModel.noteClip ().getStep (polyInsertedFourth).getState () == StepState.OFF,
             "Poly step pad did not delete an already-programmed chord");
 
+        // Restore the chord for the following independent long-press editor
+        // regression; the assertions above specifically validate deletion.
+        musicalModel.noteClip ().setStep (polyInsertedRoot, 100, 0.25);
+        musicalModel.noteClip ().setStep (polyInsertedSecond, 100, 0.25);
+        musicalModel.noteClip ().setStep (polyInsertedThird, 80, 0.25);
+        musicalModel.noteClip ().setStep (polyInsertedFourth, 100, 0.25);
+
         // Long-press opens note editing: normal lower pad removes one note,
         // SELECT+pad selects one remaining pitch, and another step closes edit.
         polySequencerView.onGridNoteLongPress (68);
