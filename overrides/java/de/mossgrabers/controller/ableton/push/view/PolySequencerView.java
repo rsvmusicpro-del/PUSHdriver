@@ -78,14 +78,18 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         for (int i = startNote + this.sequencerSteps; i < this.scales.getEndNote (); i++)
             matrix[i] = -1;
 
-        // Push 1's lower 4x8 note keyboard is MIDI 36..67. Its note-input
-        // translations are suppressed while Select is held; upper step pads
-        // are already filtered by the inherited 32-note matrix.
-        if (this.selectModifierPressed)
-            for (int i = startNote; i < startNote + this.sequencerSteps; i++)
-                matrix[i] = -1;
-
+        // Keep the KeyManager's scale map intact so the view can still
+        // identify which lower pad the user selected. Filter only the DAW's
+        // note-input translation table while Select is held.
         this.delayedUpdateNoteMapping (matrix);
+        if (this.selectModifierPressed)
+        {
+            final int [] noteInputMatrix = matrix.clone ();
+            for (int i = startNote; i < startNote + this.sequencerSteps; i++)
+                noteInputMatrix[i] = -1;
+            this.surface.scheduleTask (
+                () -> this.surface.setKeyTranslationTable (this.scales.translateMatrixToGrid (noteInputMatrix)), 6);
+        }
     }
 
 
