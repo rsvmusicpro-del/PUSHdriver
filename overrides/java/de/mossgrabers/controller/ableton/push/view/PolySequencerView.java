@@ -51,6 +51,38 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     public PolySequencerView (final PushControlSurface surface, final IModel model, final boolean useTrackColor)
     {
         super (surface, model, useTrackColor);
+
+        // Filter lower-grid notes at the DAW note-input boundary while Select
+        // is held. The controller callback still receives the pads so they
+        // can update the persistent selection without sounding the instrument.
+        surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.DOWN, event -> {
+            if (this.isActive ())
+                this.updateNoteMapping ();
+        });
+        surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.UP, event -> {
+            if (this.isActive ())
+                this.updateNoteMapping ();
+        });
+    }
+
+
+    /** {@inheritDoc} */
+    @Override
+    public void updateNoteMapping ()
+    {
+        final int [] matrix = this.scales.getNoteMatrix ();
+        final int startNote = this.scales.getStartNote ();
+        for (int i = startNote + this.sequencerSteps; i < this.scales.getEndNote (); i++)
+            matrix[i] = -1;
+
+        // Push 1's lower 4x8 note keyboard is MIDI 36..67. Its note-input
+        // translations are suppressed while Select is held; upper step pads
+        // are already filtered by the inherited 32-note matrix.
+        if (this.surface.isSelectPressed ())
+            for (int i = startNote; i < startNote + this.sequencerSteps; i++)
+                matrix[i] = -1;
+
+        this.delayedUpdateNoteMapping (matrix);
     }
 
 
