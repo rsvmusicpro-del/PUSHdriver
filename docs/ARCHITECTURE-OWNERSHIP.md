@@ -19,7 +19,7 @@ This contract is intended to prevent regressions caused by duplicated state, com
 | Active controller mode and view selection | DrivenByMoss ModeManager / ViewManager and PushControllerSetup | Push 1 registration and focused binding changes | Project-owned duplicate modes or shadow registries |
 | View-specific interaction and rendering | Active DrivenByMoss view | Narrow Push 1 view overrides | Inactive view LED writes or duplicate event dispatch |
 | Classic Sequencer interaction policy | ClassicSequencerEngine + SequencerView | Push-specific page-follow, loop gestures and policy | Duplicate Bitwig clip state or a replacement sequencer framework |
-| Poly Sequencer interaction policy | Pinned DrivenByMoss PolySequencerView + AbstractPolySequencerView | No project-owned view or engine; preserve upstream note/step event handling | PUSHdriver-owned Poly event state machine, note editor, or parallel engine |
+| Poly Sequencer interaction policy | Project-owned Push 1 PolySequencerView overlay + pinned DrivenByMoss AbstractPolySequencerView | Focused persistent-selection/inspection policy only; preserve upstream scale, note observer, timing, repeat and clip APIs; no parallel engine or raw-MIDI router | A second Poly engine, modified vendor abstract view, duplicate note observer, or global raw-MIDI interception |
 | Push 1 pad address geometry | Pinned upstream PadGridImpl (8×8, start note 36, controller translation) | Push1PadGrid mirrors the bottom-up physical coordinate contract and is cross-checked by virtual endpoint tests | Per-view note/index arithmetic or a competing production grid |
 | LCD wire protocol and physical geometry | Push1DisplayProtocol / Push1DisplayLayout | Text, glyph and formatting helpers | A second LCD writer or parallel display protocol |
 | Device/browser/session navigation | Existing DrivenByMoss modes and bank APIs | PushCursorCommand / PageLeftCommand / PageRightCommand adapters | Private navigation cursors or copied bank state |
@@ -100,7 +100,7 @@ new immutable revision before the pin is changed.
 
 ## Current known limits
 
-- The Classic Sequencer has a PUSHdriver-owned policy engine. The Poly Sequencer deliberately uses the pinned DrivenByMoss view and framework implementation without a project-owned engine or view override.
+- The Classic Sequencer has a PUSHdriver-owned policy engine. The Poly Sequencer uses a narrow PUSHdriver view overlay over the pinned DrivenByMoss `AbstractPolySequencerView`; the overlay owns only persistent note selection, additive insertion, chord inspection, individual note removal and merge-copy.
 - The upstream Poly Sequencer installs one controller-lifetime note observer and API 17 has no matching unregister operation. Its original direct KeyManager callback is retained unchanged; do not add another observer or project-specific event router.
 - A green virtual bench does not prove live Bitwig scheduling, USB-MIDI behavior or physical Push 1 feel. See `VIRTUAL-PUSH1-COVERAGE.md`.
 - No external sequencer library is approved as a production replacement for the existing Bitwig note-clip contract.
