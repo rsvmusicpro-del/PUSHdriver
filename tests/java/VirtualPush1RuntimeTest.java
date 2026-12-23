@@ -2346,6 +2346,15 @@ public final class VirtualPush1RuntimeTest
         require (individuallyEditedNotes.size () == 1 && individuallyEditedNotes.get (0).getNote () == mappedSecondNote,
             "Poly SELECT+lower-pad did not isolate one note for duration editing");
 
+        // Deleting the final edited pitch must still receive its physical pad
+        // release, clear the suppression latch, and restore normal keyboard input.
+        midi.device ().pressPad (0, 1, 100);
+        midi.device ().releasePad (0, 1);
+        require (musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.OFF
+                && editNotesAfterNextStep.isEmpty ()
+                && setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
+            "Deleting the final Poly note left its lower pad suppressed after release");
+
         polySequencerView.onGridNote (69, 100); // next step closes the previous note editor
         polySequencerView.onGridNote (69, 0);
         @SuppressWarnings ("unchecked")
