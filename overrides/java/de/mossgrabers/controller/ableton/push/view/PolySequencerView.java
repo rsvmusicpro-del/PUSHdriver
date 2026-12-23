@@ -40,6 +40,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     private final Map<Integer, Integer> selectedVelocities = new HashMap<> ();
     private int inspectionStep = -1;
     private boolean selectModifierPressed;
+    private boolean selectHandlersRegistered;
 
 
     /**
@@ -52,20 +53,34 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     public PolySequencerView (final PushControlSurface surface, final IModel model, final boolean useTrackColor)
     {
         super (surface, model, useTrackColor);
+    }
 
-        // Filter lower-grid notes at the DAW note-input boundary while Select
-        // is held. The controller callback still receives the pads so they
-        // can update the persistent selection without sounding the instrument.
-        surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.DOWN, event -> {
-            this.selectModifierPressed = true;
-            if (this.isActive ())
-                this.updateNoteMapping ();
-        });
-        surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.UP, event -> {
-            this.selectModifierPressed = false;
-            if (this.isActive ())
-                this.updateNoteMapping ();
-        });
+
+    /** {@inheritDoc} */
+    @Override
+    public void onActivate ()
+    {
+        super.onActivate ();
+        this.selectModifierPressed = this.surface.isSelectPressed ();
+
+        // Push buttons are registered after view construction by the setup's
+        // layout phase, so attach handlers lazily on the first activation.
+        if (!this.selectHandlersRegistered)
+        {
+            this.surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.DOWN, event -> {
+                this.selectModifierPressed = true;
+                if (this.isActive ())
+                    this.updateNoteMapping ();
+            });
+            this.surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.UP, event -> {
+                this.selectModifierPressed = false;
+                if (this.isActive ())
+                    this.updateNoteMapping ();
+            });
+            this.selectHandlersRegistered = true;
+        }
+
+        this.updateNoteMapping ();
     }
 
 
