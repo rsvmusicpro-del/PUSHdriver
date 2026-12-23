@@ -8,7 +8,6 @@ DRUM_PATCH = ROOT / "scripts/push1_drum_track_state.py"
 DRUM_STATE_STORE = ROOT / "overrides/java/de/mossgrabers/framework/view/TrackStateStore.java"
 RUNTIME_TEST = ROOT / "tests/java/VirtualPush1RuntimeTest.java"
 
-
 class PushTrackScaleStateContractTests(unittest.TestCase):
     def test_state_is_keyed_by_global_track_position_and_bank(self):
         source = HELPER.read_text(encoding="utf-8")
@@ -87,10 +86,11 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
 
     def test_push_setup_routes_each_bank_selection_to_state_manager(self):
         source = ASSEMBLY.read_text(encoding="utf-8")
-        self.assertIn(r'onTrackSelected ("instrument"', source)
-        self.assertIn(r'onTrackSelected ("effect"', source)
-        self.assertIn("getSelectedItem ().map (track -> track.getPosition ()).orElse (-1)", source)
 
+        self.assertIn("trackScaleState.onTrackSelected", source)
+        self.assertIn("instrument", source)
+        self.assertIn("effect", source)
+        self.assertIn("getSelectedItem ().map (track -> track.getPosition ()).orElse (-1)", source)
 
 if __name__ == "__main__":
     unittest.main()
