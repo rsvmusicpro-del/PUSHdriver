@@ -59,7 +59,6 @@ import de.mossgrabers.controller.ableton.push.view.PolySequencerView;
 import de.mossgrabers.framework.view.AbstractPlayView;
 import de.mossgrabers.framework.featuregroup.AbstractView;
 import de.mossgrabers.framework.scale.Scales;
-import de.mossgrabers.framework.view.sequencer.AbstractPolySequencerView;
 import de.mossgrabers.controller.ableton.push.view.DrumView;
 import de.mossgrabers.controller.ableton.push.view.Drum4View;
 import de.mossgrabers.controller.ableton.push.view.Drum8View;
@@ -2252,6 +2251,23 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.START
                 && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START,
             "DrivenByMoss Poly Sequencer did not program the lower-keyboard chord on an empty step");
+
+        // DrivenByMoss long-press editing selects every note at the step for
+        // the inherited duration-edit workflow; it does not delete pitches.
+        polySequencerView.onGridNoteLongPress (68);
+        final Class<?> sequencerBaseClass = Class.forName ("de.mossgrabers.framework.view.sequencer.AbstractSequencerView");
+        final java.lang.reflect.Method getEditNotesMethod = sequencerBaseClass.getDeclaredMethod ("getEditNotes");
+        getEditNotesMethod.setAccessible (true);
+        @SuppressWarnings ("unchecked")
+        final java.util.List<NotePosition> polyEditNotes =
+            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
+        require (polyEditNotes.size () == 2
+                && polyEditNotes.stream ().anyMatch (position -> position.getNote () == mappedRoot)
+                && polyEditNotes.stream ().anyMatch (position -> position.getNote () == mappedSecondNote),
+            "DrivenByMoss Poly long-press did not select all pitches in the step for duration editing");
+        final java.lang.reflect.Method clearEditNotesMethod = sequencerBaseClass.getDeclaredMethod ("clearEditNotes");
+        clearEditNotesMethod.setAccessible (true);
+        clearEditNotesMethod.invoke (polySequencerView);
 
         polySequencerView.onGridNote (68, 100);
         polySequencerView.onGridNote (68, 0);
