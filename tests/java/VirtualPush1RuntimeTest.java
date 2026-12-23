@@ -2555,6 +2555,43 @@ public final class VirtualPush1RuntimeTest
         drainScheduled (state, 6);
         drumView.updateControlSurface ();
         require (drumView.isActive () && musicalModel.canHoldNotes (), "Drum view or note-capable track was not active");
+
+        // Editing an instrument inside a Drum Machine may temporarily report
+        // a non-note-capable selected track. The 16 parent pad identities must
+        // remain lit, while note/clip editing stays disabled until returning.
+        drumView.drawGrid ();
+        setup.flush ();
+        hardware.flush ();
+        final int [][] drumPadColorsBeforeEdit = new int [16][];
+        for (int pad = 0; pad < 16; pad++)
+        {
+            final int row = 7 - pad / 4;
+            final int column = pad % 4;
+            drumPadColorsBeforeEdit[pad] = midi.device ().getPadRgb (row, column);
+            require (drumPadColorsBeforeEdit[pad][0] != 0 || drumPadColorsBeforeEdit[pad][1] != 0
+                    || drumPadColorsBeforeEdit[pad][2] != 0,
+                "Virtual Drum Machine fixture did not light pad " + pad + " before entering pad edit");
+        }
+        musicalModel.setCanHoldNotes (false);
+        drumView.drawGrid ();
+        setup.flush ();
+        hardware.flush ();
+        for (int pad = 0; pad < 16; pad++)
+        {
+            final int row = 7 - pad / 4;
+            final int column = pad % 4;
+            require (java.util.Arrays.equals (drumPadColorsBeforeEdit[pad], midi.device ().getPadRgb (row, column)),
+                "Drum Machine pad " + pad + " lost its color while editing the selected pad");
+        }
+        final int drumEditsBeforeUnavailableTrack = musicalModel.toggleCount ();
+        drumView.onGridNote (36, 96);
+        drumView.onGridNote (36, 0);
+        require (musicalModel.toggleCount () == drumEditsBeforeUnavailableTrack,
+            "Drum sequencer accepted note editing while the selected track cannot hold notes");
+        musicalModel.setCanHoldNotes (true);
+        drumView.drawGrid ();
+        setup.flush ();
+        hardware.flush ();
         final int drumBeforeInvalidGridNotes = musicalModel.toggleCount ();
         drumView.onGridNote (35, 100);
         drumView.onGridNote (35, 0);
