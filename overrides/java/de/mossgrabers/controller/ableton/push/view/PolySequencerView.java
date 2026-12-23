@@ -5,13 +5,11 @@ package de.mossgrabers.controller.ableton.push.view;
 import de.mossgrabers.controller.ableton.push.PushConfiguration;
 import de.mossgrabers.controller.ableton.push.controller.PushControlSurface;
 import de.mossgrabers.framework.controller.ButtonID;
-import de.mossgrabers.framework.controller.hardware.IHwButton;
 import de.mossgrabers.framework.daw.IModel;
 import de.mossgrabers.framework.daw.clip.INoteClip;
 import de.mossgrabers.framework.daw.clip.IStepInfo;
 import de.mossgrabers.framework.daw.clip.NotePosition;
 import de.mossgrabers.framework.daw.clip.StepState;
-import de.mossgrabers.framework.daw.constants.Resolution;
 import de.mossgrabers.framework.utils.ButtonEvent;
 import de.mossgrabers.framework.view.AbstractPlayView;
 import de.mossgrabers.framework.view.sequencer.AbstractPolySequencerView;
@@ -172,6 +170,11 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         final int channel = this.configuration.getMidiEditChannel ();
 
         if (this.handleSequencerAreaButtonCombinations (clip, channel, step))
+            return;
+
+        // The release following a long press is part of the inspection gesture,
+        // not a request to insert the inspected chord back into its source step.
+        if (step == this.inspectionStep)
             return;
 
         if (this.selectedPitches.isEmpty ())
