@@ -2252,6 +2252,10 @@ public final class VirtualPush1RuntimeTest
         // select without playing; inserting the chord must preserve that note.
         musicalModel.noteClip ().setStep (new NotePosition (0, 25, mappedThirdNote), 83, 0.25);
         midi.device ().pressButton (VirtualPush1Device.SELECT);
+        drainScheduled (state, 6);
+        require (surface.getKeyTranslationTable ()[36] == -1
+                && surface.getKeyTranslationTable ()[37] == -1,
+            "Poly Select modifier did not filter lower keyboard notes from the DAW note input");
         polySequencerView.onGridNote (36, 100);
         polySequencerView.onGridNote (36, 0);
         polySequencerView.onGridNote (37, 100);
@@ -2260,6 +2264,10 @@ public final class VirtualPush1RuntimeTest
                 && !polySequencerView.getKeyManager ().isKeyPressed (mappedSecondNote),
             "Select+lower-pad played a note instead of selecting it");
         midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        drainScheduled (state, 6);
+        require (surface.getKeyTranslationTable ()[36] == mappedRoot
+                && surface.getKeyTranslationTable ()[37] == mappedSecondNote,
+            "Poly Select release did not restore scale-aware lower-keyboard note routing");
 
         polySequencerView.onGridNote (69, 100);
         polySequencerView.onGridNote (69, 0);
