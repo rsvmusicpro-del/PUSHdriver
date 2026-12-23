@@ -29,19 +29,18 @@ def main():
     grid = ENGINE_ROOT / "Push1PadGrid.java"
     base = SEQUENCER_ROOT / "AbstractSequencerEngine.java"
     classic = SEQUENCER_ROOT / "ClassicSequencerEngine.java"
-    poly = SEQUENCER_ROOT / "PolySequencerEngine.java"
     interface = SEQUENCER_ROOT / "SequencerEngine.java"
     classic_view = OVERRIDES / "view/SequencerView.java"
-    poly_view = OVERRIDES / "view/PolySequencerView.java"
+    poly_view = ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/controller/ableton/push/view/PolySequencerView.java"
 
-    required = (grid, base, classic, poly, interface, classic_view, poly_view)
+    required = (grid, base, classic, interface, classic_view, poly_view)
     for path in required:
         if not path.is_file():
             errors.append(f"Required architecture source is missing: {path.relative_to(ROOT)}")
     if errors:
         return report(errors)
 
-    engine_files = (grid, base, classic, poly, interface)
+    engine_files = (grid, base, classic, interface)
     for path in engine_files:
         source = path.read_text(encoding="utf-8")
         for forbidden in FORBIDDEN_ENGINE_IMPORTS:
@@ -63,27 +62,28 @@ def main():
 
     classic_source = classic_view.read_text(encoding="utf-8")
     poly_source = poly_view.read_text(encoding="utf-8")
-    for path, source in ((classic_view, classic_source), (poly_view, poly_source)):
-        if "Push1PadGrid.indexForNote (note)" not in source:
-            errors.append(f"View bypasses shared Push pad-note validation: {path.relative_to(ROOT)}")
-        if re.search(r"\bnote\s*-\s*36\b", source):
-            errors.append(f"View duplicates the Push pad MIDI offset: {path.relative_to(ROOT)}")
+    if "Push1PadGrid.indexForNote (note)" not in classic_source:
+        errors.append(f"View bypasses shared Push pad-note validation: {classic_view.relative_to(ROOT)}")
+    if re.search(r"\bnote\s*-\s*36\b", classic_source):
+        errors.append(f"View duplicates the Push pad MIDI offset: {classic_view.relative_to(ROOT)}")
 
-    # These are deliberate same-FQCN overlays of the pinned DrivenByMoss
-    # concrete views. Keep their inherited framework owner and lifecycle
-    # delegation explicit so a future refactor cannot silently fork the
-    # view manager or leave feature-local state alive after deactivation.
+    # Only the Classic Sequencer has a PUSHdriver-owned engine overlay. The
+    # Poly Sequencer must remain the unmodified concrete view supplied by the
+    # pinned DrivenByMoss vendor source.
     if "extends AbstractNoteSequencerView<PushControlSurface, PushConfiguration>" not in classic_source:
         errors.append("Classic sequencer overlay must retain the upstream AbstractNoteSequencerView base.")
     if "extends AbstractPolySequencerView<PushControlSurface, PushConfiguration>" not in poly_source:
-        errors.append("Poly sequencer overlay must retain the upstream AbstractPolySequencerView base.")
-    for label, source in (("Classic", classic_source), ("Poly", poly_source)):
-        if "super.onActivate ();" not in source or "this.engine.activate ();" not in source:
-            errors.append(f"{label} sequencer overlay must delegate activation and activate its local engine.")
-        if "this.engine.deactivate ();" not in source or "super.onDeactivate ();" not in source:
-            errors.append(f"{label} sequencer overlay must invalidate its local engine before delegating deactivation.")
-    if "this.keyManager.clearPressedKeys ();" not in poly_source or "this.noteMemory.clear ();" not in poly_source:
-        errors.append("Poly sequencer overlay must clear transient pressed-key and note-memory state on deactivation.")
+        errors.append("Vendored Poly Sequencer must retain the upstream AbstractPolySequencerView base.")
+    if (OVERRIDES / "view/PolySequencerView.java").exists():
+        errors.append("Poly Sequencer must not be replaced by a PUSHdriver-owned view overlay.")
+    if (SEQUENCER_ROOT / "PolySequencerEngine.java").exists():
+        errors.append("Poly Sequencer must not have a PUSHdriver-owned feature engine.")
+    if "onGridNoteLongPress" not in poly_source or "handleSequencerAreaButtonCombinations" not in poly_source:
+        errors.append("Vendored Poly Sequencer's original Push note-edit and step-combination handlers are missing.")
+    if "this.engine.activate ();" not in classic_source or "super.onActivate ();" not in classic_source:
+        errors.append("Classic sequencer overlay must delegate activation and activate its local engine.")
+    if "this.engine.deactivate ();" not in classic_source or "super.onDeactivate ();" not in classic_source:
+        errors.append("Classic sequencer overlay must invalidate its local engine before delegating deactivation.")
 
     lifecycle = base.read_text(encoding="utf-8")
     for contract in ("Math.incrementExact (this.generation)", "this.onDeactivated ();",
@@ -102,7 +102,7 @@ def report(errors):
         for error in errors:
             print("ENGINE ARCHITECTURE ERROR: " + error, file=sys.stderr)
         return 1
-    print("Engine architecture passed: isolated policy, shared Push 1 grid, lifecycle invalidation and validated view boundaries.")
+    print("Engine architecture passed: Classic Sequencer isolation and original vendored Poly Sequencer behavior.")
     return 0
 
 
