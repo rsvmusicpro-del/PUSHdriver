@@ -240,9 +240,12 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         // replacing notes that are already present at the destination.
         if (this.isButtonCombination (ButtonID.DUPLICATE))
         {
-            if (this.getStep (clip, step).getState () == StepState.START)
-                this.copyStep = step;
-            else if (this.copyStep >= 0)
+            if (this.copyStep < 0)
+            {
+                if (this.getStep (clip, step).getState () == StepState.START)
+                    this.copyStep = step;
+            }
+            else if (this.copyStep != step)
             {
                 final NotePosition source = new NotePosition (channel, this.copyStep, 0);
                 for (int pitch = 0; pitch < 128; pitch++)
@@ -256,6 +259,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
                             clip.setStep (position, info);
                     }
                 }
+                this.copyStep = -1;
             }
             return true;
         }
