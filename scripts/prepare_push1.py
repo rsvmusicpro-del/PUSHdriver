@@ -583,20 +583,6 @@ if source.count(old) != 2:
     raise SystemExit("AbstractSequencerView: expected two selected-note color branches")
 sequencer_colors.write_text(source.replace(old, new))
 
-poly_sequencer = root / "src/main/java/de/mossgrabers/framework/view/sequencer/AbstractPolySequencerView.java"
-
-# The upstream Poly view is a persistent model observer. API 17 exposes no
-# removeNoteObserver method, so route note feedback only to the currently
-# selected view. This keeps the inactive Poly engine's KeyManager untouched
-# when the user switches to the classic sequencer or another view.
-replace_once(poly_sequencer,
-    "        tb.addNoteObserver (this.keyManager::call);",
-    "        tb.addNoteObserver ((trackIndex, note, velocity) -> {\n"
-    "            if (this.surface.getViewManager ().getActive () == this)\n"
-    "                this.keyManager.call (trackIndex, note, velocity);\n"
-    "        });",
-    "Poly sequencer active-view note observer routing")
-
 # Drum sequencer views also register a permanent API-17 note observer. Gate
 # its pressed-key feedback to the active view; otherwise a note played in a
 # different mode can repopulate the inactive Drum view after onDeactivate().
@@ -624,55 +610,7 @@ replace_once(drum_view,
     "        super.onDeactivate ();",
     "Drum sequencer transient gesture cleanup")
 
-source = poly_sequencer.read_text()
-old = """                if (hilite)
-                    return COLOR_STEP_HILITE_CONTENT;
-                if (isChordEdit (channel, step, editNotes))
-                    return COLOR_STEP_SELECTED;"""
-new = """                if (isChordEdit (channel, step, editNotes))
-                    return COLOR_STEP_SELECTED;
-                if (hilite)
-                    return COLOR_STEP_HILITE_CONTENT;"""
-if source.count(old) != 2:
-    raise SystemExit("AbstractPolySequencerView: expected two selected-step color branches")
-poly_sequencer.write_text(source.replace(old, new))
 
-replace_once(poly_sequencer,
-    """    protected static boolean isChordEdit (final int channel, final int step, final List<NotePosition> editNotes)
-    {
-        for (final NotePosition editNote: editNotes)
-        {
-            if (editNote.getChannel () == channel && editNote.getStep () == step)
-                return true;
-        }
-        return false;
-    }""",
-    """    protected boolean isChordEdit (final int channel, final int step, final List<NotePosition> editNotes)
-    {
-        final INoteClip clip = this.getClip ();
-        for (final NotePosition editNote: editNotes)
-        {
-            if (editNote.getChannel () != channel || editNote.getStep () > step)
-                continue;
-
-            final NotePosition position = new NotePosition (channel, step, editNote.getNote ());
-            for (int sourceStep = step; sourceStep >= editNote.getStep (); sourceStep--)
-            {
-                position.setStep (sourceStep);
-                final StepState state = clip.getStep (position).getState ();
-                if (state == StepState.START)
-                {
-                    if (sourceStep == editNote.getStep ())
-                        return true;
-                    break;
-                }
-                if (state == StepState.OFF)
-                    break;
-            }
-        }
-        return false;
-    }""",
-    "Poly sequencer edit highlight spans note continuations")
 
 replace_once(sequencer_colors,
     """    protected static boolean isEdit (final int channel, final int step, final int note, final List<NotePosition> editNotes)
