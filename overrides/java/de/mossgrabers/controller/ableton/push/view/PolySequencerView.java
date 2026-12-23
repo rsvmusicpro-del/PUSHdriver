@@ -16,7 +16,9 @@ import de.mossgrabers.framework.view.sequencer.AbstractPolySequencerView;
 import de.mossgrabers.framework.view.sequencer.AbstractSequencerView;
 
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 
@@ -35,6 +37,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     private static final int DEFAULT_SELECTED_VELOCITY = 100;
 
     private final Set<Integer> selectedPitches = new HashSet<> ();
+    private final Map<Integer, Integer> selectedVelocities = new HashMap<> ();
     private int inspectionStep = -1;
 
 
@@ -89,10 +92,14 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
                 if (!this.selectedPitches.add (Integer.valueOf (mappedNote)))
                 {
                     this.selectedPitches.remove (Integer.valueOf (mappedNote));
+                    this.selectedVelocities.remove (Integer.valueOf (mappedNote));
                     this.noteMemory.remove (Integer.valueOf (mappedNote));
                 }
                 else
+                {
+                    this.selectedVelocities.put (Integer.valueOf (mappedNote), Integer.valueOf (DEFAULT_SELECTED_VELOCITY));
                     this.noteMemory.put (Integer.valueOf (mappedNote), Integer.valueOf (DEFAULT_SELECTED_VELOCITY));
+                }
             }
             return;
         }
@@ -108,6 +115,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
                 if (this.getClip ().getStep (position).getState () == StepState.START)
                     this.getClip ().clearStep (position);
                 this.selectedPitches.remove (Integer.valueOf (mappedNote));
+                this.selectedVelocities.remove (Integer.valueOf (mappedNote));
                 this.noteMemory.remove (Integer.valueOf (mappedNote));
             }
             return;
@@ -136,6 +144,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         final int x = index % this.numColumns;
         this.inspectionStep = this.numColumns * (this.numRows - 1 - y) + x;
         this.selectedPitches.clear ();
+        this.selectedVelocities.clear ();
         this.noteMemory.clear ();
 
         final INoteClip clip = this.getClip ();
@@ -147,7 +156,9 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
             if (clip.getStep (position).getState () == StepState.START)
             {
                 this.selectedPitches.add (Integer.valueOf (pitch));
-                this.noteMemory.put (Integer.valueOf (pitch), Integer.valueOf ((int) Math.round (clip.getStep (position).getVelocity ())));
+                final Integer velocity = Integer.valueOf ((int) Math.round (clip.getStep (position).getVelocity ()));
+                this.selectedVelocities.put (Integer.valueOf (pitch), velocity);
+                this.noteMemory.put (Integer.valueOf (pitch), velocity);
             }
         }
         if (this.selectedPitches.isEmpty ())
@@ -191,7 +202,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
             position.setNote (pitch.intValue ());
             if (clip.getStep (position).getState () == StepState.OFF)
             {
-                final Integer rememberedVelocity = this.noteMemory.get (pitch);
+                final Integer rememberedVelocity = this.selectedVelocities.get (pitch);
                 final int noteVelocity = accent ? this.configuration.getFixedAccentValue ()
                     : rememberedVelocity == null ? DEFAULT_SELECTED_VELOCITY : rememberedVelocity.intValue ();
                 clip.toggleStep (position, noteVelocity);
@@ -229,7 +240,9 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
                 if (clip.getStep (position).getState () == StepState.START)
                 {
                     this.selectedPitches.add (Integer.valueOf (pitch));
-                    this.noteMemory.put (Integer.valueOf (pitch), Integer.valueOf (DEFAULT_SELECTED_VELOCITY));
+                    final Integer velocity = Integer.valueOf ((int) Math.round (clip.getStep (position).getVelocity ()));
+                    this.selectedVelocities.put (Integer.valueOf (pitch), velocity);
+                    this.noteMemory.put (Integer.valueOf (pitch), velocity);
                 }
             }
             this.inspectionStep = -1;
@@ -265,6 +278,27 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         }
 
         return super.handleSequencerAreaButtonCombinations (clip, channel, step);
+    }
+
+
+    /**
+     * Keep persistent-selection velocities available to the inherited long-note
+     * creation gesture even after the upstream temporary chord memory expires.
+     *
+     * @param clip The clip
+     * @param notePosition The target note position
+     * @return True if the inherited duration gesture handled the step
+     */
+    @Override
+    protected boolean changeLengthOfNotes (final INoteClip clip, final NotePosition notePosition)
+    {
+        for (final Integer pitch: this.selectedPitches)
+        {
+            final Integer velocity = this.selectedVelocities.get (pitch);
+            if (velocity != null)
+                this.noteMemory.put (pitch, velocity);
+        }
+        return super.changeLengthOfNotes (clip, notePosition);
     }
 
 
@@ -316,6 +350,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     private void clearPersistentSelection ()
     {
         this.selectedPitches.clear ();
+        this.selectedVelocities.clear ();
         this.noteMemory.clear ();
         this.inspectionStep = -1;
     }
