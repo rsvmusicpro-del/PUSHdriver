@@ -614,24 +614,24 @@ replace_once(drum_view,
 # nested instrument is being edited. The track may temporarily report that it
 # cannot hold notes, but the drum-pad bank remains the authoritative LED source.
 replace_once(drum_view,
-    "        if (!this.model.canSelectedTrackHoldNotes ())\\n"
-    "        {\\n"
-    "            padGrid.turnOff ();\\n"
-    "            return;\\n"
-    "        }\\n"
-    "\\n"
-    "        final IDrumDevice primary = this.getDrumDevice ();\\n",
-    "        final IDrumDevice primary = this.getDrumDevice ();\\n"
-    "        if (!this.model.canSelectedTrackHoldNotes ())\\n"
-    "        {\\n"
-    "            // Keep the parent Drum Machine's 4x4 pad identity visible\\n"
-    "            // while a nested pad instrument is selected for editing.\\n"
-    "            // Sequencer note editing remains disabled in this state.\\n"
-    "            padGrid.turnOff ();\\n"
-    "            if (primary.hasDrumPads ())\\n"
-    "                this.drawDrumPads (padGrid, primary.getDrumPadBank ());\\n"
-    "            return;\\n"
-    "        }\\n",
+    "        if (!this.model.canSelectedTrackHoldNotes ())\n"
+    "        {\n"
+    "            padGrid.turnOff ();\n"
+    "            return;\n"
+    "        }\n"
+    "\n"
+    "        final IDrumDevice primary = this.getDrumDevice ();\n",
+    "        final IDrumDevice primary = this.getDrumDevice ();\n"
+    "        if (!this.model.canSelectedTrackHoldNotes ())\n"
+    "        {\n"
+    "            // Keep the parent Drum Machine's 4x4 pad identity visible\n"
+    "            // while a nested pad instrument is selected for editing.\n"
+    "            // Sequencer note editing remains disabled in this state.\n"
+    "            padGrid.turnOff ();\n"
+    "            if (primary.hasDrumPads ())\n"
+    "                this.drawDrumPads (padGrid, primary.getDrumPadBank ());\n"
+    "            return;\n"
+    "        }\n",
     "Drum Machine pad LED persistence during nested pad editing")
 
 
