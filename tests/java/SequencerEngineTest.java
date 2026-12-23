@@ -224,18 +224,20 @@ public final class SequencerEngineTest
 
         require (engine.onPagePadEvent (2, 100) == null, "first page press waits for release");
         require (engine.onPagePadEvent (5, 100) == null, "second page press joins the gesture");
-        require (engine.onPagePadEvent (2, 0) == null, "releasing the first pad does not finish a two-pad gesture");
-        ClassicSequencerEngine.PageGesture gesture = engine.onPagePadEvent (5, 0);
+        ClassicSequencerEngine.PageGesture gesture = engine.onPagePadEvent (2, 0);
         require (gesture != null && gesture.isLoopGesture ()
                 && gesture.firstPage () == 2 && gesture.secondPage () == 5,
-                "two-pad gesture completes after both releases, first pad released first");
+                "two-pad loop commits on the first release after both pads are detected");
+        require (engine.onPagePadEvent (5, 0) == null,
+                "remaining held-pad release is drained without a duplicate gesture");
 
         require (engine.onPagePadEvent (1, 100) == null, "reverse-order gesture first press");
         require (engine.onPagePadEvent (4, 100) == null, "reverse-order gesture second press");
-        require (engine.onPagePadEvent (4, 0) == null, "second pad release waits for first");
-        gesture = engine.onPagePadEvent (1, 0);
+        gesture = engine.onPagePadEvent (4, 0);
         require (gesture != null && gesture.firstPage () == 1 && gesture.secondPage () == 4,
-                "two-pad gesture is independent of release order");
+                "loop commits when the second-pressed pad is released first");
+        require (engine.onPagePadEvent (1, 0) == null,
+                "remaining first-pad release is drained after reverse-order commit");
 
         require (engine.onPagePadEvent (3, 100) == null, "single page press waits for release");
         gesture = engine.onPagePadEvent (3, 0);
