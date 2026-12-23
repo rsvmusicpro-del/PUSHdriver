@@ -201,8 +201,8 @@ public class SequencerView extends AbstractNoteSequencerView<PushControlSurface,
     /**
      * A single page tap selects an edit page. Selecting a page other than the
      * playing page locks the view there; selecting the playing page restores
-     * auto-follow. A two-pad gesture changes the loop after both pads are
-     * released, independent of their release order.
+     * auto-follow. A two-pad gesture changes the loop on the first release
+     * after both pads are detected, matching DrumView's immediate response.
      *
      * @param pad The page pad
      * @param velocity The pad velocity
