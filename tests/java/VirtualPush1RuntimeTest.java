@@ -2562,14 +2562,14 @@ public final class VirtualPush1RuntimeTest
         drumView.drawGrid ();
         setup.flush ();
         hardware.flush ();
-        final int [][] drumPadColorsBeforeEdit = new int [16][];
+        final int [] drumPadColorsBeforeEdit = new int [16];
         for (int pad = 0; pad < 16; pad++)
         {
             final int row = 7 - pad / 4;
             final int column = pad % 4;
-            drumPadColorsBeforeEdit[pad] = midi.device ().getPadRgb (row, column);
-            require (drumPadColorsBeforeEdit[pad][0] != 0 || drumPadColorsBeforeEdit[pad][1] != 0
-                    || drumPadColorsBeforeEdit[pad][2] != 0,
+            final int note = VirtualPush1Device.padNote (row, column);
+            drumPadColorsBeforeEdit[pad] = midi.device ().getNoteLed (note);
+            require (drumPadColorsBeforeEdit[pad] > 0,
                 "Virtual Drum Machine fixture did not light pad " + pad + " before entering pad edit");
         }
         musicalModel.setCanHoldNotes (false);
@@ -2580,7 +2580,8 @@ public final class VirtualPush1RuntimeTest
         {
             final int row = 7 - pad / 4;
             final int column = pad % 4;
-            require (java.util.Arrays.equals (drumPadColorsBeforeEdit[pad], midi.device ().getPadRgb (row, column)),
+            final int note = VirtualPush1Device.padNote (row, column);
+            require (drumPadColorsBeforeEdit[pad] == midi.device ().getNoteLed (note),
                 "Drum Machine pad " + pad + " lost its color while editing the selected pad");
         }
         final int drumEditsBeforeUnavailableTrack = musicalModel.toggleCount ();
