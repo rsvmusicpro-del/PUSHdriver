@@ -166,9 +166,12 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
                 }
             }
             else
+            {
+                this.keyManager.setAllKeysPressed (mappedNote, 0);
                 // A note which was already sounding when Select was pressed
                 // must still pass its note-off before its pad is filtered.
                 this.updateNoteMapping ();
+            }
             return;
         }
 
