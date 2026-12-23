@@ -2565,7 +2565,7 @@ public final class VirtualPush1RuntimeTest
         final int [] drumPadColorsBeforeEdit = new int [16];
         for (int pad = 0; pad < 16; pad++)
         {
-            final int row = 7 - pad / 4;
+            final int row = pad / 4;
             final int column = pad % 4;
             final int note = VirtualPush1Device.padNote (row, column);
             drumPadColorsBeforeEdit[pad] = midi.device ().getNoteLed (note);
@@ -2578,7 +2578,7 @@ public final class VirtualPush1RuntimeTest
         hardware.flush ();
         for (int pad = 0; pad < 16; pad++)
         {
-            final int row = 7 - pad / 4;
+            final int row = pad / 4;
             final int column = pad % 4;
             final int note = VirtualPush1Device.padNote (row, column);
             require (drumPadColorsBeforeEdit[pad] == midi.device ().getNoteLed (note),
