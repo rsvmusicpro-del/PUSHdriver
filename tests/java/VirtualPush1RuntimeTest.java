@@ -2201,9 +2201,10 @@ public final class VirtualPush1RuntimeTest
         require (Math.abs (musicalModel.stepLength () - Resolution.values ()[4].getValue ()) < 0.000001,
             "Sequencer resolution selection did not update the clip step length");
 
-        // Exercise the production DrivenByMoss Poly Sequencer interaction:
-        // lower pads select/perform notes, upper pads toggle complete steps,
-        // and the Push long-note continuation feedback remains intact.
+        // Exercise the production hybrid Poly Sequencer interaction:
+        // Select+lower-pad is non-playing and persistent, step insertion is
+        // additive, long-press exposes chord tones, and lower pads remove one
+        // inspected pitch without deleting the rest of the chord.
         viewManager.setActive (Views.POLY_SEQUENCER);
         final PolySequencerView polySequencerView = (PolySequencerView) viewManager.get (Views.POLY_SEQUENCER);
         scaleModel[0].setChromatic (true);
@@ -2219,29 +2220,24 @@ public final class VirtualPush1RuntimeTest
         final int polyPageBackBefore = musicalModel.pageBackCount ();
         midi.device ().tapButton (VirtualPush1Device.IN);
         require (musicalModel.editPage () == 4 && musicalModel.pageForwardCount () == polyPageForwardBefore + 1,
-            "Push 1 In did not advance the active Poly Sequencer clip page; page="
-                + musicalModel.editPage () + ", forwards=" + musicalModel.pageForwardCount ()
-                + ", mode=" + modes.getActiveID () + ", view=" + viewManager.getActiveID ()
-                + ", activeViewClass=" + (viewManager.getActive () == null ? "null" : viewManager.getActive ().getClass ().getName ()));
+            "Push 1 In did not advance the active Poly Sequencer clip page");
         midi.device ().tapButton (VirtualPush1Device.OUT);
         require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == polyPageBackBefore + 1,
             "Push 1 Out did not return the active Poly Sequencer clip page");
 
         final int mappedRoot = polySequencerView.getKeyManager ().map (36);
+        final int mappedSecondNote = polySequencerView.getKeyManager ().map (37);
+        final int mappedThirdNote = polySequencerView.getKeyManager ().map (38);
         require (mappedRoot >= 0 && Math.floorMod (mappedRoot, 12) == scaleModel[0].getScaleOffset (),
             "Poly Sequencer lower grid did not map its root note from the active Scale");
 
-        // Verify the original DrivenByMoss Poly workflow: lower pads play
-        // notes and build a short-lived chord memory; upper pads create a chord
-        // on an empty step and clear the whole chord when that step is tapped.
+        // Normal lower-pad performance still feeds the temporary chord memory.
         polySequencerView.onGridNote (36, 100);
         require (polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
             "Poly lower keyboard did not report a pressed mapped note");
         polySequencerView.onGridNote (36, 0);
         require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
             "Poly lower keyboard did not release its mapped note");
-
-        final int mappedSecondNote = polySequencerView.getKeyManager ().map (37);
         polySequencerView.onGridNote (37, 100);
         polySequencerView.onGridNote (37, 0);
         polySequencerView.onGridNote (68, 100);
@@ -2250,30 +2246,79 @@ public final class VirtualPush1RuntimeTest
         final NotePosition polyInsertedSecond = new NotePosition (0, 24, mappedSecondNote);
         require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.START
                 && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START,
-            "DrivenByMoss Poly Sequencer did not program the lower-keyboard chord on an empty step");
+            "Poly Sequencer did not program the temporary chord on an empty step");
 
-        // DrivenByMoss long-press editing selects every note at the step for
-        // the inherited duration-edit workflow; it does not delete pitches.
+        // Seed an unrelated note at the destination. Select+lower-pad must
+        // select without playing; inserting the chord must preserve that note.
+        musicalModel.noteClip ().setStep (new NotePosition (0, 25, mappedThirdNote), 83, 0.25);
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        polySequencerView.onGridNote (37, 100);
+        polySequencerView.onGridNote (37, 0);
+        require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot)
+                && !polySequencerView.getKeyManager ().isKeyPressed (mappedSecondNote),
+            "Select+lower-pad played a note instead of selecting it");
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+
+        polySequencerView.onGridNote (69, 100);
+        polySequencerView.onGridNote (69, 0);
+        final NotePosition polyTargetRoot = new NotePosition (0, 25, mappedRoot);
+        final NotePosition polyTargetSecond = new NotePosition (0, 25, mappedSecondNote);
+        final NotePosition polyTargetExisting = new NotePosition (0, 25, mappedThirdNote);
+        require (musicalModel.noteClip ().getStep (polyTargetRoot).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyTargetSecond).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyTargetExisting).getState () == StepState.START,
+            "Poly persistent chord insertion did not merge with an occupied step");
+        polySequencerView.onGridNote (69, 100);
+        polySequencerView.onGridNote (69, 0);
+        require (musicalModel.noteClip ().getStep (polyTargetRoot).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyTargetSecond).getState () == StepState.START,
+            "Repeating additive insertion toggled off an already-present note");
+
+        // Long-pressing the source step loads its chord into persistent
+        // selection. The release is consumed; a lower pad removes only one
+        // source note, while the other chord tone remains.
         polySequencerView.onGridNoteLongPress (68);
-        final Class<?> sequencerBaseClass = Class.forName ("de.mossgrabers.framework.view.sequencer.AbstractSequencerView");
-        final java.lang.reflect.Method getEditNotesMethod = sequencerBaseClass.getDeclaredMethod ("getEditNotes");
-        getEditNotesMethod.setAccessible (true);
-        @SuppressWarnings ("unchecked")
-        final java.util.List<NotePosition> polyEditNotes =
-            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
-        require (polyEditNotes.size () == 2
-                && polyEditNotes.stream ().anyMatch (position -> position.getNote () == mappedRoot)
-                && polyEditNotes.stream ().anyMatch (position -> position.getNote () == mappedSecondNote),
-            "DrivenByMoss Poly long-press did not select all pitches in the step for duration editing");
-        final java.lang.reflect.Method clearEditNotesMethod = sequencerBaseClass.getDeclaredMethod ("clearEditNotes");
-        clearEditNotesMethod.setAccessible (true);
-        clearEditNotesMethod.invoke (polySequencerView);
+        polySequencerView.onGridNote (68, 0);
+        polySequencerView.onGridNote (36, 100);
+        polySequencerView.onGridNote (36, 0);
+        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.OFF
+                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START,
+            "Poly chord inspection did not remove exactly one selected note");
 
+        // The remaining selected pitch can be inserted on another step.
+        polySequencerView.onGridNote (70, 100);
+        polySequencerView.onGridNote (70, 0);
+        final NotePosition polyMultiStepNote = new NotePosition (0, 26, mappedSecondNote);
+        require (musicalModel.noteClip ().getStep (polyMultiStepNote).getState () == StepState.START,
+            "Poly persistent selection could not be inserted on a second step");
+
+        // Duplicate merges source pitches into an occupied destination without
+        // removing unrelated notes already present there.
+        final int mappedFourthNote = polySequencerView.getKeyManager ().map (39);
+        musicalModel.noteClip ().setStep (new NotePosition (0, 24, mappedFourthNote), 76, 0.25);
+        midi.device ().pressButton (VirtualPush1Device.DUPLICATE);
         polySequencerView.onGridNote (68, 100);
         polySequencerView.onGridNote (68, 0);
-        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.OFF
-                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.OFF,
-            "DrivenByMoss Poly Sequencer did not clear the complete chord when an occupied step was tapped");
+        polySequencerView.onGridNote (69, 100);
+        polySequencerView.onGridNote (69, 0);
+        midi.device ().releaseButton (VirtualPush1Device.DUPLICATE);
+        require (musicalModel.noteClip ().getStep (new NotePosition (0, 25, mappedFourthNote)).getState () == StepState.START
+                && musicalModel.noteClip ().getStep (polyTargetExisting).getState () == StepState.START,
+            "Poly Duplicate did not merge the source chord into an occupied step");
+
+        // Deselect the final persistent pitch. With no persistent selection,
+        // tapping an occupied step retains the original whole-chord clear action.
+        midi.device ().pressButton (VirtualPush1Device.SELECT);
+        polySequencerView.onGridNote (37, 100);
+        polySequencerView.onGridNote (37, 0);
+        midi.device ().releaseButton (VirtualPush1Device.SELECT);
+        polySequencerView.onGridNote (68, 100);
+        polySequencerView.onGridNote (68, 0);
+        require (musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.OFF
+                && musicalModel.noteClip ().getStep (new NotePosition (0, 24, mappedFourthNote)).getState () == StepState.OFF,
+            "Poly Sequencer no-selection tap did not clear the complete occupied step");
 
         viewManager.setActive (Views.SEQUENCER);
 
