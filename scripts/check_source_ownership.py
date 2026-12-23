@@ -38,6 +38,7 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/view/RaindropsView.java",
 "de/mossgrabers/controller/ableton/push/view/Chords2View.java",
 "de/mossgrabers/controller/ableton/push/view/SequencerView.java",
+"de/mossgrabers/controller/ableton/push/view/PolySequencerView.java",
 "de/mossgrabers/bitwig/controller/ableton/push/Push1ControllerExtensionDefinition.java",
 "io/pushdriver/bitwig/Push1ControllerExtension.java",
 "de/mossgrabers/framework/view/TrackStateStore.java",
