@@ -332,7 +332,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     public void onRawMidiPadNote (final int note, final int velocity)
     {
         if (!this.isActive () || !this.engine.isHardwarePadNote (note) || velocity < 0 || velocity > 127
-                || this.getEditNotes ().isEmpty ())
+                || this.getEditNotes ().isEmpty () && !this.suppressedNotePads.contains (Integer.valueOf (note)))
             return;
 
         final int index = Push1PadGrid.indexForNote (note);
