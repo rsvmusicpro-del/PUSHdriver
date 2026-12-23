@@ -18,7 +18,8 @@ This contract is intended to prevent regressions caused by duplicated state, com
 | Physical MIDI input, output, button identities and hardware dispatch | PushControlSurface and existing DrivenByMoss hardware layer | Push 1 protocol constants, safety validation and routing corrections | Per-view MIDI listeners or competing button/encoder owners |
 | Active controller mode and view selection | DrivenByMoss ModeManager / ViewManager and PushControllerSetup | Push 1 registration and focused binding changes | Project-owned duplicate modes or shadow registries |
 | View-specific interaction and rendering | Active DrivenByMoss view | Narrow Push 1 view overrides | Inactive view LED writes or duplicate event dispatch |
-| Sequencer-local interaction policy | ClassicSequencerEngine / PolySequencerEngine | Pure mapping, feature-local state and policy | Duplicate Bitwig clip state or a replacement sequencer framework |
+| Classic Sequencer interaction policy | ClassicSequencerEngine + SequencerView | Push-specific page-follow, loop gestures and policy | Duplicate Bitwig clip state or a replacement sequencer framework |
+| Poly Sequencer interaction policy | Pinned DrivenByMoss PolySequencerView + AbstractPolySequencerView | No project-owned view or engine; preserve upstream note/step event handling | PUSHdriver-owned Poly event state machine, note editor, or parallel engine |
 | Push 1 pad address geometry | Pinned upstream PadGridImpl (8×8, start note 36, controller translation) | Push1PadGrid mirrors the bottom-up physical coordinate contract and is cross-checked by virtual endpoint tests | Per-view note/index arithmetic or a competing production grid |
 | LCD wire protocol and physical geometry | Push1DisplayProtocol / Push1DisplayLayout | Text, glyph and formatting helpers | A second LCD writer or parallel display protocol |
 | Device/browser/session navigation | Existing DrivenByMoss modes and bank APIs | PushCursorCommand / PageLeftCommand / PageRightCommand adapters | Private navigation cursors or copied bank state |
@@ -55,7 +56,7 @@ Do not create engines for individual buttons, encoders, LCD cells, menu rows or 
 - Feature-local transient state is reset at deactivation, not carried accidentally into the next activation.
 - Any future delayed callback must capture an ActivationToken and check `accepts(token)` immediately before touching view, model or hardware state.
 - Do not retain hardware button objects, note-position objects or mutable host iterators across asynchronous boundaries.
-- Where API 17 has no observer-unregister operation, do not add one permanent observer per engine/view. Prefer one controller-lifetime observer routed to the active owner, or a demonstrably safe active guard that does not retain dead view instances.
+- The upstream Poly base registers one controller-lifetime note observer and API 17 exposes no unregister operation. Preserve that single upstream registration unchanged; do not wrap it in another router or register additional observers.
 - Only the active view may paint the shared pad grid or LCD.
 
 ## Push 1 coordinate contract
@@ -99,8 +100,8 @@ new immutable revision before the pin is changed.
 
 ## Current known limits
 
-- The sequencer engines are still a first isolation slice. They do not yet own all sequencer gestures or rendering decisions.
-- The pinned Poly Sequencer installs one controller-lifetime note observer and API 17 has no matching unregister operation. PUSHdriver's assembly patch gates that callback by identity against the active ViewManager view; a static source-ownership check now protects this routing. The observer still retains the registered view for the controller lifetime, so do not register additional observers per activation or engine.
+- The Classic Sequencer has a PUSHdriver-owned policy engine. The Poly Sequencer deliberately uses the pinned DrivenByMoss view and framework implementation without a project-owned engine or view override.
+- The upstream Poly Sequencer installs one controller-lifetime note observer and API 17 has no matching unregister operation. Its original direct KeyManager callback is retained unchanged; do not add another observer or project-specific event router.
 - A green virtual bench does not prove live Bitwig scheduling, USB-MIDI behavior or physical Push 1 feel. See `VIRTUAL-PUSH1-COVERAGE.md`.
 - No external sequencer library is approved as a production replacement for the existing Bitwig note-clip contract.
 

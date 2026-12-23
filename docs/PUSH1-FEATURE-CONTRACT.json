@@ -389,9 +389,9 @@
           ]
         },
         {
-          "path": "tests/java/SequencerEngineTest.java",
+          "path": "tests/java/Push1MusicalMathTest.java",
           "anchors": [
-            "Scale"
+            "scale-grid compatibility"
           ]
         }
       ],
@@ -423,8 +423,11 @@
         "| Poly Sequencer |"
       ],
       "manual_terms": [
-        "sélection persistante",
-        "multi-note",
+        "mémorisée temporairement",
+        "accord",
+        "pas vide",
+        "pas déjà occupé",
+        "Appui long",
         "durée"
       ],
       "tests": [

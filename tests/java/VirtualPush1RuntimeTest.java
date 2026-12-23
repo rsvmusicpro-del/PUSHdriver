@@ -59,7 +59,6 @@ import de.mossgrabers.controller.ableton.push.view.PolySequencerView;
 import de.mossgrabers.framework.view.AbstractPlayView;
 import de.mossgrabers.framework.featuregroup.AbstractView;
 import de.mossgrabers.framework.scale.Scales;
-import de.mossgrabers.framework.view.sequencer.AbstractPolySequencerView;
 import de.mossgrabers.controller.ableton.push.view.DrumView;
 import de.mossgrabers.controller.ableton.push.view.Drum4View;
 import de.mossgrabers.controller.ableton.push.view.Drum8View;
@@ -2228,97 +2227,33 @@ public final class VirtualPush1RuntimeTest
         require (musicalModel.editPage () == 3 && musicalModel.pageBackCount () == polyPageBackBefore + 1,
             "Push 1 Out did not return the active Poly Sequencer clip page");
 
-        final ITrack rootTrack = newClipModel.cursorTrack ();
         final int mappedRoot = polySequencerView.getKeyManager ().map (36);
         require (mappedRoot >= 0 && Math.floorMod (mappedRoot, 12) == scaleModel[0].getScaleOffset (),
             "Poly Sequencer lower grid did not map its root note from the active Scale");
 
-        // Poly's documented note-selection workflow is persistent: SELECT+pad
-        // adds/removes a pitch without forwarding a note to Bitwig; ordinary
-        // note releases do not clear the programming selection.
-        final java.lang.reflect.Field polyNoteMemoryField = AbstractPolySequencerView.class.getDeclaredField ("noteMemory");
-        polyNoteMemoryField.setAccessible (true);
-        @SuppressWarnings ("unchecked")
-        final java.util.Map<Integer, Integer> polyNoteMemory =
-            (java.util.Map<Integer, Integer>) polyNoteMemoryField.get (polySequencerView);
-        polyNoteMemory.clear ();
-        final int originalRootTranslation = setup.getSurface ().getKeyTranslationTable ()[36];
-        require (originalRootTranslation >= 0, "Poly lower keyboard note mapping was not initialized");
-        midi.device ().pressButton (VirtualPush1Device.SELECT);
-        require (setup.getSurface ().getKeyTranslationTable ()[36] == -1,
-            "Poly SELECT did not suppress lower-grid MIDI note output");
+        // Verify the original DrivenByMoss Poly workflow: lower pads play
+        // notes and build a short-lived chord memory; upper pads create a chord
+        // on an empty step and clear the whole chord when that step is tapped.
         polySequencerView.onGridNote (36, 100);
+        require (polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
+            "Poly lower keyboard did not report a pressed mapped note");
         polySequencerView.onGridNote (36, 0);
-        require (polyNoteMemory.containsKey (Integer.valueOf (mappedRoot)),
-            "Poly SELECT+pad did not add the mapped note to programming selection");
         require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
-            "Poly SELECT+pad incorrectly marked a note as sounding");
-        midi.device ().releaseButton (VirtualPush1Device.SELECT);
-        require (setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
-            "Poly SELECT release did not restore lower-grid MIDI note output");
-
-        final int originalSecondTranslation = setup.getSurface ().getKeyTranslationTable ()[37];
-        midi.device ().pressButton (VirtualPush1Device.SELECT);
-        polySequencerView.onGridNote (37, 100);
-        midi.device ().releaseButton (VirtualPush1Device.SELECT);
-        require (setup.getSurface ().getKeyTranslationTable ()[37] == -1,
-            "Poly re-enabled a Select-only pad before its matching note-off");
-        polySequencerView.onGridNote (37, 0);
-        require (setup.getSurface ().getKeyTranslationTable ()[37] == originalSecondTranslation,
-            "Poly did not restore a Select-only pad mapping after its release");
-
-        midi.device ().pressButton (VirtualPush1Device.SELECT);
-        polySequencerView.onGridNote (36, 100);
-        polySequencerView.onGridNote (36, 0);
-        midi.device ().releaseButton (VirtualPush1Device.SELECT);
-        require (!polyNoteMemory.containsKey (Integer.valueOf (mappedRoot)),
-            "Poly SELECT+pad did not remove an already selected note");
+            "Poly lower keyboard did not release its mapped note");
 
         final int mappedSecondNote = polySequencerView.getKeyManager ().map (37);
-        polySequencerView.onGridNote (36, 100);
-        polySequencerView.onGridNote (36, 0);
-        final java.lang.reflect.Field lastPressedNoteTimeField = AbstractPolySequencerView.class.getDeclaredField ("lastPressedNoteTime");
-        lastPressedNoteTimeField.setAccessible (true);
-        lastPressedNoteTimeField.setLong (polySequencerView, 0L);
         polySequencerView.onGridNote (37, 100);
         polySequencerView.onGridNote (37, 0);
-        require (polyNoteMemory.containsKey (Integer.valueOf (mappedRoot))
-                && polyNoteMemory.containsKey (Integer.valueOf (mappedSecondNote)),
-            "Poly programming selection did not persist across a pause between note entries");
-
-        final int polyStepToggleStart = musicalModel.toggleCount ();
-        polySequencerView.onGridNote (68, 100); // first step row, column 0 (step 24)
+        polySequencerView.onGridNote (68, 100);
         polySequencerView.onGridNote (68, 0);
-        require (musicalModel.toggleCount () == polyStepToggleStart + 2,
-            "Poly step pad did not insert every pitch in the persistent note selection");
         final NotePosition polyInsertedRoot = new NotePosition (0, 24, mappedRoot);
         final NotePosition polyInsertedSecond = new NotePosition (0, 24, mappedSecondNote);
         require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.START
                 && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START,
-            "Poly step did not contain both selected pitches");
+            "DrivenByMoss Poly Sequencer did not program the lower-keyboard chord on an empty step");
 
-        // A normal tap on an occupied Poly step must add only missing selected
-        // pitches; it must not clear the notes already in that chord.
-        final int mappedThirdNote = polySequencerView.getKeyManager ().map (38);
-        final int mappedFourthNote = polySequencerView.getKeyManager ().map (39);
-        final NotePosition polyInsertedThird = new NotePosition (0, 24, mappedThirdNote);
-        final NotePosition polyInsertedFourth = new NotePosition (0, 24, mappedFourthNote);
-        musicalModel.noteClip ().setStep (polyInsertedThird, 80, 0.25);
-        polySequencerView.onGridNote (39, 100);
-        polySequencerView.onGridNote (39, 0);
-        final int occupiedStepToggleStart = musicalModel.toggleCount ();
-        polySequencerView.onGridNote (68, 100);
-        polySequencerView.onGridNote (68, 0);
-        require (musicalModel.toggleCount () == occupiedStepToggleStart + 1,
-            "Poly occupied-step insertion did not add only the missing selected pitch");
-        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.START
-                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START
-                && musicalModel.noteClip ().getStep (polyInsertedThird).getState () == StepState.START
-                && musicalModel.noteClip ().getStep (polyInsertedFourth).getState () == StepState.START,
-            "Poly occupied-step insertion removed or replaced existing chord notes");
-
-        // Long-press opens note editing: normal lower pad removes one note,
-        // SELECT+pad selects one remaining pitch, and another step closes edit.
+        // DrivenByMoss long-press editing selects every note at the step for
+        // the inherited duration-edit workflow; it does not delete pitches.
         polySequencerView.onGridNoteLongPress (68);
         final Class<?> sequencerBaseClass = Class.forName ("de.mossgrabers.framework.view.sequencer.AbstractSequencerView");
         final java.lang.reflect.Method getEditNotesMethod = sequencerBaseClass.getDeclaredMethod ("getEditNotes");
@@ -2326,250 +2261,20 @@ public final class VirtualPush1RuntimeTest
         @SuppressWarnings ("unchecked")
         final java.util.List<NotePosition> polyEditNotes =
             (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
-        require (polyEditNotes.size () == 4 && setup.getSurface ().getKeyTranslationTable ()[36] == -1,
-            "Poly long-press did not open note editing and suppress lower-grid note output");
-        midi.device ().pressPad (0, 0, 100);
-        midi.device ().releasePad (0, 0);
+        require (polyEditNotes.size () == 2
+                && polyEditNotes.stream ().anyMatch (position -> position.getNote () == mappedRoot)
+                && polyEditNotes.stream ().anyMatch (position -> position.getNote () == mappedSecondNote),
+            "DrivenByMoss Poly long-press did not select all pitches in the step for duration editing");
+        final java.lang.reflect.Method clearEditNotesMethod = sequencerBaseClass.getDeclaredMethod ("clearEditNotes");
+        clearEditNotesMethod.setAccessible (true);
+        clearEditNotesMethod.invoke (polySequencerView);
+
+        polySequencerView.onGridNote (68, 100);
+        polySequencerView.onGridNote (68, 0);
         require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.OFF
-                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START
-                && musicalModel.noteClip ().getStep (polyInsertedThird).getState () == StepState.START
-                && musicalModel.noteClip ().getStep (polyInsertedFourth).getState () == StepState.START,
-            "Poly lower-pad edit did not remove only the corresponding note from the selected step");
+                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.OFF,
+            "DrivenByMoss Poly Sequencer did not clear the complete chord when an occupied step was tapped");
 
-        midi.device ().pressButton (VirtualPush1Device.SELECT);
-        midi.device ().pressPad (0, 1, 100);
-        midi.device ().releasePad (0, 1);
-        midi.device ().releaseButton (VirtualPush1Device.SELECT);
-        @SuppressWarnings ("unchecked")
-        final java.util.List<NotePosition> individuallyEditedNotes =
-            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
-        require (individuallyEditedNotes.size () == 1 && individuallyEditedNotes.get (0).getNote () == mappedSecondNote,
-            "Poly SELECT+lower-pad did not isolate one note for duration editing");
-
-        // Deleting the final edited pitch must still receive its physical pad
-        // release, clear the suppression latch, and restore normal keyboard input.
-        midi.device ().pressPad (0, 1, 100);
-        midi.device ().releasePad (0, 1);
-        @SuppressWarnings ("unchecked")
-        final java.util.List<NotePosition> editNotesAfterFinalDelete =
-            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
-        require (musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.OFF
-                && editNotesAfterFinalDelete.isEmpty ()
-                && setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
-            "Deleting the final Poly note left its lower pad suppressed after release");
-
-        polySequencerView.onGridNote (69, 100); // next step closes the previous note editor
-        polySequencerView.onGridNote (69, 0);
-        @SuppressWarnings ("unchecked")
-        final java.util.List<NotePosition> editNotesAfterNextStep =
-            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
-        require (editNotesAfterNextStep.isEmpty ()
-                && setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
-            "Selecting another Poly step did not close the previous note editor and restore the keyboard mapping");
-
-        // Remove the test notes from both steps so later color/observer checks
-        // run against a clean Poly clip.
-        for (final NotePosition position: new NotePosition [] {
-            polyInsertedSecond, polyInsertedThird, polyInsertedFourth,
-            new NotePosition (0, 25, mappedRoot),
-            new NotePosition (0, 25, mappedSecondNote),
-            new NotePosition (0, 25, mappedFourthNote)
-        })
-            musicalModel.noteClip ().clearStep (position);
-        polyNoteMemory.clear ();
-        polySequencerView.getKeyManager ().clearPressedKeys ();
-
-        // Invalid MIDI notes must never be converted into negative Poly clip steps.
-        // Seed the lower keyboard's chord memory so the inherited handler would
-        // otherwise attempt to write notes when an out-of-grid note is released.
-        polySequencerView.onGridNote (36, 100);
-        polySequencerView.onGridNote (36, 0);
-        polySequencerView.onGridNote (35, 0);
-        polySequencerView.onGridNote (100, 0);
-        polySequencerView.onGridNote (127, 0);
-        polySequencerView.onGridNote (36, 128);
-        final NotePosition invalidPolyStep = new NotePosition (0, -8, 0);
-        for (int note = 0; note < 128; note++)
-        {
-            invalidPolyStep.setNote (note);
-            require (musicalModel.noteClip ().getStep (invalidPolyStep).getState () == StepState.OFF,
-                "Poly Sequencer accepted an out-of-grid MIDI event and wrote a negative clip step " + note);
-        }
-        invalidPolyStep.setStep (-29);
-        for (int note = 0; note < 128; note++)
-        {
-            invalidPolyStep.setNote (note);
-            require (musicalModel.noteClip ().getStep (invalidPolyStep).getState () == StepState.OFF,
-                "Poly Sequencer accepted MIDI note 127 and wrote a negative clip step " + note);
-        }
-
-        // Exercise the real API-17 ITrackBank observer installed by the pinned
-        // DrivenByMoss Poly view. The callback must update only its active view.
-        require (!TRACK_NOTE_OBSERVERS.isEmpty (),
-            "Virtual track bank did not capture the Poly Sequencer note observer");
-        final boolean previousNavigationContext = navigationContext;
-        navigationContext = true;
-        // ITrackBank.getSelectedItem exposes the page-local track index.
-        final int observerTrackIndex = Math.floorMod (trackIndex, 8);
-        require (viewManager.getActive () == polySequencerView,
-            "Virtual view manager did not expose the active Poly Sequencer instance");
-        final Optional<ITrack> selectedObserverTrack = modelReference[0].getCurrentTrackBank ().getSelectedItem ();
-        require (selectedObserverTrack.isPresent () && selectedObserverTrack.get ().getIndex () == observerTrackIndex,
-            "Virtual current track bank did not expose the note observer's selected track");
-        for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
-            polyNoteObserver.call (observerTrackIndex, mappedRoot, 100);
-        require (polySequencerView.getKeyManager ().isKeyPressed (36),
-            "Active Poly Sequencer did not receive the API-17 track note observer");
-        for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
-            polyNoteObserver.call (observerTrackIndex, mappedRoot, 0);
-        require (!polySequencerView.getKeyManager ().isKeyPressed (36),
-            "Active Poly Sequencer did not receive the API-17 note-off observer");
-
-        viewManager.setActive (Views.SEQUENCER);
-        for (final INoteObserver polyNoteObserver: TRACK_NOTE_OBSERVERS)
-            polyNoteObserver.call (observerTrackIndex, mappedRoot, 100);
-        require (!polySequencerView.getKeyManager ().isKeyPressed (36),
-            "Inactive Poly Sequencer accepted an API-17 note observer callback");
-        viewManager.setActive (Views.POLY_SEQUENCER);
-        require (!polySequencerView.getKeyManager ().isKeyPressed (36),
-            "Inactive API-17 note callback left stale pressed-key state after re-entry");
-        navigationContext = previousNavigationContext;
-
-        final java.lang.reflect.Method polyGridColor = AbstractPolySequencerView.class.getDeclaredMethod (
-            "getGridColor", boolean.class, boolean.class, ITrack.class, int.class);
-        polyGridColor.setAccessible (true);
-        final String rootColor = (String) polyGridColor.invoke (polySequencerView, true, false, rootTrack, 36);
-        final String expectedRootColor = AbstractView.replaceOctaveColorWithTrackColor (rootTrack, Scales.SCALE_COLOR_OCTAVE);
-        require (expectedRootColor.equals (rootColor),
-            "Poly Sequencer fundamental did not retain the selected track color");
-
-        midi.device ().pressPad (0, 0, 100);
-        require (polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
-            "Poly Sequencer lower pad did not trigger its mapped MIDI note");
-        final String heldRootColor = (String) polyGridColor.invoke (polySequencerView, true, false, rootTrack, 36);
-        require (AbstractPlayView.COLOR_PLAY.equals (heldRootColor),
-            "Poly Sequencer held fundamental did not use the same green PLAY feedback as other selected notes; got " + heldRootColor);
-        final String recordingRootColor = (String) polyGridColor.invoke (polySequencerView, true, true, rootTrack, 36);
-        require (AbstractPlayView.COLOR_RECORD.equals (recordingRootColor),
-            "Poly Sequencer held fundamental did not use RECORD feedback while recording; got " + recordingRootColor);
-        midi.device ().releasePad (0, 0);
-        require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
-            "Poly Sequencer lower pad did not release its mapped MIDI note");
-
-        // Isolate step 0 from notes created by earlier sequencer scenarios.
-        final NotePosition clearPolyStep = new NotePosition (0, 0, 0);
-        for (int note = 0; note < 128; note++)
-        {
-            clearPolyStep.setNote (note);
-            if (musicalModel.noteClip ().getStep (clearPolyStep).getState () != StepState.OFF)
-                musicalModel.noteClip ().clearStep (clearPolyStep);
-        }
-
-        // Select a four-note chord on the lower keyboard, then program step 0.
-        for (int column = 0; column < 4; column++)
-        {
-            midi.device ().pressPad (0, column, 100);
-            midi.device ().releasePad (0, column);
-        }
-        midi.device ().pressPad (7, 0, 100);
-        midi.device ().releasePad (7, 0);
-        for (int note = 36; note <= 39; note++)
-            require (musicalModel.noteClip ().getStep (new NotePosition (0, 0, note)).getState () == StepState.START,
-                "DrivenByMoss Poly Sequencer did not program selected MIDI note " + note + " in the first step");
-
-        // PUSHdriver's documented Poly gesture is additive: a second tap
-        // preserves every note already in the occupied step.
-        final int occupiedPolyStepToggleCount = musicalModel.toggleCount ();
-        midi.device ().pressPad (7, 0, 100);
-        midi.device ().releasePad (7, 0);
-        for (int note = 36; note <= 39; note++)
-            require (musicalModel.noteClip ().getStep (new NotePosition (0, 0, note)).getState () == StepState.START,
-                "Poly Sequencer removed an existing chord note during additive step insertion");
-        require (musicalModel.toggleCount () == occupiedPolyStepToggleCount,
-            "Poly Sequencer toggled an already-present chord note instead of preserving it");
-        for (int note = 36; note <= 39; note++)
-            musicalModel.noteClip ().clearStep (new NotePosition (0, 0, note));
-
-        // Restore one long note and verify selected continuation feedback.
-        final NotePosition polyLongPosition = new NotePosition (0, 0, 37);
-        musicalModel.noteClip ().toggleStep (polyLongPosition, 100);
-        musicalModel.noteClip ().updateStepDuration (polyLongPosition, 4 * Resolution.getValueAt (polySequencerView.getResolutionIndex ()));
-        final IStepInfo polyContinuation = musicalModel.noteClip ().getStep (new NotePosition (0, 1, 37));
-        require (polyContinuation.getState () == StepState.CONTINUE,
-            "Virtual clip model did not expose the Poly Sequencer long-note continuation");
-        final java.lang.reflect.Method polyStepColor = AbstractPolySequencerView.class.getDeclaredMethod (
-            "getStepColor", IStepInfo.class, boolean.class, int.class, List.class);
-        polyStepColor.setAccessible (true);
-        final String polySelectedColor = (String) polyStepColor.invoke (
-            polySequencerView, polyContinuation, true, 1, List.of (polyLongPosition));
-        require ("COLOR_STEP_SELECTED".equals (polySelectedColor),
-            "Poly Sequencer playhead hid the selected long-note continuation color");
-
-        final java.lang.reflect.Method aggregatePolyStep = AbstractPolySequencerView.class.getDeclaredMethod (
-            "getStep", INoteClip.class, int.class);
-        aggregatePolyStep.setAccessible (true);
-        final int [] aggregateReads = { 0 };
-        final INoteClip measuredClip = (INoteClip) java.lang.reflect.Proxy.newProxyInstance (
-            INoteClip.class.getClassLoader (), new Class<?> [] { INoteClip.class }, (proxy, method, arguments) -> {
-                if ("getStep".equals (method.getName ()))
-                    aggregateReads[0]++;
-                try
-                {
-                    return method.invoke (musicalModel.noteClip (), arguments);
-                }
-                catch (final java.lang.reflect.InvocationTargetException failure)
-                {
-                    throw failure.getCause ();
-                }
-            });
-        final IStepInfo occupiedAggregate = (IStepInfo) aggregatePolyStep.invoke (
-            polySequencerView, measuredClip, 0);
-        require (occupiedAggregate.getState () == StepState.START,
-            "Poly Sequencer aggregate did not report an occupied multi-note step");
-        require (aggregateReads[0] == 38,
-            "Poly Sequencer did not stop after the first unmuted START pitch: expected 38 reads, got "
-                + aggregateReads[0]);
-        final IStepInfo emptyAggregate = (IStepInfo) aggregatePolyStep.invoke (
-            polySequencerView, musicalModel.noteClip (), 63);
-        require (emptyAggregate.getState () == StepState.OFF && emptyAggregate.isMuted (),
-            "Poly Sequencer reused aggregate state leaked from an occupied step into an empty step");
-
-        // The API-17 note observer is routed only while Poly Sequencer is
-        // active. A note-off delivered after leaving this view must not leave
-        // stale pressed-key or chord-memory state behind on re-entry.
-        midi.device ().pressPad (0, 0, 100);
-        require (polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
-            "Poly Sequencer did not register the held note before deactivation");
-        final NotePosition clearReentryStep = new NotePosition (0, 8, 0);
-        for (int note = 0; note < 128; note++)
-        {
-            clearReentryStep.setNote (note);
-            if (musicalModel.noteClip ().getStep (clearReentryStep).getState () != StepState.OFF)
-                musicalModel.noteClip ().clearStep (clearReentryStep);
-        }
-        viewManager.setActive (Views.SEQUENCER);
-        midi.device ().releasePad (0, 0);
-        viewManager.setActive (Views.POLY_SEQUENCER);
-        require (!polySequencerView.getKeyManager ().isKeyPressed (mappedRoot),
-            "Poly Sequencer retained a pressed key after note-off arrived while inactive");
-        midi.device ().pressPad (6, 0, 100);
-        midi.device ().releasePad (6, 0);
-        for (int note = 0; note < 128; note++)
-            require (musicalModel.noteClip ().getStep (new NotePosition (0, 8, note)).getState () == StepState.OFF,
-                "Poly Sequencer reused stale chord memory after view re-entry for note " + note);
-
-        // Changing the active Scale changes the keyboard mapping, not notes
-        // already committed to the clip (including pitches outside the Scale).
-        scaleModel[0].setChromatic (false);
-        scaleModel[0].setScale (Scale.MAJOR);
-        scaleModel[0].setScaleOffsetByName ("D");
-        polySequencerView.updateNoteMapping ();
-        drainScheduled (state, 6);
-        require (polySequencerView.getKeyManager ().map (36) == 38
-                && polySequencerView.getKeyManager ().map (37) == 40,
-            "Poly Sequencer's 32-note keyboard did not follow the newly selected D-major Scale");
-        require (musicalModel.noteClip ().getStep (new NotePosition (0, 0, 37)).getState () == StepState.START,
-            "Changing Poly Sequencer Scale deleted a previously programmed out-of-scale note");
         viewManager.setActive (Views.SEQUENCER);
 
         // Assert the actual production sequencer's row-to-MIDI mapping against

@@ -33,10 +33,8 @@ OVERRIDE_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/engine/sequencer/SequencerEngine.java",
 "de/mossgrabers/controller/ableton/push/engine/sequencer/AbstractSequencerEngine.java",
 "de/mossgrabers/controller/ableton/push/engine/sequencer/ClassicSequencerEngine.java",
-"de/mossgrabers/controller/ableton/push/engine/sequencer/PolySequencerEngine.java",
 "de/mossgrabers/controller/ableton/push/engine/sequencer/Push1RhythmicMath.java",
 "de/mossgrabers/framework/scale/ScaleGrid.java",
-"de/mossgrabers/controller/ableton/push/view/PolySequencerView.java",
 "de/mossgrabers/controller/ableton/push/view/RaindropsView.java",
 "de/mossgrabers/controller/ableton/push/view/Chords2View.java",
 "de/mossgrabers/controller/ableton/push/view/SequencerView.java",
@@ -63,7 +61,6 @@ PATCH_TARGET_ALLOWLIST={
 "de/mossgrabers/controller/ableton/push/mode/ConfigurationMode.java",
 "de/mossgrabers/framework/view/AbstractChordView.java",
 "de/mossgrabers/framework/view/sequencer/AbstractSequencerView.java",
-"de/mossgrabers/framework/view/sequencer/AbstractPolySequencerView.java",
 "de/mossgrabers/framework/view/sequencer/AbstractDrumView.java",
 "de/mossgrabers/framework/view/sequencer/AbstractDrumLaneView.java",
 "de/mossgrabers/controller/ableton/push/controller/PushColorManager.java",
@@ -279,15 +276,10 @@ def validate_poly_note_observer_routing(source):
  errors=[]
  registrations = re.findall(r"\baddNoteObserver\s*\(", code)
  if len(registrations) != 1:
-  errors.append(f"Poly Sequencer must register exactly one persistent note observer; found {len(registrations)}.")
- guarded = re.search(
-  r"tb\.addNoteObserver\s*\(\s*\(trackIndex,\s*note,\s*velocity\)\s*->\s*\{\s*"
-  r"if\s*\(this\.surface\.getViewManager\s*\(\)\.getActive\s*\(\)\s*==\s*this\)\s*"
-  r"this\.keyManager\.call\s*\(trackIndex,\s*note,\s*velocity\)\s*;\s*\}\s*\)\s*;",
-  code,
- )
- if not guarded:
-  errors.append("Poly note observer must route note feedback only to the currently active view.")
+  errors.append(f"Poly Sequencer must preserve exactly one upstream note observer; found {len(registrations)}.")
+ upstream = re.search(r"tb\.addNoteObserver\s*\(\s*this\.keyManager::call\s*\)\s*;", code)
+ if not upstream:
+  errors.append("Poly note observer must retain the original DrivenByMoss KeyManager callback.")
  return errors
 
 
@@ -438,7 +430,7 @@ def main():
   if poly_observer_file.is_file():
    errors += validate_poly_note_observer_routing(poly_observer_file.read_text(encoding="utf-8"))
   else:
-   errors.append("Assembled AbstractPolySequencerView missing; active-view observer routing cannot be verified.")
+   errors.append("Assembled AbstractPolySequencerView missing; upstream observer registration cannot be verified.")
   chains_file=ASSEMBLED/"de/mossgrabers/controller/ableton/push/mode/device/DeviceChainsMode.java"
   if chains_file.is_file():
    errors += validate_device_chains_guard(chains_file.read_text(encoding="utf-8"))

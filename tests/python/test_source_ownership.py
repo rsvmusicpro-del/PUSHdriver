@@ -198,30 +198,27 @@ class SourceOwnershipTests(unittest.TestCase):
                 [],
             )
 
-    def test_poly_note_observer_is_routed_only_to_active_view(self):
+    def test_poly_note_observer_preserves_upstream_registration(self):
+        source = "tb.addNoteObserver (this.keyManager::call);"
+        self.assertEqual(MODULE.validate_poly_note_observer_routing(source), [])
+
+    def test_poly_note_observer_rejects_custom_routing_wrappers(self):
         source = """
             tb.addNoteObserver ((trackIndex, note, velocity) -> {
                 if (this.surface.getViewManager ().getActive () == this)
                     this.keyManager.call (trackIndex, note, velocity);
             });
         """
-        self.assertEqual(MODULE.validate_poly_note_observer_routing(source), [])
-
-    def test_poly_note_observer_without_active_view_guard_is_rejected(self):
-        source = "tb.addNoteObserver (this.keyManager::call);"
         errors = MODULE.validate_poly_note_observer_routing(source)
-        self.assertTrue(any("currently active view" in error for error in errors))
+        self.assertTrue(any("original DrivenByMoss" in error for error in errors))
 
     def test_duplicate_poly_note_observers_are_rejected(self):
         source = """
-            tb.addNoteObserver ((trackIndex, note, velocity) -> {
-                if (this.surface.getViewManager ().getActive () == this)
-                    this.keyManager.call (trackIndex, note, velocity);
-            });
+            tb.addNoteObserver (this.keyManager::call);
             tb.addNoteObserver (this.keyManager::call);
         """
         errors = MODULE.validate_poly_note_observer_routing(source)
-        self.assertTrue(any("exactly one persistent note observer" in error for error in errors))
+        self.assertTrue(any("exactly one upstream note observer" in error for error in errors))
 
     def test_device_chains_selection_rejects_negative_indices(self):
         source = "if (index < 0 || index >= slotChains.length)"
