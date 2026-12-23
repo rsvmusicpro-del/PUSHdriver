@@ -99,15 +99,20 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         this.delayedUpdateNoteMapping (matrix);
         if (this.selectModifierPressed)
         {
-            final int [] noteInputMatrix = matrix.clone ();
-            for (int i = startNote; i < startNote + this.sequencerSteps; i++)
-            {
-                final int mappedNote = matrix[i];
-                if (mappedNote < 0 || !this.keyManager.isKeyPressed (mappedNote))
+            // Evaluate held keys when the delayed mapping task runs, after the
+            // upstream note observer has had time to consume a note-off.
+            this.surface.scheduleTask ( () -> {
+                final int [] noteInputMatrix = this.scales.getNoteMatrix ();
+                for (int i = startNote + this.sequencerSteps; i < this.scales.getEndNote (); i++)
                     noteInputMatrix[i] = -1;
-            }
-            this.surface.scheduleTask (
-                () -> this.surface.setKeyTranslationTable (this.scales.translateMatrixToGrid (noteInputMatrix)), 6);
+                for (int i = startNote; i < startNote + this.sequencerSteps; i++)
+                {
+                    final int mappedNote = noteInputMatrix[i];
+                    if (mappedNote < 0 || !this.keyManager.isKeyPressed (mappedNote))
+                        noteInputMatrix[i] = -1;
+                }
+                this.surface.setKeyTranslationTable (this.scales.translateMatrixToGrid (noteInputMatrix));
+            }, 6);
         }
     }
 
