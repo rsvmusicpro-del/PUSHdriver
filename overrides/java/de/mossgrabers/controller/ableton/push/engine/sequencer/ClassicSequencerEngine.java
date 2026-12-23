@@ -13,6 +13,7 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
     private int firstPressedPage = -1;
     private int secondPressedPage = -1;
     private boolean invalidPageGesture;
+    private boolean pageGestureCommitted;
 
     /** A loop range expressed in Bitwig beats. */
     public record LoopRange (double start, double length, double end)
@@ -60,8 +61,9 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
 
     /**
      * Collects page-pad press/release events and emits one gesture only after
-     * every pad involved has been released. This removes release-order
-     * dependence from DrivenByMoss' inherited one-pad-at-a-time handler.
+     * both pads have been detected and the first release arrives, matching
+     * DrumView's immediate loop update. Remaining releases are drained without
+     * emitting another gesture; a one-pad tap still completes on its release.
      *
      * @param page Zero-based page pad
      * @param velocity MIDI velocity (zero means release)
@@ -75,7 +77,7 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
 
         if (velocity > 0)
         {
-            if (this.heldPagePads[page])
+            if (this.heldPagePads[page] || this.pageGestureCommitted)
                 return null;
 
             this.heldPagePads[page] = true;
@@ -94,6 +96,17 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
 
         this.heldPagePads[page] = false;
         this.heldPageCount--;
+
+        // As soon as a second distinct page has been pressed, commit on the
+        // first Note-Off (regardless of which pad is released first). Keep the
+        // remaining held-pad state until its Note-Off arrives so it cannot be
+        // mistaken for a fresh tap or a second gesture.
+        if (this.secondPressedPage >= 0 && !this.invalidPageGesture && !this.pageGestureCommitted)
+        {
+            this.pageGestureCommitted = true;
+            return new PageGesture (this.firstPressedPage, this.secondPressedPage);
+        }
+
         if (this.heldPageCount != 0)
             return null;
 
@@ -111,6 +124,7 @@ public final class ClassicSequencerEngine extends AbstractSequencerEngine
         this.firstPressedPage = -1;
         this.secondPressedPage = -1;
         this.invalidPageGesture = false;
+        this.pageGestureCommitted = false;
     }
 
     public synchronized boolean shouldFollowPlayhead ()
