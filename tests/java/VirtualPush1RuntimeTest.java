@@ -2078,6 +2078,30 @@ public final class VirtualPush1RuntimeTest
             "Classic Sequencer queried the empty clip playhead during a page gesture");
         musicalModel.setClipExists (true);
 
+        // Page selection must remain intact for both a normal tap and a
+        // long-held single page pad. These go through physical MIDI bindings,
+        // not a direct call to handleLoopArea.
+        final double loopStartBeforePageSelection = musicalModel.noteClip ().getLoopStart ();
+        final double loopLengthBeforePageSelection = musicalModel.noteClip ().getLoopLength ();
+        midi.device ().pressPad (7, 3, 100);
+        midi.device ().releasePad (7, 3);
+        require (musicalModel.noteClip ().getEditPage () == 3,
+            "Classic Sequencer single top-row tap no longer selects its clip page");
+        require (musicalModel.noteClip ().getLoopStart () == loopStartBeforePageSelection
+                && musicalModel.noteClip ().getLoopLength () == loopLengthBeforePageSelection,
+            "Single-page selection unexpectedly changed the clip loop");
+
+        midi.device ().pressPad (7, 4, 100);
+        advanceButtonTime (state, 300);
+        require (surface.getButton (ButtonID.get (ButtonID.PAD1, 60)).isLongPressed (),
+            "Virtual single page pad did not enter the hardware long-press state");
+        midi.device ().releasePad (7, 4);
+        require (musicalModel.noteClip ().getEditPage () == 4,
+            "Classic Sequencer long-held single top-row pad no longer selects its clip page");
+        require (musicalModel.noteClip ().getLoopStart () == loopStartBeforePageSelection
+                && musicalModel.noteClip ().getLoopLength () == loopLengthBeforePageSelection,
+            "Long-held single-page selection unexpectedly changed the clip loop");
+
         // Regression: a top-row page pad held beyond the hardware long-press
         // threshold must still deliver its release. SequencerView must not
         // consume top-row pads in its note-area long-press handler, otherwise
