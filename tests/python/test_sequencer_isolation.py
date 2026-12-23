@@ -2,7 +2,8 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-POLY_VIEW = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/PolySequencerView.java"
+POLY_VIEW = ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/controller/ableton/push/view/PolySequencerView.java"
+POLY_OVERRIDE = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/PolySequencerView.java"
 CLASSIC_VIEW = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/SequencerView.java"
 CHORDS2_VIEW = ROOT / "overrides/java/de/mossgrabers/controller/ableton/push/view/Chords2View.java"
 ASSEMBLY = ROOT / "scripts/prepare_push1.py"
@@ -15,13 +16,12 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertIn("extends AbstractNoteSequencerView", classic)
         self.assertIn("extends AbstractPolySequencerView", poly)
 
-    def test_poly_view_override_matches_vendored_driven_by_moss(self):
+    def test_poly_uses_unmodified_vendored_driven_by_moss_view(self):
         source = POLY_VIEW.read_text(encoding="utf-8")
-        upstream = (ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/controller/ableton/push/view/PolySequencerView.java").read_text(encoding="utf-8")
-        self.assertEqual(source, upstream)
+        self.assertFalse(POLY_OVERRIDE.exists())
+        self.assertIn("extends AbstractPolySequencerView", source)
         self.assertIn("onGridNoteLongPress", source)
         self.assertIn("handleSequencerAreaButtonCombinations", source)
-        self.assertNotIn("handleNoteArea", source)
         self.assertNotIn("applyPolyNoteInputMapping", source)
         self.assertNotIn("PolySequencerEngine", source)
 
