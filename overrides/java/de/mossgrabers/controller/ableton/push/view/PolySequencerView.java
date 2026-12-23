@@ -40,7 +40,6 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     private final Map<Integer, Integer> selectedVelocities = new HashMap<> ();
     private int inspectionStep = -1;
     private boolean selectModifierPressed;
-    private boolean selectHandlersRegistered;
 
 
     /**
@@ -63,24 +62,20 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         super.onActivate ();
         this.selectModifierPressed = this.surface.isSelectPressed ();
 
-        // Push buttons are registered after view construction by the setup's
-        // layout phase, so attach handlers lazily on the first activation.
-        if (!this.selectHandlersRegistered)
-        {
-            this.surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.DOWN, event -> {
-                this.selectModifierPressed = true;
-                if (this.isActive ())
-                    this.updateNoteMapping ();
-            });
-            this.surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.UP, event -> {
-                this.selectModifierPressed = false;
-                if (this.isActive ())
-                    this.updateNoteMapping ();
-            });
-            this.selectHandlersRegistered = true;
-        }
-
         this.updateNoteMapping ();
+    }
+
+
+    /**
+     * Update the Select modifier state from the controller setup.
+     *
+     * @param pressed True while Select is held
+     */
+    public void setSelectModifierPressed (final boolean pressed)
+    {
+        this.selectModifierPressed = pressed;
+        if (this.surface.getViewManager ().getActive () == this)
+            this.updateNoteMapping ();
     }
 
 
