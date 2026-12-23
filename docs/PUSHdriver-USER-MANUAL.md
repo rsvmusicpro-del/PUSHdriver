@@ -341,24 +341,28 @@ La rangée supérieure de pages appartient au séquenceur classique. Le Poly Seq
 
 ## 11. Poly Sequencer
 
-La vue Poly Sequencer est organisée en deux zones :
+La vue Poly Sequencer conserve la disposition Push en deux zones :
 - **Quatre rangées inférieures** : clavier de 32 notes, sensible à la gamme et à l’octave.
-- **Quatre rangées supérieures** : grille des pas du séquenceur.
+- **Quatre rangées supérieures** : grille des 32 pas affichés.
 
-### Saisie des notes et programmation des pas
-1. Jouer une note sur une rangée inférieure : elle est transmise comme note jouée et mémorisée temporairement pour la programmation.
-2. Jouer plusieurs notes à la suite (dans la fenêtre de saisie de 500 ms) : elles forment l’accord utilisé pour le prochain pas.
-3. Taper un pas vide dans la zone supérieure : le séquenceur crée ce pas avec les notes mémorisées.
-4. Taper un pas déjà occupé : le comportement DrivenByMoss d’origine efface toutes les notes de ce pas. Le tap n’est pas additif.
-5. La mémoire d’accord est temporaire : le prochain événement de note reçu plus de 500 ms après sa dernière réinitialisation l’efface, conformément au comportement amont.
+### Jouer et sélectionner les notes
+- Un appui normal sur une note inférieure joue la note et l’ajoute à la mémoire temporaire d’accord, comme dans DrivenByMoss.
+- **Select + note inférieure** bascule cette note dans la sélection persistante sans envoyer de note MIDI. Les notes sélectionnées restent utilisables pour programmer plusieurs pas.
+- La sélection est indiquée par le rétroéclairage des pads. Changer d’octave du clavier efface cette sélection, comme le changement de mapping d’origine.
 
-### Édition et combinaisons d’origine
-- **Appui long sur un pas supérieur** : sélectionne toutes les notes qui commencent sur ce pas pour le workflow d’édition de durée.
-- **Select + pas supérieur** : ajoute les notes présentes sur ce pas à la sélection d’édition.
-- **Shift + pas supérieur** : modifie le réglage de répétition des notes de ce pas.
-- Les combinaisons héritées du séquenceur de base (Duplicate, Mute et modification de longueur) restent gérées par DrivenByMoss.
+### Programmer et éditer les pas
+1. Taper un pas avec une sélection persistante ajoute les notes sélectionnées à ce pas. Les notes déjà présentes sont conservées ; une note déjà présente n’est pas dupliquée.
+2. Répéter cette opération sur plusieurs pas insère le même accord sur chacun d’eux.
+3. Sans sélection persistante, le comportement d’origine est conservé : taper un pas vide insère la mémoire temporaire ; taper un pas occupé efface toutes les notes de ce pas.
+4. **Appui long sur un pas supérieur** : charge dans la sélection persistante toutes les notes qui commencent sur ce pas et active l’inspection de l’accord.
+5. Pendant l’inspection, taper une note dans la zone inférieure retire uniquement cette note du pas inspecté. Les autres notes restent intactes.
+6. **Select + pas supérieur** ajoute les notes de ce pas à la sélection persistante sans quitter le séquenceur.
+7. **Duplicate + pas** copie les notes source vers le pas cible en fusionnant les notes : le contenu déjà présent à destination est préservé.
+8. **Mute + pas** bascule le mute des notes qui commencent sur ce pas.
+9. **Shift + pas** conserve le réglage rapide de répétition des notes de ce pas.
+10. L’appui long sur un pas source puis le maintien d’un pas ultérieur conserve l’édition/création de notes longues. Les notes de la sélection persistante sont également disponibles pour cette création.
 
-La vue Poly Sequencer utilise directement le PolySequencerView et le AbstractPolySequencerView de DrivenByMoss. PUSHdriver ne remplace pas leur traitement des événements, leur mémoire de notes, leur mapping clavier ni leur rendu par un éditeur Poly parallèle.
+La sélection persistante et l’inspection sont gérées dans un overlay propre à PUSHdriver qui étend `AbstractPolySequencerView`. Le code fournisseur DrivenByMoss reste inchangé ; son mapping de gamme, sa gestion de durée, son rendu de base, ses commandes et son chemin MIDI ne sont pas globalement interceptés.
 
 ---
 
