@@ -2328,8 +2328,8 @@ public final class VirtualPush1RuntimeTest
             (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
         require (polyEditNotes.size () == 4 && setup.getSurface ().getKeyTranslationTable ()[36] == -1,
             "Poly long-press did not open note editing and suppress lower-grid note output");
-        polySequencerView.onGridNote (36, 100);
-        polySequencerView.onGridNote (36, 0);
+        midi.device ().pressPad (0, 0, 100);
+        midi.device ().releasePad (0, 0);
         require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.OFF
                 && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.START
                 && musicalModel.noteClip ().getStep (polyInsertedThird).getState () == StepState.START
@@ -2337,14 +2337,26 @@ public final class VirtualPush1RuntimeTest
             "Poly lower-pad edit did not remove only the corresponding note from the selected step");
 
         midi.device ().pressButton (VirtualPush1Device.SELECT);
-        polySequencerView.onGridNote (37, 100);
-        polySequencerView.onGridNote (37, 0);
+        midi.device ().pressPad (0, 1, 100);
+        midi.device ().releasePad (0, 1);
         midi.device ().releaseButton (VirtualPush1Device.SELECT);
         @SuppressWarnings ("unchecked")
         final java.util.List<NotePosition> individuallyEditedNotes =
             (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
         require (individuallyEditedNotes.size () == 1 && individuallyEditedNotes.get (0).getNote () == mappedSecondNote,
             "Poly SELECT+lower-pad did not isolate one note for duration editing");
+
+        // Deleting the final edited pitch must still receive its physical pad
+        // release, clear the suppression latch, and restore normal keyboard input.
+        midi.device ().pressPad (0, 1, 100);
+        midi.device ().releasePad (0, 1);
+        @SuppressWarnings ("unchecked")
+        final java.util.List<NotePosition> editNotesAfterFinalDelete =
+            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
+        require (musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.OFF
+                && editNotesAfterFinalDelete.isEmpty ()
+                && setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
+            "Deleting the final Poly note left its lower pad suppressed after release");
 
         polySequencerView.onGridNote (69, 100); // next step closes the previous note editor
         polySequencerView.onGridNote (69, 0);
