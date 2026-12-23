@@ -9,7 +9,7 @@ Upstream: DrivenByMoss 19.2.2, pinned by `UPSTREAM.md`
 The Classic Sequencer and Poly Sequencer do not need parallel project-owned engines.
 
 - **Classic Sequencer:** PUSHdriver retains its `SequencerView` override and `ClassicSequencerEngine` for Push-specific page-follow, page-lock and loop-gesture policy. The existing DrivenByMoss note-sequencer base remains responsible for clip interaction.
-- **Poly Sequencer:** use the pinned DrivenByMoss `PolySequencerView` and `AbstractPolySequencerView` directly. There is no PUSHdriver `PolySequencerView` override, no `PolySequencerEngine`, no Poly-specific raw-MIDI router and no Poly-specific patch to the upstream abstract view.
+- **Poly Sequencer:** use a narrowly scoped PUSHdriver `PolySequencerView` interaction overlay over the pinned DrivenByMoss `AbstractPolySequencerView`. The overlay owns persistent note selection, additive step insertion, chord inspection, individual note removal and merge-copy. There is no `PolySequencerEngine`, no Poly-specific raw-MIDI router and no patch to the upstream abstract view.
 
 Both views edit the same selected Bitwig note clip through the inherited framework adapter. PUSHdriver must not introduce a second clip store, note cache, event state machine or note editor for Poly.
 
@@ -54,8 +54,8 @@ The restoration removes that parallel layer rather than trying to maintain two c
 
 - the assembled extension now resolves Poly view behavior from the pinned vendor source;
 - `PushControllerSetup` no longer intercepts raw MIDI for Poly;
-- `prepare_push1.py` no longer rewrites `AbstractPolySequencerView` observer or selected-step behavior;
-- the unused `PolySequencerEngine` and its architecture/ownership contracts are removed.
+- `prepare_push1.py` does not rewrite `AbstractPolySequencerView` observer or selected-step behavior; the project overlay handles the new gestures;
+- no `PolySequencerEngine` exists; the view overlay reuses the upstream sequencer lifecycle and note observer.
 
 The upstream Poly base registers its note observer once in its constructor. API 17 does not expose a matching observer-unregister method. Preserve that single upstream registration; do not add another observer or a project-specific routing layer.
 
