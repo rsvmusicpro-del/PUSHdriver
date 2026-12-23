@@ -2317,6 +2317,16 @@ public final class VirtualPush1RuntimeTest
                 && musicalModel.noteClip ().getStep (polyInsertedFourth).getState () == StepState.START,
             "Poly occupied-step insertion removed or replaced existing chord notes");
 
+        // Once all currently selected pitches are present, tapping that same
+        // physical step pad must delete the complete step/chord.
+        polySequencerView.onGridNote (68, 100);
+        polySequencerView.onGridNote (68, 0);
+        require (musicalModel.noteClip ().getStep (polyInsertedRoot).getState () == StepState.OFF
+                && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.OFF
+                && musicalModel.noteClip ().getStep (polyInsertedThird).getState () == StepState.OFF
+                && musicalModel.noteClip ().getStep (polyInsertedFourth).getState () == StepState.OFF,
+            "Poly step pad did not delete an already-programmed chord");
+
         // Long-press opens note editing: normal lower pad removes one note,
         // SELECT+pad selects one remaining pitch, and another step closes edit.
         polySequencerView.onGridNoteLongPress (68);

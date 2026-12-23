@@ -250,23 +250,55 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
 
         final NotePosition notePosition = new NotePosition (this.configuration.getMidiEditChannel (), step, 0);
         final boolean isAccentActive = this.configuration.isAccentActive ();
-        boolean notesPresent = false;
+        int selectedNotes = 0;
+        int missingNotes = 0;
+
+        // Preserve chord-building on a partially occupied step, but restore
+        // the normal Poly Sequencer toggle gesture: when every selected pitch
+        // is already present, tapping the step removes the complete chord.
         for (int row = 0; row < 128; row++)
         {
             final Integer noteKey = Integer.valueOf (row);
             if (!this.noteMemory.containsKey (noteKey))
                 continue;
 
-            notesPresent = true;
+            selectedNotes++;
             notePosition.setNote (row);
             if (clip.getStep (notePosition).getState () == StepState.OFF)
+                missingNotes++;
+        }
+
+        if (selectedNotes == 0)
+            this.surface.getDisplay ().notify ("Play some notes in the lower part first.");
+        else if (missingNotes == 0)
+        {
+            // The step is already fully represented by the current note
+            // selection. Clear every pitch, including any unselected extras.
+            for (int row = 0; row < 128; row++)
             {
-                final int noteVelocity = isAccentActive ? this.configuration.getFixedAccentValue () : this.noteMemory.get (noteKey).intValue ();
-                clip.toggleStep (notePosition, noteVelocity);
+                notePosition.setNote (row);
+                if (clip.getStep (notePosition).getState () != StepState.OFF)
+                    clip.clearStep (notePosition);
             }
         }
-        if (!notesPresent)
-            this.surface.getDisplay ().notify ("Play some notes in the lower part first.");
+        else
+        {
+            // Add only missing pitches so a partially populated chord can be
+            // completed without replacing notes already programmed there.
+            for (int row = 0; row < 128; row++)
+            {
+                final Integer noteKey = Integer.valueOf (row);
+                if (!this.noteMemory.containsKey (noteKey))
+                    continue;
+
+                notePosition.setNote (row);
+                if (clip.getStep (notePosition).getState () == StepState.OFF)
+                {
+                    final int noteVelocity = isAccentActive ? this.configuration.getFixedAccentValue () : this.noteMemory.get (noteKey).intValue ();
+                    clip.toggleStep (notePosition, noteVelocity);
+                }
+            }
+        }
         this.applyPolyNoteInputMapping (this.surface.isSelectPressed ());
     }
 
