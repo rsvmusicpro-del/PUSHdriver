@@ -4,7 +4,7 @@ import de.mossgrabers.framework.scale.Scale;
 import de.mossgrabers.framework.scale.ScaleLayout;
 import de.mossgrabers.framework.scale.Scales;
 
-/** Regression tests for per-track Push note-grid settings. */
+/** Regression tests for project-wide musical scale and per-track grid navigation. */
 public final class PushTrackScaleStateTest
 {
     private static void require (final boolean condition, final String message)
@@ -32,12 +32,12 @@ public final class PushTrackScaleStateTest
         scales.setDrumDefaultOffset (7);
 
         state.onTrackSelected ("instrument", 1, scales);
-        require (scales.getOctave () == 0, "new track inherits the initial octave, not the previous track");
+        require (scales.getOctave () == 0, "new track inherits the initial octave");
         require (scales.getPianoOctave () == 0, "new track inherits the initial piano octave");
-        require (scales.getScaleOffsetIndex () == 0, "new track inherits the initial scale root");
-        require (!scales.isChromatic (), "new track inherits the initial chromatic setting");
         require (scales.getDrumOffset () == 36, "new track inherits the initial drum offset");
         require (scales.getDrumDefaultOffset () == 16, "new track inherits the initial drum scroll increment");
+        requireProjectScale (scales, Scale.MINOR, 7, ScaleLayout.THIRD_UP, true,
+                "project scale must survive selecting a new track");
 
         scales.setOctave (-3);
         scales.setPianoOctave (2);
@@ -53,19 +53,21 @@ public final class PushTrackScaleStateTest
         state.onTrackSelected ("instrument", 0, scales);
         require (scales.getOctave () == 2, "instrument track octave is restored");
         require (scales.getPianoOctave () == -1, "instrument track piano octave is restored");
-        require (scales.getScaleOffsetIndex () == 7, "instrument track root is restored");
-        require (scales.getScale () == Scale.MINOR, "instrument track scale is restored");
-        require (scales.getScaleLayout () == ScaleLayout.THIRD_UP, "instrument track layout is restored");
-        require (scales.isChromatic (), "instrument track chromatic setting is restored");
-        require (scales.getScaleShift () == 4 && scales.getSemitoneShift () == 9, "instrument track row shifts are restored");
         require (scales.getDrumOffset () == trackZeroDrumOffset, "instrument track drum offset is restored");
         require (scales.getDrumDefaultOffset () == 7, "instrument track drum scroll increment is restored");
+        requireProjectScale (scales, Scale.MAJOR, 4, ScaleLayout.FOURTH_UP, false,
+                "scale, root, layout and chromatic mode are shared project settings, not track settings");
 
         final int instrumentOctave = scales.getOctave ();
         state.onTrackSelected ("effect", 0, scales);
+        require (scales.getOctave () == 0, "effect bank starts with independent track-local settings");
+        requireProjectScale (scales, Scale.MAJOR, 4, ScaleLayout.FOURTH_UP, false,
+                "project scale survives switching to the effect bank");
         scales.setOctave (-1);
         state.onTrackSelected ("instrument", 0, scales);
-        require (scales.getOctave () == instrumentOctave, "effect and instrument banks are isolated");
+        require (scales.getOctave () == instrumentOctave, "effect and instrument track-local settings are isolated");
+        requireProjectScale (scales, Scale.MAJOR, 4, ScaleLayout.FOURTH_UP, false,
+                "project scale survives returning to the instrument bank");
         state.onTrackSelected ("effect", 0, scales);
         require (scales.getOctave () == -1, "effect-bank settings survive switching back from the instrument bank");
         require (scales.getDrumOffset () == 36, "effect bank keeps an independent initial drum offset");
@@ -78,6 +80,16 @@ public final class PushTrackScaleStateTest
         testFirstTrackPostViewResetRestore ();
         testDrumOffsetBoundaries ();
         System.out.println ("PushTrackScaleStateTest passed.");
+    }
+
+
+    private static void requireProjectScale (final Scales scales, final Scale scale, final int root,
+            final ScaleLayout layout, final boolean chromatic, final String message)
+    {
+        require (scales.getScale () == scale, message + " (scale)");
+        require (scales.getScaleOffsetIndex () == root, message + " (root)");
+        require (scales.getScaleLayout () == layout, message + " (layout)");
+        require (scales.isChromatic () == chromatic, message + " (chromatic)");
     }
 
 
