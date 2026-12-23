@@ -2773,16 +2773,16 @@ public final class VirtualPush1RuntimeTest
             midi.device ().pressPad (7, 1, 100);
             midi.device ().pressPad (7, 3, 100);
             midi.device ().releasePad (7, 1);
-            require (musicalModel.noteClip ().getLoopStart () == 0.0
-                    && musicalModel.noteClip ().getLoopLength () == pageBeats,
-                "Fractional sequencer loop changed before both page pads were released at resolution " + resolution);
-            midi.device ().releasePad (7, 3);
             require (Math.abs (musicalModel.noteClip ().getLoopStart () - pageBeats) < 1.0e-12
                     && Math.abs (musicalModel.noteClip ().getLoopLength () - 3.0 * pageBeats) < 1.0e-12,
-                "Classic Sequencer did not apply exact fractional page boundaries at resolution " + resolution
+                "Classic Sequencer did not commit exact fractional page boundaries on the first release at resolution " + resolution
                     + ": start=" + musicalModel.noteClip ().getLoopStart ()
                     + ", length=" + musicalModel.noteClip ().getLoopLength ()
                     + ", expected page=" + pageBeats);
+            midi.device ().releasePad (7, 3);
+            require (Math.abs (musicalModel.noteClip ().getLoopStart () - pageBeats) < 1.0e-12
+                    && Math.abs (musicalModel.noteClip ().getLoopLength () - 3.0 * pageBeats) < 1.0e-12,
+                "Remaining fractional page-pad release changed the committed loop at resolution " + resolution);
             sequencerView.drawGrid ();
             setup.flush ();
             drainScheduled (state, 6);
