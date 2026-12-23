@@ -1,167 +1,84 @@
-# Sequencer engine isolation — architecture and implementation contract
+# Sequencer ownership and DrivenByMoss parity
 
-Status: diagnostic baseline and implementation plan
-Target branch: `fix/independent-sequencer-engines`
-Base: `custom` at `18e9ac3e18bfbfbb10c0618b30e3a3c1d57c580c`
-Target runtime: Push 1 / Bitwig 4.3.10 / Extension API 17 / Java 17
+Status: current architecture and behavior contract  
+Target runtime: Push 1 / Bitwig 4.3.10 / Extension API 17 / Java 17  
+Upstream: DrivenByMoss 19.2.2, pinned by `UPSTREAM.md`
 
-## Objective
+## Ownership decision
 
-Make the classic Note Sequencer and Poly Sequencer independent at the controller-engine level without changing their musical contract or introducing a second implementation of existing DrivenByMoss behavior.
+The Classic Sequencer and Poly Sequencer do not need parallel project-owned engines.
 
-Independence does not mean duplicating Bitwig's selected clip adapter or MIDI data. Both modes intentionally edit the same selected Bitwig clip. It means that mode-local interaction state, event handling, rendering decisions and cleanup cannot leak from one mode into the other.
+- **Classic Sequencer:** PUSHdriver retains its `SequencerView` override and `ClassicSequencerEngine` for Push-specific page-follow, page-lock and loop-gesture policy. The existing DrivenByMoss note-sequencer base remains responsible for clip interaction.
+- **Poly Sequencer:** use the pinned DrivenByMoss `PolySequencerView` and `AbstractPolySequencerView` directly. There is no PUSHdriver `PolySequencerView` override, no `PolySequencerEngine`, no Poly-specific raw-MIDI router and no Poly-specific patch to the upstream abstract view.
 
-## Current source findings
+Both views edit the same selected Bitwig note clip through the inherited framework adapter. PUSHdriver must not introduce a second clip store, note cache, event state machine or note editor for Poly.
 
-The project already has two distinct concrete views:
+## Original DrivenByMoss Poly interaction
 
-- `SequencerView` extends `AbstractNoteSequencerView`.
-- `PolySequencerView` extends `AbstractPolySequencerView`.
+The Push grid is split into two areas:
 
-They are not two names for one concrete class. Both inherit the shared `AbstractSequencerView`, which owns common clip access, note-edit handoff, sequencer-active state, resolution handling and page helpers.
+- Lower four rows: 32 scale-aware playable note pads.
+- Upper four rows: 32 sequencer step pads.
 
-The concrete classic view currently owns playhead-follow state and its note-grid gestures. The Push Poly view now deliberately delegates note-area and step-area event handling to the pinned DrivenByMoss `AbstractPolySequencerView` implementation; its Push override is limited to the upstream long-press / Select / Shift gestures and the fundamental-color rule. The former custom persistent-selection and inline step-editor overrides were removed because they replaced upstream event semantics and made physical note/step gestures diverge from DrivenByMoss. The upstream poly base registers track-selection and note observers in its constructor. The pinned API-17 `ITrackBank` exposes `addNoteObserver` without a corresponding `removeNoteObserver`, so the note observer is controller-lifetime. PUSHdriver's assembly patch replaces the direct `this.keyManager::call` registration with one callback that forwards note events only when `surface.getViewManager().getActive() == this`. This prevents the inactive Poly view's key manager from receiving note feedback while another view owns the surface. The callback still retains the single registered Poly view for the controller lifetime; that is acceptable because the ViewManager also owns that view for the controller lifetime, but no observer may be added per activation or per engine. The track-selection observer only clears the Poly key manager and does not paint hardware or mutate the active view. A static ownership check now verifies the active-view guard in the assembled source.
+### Lower note area
 
-A particularly important shared boundary is `AbstractSequencerView.getClip()`: it obtains the model's note-clip adapter for the view's configured clip dimensions. This is the correct shared DAW data boundary and must not be replaced with duplicate clip adapters or parallel MIDI stores.
+The upstream `AbstractPolySequencerView.handleNoteArea` maps the incoming pad note through the active scale, updates pressed-key feedback, and stores the mapped pitch and velocity in `noteMemory` on note-on.
 
-The shared note editor is another intentional integration boundary: `editNote()` switches to the Note mode / Note Edit view and hands it the selected clip and note position. The two sequencers must serialize this handoff and clear their own local edit state when it takes control.
+This memory is temporary, not a persistent user-managed selection. The upstream implementation clears it when a subsequent note event arrives more than 500 ms after the last memory reset. Note-off updates pressed-key feedback; it does not turn the note memory into a persistent SELECT-based set.
 
-## Failure mechanisms to address
+### Upper step area
 
-1. **Observer lifetime (partially contained):** Poly Sequencer installs one track-selection observer and one note observer from its constructor. API 17 has no `removeNoteObserver`; the persistent note callback is now active-view-gated by the assembly patch and checked statically. It still retains the registered view for the controller lifetime, so the observer must remain singular and must never be recreated on activation.
-2. **Mode-local state surviving deactivation:** Poly selection (`noteMemory`), `editingStep`, `durationEditNote` and pending long-press release are local fields but need a deterministic reset policy on mode exit, track change, clip change and note-editor handoff.
-3. **Shared hardware event stream:** Both view objects receive events through one Push surface. The dispatcher must guarantee that only the active view mutates its engine state. Long-press callbacks must obey the same active-view gate.
-4. **Shared DAW clip state:** Edit page, loop, step length, note content and playhead are properties of the selected clip. They should remain shared and must not be shadow-copied into two private engines.
-5. **Rendering ownership:** Each engine may calculate its own pad state, but only the active engine may paint the physical 8×8 grid. An inactive engine must not turn off or overwrite the active engine's LEDs.
-6. **Index domains:** Push hardware pads are always 0–63; clip steps may span multiple pages. Every conversion between hardware pad, local page step and global clip step must be explicit and bounds-checked.
-7. **Continuation notes:** A note's start and continuation are different states. Selection, deletion, duration edits and playhead feedback must never mistake a continuation for a note start or clear a sustained note's tail accidentally.
+The upstream handler processes the step on release:
 
-## Proposed engine design
+1. It first gives the existing button-combination handlers a chance to act (Duplicate, Mute and note-length operations, plus the Push-specific Select/Shift handlers in the vendored concrete view).
+2. If the aggregated step is already occupied, it clears the notes belonging to that step.
+3. If the step is empty, it writes the notes currently in `noteMemory`, preserving their velocities unless Accent supplies the fixed accent value.
+4. An empty note memory does not create a note; the view displays the upstream prompt to play notes in the lower area first.
 
-Keep the existing public view names, mode registration, MIDI mappings, note-clip adapter and upstream API-17 compatibility. Replace only the fragile interaction internals in the two existing view classes, in small test-backed slices.
+An occupied-step tap is therefore a whole-step clear, not an additive insertion. A separate persistent pitch-selection workflow or inline per-note deletion editor is not part of this upstream interaction.
 
-- `ClassicSequencerEngine`: owns classic scale-row mapping, 8×7 note-step editing, note long-press duration gestures, Select note editing, Shift note-repeat, Duplicate/Mute gestures, clip page/loop gestures, playhead-follow lock and classic pad feedback.
-- `PolySequencerEngine`: owns the 4×8 step matrix, 4×8 playable note area, persistent note-selection set with velocity, step-local note editor, individual-note duration selection, poly step aggregation, repeat/duplicate/mute gestures and poly pad feedback.
-- `SequencerClipPort` (thin adapter only if the tests demonstrate a need): a narrow facade over the existing `INoteClip` methods used by both engines. It must not cache note data, invent another clip identity, or mirror Bitwig state.
-- `SequencerPadFrame`: immutable per-frame pad output (64 pad coordinates/colors) produced by the active engine and committed once by the Push surface. No inactive engine writes LEDs.
-- Shared pure utilities may cover pad/step coordinate conversion, note continuation scans and range validation. They must be stateless; do not create a shared mutable "super sequencer" engine.
+### Long press and combinations
 
-The view classes remain the integration adapters required by DrivenByMoss: they receive Bitwig callbacks, delegate to their own engine, and translate engine output to the existing Push 1 hardware API. No new menu, controller mode, settings IDs, MIDI bindings or parallel note editor should be introduced.
+- Long-pressing an upper step selects every note that starts at that step into the inherited edit-note list. This is the original entry point for editing the selected notes' duration.
+- Select + upper step adds the notes at that step to the edit-note list.
+- Shift + upper step changes the repeat setting for the notes at that step.
+- Duplicate, Mute and note-length gestures remain handled by the inherited sequencer implementation.
 
-## Behavior-preservation contract
+The concrete vendored Push Poly view also retains its original Push-specific long-press coordinate mapping and Select/Shift step combinations. These are upstream behavior, not a new PUSHdriver editor.
 
-The classic Sequencer retains:
-- 8 columns × 7 scale-mapped note rows and the top page/loop row;
-- page navigation, clip loop gestures and manual page lock versus playhead auto-follow;
-- note toggle, velocity/accent, note selection/edit, note duration long-press;
-- Shift note-repeat, Select editing, Duplicate and Mute combinations;
-- octave/scale mapping and chromatic/scale-root feedback;
-- moving playhead column and existing Push 1 color semantics.
+## Why the project-specific Poly layer was removed
 
-The Poly Sequencer retains:
-- upper 4×8 step matrix and lower 4×8 scale-aware playable keyboard;
-- persistent note selection and per-note velocity;
-- step tap adds selected notes without overwriting existing notes;
-- long-press step opens its note editor; pad taps remove notes; Select+note selects a single note for duration editing;
-- Shift repeat, Select edit, Duplicate, Mute, accent and duration gestures;
-- note-start/continuation rendering and selected/root-note feedback.
+The former PUSHdriver Poly override duplicated both `handleNoteArea` and `handleSequencerArea`, then added persistent note selection, Select+lower-pad toggling, additive insertion into occupied steps, individual lower-pad note deletion, custom note-input suppression, raw MIDI event routing, and custom rendering/aggregation. Those changes replaced the upstream event semantics and coupled the view to additional mutable pad and editor state.
 
-The two engines must not share mutable selection, editing, gesture, page-follow, copy-buffer or cached-render state. The active clip remains shared because it is the DAW document being edited.
+The restoration removes that parallel layer rather than trying to maintain two competing interpretations of the same physical pad events:
 
-## Hardening and safety rules
+- the assembled extension now resolves Poly view behavior from the pinned vendor source;
+- `PushControllerSetup` no longer intercepts raw MIDI for Poly;
+- `prepare_push1.py` no longer rewrites `AbstractPolySequencerView` observer or selected-step behavior;
+- the unused `PolySequencerEngine` and its architecture/ownership contracts are removed.
 
-- Gate every input callback and delayed callback against the owning view's active state.
-- Cancel or invalidate delayed work on deactivation; use generation tokens if the host scheduler cannot cancel a task.
-- Clear pressed-note state on track change, clip identity change and mode deactivation; do not silently erase persistent Poly selection on every key release.
-- Validate pad indices (0–63), note numbers (0–127), MIDI channel (0–15), page/step bounds and positive durations before calling the DAW API.
-- Never trust a stale `IHwButton` or note-position object across an asynchronous callback.
-- Avoid iteration that mutates a note clip while relying on a live iterator; use bounded note-number scans as the existing code does.
-- Ensure exceptions or invalid Bitwig model state fail closed for LED rendering and do not send invalid MIDI/LED values.
-- Keep the upstream submodule pinned and all source-assembly modifications explicitly allowlisted.
-- Do not add third-party production dependencies unless they compile and run on Java 17 and Bitwig API 17, and have a license compatible with this LGPL-derived project.
+The upstream Poly base registers its note observer once in its constructor. API 17 does not expose a matching observer-unregister method. Preserve that single upstream registration; do not add another observer or a project-specific routing layer.
 
-## External engine / library assessment
+## Regression contract
 
-No external step-sequencer library is a safe drop-in replacement for this task. A generic MIDI sequencer owns its own event clock, note store or transport and therefore does not naturally operate on Bitwig's live `INoteClip` adapter, Push 1 gestures and Extension API 17.
+The virtual runtime regression checks the upstream user workflow:
 
-The most compatible production reference is the project's pinned DrivenByMoss 19.2.2 implementation itself: `AbstractNoteSequencerView`, `AbstractPolySequencerView` and their shared `AbstractSequencerView` contract. Keep these as behavioral/API references and adapt the two Push-specific engines around the existing host API rather than importing a second sequencer framework.
+1. The lower keyboard maps notes through the active scale and reports note-on/note-off feedback.
+2. Notes played in sequence are captured in the upstream temporary note memory.
+3. Tapping an empty upper step creates the captured chord.
+4. Tapping the occupied step clears the complete chord.
+5. Long-pressing that step selects all notes starting there for the inherited duration-edit workflow.
 
-External projects are useful for validation, not as production engines:
-- [bitwig-harness](https://github.com/unthingable/bitwig-harness) demonstrates a virtual-MIDI proxy plus Bitwig state observation. Its published Java 21 / Bitwig 5.3+ / API 21 requirements do not match this Java 17 / Bitwig 4.3.10 / API 17 target, so it must not be added as a build dependency.
-- [Mido](https://mido.github.io/) and [python-rtmidi](https://github.com/SpotlightKid/python-rtmidi) are suitable optional external MIDI test-driver references. They do not replace the Java production engine and must remain outside the extension artifact.
+Static architecture checks ensure that:
 
-## Required regression matrix before refactor
+- no PUSHdriver Poly view override exists;
+- no PUSHdriver Poly engine exists;
+- no Poly raw-MIDI interception exists in `PushControllerSetup`;
+- the assembled framework retains the original `tb.addNoteObserver (this.keyManager::call)` registration;
+- the Classic Sequencer's own engine and Push-specific behavior remain isolated.
 
-1. Enter classic -> Poly -> classic repeatedly; assert no selection, edit mode, page lock or pad LED leakage.
-2. Enter Poly -> classic -> Poly repeatedly; assert selected pitches and velocities follow the documented Poly persistence policy only.
-3. Switch track and clip while either mode is active; assert stale note selections and delayed gestures cannot edit the new clip.
-4. Test all 64 hardware pad indices, all 8 classic columns, all 7 classic note rows, all 4×8 Poly step cells and all 4×8 Poly keyboard cells.
-5. Test note start, continuation, muted, repeated and empty states independently in both modes.
-6. Test short tap, long press, release ordering, Select/Shift/Duplicate/Mute chords and delayed callbacks.
-7. Test first/last clip pages, loop boundaries, playhead crossing a page and manual page lock/unlock.
-8. Verify that inactive engine callbacks do not call clip mutation methods and do not write pad LEDs.
-9. Run the full local bench, source-ownership guards, Linux/macOS CI builds and package verification.
+## Change boundary
 
-## Implementation sequence
+Changes to Poly musical behavior must first be justified against the pinned DrivenByMoss implementation and must not silently introduce a second event state machine. Any intentional UX change should be proposed separately, with explicit behavior requirements and tests, rather than bundled into a parity restoration.
 
-1. Add regression cases for cross-mode lifecycle and inactive-engine writes before changing behavior.
-2. Extract Poly engine first because it owns the largest amount of mutable gesture/selection state and registers model observers.
-3. Extract Classic engine, preserving its current page-follow and playhead behavior.
-4. Introduce a single active-engine render/dispatch boundary at the existing view-manager seam; avoid a second hardware event router.
-5. Add lifecycle cleanup and stale-callback guards; verify observer registrations are removable or use the existing framework lifecycle if available.
-6. Run all regression suites and compare the public behavior matrix above before considering the refactor complete.
-
-No production behavior should be removed or intentionally redesigned as part of the isolation refactor. Any UX improvement is a separate opt-in change after parity is proven.
-
-## Implemented isolation and color safeguards
-
-The concrete Push 1 views remain separate instances on their distinct upstream bases: SequencerView extends AbstractNoteSequencerView; PolySequencerView extends AbstractPolySequencerView. Their mutable note selection, edit-step, duration, page-follow and gesture fields are instance-owned. They share the Bitwig note clip only as the single DAW document, not as a private engine state cache.
-
-API 17 has no removeNoteObserver on the track bank. The assembly step therefore routes the upstream Poly key-manager observer only when that exact Poly view is the active view (ViewManager.getActive() == this). This prevents the inactive Poly instance from consuming note feedback and contaminating its pressed-key state while the classic sequencer or another view is active. The observer registration itself remains host-lifetime because API 17 exposes no removal method; this is an explicit compatibility constraint, not a claim that the listener is unregistered.
-
-The Poly keyboard fundamental is evaluated before transient selection/playback highlighting. Its pad color is always resolved through the selected track's DAW color path, so selecting or physically holding the fundamental cannot replace the track identity color. A Python regression test protects both this priority and the active-view observer routing.
-
-## Poly Sequencer interaction restoration
-
-The Push-specific Poly implementation had overridden both `handleNoteArea` and `handleSequencerArea`. That duplicated the upstream event state machine and changed the established timing/meaning of note-pad presses, step release toggles, occupied-step clearing and long-press note editing. It also introduced a second inline step editor that was not part of the pinned DrivenByMoss interaction model. These overrides have been removed. The pinned upstream `AbstractPolySequencerView` now owns the actual note and step event flow again; the Push-specific class retains the upstream long-press step inspection and Select/Shift combinations, plus only the required fundamental track-color override.
-
-The runtime regression now drives the physical virtual MIDI pads: it selects notes in the lower keyboard, programs the upper step grid, verifies the upstream occupied-step toggle behavior, checks the long-note continuation feedback and checks that the fundamental remains in the track color both while held and released. This deliberately tests the same event route used by the physical Push instead of calling private/custom editor helpers directly.
-
-
-## Engine kernel implementation — 2026-11-15
-
-The first production slice introduces a Java 17 engine kernel under
-`de.mossgrabers.controller.ableton.push.engine.sequencer`:
-
-- `SequencerEngine` defines an explicit activation contract and immutable
-  `ActivationToken` record.
-- `AbstractSequencerEngine` serializes lifecycle transitions and advances a
-  monotonic generation on activation/deactivation. Deferred work can capture the
-  token and call `accepts(token)` before applying its result; stale work from
-  an earlier activation is rejected. The new sequencer adapters use this
-  lifecycle contract for ownership; wiring every existing delayed callback to
-  tokens remains part of the later per-domain migration.
-- `ClassicSequencerEngine` owns Push-specific page-follow/page-lock state.
-  The view acts as the Bitwig/Push adapter for page and playhead inputs.
-- `PolySequencerEngine` owns Push grid bounds, bottom-up step coordinate
-  conversion and scale-fundamental classification. The view delegates these
-  decisions to its engine.
-
-The implementation uses Java 17 records and synchronized lifecycle transitions
-without a third-party runtime dependency. Bitwig's note clip remains the single
-source of truth for musical data; DrivenByMoss remains the owner of the Poly
-note-memory and note/step event state machine. No parallel MIDI scheduler,
-clip cache, LED writer or second controller event router has been introduced.
-
-**Migration boundary:** this commit establishes the reusable engine contract
-and extracts the first two Push-specific sequencer engines. It does not claim
-that every DrivenByMoss feature (Drum, Session, Note, Mixer, Device, Browser,
-Transport, etc.) has already been migrated. Those feature engines must be
-extracted one domain at a time behind the same lifecycle contract, preserving
-upstream behavior and the source-ownership gate. Claiming all modes are
-migrated before their callbacks and state ownership are moved would be a false
-architectural guarantee.
-
-The deterministic `SequencerEngineTest` is part of the mandatory virtual
-bench and covers token invalidation, classic page-follow policy, Push pad
-bounds, Poly step mapping and scale-fundamental classification.
+A green virtual bench verifies the software path; real Bitwig 4.3.10 and Push 1 hardware are still required to qualify physical pad timing, note audition and recording.
