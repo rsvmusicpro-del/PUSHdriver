@@ -345,23 +345,20 @@ La vue Poly Sequencer est organisée en deux zones :
 - **Quatre rangées inférieures** : clavier de 32 notes, sensible à la gamme et à l’octave.
 - **Quatre rangées supérieures** : grille des pas du séquenceur.
 
-### Sélection persistante et programmation multi-note
-1. Jouer une note sur un pad inférieur : elle est jouée et ajoutée à la sélection de programmation.
-2. Relâcher le pad : la note reste dans la sélection.
-3. **Select + pad inférieur** : ajoute ou retire cette note de la sélection sans la jouer.
-4. Taper un pas dans la zone supérieure : toutes les notes sélectionnées sont ajoutées à ce pas.
-5. Les notes déjà présentes dans ce pas sont conservées ; un tap normal n’efface pas les autres notes.
+### Saisie des notes et programmation des pas
+1. Jouer une note sur une rangée inférieure : elle est transmise comme note jouée et mémorisée temporairement pour la programmation.
+2. Jouer plusieurs notes à la suite (dans la fenêtre de saisie de 500 ms) : elles forment l’accord utilisé pour le prochain pas.
+3. Taper un pas vide dans la zone supérieure : le séquenceur crée ce pas avec les notes mémorisées.
+4. Taper un pas déjà occupé : le comportement DrivenByMoss d’origine efface toutes les notes de ce pas. Le tap n’est pas additif.
+5. Après une pause de plus de 500 ms, la prochaine saisie de note démarre une nouvelle mémoire d’accord.
 
-Si aucune note n’est sélectionnée, l’écran demande d’en sélectionner dans la zone inférieure.
+### Édition et combinaisons d’origine
+- **Appui long sur un pas supérieur** : sélectionne toutes les notes qui commencent sur ce pas pour le workflow d’édition de durée.
+- **Select + pas supérieur** : ajoute les notes présentes sur ce pas à la sélection d’édition.
+- **Shift + pas supérieur** : modifie le réglage de répétition des notes de ce pas.
+- Les combinaisons héritées du séquenceur de base (Duplicate, Mute et modification de longueur) restent gérées par DrivenByMoss.
 
-### Éditer un pas existant
-- **Appui long sur un pas** : ouvre les notes de ce pas dans la zone inférieure.
-- **Pad inférieur normal** pendant cette édition : retire la note correspondante du pas.
-- **Select + pad inférieur** pendant cette édition : sélectionne la note individuelle pour modifier sa durée.
-- Un autre pas sélectionné ferme l’éditeur du pas précédent.
-- Les gestes Shift/Select du séquenceur de base (répétition, édition) sont conservés.
-
-La sélection persistante sert à programmer des accords ou voicings sans maintenir plusieurs pads pendant chaque insertion.
+La vue Poly Sequencer utilise directement le PolySequencerView et le AbstractPolySequencerView de DrivenByMoss. PUSHdriver ne remplace pas leur traitement des événements, leur mémoire de notes, leur mapping clavier ni leur rendu par un éditeur Poly parallèle.
 
 ---
 
