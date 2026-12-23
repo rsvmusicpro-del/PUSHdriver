@@ -2275,6 +2275,8 @@ public final class VirtualPush1RuntimeTest
                 && musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.OFF,
             "DrivenByMoss Poly Sequencer did not clear the complete chord when an occupied step was tapped");
 
+        viewManager.setActive (Views.SEQUENCER);
+
         // Assert the actual production sequencer's row-to-MIDI mapping against
         // independent musical expectations, including root, scale and octave.
         require (scaleModel[0] != null, "Production Scales model was not wired into the runtime");
