@@ -2722,41 +2722,41 @@ public final class VirtualPush1RuntimeTest
         midi.device ().releasePad (7, 2);
         require (musicalModel.editPage () == 2,
             "Selecting the current playhead page by physical pad did not restore the live page");
-        // A two-page loop gesture must wait for both releases. Releasing
-        // the first pad first must not degrade the gesture into page selection.
+        // A two-page loop gesture commits on the first release after both
+        // distinct page pads have been detected. The remaining release is
+        // drained without changing the loop or selecting a page.
         final double pageLength = 8 * musicalModel.stepLength ();
         musicalModel.noteClip ().setLoopStart (0.0);
         musicalModel.noteClip ().setLoopLength (16.0);
         midi.device ().pressPad (7, 2, 100); // page 2
         midi.device ().pressPad (7, 4, 100); // page 4
-        midi.device ().releasePad (7, 2);   // release first pad first
+        midi.device ().releasePad (7, 2);   // first Note-Off commits the loop
         require (musicalModel.editPage () == 2
-                && musicalModel.noteClip ().getLoopStart () == 0.0
-                && musicalModel.noteClip ().getLoopLength () == 16.0,
-            "Sequencer committed a two-page loop before both pads were released");
-        midi.device ().releasePad (7, 4);
+                && musicalModel.noteClip ().getLoopStart () == 2 * pageLength
+                && musicalModel.noteClip ().getLoopLength () == 3 * pageLength,
+            "Sequencer did not commit the two-page loop on the first release");
+        midi.device ().releasePad (7, 4);   // remaining Note-Off is drained
         require (musicalModel.noteClip ().getLoopStart () == 2 * pageLength
                 && musicalModel.noteClip ().getLoopLength () == 3 * pageLength,
-            "Sequencer two-pad gesture did not set the expected page range");
+            "Remaining page-pad release changed the committed loop");
         require (musicalModel.editPage () == 2,
             "Two-pad loop gesture unexpectedly changed the selected edit page");
 
-        // Repeat the same production-view gesture with the opposite release
-        // order. DrivenByMoss' default handler commits on the first release;
-        // PUSHdriver must keep owning the gesture until the final release.
+        // Repeat through the production MIDI path with the other pad released
+        // first; the loop must commit immediately in this order as well.
         musicalModel.noteClip ().setLoopStart (0.0);
         musicalModel.noteClip ().setLoopLength (16.0);
         midi.device ().pressPad (7, 2, 100); // page 2
         midi.device ().pressPad (7, 4, 100); // page 4
-        midi.device ().releasePad (7, 4);   // release second pad first
+        midi.device ().releasePad (7, 4);   // first Note-Off commits the loop
         require (musicalModel.editPage () == 2
-                && musicalModel.noteClip ().getLoopStart () == 0.0
-                && musicalModel.noteClip ().getLoopLength () == 16.0,
-            "Reverse-order gesture committed before the final page-pad release");
-        midi.device ().releasePad (7, 2);
+                && musicalModel.noteClip ().getLoopStart () == 2 * pageLength
+                && musicalModel.noteClip ().getLoopLength () == 3 * pageLength,
+            "Reverse-order gesture did not commit the loop on the first release");
+        midi.device ().releasePad (7, 2);   // remaining Note-Off is drained
         require (musicalModel.noteClip ().getLoopStart () == 2 * pageLength
                 && musicalModel.noteClip ().getLoopLength () == 3 * pageLength,
-            "Reverse-order two-pad gesture did not produce the same loop range");
+            "Reverse-order remaining release changed the committed loop");
         require (musicalModel.editPage () == 2,
             "Reverse-order loop gesture changed the selected edit page");
 
