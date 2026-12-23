@@ -16,14 +16,33 @@ class SequencerIsolationContractTests(unittest.TestCase):
         self.assertIn("extends AbstractNoteSequencerView", classic)
         self.assertIn("extends AbstractPolySequencerView", poly)
 
-    def test_poly_uses_unmodified_vendored_driven_by_moss_view(self):
+    def test_poly_uses_reviewed_hybrid_overlay_without_modifying_vendor(self):
         source = POLY_VIEW.read_text(encoding="utf-8")
-        self.assertFalse(POLY_OVERRIDE.exists())
+        override = POLY_OVERRIDE.read_text(encoding="utf-8")
+        self.assertTrue(POLY_OVERRIDE.exists())
         self.assertIn("extends AbstractPolySequencerView", source)
         self.assertIn("onGridNoteLongPress", source)
         self.assertIn("handleSequencerAreaButtonCombinations", source)
-        self.assertNotIn("applyPolyNoteInputMapping", source)
-        self.assertNotIn("PolySequencerEngine", source)
+        self.assertIn("selectedPitches", override)
+        self.assertIn("this.surface.isSelectPressed ()", override)
+        self.assertIn("this.inspectionStep", override)
+        self.assertIn("clip.clearStep (position)", override)
+        self.assertIn("clip.toggleStep (position, noteVelocity)", override)
+        self.assertIn("this.copyStep", override)
+        self.assertNotIn("applyPolyNoteInputMapping", override)
+        self.assertNotIn("PolySequencerEngine", override)
+
+    def test_poly_hybrid_keeps_additive_insert_and_individual_note_removal(self):
+        source = POLY_OVERRIDE.read_text(encoding="utf-8")
+        self.assertIn("if (clip.getStep (position).getState () == StepState.OFF)", source)
+        self.assertIn("this.selectedPitches.remove (Integer.valueOf (mappedNote))", source)
+        self.assertIn("this.inspectionStep = this.numColumns * (this.numRows - 1 - y) + x", source)
+
+    def test_poly_hybrid_preserves_upstream_shift_repeat_and_length_workflow(self):
+        source = POLY_OVERRIDE.read_text(encoding="utf-8")
+        self.assertIn("this.handleSequencerAreaRepeatOperator", source)
+        self.assertIn("super.handleSequencerAreaButtonCombinations (clip, channel, step)", source)
+        self.assertIn("this.noteMemory.put", source)
 
     def test_poly_note_observer_keeps_upstream_registration(self):
         upstream = (ROOT / "vendor/DrivenByMoss/src/main/java/de/mossgrabers/framework/view/sequencer/AbstractPolySequencerView.java").read_text(encoding="utf-8")
