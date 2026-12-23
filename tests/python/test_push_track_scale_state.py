@@ -17,19 +17,28 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         self.assertIn("private Integer activePosition", source)
         self.assertIn("position < 0", source)
 
-    def test_note_grid_offsets_and_layout_are_snapshotted(self):
+    def test_project_scale_is_shared_and_only_navigation_is_snapshotted(self):
         source = HELPER.read_text(encoding="utf-8")
         for member in (
-            "getScaleOffsetIndex", "getScaleLayout", "getOctave",
-            "getPianoOctave", "getDrumOffset", "getScaleShift",
-            "getSemitoneShift", "isChromatic",
+            "getOctave", "getPianoOctave", "getDrumOffset", "getDrumDefaultOffset",
         ):
             self.assertIn(member, source)
         for setter in (
-            "setScaleOffsetByIndex", "setScaleLayout", "setOctave",
-            "setPianoOctave", "setPlayShift",
+            "setOctave", "setPianoOctave", "setDrumDefaultOffset",
+            "incDrumOffset", "decDrumOffset",
         ):
             self.assertIn(setter, source)
+
+        # The scale/root/layout/chromatic fields belong to the shared project
+        # Scales model and must never be copied into a per-track snapshot.
+        for member in (
+            "getScaleOffsetIndex", "getScaleLayout", "getScaleShift",
+            "getSemitoneShift", "isChromatic", "setScaleOffsetByIndex",
+            "setScaleLayout", "setPlayShift", "setChromatic",
+        ):
+            self.assertNotIn(member, source)
+        self.assertNotIn("Scale scale;", source)
+        self.assertNotIn("ScaleLayout layout;", source)
 
     def test_drum_views_use_shared_per_track_snapshot_store(self):
         source = DRUM_PATCH.read_text(encoding="utf-8")
@@ -68,7 +77,6 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
         self.assertIn("currentBankPosition = pads.getItem (0).getPosition ()", source)
         self.assertIn("targetBankPosition = DRUM_START_KEY + this.drumOctave * BLOCK_SIZE", source)
         self.assertIn("new int [] { 1, 8, 24, 64, 128 }", source)
-        self.assertIn("new int [] { 1, 8, 24, 64, 128 }", source)
         self.assertIn("this.trackScaleState.restoreActiveTrack (this.scales)", source)
         self.assertIn("new int [] { 16, 50, 120, 250 }", source)
         self.assertIn("getSelectedItem ()", source)
@@ -79,8 +87,8 @@ class PushTrackScaleStateContractTests(unittest.TestCase):
 
     def test_push_setup_routes_each_bank_selection_to_state_manager(self):
         source = ASSEMBLY.read_text(encoding="utf-8")
-        self.assertIn(r'onTrackSelected (\"instrument\"', source)
-        self.assertIn(r'onTrackSelected (\"effect\"', source)
+        self.assertIn(r'onTrackSelected ("instrument"', source)
+        self.assertIn(r'onTrackSelected ("effect"', source)
         self.assertIn("getSelectedItem ().map (track -> track.getPosition ()).orElse (-1)", source)
 
 
