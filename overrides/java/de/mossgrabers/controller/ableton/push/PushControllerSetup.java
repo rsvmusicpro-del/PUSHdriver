@@ -236,20 +236,6 @@ public class PushControllerSetup extends AbstractControllerSetup<PushControlSurf
                 "90????" /* Note on */, "B040??" /* Sustain pedal */);
         final PushControlSurface surface = new PushControlSurface (this.host, this.colorManager, this.configuration, output, input);
 
-        // Bitwig filters notes mapped to -1 before they reach ITrackBank note
-        // observers. Poly note-edit mode intentionally filters the lower grid
-        // to prevent audition notes, so route those raw pad events to the active
-        // view through the controller's single central MIDI callback instead.
-        input.setMidiCallback ((status, data1, data2) -> {
-            final int command = status & 0xF0;
-            if ((status & 0x0F) != 0 || (command != 0x80 && command != 0x90))
-                return;
-
-            final IView activeView = surface.getViewManager ().getActive ();
-            if (activeView instanceof PolySequencerView polySequencerView)
-                polySequencerView.onRawMidiPadNote (data1, command == 0x80 || data2 == 0 ? 0 : data2);
-        });
-
         this.surfaces.add (surface);
 
         if (this.isPush2)
