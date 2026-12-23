@@ -39,6 +39,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
     private final Set<Integer> selectedPitches = new HashSet<> ();
     private final Map<Integer, Integer> selectedVelocities = new HashMap<> ();
     private int inspectionStep = -1;
+    private boolean selectModifierPressed;
 
 
     /**
@@ -56,10 +57,12 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         // is held. The controller callback still receives the pads so they
         // can update the persistent selection without sounding the instrument.
         surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.DOWN, event -> {
+            this.selectModifierPressed = true;
             if (this.isActive ())
                 this.updateNoteMapping ();
         });
         surface.getButton (ButtonID.SELECT).addEventHandler (ButtonEvent.UP, event -> {
+            this.selectModifierPressed = false;
             if (this.isActive ())
                 this.updateNoteMapping ();
         });
@@ -78,7 +81,7 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         // Push 1's lower 4x8 note keyboard is MIDI 36..67. Its note-input
         // translations are suppressed while Select is held; upper step pads
         // are already filtered by the inherited 32-note matrix.
-        if (this.surface.isSelectPressed ())
+        if (this.selectModifierPressed)
             for (int i = startNote; i < startNote + this.sequencerSteps; i++)
                 matrix[i] = -1;
 
