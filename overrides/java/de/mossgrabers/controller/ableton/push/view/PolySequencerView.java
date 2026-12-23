@@ -101,7 +101,11 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
         {
             final int [] noteInputMatrix = matrix.clone ();
             for (int i = startNote; i < startNote + this.sequencerSteps; i++)
-                noteInputMatrix[i] = -1;
+            {
+                final int mappedNote = matrix[i];
+                if (mappedNote < 0 || !this.keyManager.isKeyPressed (mappedNote))
+                    noteInputMatrix[i] = -1;
+            }
             this.surface.scheduleTask (
                 () -> this.surface.setKeyTranslationTable (this.scales.translateMatrixToGrid (noteInputMatrix)), 6);
         }
@@ -151,10 +155,15 @@ public class PolySequencerView extends AbstractPolySequencerView<PushControlSurf
                 }
                 else
                 {
-                    this.selectedVelocities.put (Integer.valueOf (mappedNote), Integer.valueOf (DEFAULT_SELECTED_VELOCITY));
-                    this.noteMemory.put (Integer.valueOf (mappedNote), Integer.valueOf (DEFAULT_SELECTED_VELOCITY));
+                    final Integer selectedVelocity = Integer.valueOf (Math.max (1, Math.min (127, velocity)));
+                    this.selectedVelocities.put (Integer.valueOf (mappedNote), selectedVelocity);
+                    this.noteMemory.put (Integer.valueOf (mappedNote), selectedVelocity);
                 }
             }
+            else
+                // A note which was already sounding when Select was pressed
+                // must still pass its note-off before its pad is filtered.
+                this.updateNoteMapping ();
             return;
         }
 
