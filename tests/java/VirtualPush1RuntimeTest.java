@@ -2350,8 +2350,11 @@ public final class VirtualPush1RuntimeTest
         // release, clear the suppression latch, and restore normal keyboard input.
         midi.device ().pressPad (0, 1, 100);
         midi.device ().releasePad (0, 1);
+        @SuppressWarnings ("unchecked")
+        final java.util.List<NotePosition> editNotesAfterFinalDelete =
+            (java.util.List<NotePosition>) getEditNotesMethod.invoke (polySequencerView);
         require (musicalModel.noteClip ().getStep (polyInsertedSecond).getState () == StepState.OFF
-                && editNotesAfterNextStep.isEmpty ()
+                && editNotesAfterFinalDelete.isEmpty ()
                 && setup.getSurface ().getKeyTranslationTable ()[36] == originalRootTranslation,
             "Deleting the final Poly note left its lower pad suppressed after release");
 
