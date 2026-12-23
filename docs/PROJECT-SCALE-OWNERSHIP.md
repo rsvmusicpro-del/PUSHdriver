@@ -31,3 +31,5 @@ controller's project context is active. It does not claim that the extension
 serializes scale preferences into the Bitwig project file across application
 restarts; that would be a separate document-settings feature and requires its
 own API-17 lifecycle contract and tests.
+
+The Java and Python regression suites enforce this ownership boundary.
