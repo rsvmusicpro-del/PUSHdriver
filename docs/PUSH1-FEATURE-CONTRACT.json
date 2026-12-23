@@ -443,7 +443,9 @@
             "Poly Duplicate did not merge the source chord into an occupied step",
             "Poly no-selection tap did not clear the complete occupied step",
             "Poly Select modifier did not filter lower keyboard notes from the DAW note input",
-            "Poly Select release did not restore scale-aware lower-keyboard note routing"
+            "Poly Select release did not restore scale-aware lower-keyboard note routing",
+            "Poly Select filtering swallowed the note-off path of an already-held pad",
+            "Poly Select did not filter a released lower pad after preserving its note-off"
           ]
         },
         {
