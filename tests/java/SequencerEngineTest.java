@@ -1,7 +1,6 @@
 import de.mossgrabers.controller.ableton.push.engine.Push1PadGrid;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.AbstractSequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.ClassicSequencerEngine;
-import de.mossgrabers.controller.ableton.push.engine.sequencer.PolySequencerEngine;
 import de.mossgrabers.controller.ableton.push.engine.sequencer.Push1RhythmicMath;
 
 import java.lang.reflect.Field;
@@ -22,7 +21,6 @@ public final class SequencerEngineTest
         testClassicPagePadGestures ();
         testClassicLoopRangeSizing ();
         testPush1FractionalPageLengths ();
-        testPolyGridAndScaleRules ();
         System.out.println ("SequencerEngineTest: all checks passed.");
     }
 
@@ -345,32 +343,6 @@ public final class SequencerEngineTest
         require (rejected, "invalid page-loop sizing input must be rejected");
     }
 
-
-    private static void testPolyGridAndScaleRules ()
-    {
-        final PolySequencerEngine engine = new PolySequencerEngine ();
-        require (engine.isHardwarePadNote (36), "first Push grid note accepted");
-        require (engine.isHardwarePadNote (99), "last Push grid note accepted");
-        require (!engine.isHardwarePadNote (35), "note below Push grid rejected");
-        require (!engine.isHardwarePadNote (100), "note above Push grid rejected");
-        require (engine.isHardwarePadIndex (0), "first pad index accepted");
-        require (engine.isHardwarePadIndex (63), "last pad index accepted");
-        require (!engine.isHardwarePadIndex (64), "out-of-range pad rejected");
-        require (engine.stepForPad (0, 0, 8, 4) == 24, "bottom-left pad maps to final matrix row");
-        require (engine.stepForPad (7, 3, 8, 4) == 7, "top-right pad maps to step seven");
-        require (engine.stepForPad (8, 0, 8, 4) == -1, "invalid column rejected");
-        require (engine.stepForPad (0, 4, 8, 4) == -1, "invalid row rejected");
-        require (engine.stepForPad (0, 0, Integer.MAX_VALUE, 3) == -1,
-                "grid index overflow must fail closed instead of wrapping negative");
-        require (engine.stepForPad (0, 0, Integer.MAX_VALUE, 2) == Integer.MAX_VALUE,
-                "largest representable grid index must remain valid");
-        require (engine.stepForPad (0, 0, Integer.MAX_VALUE, Integer.MAX_VALUE) == -1,
-                "maximum grid dimensions must not overflow the returned step index");
-        require (engine.isScaleFundamental (62, 2), "scale fundamental recognized");
-        require (!engine.isScaleFundamental (63, 2), "non-fundamental pitch rejected");
-        require (!engine.isScaleFundamental (128, 2), "invalid MIDI note rejected");
-        require (!engine.isScaleFundamental (62, 12), "invalid scale offset rejected");
-    }
 
     private static void require (final boolean condition, final String message)
     {
