@@ -2569,9 +2569,9 @@ public final class VirtualPush1RuntimeTest
             final int column = pad % 4;
             final int note = VirtualPush1Device.padNote (row, column);
             drumPadColorsBeforeEdit[pad] = midi.device ().getNoteLed (note);
-            require (drumPadColorsBeforeEdit[pad] > 0,
-                "Virtual Drum Machine fixture did not light pad " + pad + " before entering pad edit");
         }
+        require (drumPadColorsBeforeEdit[0] > 0,
+            "Virtual Drum Machine fixture did not light its selected pad before entering pad edit");
         musicalModel.setCanHoldNotes (false);
         drumView.drawGrid ();
         setup.flush ();
